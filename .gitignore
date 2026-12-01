@@ -1,0 +1,27 @@
+# Node / web
+node_modules/
+dist/
+build/
+.next/
+coverage/
+*.log
+npm-debug.log*
+
+# Bí mật / cấu hình máy
+.env
+.env.*
+!.env.example
+
+# File tạm của Office / draw.io / hệ điều hành
+~$*
+*.tmp
+*.bkp
+*.dtmp
+.$*.drawio
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
