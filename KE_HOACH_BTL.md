@@ -58,7 +58,7 @@ Quy trình tổng thể:
 1. **Chuyển bàn / gộp bàn** – rất hay gặp ở quán bia hơi (khách đến thêm, ghép bàn).
 2. **Bia hơi theo đơn vị**: cốc / ca 1L / ca 2L / tháp bia (biến thể giá của cùng 1 món).
 3. **Báo cáo cho quản lý**: doanh thu theo ca/ngày, món bán chạy, thời gian phục vụ trung bình.
-4. **Đặt bàn trước** (bản drawio đã có `DATBAN`, `KHACHHANG`).
+4. **Đặt bàn trước** (bảng `DatBan`, `KhachHang` ở mục 5).
 5. Thanh toán chuyển khoản bằng **mã QR** (sinh ảnh QR tĩnh theo số tiền).
 6. Khách tự gọi món qua **QR tại bàn** (phục vụ duyệt trước khi gửi bếp) – chỉ làm nếu còn thời gian.
 
@@ -77,10 +77,10 @@ Lấy theo bảng 1.2 + mục mở rộng + các chức năng nền: đăng nh�
 - **Truy vết**: lưu thời gian từng lần đổi trạng thái món (để đo món chậm – NV11, NV12).
 
 ### 2.3. Máy trạng thái (rất nên đưa vào báo cáo – State diagram)
-**Bàn:** `Trống → Có khách → Chờ thanh toán → Chờ dọn → Trống` (+ `Đã đặt` nếu làm đặt bàn)
-**Món (chi tiết order):** `Đã đặt → Đang chuẩn bị → Sẵn sàng → Đã phục vụ`; nhánh: `Hết/Không phục vụ được`, `Đã hủy`, `Trả lại`
-**Lượt phục vụ:** `Đang phục vụ → Chờ thanh toán → Đã thanh toán → Đã đóng`
-**Hóa đơn:** `Chưa thanh toán → Đã thanh toán` (hoặc `Đã hủy`)
+**Bàn:** `Trống → Có khách → Chờ thanh toán → Chờ dọn → Trống` (+ `Đã đặt` nếu làm đặt bàn; `Chờ thanh toán → Có khách` khi khách gọi thêm sau khi đã yêu cầu tính tiền)
+**Món (chi tiết order):** `Đã đặt → Đang chuẩn bị → Sẵn sàng → Đã phục vụ`; nhánh: `Hết/Không phục vụ được`, `Đã hủy`, `Trả lại` (mỗi lần chuyển ghi 1 dòng vào `LichSuTrangThaiMon`)
+**Lượt phục vụ:** `Đang phục vụ → Chờ thanh toán → Đã thanh toán → Đã đóng` (hoặc `Bỏ về` – khách bỏ về không trả tiền, chỉ quản lý thao tác)
+**Hóa đơn:** `Chưa thanh toán → Đã thanh toán` (hoặc `Đã hủy`); có thể qua nhiều lần `ThanhToan` trước khi đủ tiền
 
 ### 2.4. Luật nghiệp vụ chính
 | Mã | Luật |
@@ -161,7 +161,7 @@ Lấy theo bảng 1.2 + mục mở rộng + các chức năng nền: đăng nh�
 ## 5. Mô hình dữ liệu đề xuất (điểm xuất phát để vẽ lại ERD)
 | Bảng | Thuộc tính chính | Ghi chú / lý do |
 |---|---|---|
-| KhuVuc | **MaKV**, TenKV, MoTa | từ drawio |
+| KhuVuc | **MaKV**, TenKV, MoTa | |
 | Ban | **MaBan**, SoBan, SoGhe, TrangThai, MaKV→KhuVuc | |
 | NhanVien | **MaNV**, HoTen, SDT, VaiTro, NgayVaoLam, TrangThai | VaiTro: PhucVu/Bep/Quay/ThuNgan/DonBan/QuanLy |
 | TaiKhoan | **TenDangNhap**, MatKhauHash, MaNV→NhanVien | đăng nhập web |
@@ -169,18 +169,22 @@ Lấy theo bảng 1.2 + mục mở rộng + các chức năng nền: đăng nh�
 | PhanCong | **MaNV, MaCa, NgayLam**, MaKV→KhuVuc | phân công theo khu vực (NV01) |
 | BanGiaoCa | **MaBG**, MaNVGiao, MaNVNhan, MaCa, NgayLam, ThoiGian, GhiChu | mới – NV17 |
 | DanhMuc | **MaDM**, TenDM, ThuTu, NoiCheBien (Bep/Quay) | NoiCheBien để tự tách order (NV05) |
-| MonAn | **MaMon**, TenMon, MaDM, DonGia, DonViTinh, ConPhucVu, LaMonDacBiet, ThoiGianCheBien | |
+| MonAn | **MaMon**, TenMon, MaDM, DonGia, DonViTinh, ConPhucVu, LaMonDacBiet, ThoiGianCheBien | DonGia là giá mặc định khi món không có biến thể |
+| **BienTheMon** 🆕 | **MaBienThe**, MaMon→MonAn, TenBienThe, DonGia, ConPhucVu | Bia bán theo cốc 0,5L / ca 1L / ca 2L / tháp 3L |
 | KhachHang *(mở rộng)* | **MaKH**, HoTen, SDT (UQ) | |
 | DatBan *(mở rộng)* | **MaDB**, MaKH, MaBan, ThoiGianDen, SoKhach, TrangThai | |
-| LuotPhucVu | **MaLuot**, MaBan, MaNV, MaKH?, MaDB? (UQ), SoKhach, GioVao, GioRa, TrangThai | 1 lần khách ngồi bàn |
+| LuotPhucVu | **MaLuot**, MaNV, MaKH?, MaDB? (UQ), SoKhach, GioVao, GioRa, TrangThai | 1 lần một nhóm khách ngồi; **không còn FK MaBan**, bàn nằm ở bảng LuotPhucVu_Ban |
+| **LuotPhucVu_Ban** 🆕 | **MaLuot, MaBan**, TuLuc, DenLuc | Một lượt gắn nhiều bàn → **gộp bàn**; chuyển bàn = đóng dòng cũ (DenLuc) + thêm dòng mới; một bàn chỉ thuộc tối đa 1 lượt đang mở (DenLuc rỗng) |
 | PhieuOrder | **MaOrder**, MaLuot, MaNV, ThoiGian, TrangThai | nhiều phiếu / lượt (NV04 + NV09) |
-| ChiTietOrder | **MaOrder, STT**, MaMon, SoLuong, DonGiaBan, GhiChu, TrangThai, LyDo, TG cập nhật | PK có STT như drawio; **DonGiaBan chốt giá lúc gọi** |
-| YeuCauSuCo | **MaYC**, MaLuot, (MaOrder, STT)?, Loai, NoiDung, TrangThai, MaNVXuLy, TGTao, TGXuLy | mới – NV08, NV11 |
-| HoaDon | **MaHD**, MaLuot (UQ), MaNVThuNgan, ThoiGianLap, TamTinh, GiamGia, TongTien, PhuongThucTT, TienKhachDua, TrangThai | gộp 2 bản |
+| ChiTietOrder | **MaOrder, STT**, MaMon, MaBienThe?, SoLuong, DonGiaBan, GhiChu, NoiCheBien, TrangThai, LyDo | **DonGiaBan chốt giá lúc gọi**; MaBienThe rỗng nếu món không có biến thể |
+| **LichSuTrangThaiMon** 🆕 | **MaLS**, (MaOrder, STT)→ChiTietOrder, TrangThaiCu, TrangThaiMoi, ThoiDiem, MaNV, LyDo | Ghi mỗi lần món đổi trạng thái → đo món chậm (NV11, NV12), truy ra khâu gây lỗi, chống hủy món "ảo" |
+| YeuCauSuCo | **MaYC**, MaLuot, (MaOrder, STT)?, Loai, NoiDung, TrangThai, MaNVTao, MaNVXuLy, TGTao, TGXuLy, CachXuLy | NV08, NV11 |
+| HoaDon | **MaHD**, MaLuot (UQ), MaNVThuNgan, ThoiGianLap, TamTinh, GiamGia, LyDoGiam, MaNVDuyetGiam, PhuThu, TongTien, TrangThai | Phương thức và tiền khách đưa chuyển sang bảng ThanhToan |
+| **ThanhToan** 🆕 | **MaTT**, MaHD→HoaDon, PhuongThuc (TienMat/ChuyenKhoan), SoTien, TienKhachDua, TienThua, ThoiGian, MaNV | Một hóa đơn trả nhiều lần → **chia tiền đều** cho nhiều người, **trả kết hợp** tiền mặt + chuyển khoản; hóa đơn chuyển *Đã thanh toán* khi tổng SoTien ≥ TongTien |
 
-Quan hệ chính: KhuVuc 1–n Ban · Ban 1–n LuotPhucVu · LuotPhucVu 1–n PhieuOrder · PhieuOrder 1–n ChiTietOrder · MonAn 1–n ChiTietOrder · DanhMuc 1–n MonAn · LuotPhucVu 1–0..1 HoaDon · NhanVien n–n CaLamViec qua PhanCong.
+🆕 = bảng mới bổ sung sau khảo sát nghiệp vụ (xem `KHAO_SAT_NGHIEP_VU.md` mục 5).
 
-*(Nếu làm gộp bàn: thêm bảng `LuotPhucVu_Ban(MaLuot, MaBan)` thay cho FK MaBan đơn.)*
+Quan hệ chính: KhuVuc 1–n Ban · LuotPhucVu n–n Ban (qua LuotPhucVu_Ban) · LuotPhucVu 1–n PhieuOrder · PhieuOrder 1–n ChiTietOrder · MonAn 1–n ChiTietOrder · MonAn 1–n BienTheMon · BienTheMon 1–n ChiTietOrder · ChiTietOrder 1–n LichSuTrangThaiMon · LuotPhucVu 1–n YeuCauSuCo · LuotPhucVu 1–0..1 HoaDon · HoaDon 1–n ThanhToan · DanhMuc 1–n MonAn · NhanVien n–n CaLamViec qua PhanCong.
 
 ---
 
