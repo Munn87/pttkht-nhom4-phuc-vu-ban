@@ -175,7 +175,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | Đối tượng | Các trạng thái và chuyển đổi |
 |---|---|
 | Bàn | Trống → Có khách → Chờ thanh toán → Chờ dọn → Trống · (Trống → Đã đặt → Có khách) · Chờ thanh toán → Có khách (T18) |
-| Món | Đã đặt → Đang chuẩn bị → Sẵn sàng → Đã phục vụ · nhánh: Đã hủy, Không phục vụ được, Trả lại |
+| Món | Đã đặt → Đang chuẩn bị → Sẵn sàng → Đã phục vụ · nhánh: Đã hủy, Không phục vụ được, Trả lại · Đang chuẩn bị → **Chờ hủy** → Đã hủy (bếp/quầy xác nhận) hoặc quay lại Đang chuẩn bị (từ chối) |
 | Lượt phục vụ | Đang phục vụ → Chờ thanh toán → Đã thanh toán → Đã đóng · (Bỏ về) |
 | Hóa đơn | Chưa thanh toán → Đã thanh toán · (Đã hủy) |
 | Sự cố | Mới → Đang xử lý → Đã xử lý |

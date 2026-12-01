@@ -142,7 +142,7 @@ Các bảng sẽ code: KhuVuc, Ban, NhanVien, TaiKhoan, CaLamViec, PhanCong, Ban
 | - [ ] M1.3 Đặc tả Use Case cho phần mình phụ trách (tiền/hậu điều kiện, luồng chính 3–9 bước, luồng thay thế, ngoại lệ) | Mỗi người | 2–3 | |
 | - [ ] M1.4 ERD bằng draw.io (17 bảng) | TV1 | 2 | |
 | - [ ] M1.5 `schema.sql` + `seed.sql` + lệnh `db:reset`. Dữ liệu mẫu gồm: 30 bàn/3 khu, 6 tài khoản, khoảng 40 món (có cốc/ca/tháp), **vài lượt đang mở với món ở đủ trạng thái** | TV1 | 3 | ⚠ |
-| - [ ] M1.6 Biểu đồ trạng thái Bàn, Món | TV3 | 1,5 | |
+| - [ ] M1.6 Biểu đồ trạng thái Bàn, Món (Món có trạng thái `ChoHuy`, xem `CLAUDE.md`) | TV3 | 1,5 | |
 
 **DoD:**
 - File `.drawio` và ảnh PNG nằm trong `docs/02-dac-ta/` và `docs/03-thiet-ke/`.
