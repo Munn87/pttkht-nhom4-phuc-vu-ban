@@ -6,6 +6,7 @@
 ## Tài liệu chính
 - [Kế hoạch BTL](KE_HOACH_BTL.md): phạm vi, 17 nghiệp vụ, use case, CSDL đề xuất, lịch trình, phân công
 - [Khảo sát hệ thống hiện có](KHAO_SAT_HE_THONG.md): Sapo, CukCuk, iPOS, Toast, Square, Odoo… và những gì nhóm học hỏi
+- [Khảo sát nghiệp vụ](KHAO_SAT_NGHIEP_VU.md): quy trình phục vụ, tác nhân, tình huống ngoại lệ, dữ liệu, đề xuất chức năng
 
 ## Cấu trúc thư mục
 | Thư mục | Nội dung |
