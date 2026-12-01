@@ -4,8 +4,8 @@
 **Nhóm 4** – 4 thành viên (TV1–TV4)
 **Hạn nộp:** 15/12/2026 · **Bắt đầu kế hoạch:** 02/12/2026 → còn **14 ngày**
 
-> Nguồn: `Tai lieu tham khao cho bao cao/BT01-Mô hình hóa nghiệp vụ (3).docx` (17 nghiệp vụ + sơ đồ hoạt động NV04),
-> slide Lesson 1–9, đề thi thử cuối kỳ, `KHAO_SAT_HE_THONG.md` (khảo sát hệ thống hiện có).
+> Nguồn: [`bt01-mo-hinh-hoa-nghiep-vu.docx`](../05-bao-cao/tai-lieu-tham-khao/bt01-mo-hinh-hoa-nghiep-vu.docx) (17 nghiệp vụ + sơ đồ hoạt động NV04),
+> [slide Lesson 1–9](../tai-lieu-mon-hoc/), đề thi thử cuối kỳ, [`KHAO_SAT_HE_THONG.md`](../01-khao-sat/KHAO_SAT_HE_THONG.md) (khảo sát hệ thống hiện có).
 
 ---
 
@@ -113,7 +113,7 @@ Lấy theo bảng 1.2 + mục mở rộng + các chức năng nền: đăng nh�
 | 10. Kết luận | Kết quả, hạn chế, hướng phát triển, **bảng phân công + đóng góp từng người** | – |
 
 ### 3.2. Các file khác
-- File `.drawio` của tất cả sơ đồ (giữ trong repo, thư mục `diagrams/`)
+- File `.drawio` của tất cả sơ đồ (giữ trong repo, thư mục `docs/03-thiet-ke/`)
 - Mã nguồn web + script tạo CSDL + dữ liệu mẫu
 - Slide thuyết trình (~15–20 slide) + video demo dự phòng 3–5 phút
 
@@ -182,7 +182,7 @@ Lấy theo bảng 1.2 + mục mở rộng + các chức năng nền: đăng nh�
 | HoaDon | **MaHD**, MaLuot (UQ), MaNVThuNgan, ThoiGianLap, TamTinh, GiamGia, LyDoGiam, MaNVDuyetGiam, PhuThu, TongTien, TrangThai | Phương thức và tiền khách đưa chuyển sang bảng ThanhToan |
 | **ThanhToan** 🆕 | **MaTT**, MaHD→HoaDon, PhuongThuc (TienMat/ChuyenKhoan), SoTien, TienKhachDua, TienThua, ThoiGian, MaNV | Một hóa đơn trả nhiều lần → **chia tiền đều** cho nhiều người, **trả kết hợp** tiền mặt + chuyển khoản; hóa đơn chuyển *Đã thanh toán* khi tổng SoTien ≥ TongTien |
 
-🆕 = bảng mới bổ sung sau khảo sát nghiệp vụ (xem `KHAO_SAT_NGHIEP_VU.md` mục 5).
+🆕 = bảng mới bổ sung sau khảo sát nghiệp vụ (xem [`KHAO_SAT_NGHIEP_VU.md`](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md) mục 5).
 
 Quan hệ chính: KhuVuc 1–n Ban · LuotPhucVu n–n Ban (qua LuotPhucVu_Ban) · LuotPhucVu 1–n PhieuOrder · PhieuOrder 1–n ChiTietOrder · MonAn 1–n ChiTietOrder · MonAn 1–n BienTheMon · BienTheMon 1–n ChiTietOrder · ChiTietOrder 1–n LichSuTrangThaiMon · LuotPhucVu 1–n YeuCauSuCo · LuotPhucVu 1–0..1 HoaDon · HoaDon 1–n ThanhToan · DanhMuc 1–n MonAn · NhanVien n–n CaLamViec qua PhanCong.
 

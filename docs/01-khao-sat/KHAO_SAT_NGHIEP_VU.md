@@ -1,7 +1,7 @@
 # KHẢO SÁT NGHIỆP VỤ – HỆ THỐNG PHỤC VỤ BÀN NHÀ HÀNG BIA HƠI
 
 **Nhóm 4 – BTL PTTKHT (MI3120)** · Dùng cho Chương 1–3 của báo cáo (khảo sát, mô tả bài toán, đặc tả yêu cầu)
-Tài liệu liên quan: [Kế hoạch BTL](KE_HOACH_BTL.md) · [Khảo sát hệ thống hiện có](KHAO_SAT_HE_THONG.md)
+Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [Khảo sát hệ thống hiện có](KHAO_SAT_HE_THONG.md)
 
 ---
 
@@ -234,4 +234,4 @@ Chạy khi mất mạng, quản lý kho nguyên liệu theo định mức, kế 
 - **Phạm vi chốt:** toàn bộ nhóm **Bắt buộc (B1–B18)** cộng **N1, N3, N4**, vì đây là 3 điểm thể hiện rõ đặc thù bia hơi mà không tốn nhiều công.
 - N2, N5–N8 làm nếu xong Bắt buộc trước 10/12. Nhóm "Nếu còn thời gian" chỉ đụng tới sau khi đã khóa tính năng ổn định.
 - **Ước lượng công sức:** B1–B18 khoảng 70% khối lượng code. Phần tốn nhất là B9 (realtime) và B12 (luật hủy món), nên làm sớm.
-- Thay đổi so với `KE_HOACH_BTL.md`: thêm các bảng `ThanhToan`, `LichSuTrangThaiMon`, `LuotPhucVu_Ban`, `BienTheMon`; thêm trạng thái bàn quay lại *Có khách* (T18) và trạng thái lượt *Bỏ về* (T19).
+- Thay đổi so với [`KE_HOACH_BTL.md`](../00-ke-hoach/KE_HOACH_BTL.md): thêm các bảng `ThanhToan`, `LichSuTrangThaiMon`, `LuotPhucVu_Ban`, `BienTheMon`; thêm trạng thái bàn quay lại *Có khách* (T18) và trạng thái lượt *Bỏ về* (T19).

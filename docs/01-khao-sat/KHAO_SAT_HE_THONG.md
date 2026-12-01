@@ -196,7 +196,7 @@ Ký hiệu: ✔ có trong nguồn đã tìm · ? chưa tìm thấy nguồn xác 
 | L15 | Sapo, TouchBistro (offline) | **Không làm** offline (quá sức trong 2 tuần); chỉ tự kết nối lại socket và có nút *Làm mới*, ghi vào phần hạn chế của báo cáo | phi chức năng | – | Không làm |
 | L16 | Sapo (trừ kho theo định mức) | **Ngoài phạm vi** (đề tài là phục vụ bàn, không phải quản lý kho), chỉ có cờ *Còn phục vụ* | – | – | Không làm |
 
-**Cập nhật vào kế hoạch (`KE_HOACH_BTL.md`):**
+**Cập nhật vào kế hoạch ([`KE_HOACH_BTL.md`](../00-ke-hoach/KE_HOACH_BTL.md)):**
 - Thêm vào yêu cầu chức năng: L3, L5, L6, L8, L9, L10.
 - Máy trạng thái món thêm `Chờ gửi` (nếu làm L11) và `Không phục vụ được`.
 - Các bảng mới cần có trong ERD: `YeuCauSuCo`, `BanGiaoCa`, nhật ký trạng thái món hoặc thao tác; `DanhMuc.NoiCheBien`.

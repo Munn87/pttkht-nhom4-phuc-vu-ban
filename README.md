@@ -4,18 +4,42 @@
 **Hạn nộp:** 15/12/2026
 
 ## Tài liệu chính
-- [Kế hoạch BTL](KE_HOACH_BTL.md): phạm vi, 17 nghiệp vụ, use case, CSDL đề xuất, lịch trình, phân công
-- [Khảo sát hệ thống hiện có](KHAO_SAT_HE_THONG.md): Sapo, CukCuk, iPOS, Toast, Square, Odoo… và những gì nhóm học hỏi
-- [Khảo sát nghiệp vụ](KHAO_SAT_NGHIEP_VU.md): quy trình phục vụ, tác nhân, tình huống ngoại lệ, dữ liệu, đề xuất chức năng
+- [Kế hoạch BTL](docs/00-ke-hoach/KE_HOACH_BTL.md): phạm vi, 17 nghiệp vụ, use case, CSDL đề xuất, lịch trình, phân công
+- [Khảo sát hệ thống hiện có](docs/01-khao-sat/KHAO_SAT_HE_THONG.md): Sapo, CukCuk, iPOS, Toast, Square, Odoo… và những gì nhóm học hỏi
+- [Khảo sát nghiệp vụ](docs/01-khao-sat/KHAO_SAT_NGHIEP_VU.md): quy trình phục vụ, tác nhân, tình huống ngoại lệ, dữ liệu, đề xuất chức năng
 
 ## Cấu trúc thư mục
-| Thư mục | Nội dung |
+```
+.
+├── README.md
+├── CLAUDE.md
+├── .gitignore
+├── docs/
+│   ├── 00-ke-hoach/
+│   ├── 01-khao-sat/
+│   ├── 02-dac-ta/
+│   ├── 03-thiet-ke/
+│   ├── 04-kiem-thu/
+│   ├── 05-bao-cao/
+│   │   └── tai-lieu-tham-khao/
+│   └── tai-lieu-mon-hoc/
+├── src/
+├── database/
+└── tests/
+```
+
+| Thư mục | Mục đích |
 |---|---|
-| `Tai lieu/` | Slide bài giảng của môn |
-| `Tai lieu tham khao cho bao cao/` | Đề bài 17 nghiệp vụ (BT01), tài liệu ERM |
-| `diagrams/` | *(sẽ tạo)* file `.drawio`: hoạt động, use case, ERD, tuần tự, lớp |
-| `report/` | *(sẽ tạo)* báo cáo, slide thuyết trình |
-| `src/` | *(sẽ tạo)* mã nguồn web |
+| `docs/00-ke-hoach/` | Kế hoạch BTL: phạm vi, lịch trình, phân công |
+| `docs/01-khao-sat/` | Khảo sát hệ thống hiện có và khảo sát nghiệp vụ |
+| `docs/02-dac-ta/` | Đặc tả yêu cầu (SPEC), biểu đồ và đặc tả use case |
+| `docs/03-thiet-ke/` | Sơ đồ `.drawio`: hoạt động, ERD, tuần tự, lớp, kiến trúc; wireframe giao diện |
+| `docs/04-kiem-thu/` | Kế hoạch kiểm thử, bảng test case, kết quả kiểm thử |
+| `docs/05-bao-cao/` | Báo cáo cuối kỳ, slide thuyết trình; `tai-lieu-tham-khao/` chứa đề bài 17 nghiệp vụ (BT01) và tài liệu ERM |
+| `docs/tai-lieu-mon-hoc/` | Slide bài giảng của môn (Lesson 1–9, Use Case, Activity Diagram) |
+| `src/` | Mã nguồn ứng dụng web |
+| `database/` | Script tạo CSDL, migration, dữ liệu mẫu |
+| `tests/` | Mã kiểm thử tự động |
 
 ## Quy ước làm việc
 - Tạo nhánh riêng cho mỗi việc: `feature/<ten-viec>` hoặc `docs/<ten-viec>`, rồi mở Pull Request vào `main`, nhờ một bạn khác review.

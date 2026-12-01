@@ -25,3 +25,8 @@ desktop.ini
 # IDE
 .vscode/
 .idea/
+
+# Python / CSDL cục bộ
+__pycache__/
+*.db
+*.sqlite
