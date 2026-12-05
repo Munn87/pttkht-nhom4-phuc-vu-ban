@@ -26,7 +26,7 @@ Tài liệu đầu vào: [Khảo sát hệ thống](../01-khao-sat/KHAO_SAT_HE_T
 | Quản lý làm CRUD đủ menu, bàn, khu vực, nhân viên | Bắt buộc: **quản lý món**. Nên có: nhân viên và tài khoản (N9), danh mục (N10). Bàn, khu vực, ca làm việc nạp sẵn bằng dữ liệu mẫu | CRUD bàn, khu vực tốn công mà ít giá trị khi demo |
 | Quản lý món nằm trong "Quản trị hệ thống" | Tách thành nhánh riêng **Quản lý thực đơn** (danh mục, món, còn phục vụ) | Thực đơn là nghiệp vụ của quán, không phải quản trị hệ thống |
 | Tách sơ đồ chức năng thành bếp riêng, quầy bia riêng | **Một nhánh "Chế biến (bếp, quầy bia)"**; phân biệt Bếp/Quầy ở biểu đồ Use Case và swimlane | Chức năng gần như giống nhau; BFD mô tả hệ thống làm gì, không mô tả ai làm |
-| Bàn giao ca có bước người nhận xác nhận | **Bỏ bước xác nhận**: chỉ đổi người phụ trách lượt và ghi `BanGiaoCa` | Giảm 1 trạng thái và 1 màn hình (xem điểm mở D1) |
+| Bàn giao ca có bước người nhận xác nhận | **Bỏ bước xác nhận**: chỉ đổi người phụ trách lượt và ghi `BanGiaoCa` | Giảm 1 trạng thái và 1 màn hình (xem D1) |
 | Khách hàng, đặt bàn, QR gọi món | **Không làm** (`KhachHang`, `DatBan` không có trong CSDL) | Người dùng hệ thống chỉ là nhân viên |
 
 ---
@@ -84,14 +84,14 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 | R1 | Chỉ mở lượt mới cho bàn `Trong` và đủ ghế; một bàn chỉ thuộc tối đa 1 lượt đang mở |
 | R2 | Hủy món: `DaDat` → hủy ngay (`DaHuy`); `DangChuanBi` → `ChoHuy`, bếp/quầy xác nhận thành `DaHuy` hoặc từ chối quay lại `DangChuanBi`; `SanSang`/`DaPhucVu` → không hủy, chỉ qua phiếu sự cố (có thể thành `TraLai`). Luôn bắt buộc lý do |
 | R3 | Món `DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy` không tính tiền |
-| R4 | Khi yêu cầu thanh toán mà còn món chưa phục vụ thì cảnh báo (xem điểm mở D6) |
+| R4 | Chỉ gửi được yêu cầu thanh toán khi không còn món `DaDat`, `DangChuanBi`, `SanSang`, `ChoHuy`; nếu còn thì cảnh báo để chờ xong hoặc hủy |
 | R5 | Chỉ đóng lượt, giải phóng bàn khi hóa đơn `DaThanhToan` |
 | R6 | Phục vụ chỉ thao tác bàn thuộc khu được phân công trong ca (quản lý được tất cả) |
 | R7 | Kết thúc ca: lượt/order/hóa đơn còn dở phải được bàn giao cho người nhận |
 | R8 | Món `ConPhucVu = 0` không hiện để gọi; món đang `DaDat` chuyển `KhongPhucVu` |
 | R9 | `DonGiaBan` chốt lúc gọi; không sửa hóa đơn đã thanh toán |
 | R10 | Giảm giá: thu ngân ≤ 10%, cao hơn cần quản lý; ghi lý do và người duyệt |
-| R11 | Khách gọi thêm khi bàn `ChoThanhToan` → bàn về `CoKhach`, lượt về `DangPhucVu`, hóa đơn tạm `DaHuy` |
+| R11 | Khách gọi thêm khi bàn `ChoThanhToan` → bàn về `CoKhach`, lượt về `DangPhucVu`, hóa đơn tạm `DaHuy`; không mở lại được nếu hóa đơn đã có khoản thanh toán |
 
 ### 1.6. Yêu cầu phi chức năng
 - **Thời gian thực:** trạng thái món/bàn cập nhật ≤ 2 giây giữa phục vụ ↔ bếp/quầy (Socket.IO; dự phòng tự tải lại mỗi 5 giây).
@@ -141,12 +141,12 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 |---|---|---|
 | N1 | Bia theo cốc / ca 1L / ca 2L / tháp | Chỉ là dữ liệu mẫu (món riêng), **gần như không tốn công** → làm luôn ở M1 |
 | N2 | Màn hình quầy gom đồ uống theo loại | 1,5 giờ; demo giờ cao điểm rất ấn tượng |
-| N3 | Chuyển bàn | Đóng dòng `LuotPhucVu_Ban` cũ, thêm dòng mới |
+| N3 | Chuyển bàn | Đóng dòng `LuotPhucVu_Ban` cũ, thêm dòng mới; bàn cũ chuyển `ChoDon` |
 | N4 | Chia tiền đều, trả kết hợp tiền mặt + chuyển khoản | Bảng `ThanhToan` đã thiết kế sẵn |
 | N5 | Giảm giá có giới hạn theo quyền (thu ngân ≤ 10%) | |
 | N7 | Đóng lượt "khách bỏ về" (chỉ quản lý) | 1 giờ |
 | N8 | Báo cáo đơn giản: doanh thu hôm nay (tách tiền mặt / chuyển khoản), top 5 món | Gọn: vài câu SQL + bảng, **không vẽ biểu đồ** |
-| N9 | Quản lý nhân viên và tài khoản: thêm, sửa, gán vai trò, khóa/mở, đặt lại mật khẩu | Không xóa; khóa bằng `NhanVien.TrangThai` (xem điểm mở D13), đăng nhập phải kiểm tra cột này |
+| N9 | Quản lý nhân viên và tài khoản: thêm, sửa, gán vai trò, khóa/mở, đặt lại mật khẩu | Không xóa; khóa bằng `NhanVien.TrangThai` (D13), đăng nhập phải kiểm tra cột này |
 | N10 | Quản lý danh mục: thêm, sửa tên, thứ tự, nơi chế biến | Không xóa |
 | N11 | Báo cáo bổ sung: sản lượng bia trong ngày, món hủy / trả lại kèm lý do | Bia: đếm số lượng món `DaPhucVu` theo từng loại (cốc, ca, tháp); không quy ra lít |
 | N12 | Ghi chú nhanh khi gọi món ("ít cay", "không đá", "ra sau") | Danh sách nút cố định trong code, ghi vào `ChiTietOrder.GhiChu` |
@@ -377,11 +377,11 @@ File vẽ: [`docs/02-dac-ta/BFD.drawio`](../02-dac-ta/BFD.drawio) (task M1.1). C
 | MonAn | **MaMon**, TenMon, MaDM→DanhMuc, DonGia, DonViTinh, ConPhucVu, LaMonDacBiet, ThoiGianCheBien | Cốc/ca/tháp bia là các món riêng |
 | LuotPhucVu | **MaLuot**, MaNV→NhanVien, SoKhach, GioVao, GioRa?, TrangThai | Một lần một nhóm khách ngồi; MaNV = phục vụ phụ trách; không có FK MaBan |
 | LuotPhucVu_Ban | **MaLuot, MaBan**, TuLuc, DenLuc? | Một lượt nhiều bàn (gộp); chuyển bàn = đóng dòng cũ + thêm dòng mới; một bàn chỉ thuộc tối đa 1 lượt đang mở (DenLuc rỗng) |
-| PhieuOrder | **MaOrder**, MaLuot→LuotPhucVu, MaNV→NhanVien, ThoiGian, TrangThai | Nhiều phiếu / lượt (NV04 + NV09) |
+| PhieuOrder | **MaOrder**, MaLuot→LuotPhucVu, MaNV→NhanVien, ThoiGian | Nhiều phiếu / lượt (NV04 + NV09) |
 | ChiTietOrder | **MaOrder, STT**, MaMon→MonAn, SoLuong, DonGiaBan, GhiChu, NoiCheBien, TrangThai, LyDo | **DonGiaBan chốt giá lúc gọi** |
 | LichSuTrangThaiMon | **MaLS**, (MaOrder, STT)→ChiTietOrder, TrangThaiCu, TrangThaiMoi, ThoiDiem, MaNV→NhanVien, LyDo | Mỗi lần món đổi trạng thái |
 | YeuCauSuCo | **MaYC**, MaLuot→LuotPhucVu, (MaOrder, STT)?→ChiTietOrder, Loai, NoiDung, TrangThai, MaNVTao, MaNVXuLy?, TGTao, TGXuLy?, CachXuLy | Gộp chăm sóc (NV08) và sự cố (NV11) |
-| HoaDon | **MaHD**, MaLuot→LuotPhucVu, MaNVThuNgan, ThoiGianLap, TamTinh, GiamGia, LyDoGiam, MaNVDuyetGiam?, PhuThu, TongTien, TrangThai | Hóa đơn bị hủy (R11) được giữ lại, nên MaLuot chỉ duy nhất trong các hóa đơn chưa hủy (điểm mở D8) |
+| HoaDon | **MaHD**, MaLuot→LuotPhucVu, MaNVThuNgan, ThoiGianLap, TamTinh, GiamGia, LyDoGiam, MaNVDuyetGiam?, PhuThu, TongTien, TrangThai | Hóa đơn bị hủy (R11) được giữ lại, nên MaLuot chỉ duy nhất trong các hóa đơn chưa hủy (D8) |
 | ThanhToan | **MaTT**, MaHD→HoaDon, PhuongThuc, SoTien, TienKhachDua, TienThua, ThoiGian, MaNV→NhanVien | Nhiều khoản / hóa đơn → chia đều, trả kết hợp |
 
 **Quan hệ chính:** KhuVuc 1–n Ban · LuotPhucVu n–n Ban (qua LuotPhucVu_Ban) · LuotPhucVu 1–n PhieuOrder · PhieuOrder 1–n ChiTietOrder · MonAn 1–n ChiTietOrder · DanhMuc 1–n MonAn · ChiTietOrder 1–n LichSuTrangThaiMon · LuotPhucVu 1–n YeuCauSuCo · LuotPhucVu 1–n HoaDon (tối đa 1 hóa đơn có hiệu lực) · HoaDon 1–n ThanhToan · NhanVien n–n CaLamViec (qua PhanCong, kèm khu vực) · NhanVien 1–1 TaiKhoan.
@@ -390,25 +390,30 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 
 ---
 
-## 6. Các điểm còn mở cần chốt
+## 6. Các điểm đã chốt
 
-Phải chốt **trước Mốc 1 (tối 04/12)**, vì chúng ảnh hưởng tới đặc tả Use Case, ERD và `schema.sql`. Ghi quyết định vào cột cuối rồi sửa các mục liên quan.
+Đã chốt ngày **05/12** theo các đề xuất (D1–D13 và P1–P5 phát hiện khi viết đặc tả use case). Muốn đổi thì sửa cột cuối rồi sửa các mục liên quan.
 
 | # | Câu hỏi | Đề xuất | Ảnh hưởng | Quyết định |
 |---|---|---|---|---|
-| D1 | Bàn giao ca có cần bước người nhận xác nhận không? (khảo sát L10 có, mục 0 đã bỏ) | Không. Nếu muốn ghi nhận thì chỉ thêm cột `BanGiaoCa.DaXacNhan` | UC05, bảng BanGiaoCa | |
-| D2 | `BanGiaoCa` không liên kết tới các lượt được giao. Báo cáo/vấn đáp có cần biết "giao những lượt nào" không? | Không thêm bảng; liệt kê lượt vào `GhiChu` khi bàn giao | ERD | |
-| D3 | Khảo sát mục 5.1 có `LuotPhucVu.GhiChu` và `PhieuOrder` "số thứ tự lượt gọi", nhưng danh sách bảng ở mục 5 không có | Bỏ: số thứ tự lượt gọi tính được bằng `ORDER BY ThoiGian` | ERD | |
-| D4 | `PhieuOrder.TrangThai` dùng những giá trị nào? (CLAUDE.md chưa có) | Bỏ cột này, vì trạng thái theo dõi ở từng món; nếu giữ thì chỉ `DaGui` | ERD, CLAUDE.md | |
-| D5 | Thông báo "món sẵn sàng" gửi cho ai: phục vụ phụ trách lượt hay mọi phục vụ của khu? | Phục vụ phụ trách lượt (`LuotPhucVu.MaNV`, phòng `phuc-vu:<MaNV>`) | UC15, socket | |
-| D6 | Yêu cầu thanh toán khi còn món `DaDat`/`DangChuanBi`/`SanSang`: chặn hay chỉ cảnh báo? | Cảnh báo, phục vụ phải hủy hoặc chờ xong; món chưa xong không tính tiền | UC18, R4 | |
-| D7 | Giảm giá > 10%: quản lý duyệt bằng cách nào? | Thu ngân nhập tài khoản + mật khẩu quản lý ngay trên form; lưu `MaNVDuyetGiam` | UC19 | |
-| D8 | Một lượt có thể có hóa đơn `DaHuy` (R11) rồi hóa đơn mới, vậy `HoaDon.MaLuot` có UNIQUE không? | Không UNIQUE; kiểm tra "chỉ 1 hóa đơn chưa hủy" bằng code (hoặc partial unique index của SQLite) | schema | |
-| D9 | Ai chuyển món sang `TraLai` khi xử lý sự cố, và giảm giá bù sự cố ghi vào đâu? | Người đóng phiếu sự cố (bếp/quản lý) chọn "Trả món" → `TraLai`; giảm giá bù ghi ở hóa đơn (`LyDoGiam`) | UC17 | |
-| D10 | Quản lý có được hủy hóa đơn đã thanh toán không? (khảo sát mục 2 có quyền này) | Không làm, vì luật R9 "không sửa hóa đơn đã thanh toán" | UC19 | |
-| D11 | Khi gộp bàn, trạng thái các bàn đổi thế nào? | Mọi bàn của lượt đổi trạng thái cùng nhau | UC07, UC09 | |
-| D12 | Có đi khảo sát thực tế 1 quán bia (khảo sát hệ thống mục 7) không? | Có, nửa buổi, nếu kịp trước 05/12; nếu không thì ghi là hạn chế | Ch.1 báo cáo | |
-| D13 | `NhanVien.TrangThai` dùng những giá trị nào? (CLAUDE.md chưa có, N9 cần để khóa tài khoản) | `DangLam`, `NghiViec`; chỉ `DangLam` được đăng nhập | schema, CLAUDE.md, UC22 | |
+| D1 | Bàn giao ca có cần bước người nhận xác nhận không? (khảo sát L10 có, mục 0 đã bỏ) | Không. Nếu muốn ghi nhận thì chỉ thêm cột `BanGiaoCa.DaXacNhan` | UC05, bảng BanGiaoCa |Không cần người nhận xác nhận; không thêm cột |
+| D2 | `BanGiaoCa` không liên kết tới các lượt được giao. Báo cáo/vấn đáp có cần biết "giao những lượt nào" không? | Không thêm bảng; liệt kê lượt vào `GhiChu` khi bàn giao | ERD |Không thêm bảng; danh sách lượt được giao ghi vào `BanGiaoCa.GhiChu` |
+| D3 | Khảo sát mục 5.1 có `LuotPhucVu.GhiChu` và `PhieuOrder` "số thứ tự lượt gọi", nhưng danh sách bảng ở mục 5 không có | Bỏ: số thứ tự lượt gọi tính được bằng `ORDER BY ThoiGian` | ERD |Bỏ cả hai; số thứ tự lượt gọi tính bằng `ORDER BY ThoiGian` |
+| D4 | `PhieuOrder.TrangThai` dùng những giá trị nào? (CLAUDE.md chưa có) | Bỏ cột này, vì trạng thái theo dõi ở từng món; nếu giữ thì chỉ `DaGui` | ERD, CLAUDE.md |Bỏ cột `PhieuOrder.TrangThai`; trạng thái theo dõi ở từng món |
+| D5 | Thông báo "món sẵn sàng" gửi cho ai: phục vụ phụ trách lượt hay mọi phục vụ của khu? | Phục vụ phụ trách lượt (`LuotPhucVu.MaNV`, phòng `phuc-vu:<MaNV>`) | UC15, socket |Phục vụ phụ trách lượt (phòng `phuc-vu:<MaNV>`) |
+| D6 | Yêu cầu thanh toán khi còn món `DaDat`/`DangChuanBi`/`SanSang`: chặn hay chỉ cảnh báo? | Cảnh báo, phục vụ phải hủy hoặc chờ xong; món chưa xong không tính tiền | UC18, R4 |Cảnh báo và liệt kê món chưa phục vụ; phải chờ xong hoặc hủy hết mới gửi được yêu cầu (sửa theo P1) |
+| D7 | Giảm giá > 10%: quản lý duyệt bằng cách nào? | Thu ngân nhập tài khoản + mật khẩu quản lý ngay trên form; lưu `MaNVDuyetGiam` | UC19 |Thu ngân để quản lý nhập tài khoản + mật khẩu ngay trên form; lưu `MaNVDuyetGiam` |
+| D8 | Một lượt có thể có hóa đơn `DaHuy` (R11) rồi hóa đơn mới, vậy `HoaDon.MaLuot` có UNIQUE không? | Không UNIQUE; kiểm tra "chỉ 1 hóa đơn chưa hủy" bằng code (hoặc partial unique index của SQLite) | schema |Không UNIQUE; code kiểm tra "chỉ 1 hóa đơn chưa hủy" trong transaction |
+| D9 | Ai chuyển món sang `TraLai` khi xử lý sự cố, và giảm giá bù sự cố ghi vào đâu? | Người đóng phiếu sự cố (bếp/quản lý) chọn "Trả món" → `TraLai`; giảm giá bù ghi ở hóa đơn (`LyDoGiam`) | UC17 |Người đóng phiếu sự cố chọn "Trả món" → `TraLai`; giảm giá bù ghi ở `HoaDon.LyDoGiam` |
+| D10 | Quản lý có được hủy hóa đơn đã thanh toán không? (khảo sát mục 2 có quyền này) | Không làm, vì luật R9 "không sửa hóa đơn đã thanh toán" | UC19 |Không làm (R9) |
+| D11 | Khi gộp bàn, trạng thái các bàn đổi thế nào? | Mọi bàn của lượt đổi trạng thái cùng nhau | UC07, UC09 |Mọi bàn của lượt đổi trạng thái cùng nhau |
+| D12 | Có đi khảo sát thực tế 1 quán bia (khảo sát hệ thống mục 7) không? | Có, nửa buổi, nếu kịp trước 05/12; nếu không thì ghi là hạn chế | Ch.1 báo cáo |Đi khảo sát nửa buổi nếu kịp; nếu không thì ghi là hạn chế trong báo cáo |
+| D13 | `NhanVien.TrangThai` dùng những giá trị nào? (CLAUDE.md chưa có, N9 cần để khóa tài khoản) | `DangLam`, `NghiViec`; chỉ `DangLam` được đăng nhập | schema, CLAUDE.md, UC22 |`DangLam`, `NghiViec`; chỉ `DangLam` được đăng nhập |
+| P1 | Món chưa phục vụ có tính tiền khi yêu cầu thanh toán không? (D6 mâu thuẫn với luật tính tiền) | Giữ luật tính tiền; bắt buộc xử lý hết món chưa phục vụ | UC18, R4 | Theo đề xuất |
+| P2 | Khách gọi thêm khi hóa đơn tạm đã trả một phần? | Không cho mở lại | UC18, R11 | Không cho mở lại khi hóa đơn đã có dòng `ThanhToan` |
+| P3 | Món làm lại do sự cố có tính tiền không? | Món lỗi không tính, món làm lại tính một lần | UC17 | Món lỗi chuyển `TraLai`; món làm lại gọi phiếu mới và tính tiền |
+| P4 | Món `SanSang` nhưng khách không muốn nữa? | Xử lý qua phiếu sự cố | UC12, UC17 | Lập phiếu sự cố, quản lý quyết định trả món (`TraLai`) |
+| P5 | Chuyển bàn thì bàn cũ về trạng thái nào? | `ChoDon` | UC08, UC09 | Bàn cũ chuyển `ChoDon` |
 
 ---
 

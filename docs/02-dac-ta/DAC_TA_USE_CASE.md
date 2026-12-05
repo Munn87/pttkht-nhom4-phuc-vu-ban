@@ -15,19 +15,23 @@ Biểu đồ: [`UC_TongQuat`](UC_TongQuat.drawio) · [`UC_PhucVu`](UC_PhucVu.dra
 - Mỗi lần món đổi trạng thái ghi một dòng `LichSuTrangThaiMon`.
 - Ký hiệu luồng: **A** = luồng thay thế, **E** = ngoại lệ. Số đi kèm là bước của luồng chính (A3a rẽ ra từ bước 3).
 
-### 0.1. Giả định theo điểm mở chưa chốt
+### 0.1. Các điểm đã chốt được áp dụng
 
-Các đặc tả dưới đây viết theo cột "Đề xuất" ở mục 6 của kế hoạch. Nếu nhóm chốt khác thì phải sửa lại.
+Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt ngày 05/12).
 
-| Điểm mở | Giả định đang dùng | Use case bị ảnh hưởng |
+| Mã | Quyết định | Use case bị ảnh hưởng |
 |---|---|---|
 | D1, D2 | Bàn giao ca không cần người nhận xác nhận; danh sách lượt được giao ghi vào `BanGiaoCa.GhiChu` | UC05 |
 | D5 | Thông báo món sẵn sàng gửi cho phục vụ phụ trách lượt | UC13, UC15 |
-| D6 | Còn món chưa phục vụ thì cảnh báo, phục vụ phải hủy hoặc chờ xong | UC18 |
+| D6, P1 | Còn món chưa phục vụ thì cảnh báo; phải chờ xong hoặc hủy hết mới yêu cầu thanh toán được | UC18 |
 | D7 | Quản lý duyệt giảm giá bằng cách nhập tài khoản, mật khẩu ngay trên form | UC19 |
 | D9 | Người đóng phiếu sự cố chọn "Trả món"; giảm giá bù ghi ở hóa đơn | UC17 |
 | D11 | Các bàn gộp trong một lượt đổi trạng thái cùng nhau | UC07, UC09, UC20 |
 | D13 | `NhanVien.TrangThai` là `DangLam` hoặc `NghiViec` | UC01, UC22 |
+| P2 | Không mở lại bàn khi hóa đơn đã có khoản thanh toán | UC18 |
+| P3 | Món lỗi chuyển `TraLai`, món làm lại gọi phiếu mới và tính tiền | UC17 |
+| P4 | Món `SanSang` khách không muốn nữa: xử lý qua phiếu sự cố | UC12, UC17 |
+| P5 | Chuyển bàn: bàn cũ `ChoDon` | UC08 |
 
 ---
 
@@ -252,7 +256,7 @@ Các đặc tả dưới đây viết theo cột "Đề xuất" ở mục 6 củ
 6. Hệ thống báo thu ngân (`bill:requested`).
 
 **Luồng thay thế**
-- **A4a – Còn món chưa phục vụ:** hệ thống cảnh báo và liệt kê; phục vụ chờ món xong hoặc hủy theo UC12 rồi làm lại (R4).
+- **A4a – Còn món chưa phục vụ:** hệ thống cảnh báo, liệt kê và chưa cho đi tiếp; phục vụ chờ món xong rồi mang ra, hủy theo UC12, hoặc lập phiếu sự cố với món `SanSang` khách không nhận (R4). Sau đó làm lại.
 - **Mở lại bàn (khách gọi thêm khi đang `ChoThanhToan`):**
   1. Phục vụ chọn "Gọi thêm".
   2. Hệ thống chuyển lượt về `DangPhucVu`, bàn về `CoKhach`, hóa đơn tạm (nếu có) sang `DaHuy` (R11).
@@ -260,7 +264,7 @@ Các đặc tả dưới đây viết theo cột "Đề xuất" ở mục 6 củ
 
 **Ngoại lệ**
 - **E5a:** trạng thái lượt đã đổi → lỗi ghi đè.
-- **E-mở lại:** hóa đơn đã `DaThanhToan` → không mở lại được; khách gọi thêm thì đóng lượt và mở lượt mới (T18).
+- **E-mở lại:** hóa đơn đã `DaThanhToan` hoặc đã có khoản thanh toán → không mở lại được; khách gọi thêm thì thanh toán xong, đóng lượt và mở lượt mới (T18, P2).
 
 **Dữ liệu:** `LuotPhucVu`, `Ban`, `HoaDon`; đọc `ChiTietOrder`
 
@@ -351,23 +355,9 @@ Các đặc tả dưới đây viết theo cột "Đề xuất" ở mục 6 củ
 | **UC11** Gọi thêm | Lượt đang mở | Chọn "+1 cốc" hoặc chọn món → gửi | Thêm `PhieuOrder` vào cùng lượt, món được định tuyến | Món đã hết: từ chối. Đang `ChoThanhToan`: mở lại trước (R11) |
 | **UC14** Báo hết món | Món đang còn phục vụ | Chọn món → "Hết món" → xác nhận | `ConPhucVu = 0`; món `DaDat` chuyển `KhongPhucVu`; phục vụ được báo (`item:unavailable`) | Bật lại khi có hàng. Món đang làm hoặc đã xong giữ nguyên |
 | **UC16** Ghi nhận yêu cầu chăm sóc | Lượt đang mở | Chọn bàn → nhập yêu cầu → lưu → làm xong đánh dấu | `YeuCauSuCo` loại `ChamSoc`: `Moi` → `DaXuLy` | Yêu cầu có tính tiền thì gọi món (UC11) |
-| **UC17** Xử lý sự cố | Lượt đang mở | Phục vụ lập phiếu (loại, nội dung, món) → người xử lý nhận → ghi cách xử lý → đóng | Phiếu `Moi` → `DangXuLy` → `DaXuLy` | Trả món: món `SanSang` hoặc `DaPhucVu` → `TraLai`, không tính tiền. Làm lại: gọi phiếu mới (cách tính tiền cần chốt) |
+| **UC17** Xử lý sự cố | Lượt đang mở | Phục vụ lập phiếu (loại, nội dung, món) → người xử lý nhận → ghi cách xử lý → đóng | Phiếu `Moi` → `DangXuLy` → `DaXuLy` | Trả món: món `SanSang` hoặc `DaPhucVu` → `TraLai`, không tính tiền. Làm lại: món lỗi `TraLai`, gọi phiếu mới và tính tiền (P3) |
 | **UC20** Đóng lượt | Hóa đơn `DaThanhToan` (R5) | Chọn lượt → "Đóng bàn" → xác nhận | Lượt `DaDong`, ghi `GioRa`; dòng bàn có `DenLuc`; bàn `ChoDon` | Khách bỏ về (N7): chỉ quản lý, nhập lý do → lượt `BoVe`, bàn `ChoDon` |
 | **UC21** Xem báo cáo 🟨 | – | Chọn loại: doanh thu ngày, món bán chạy, sản lượng bia, món hủy / trả | Không đổi dữ liệu | Doanh thu chỉ tính hóa đơn `DaThanhToan`. Chưa có số liệu: hiện 0 |
 | **UC22** Quản lý nhân viên và tài khoản 🟨 | – | Thêm, sửa nhân viên → cấp tài khoản, gán vai trò → khóa / mở, đặt lại mật khẩu | Dữ liệu cập nhật; mật khẩu được băm | Trùng tên đăng nhập: từ chối. Không xóa. Không tự khóa chính mình |
 | **UC23** Quản lý danh mục 🟨 | – | Thêm, sửa tên, thứ tự, nơi chế biến → lưu | Danh mục cập nhật | Đổi nơi chế biến chỉ áp dụng cho món gọi sau đó. Không xóa |
 | **UC24** Xem tổng kết thu theo ca 🟨 | – | Chọn ngày, ca → xem số hóa đơn, tiền mặt, chuyển khoản | Không đổi dữ liệu | Tính theo `ThanhToan.ThoiGian` nằm trong giờ của ca |
-
----
-
-## 4. Vấn đề phát hiện khi đặc tả (nhóm cần chốt)
-
-| # | Vấn đề | Đề xuất |
-|---|---|---|
-| P1 | Đề xuất D6 ghi "món chưa xong không tính tiền", nhưng luật tính tiền trong `CLAUDE.md` vẫn tính món `DaDat`, `DangChuanBi`, `SanSang` | Giữ luật trong `CLAUDE.md`; ở UC18 bắt buộc xử lý hết món chưa phục vụ (chờ hoặc hủy), sửa lại câu chữ D6. Nếu chỉ cảnh báo rồi cho đi tiếp thì các món đó vẫn bị tính tiền |
-| P2 | Khách gọi thêm khi hóa đơn tạm **đã trả một phần** (chia tiền): hủy hóa đơn thì các khoản đã thu xử lý thế nào? | Không cho mở lại khi hóa đơn đã có dòng `ThanhToan` |
-| P3 | Món làm lại do sự cố có tính tiền không? | Món lỗi chuyển `TraLai`, món làm lại gọi phiếu mới và tính tiền một lần |
-| P4 | `SanSang` nhưng khách đổi ý không muốn nữa: R2 không cho hủy | Xử lý qua phiếu sự cố, quản lý quyết định trả món |
-| P5 | Chuyển bàn (UC08): bàn cũ về `Trong` hay `ChoDon`? Kế hoạch chưa nói | `ChoDon`, vì khách đã ngồi và có thể còn cốc, đĩa |
-
-**Lưu ý về A4a của UC18:** luật R4 trong kế hoạch chỉ nói "cảnh báo". Đặc tả này viết theo đề xuất P1 (phải xử lý xong mới đi tiếp).
