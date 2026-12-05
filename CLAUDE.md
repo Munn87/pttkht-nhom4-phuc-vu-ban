@@ -7,7 +7,7 @@ BTL môn Phân tích thiết kế hệ thống (MI3120) – Nhóm 4: **Hệ th�
 Người dùng chỉ là nhân viên: phục vụ (điện thoại), bếp và quầy bia (máy tính bảng), thu ngân, dọn bàn, quản lý.
 
 Tài liệu nguồn, khi không chắc thì đọc lại các file này:
-- `docs/00-ke-hoach/KE_HOACH_BTL.md`: **phạm vi (B1–B18, N1–N8), sơ đồ phân rã chức năng, milestone, quyết định công nghệ**
+- `docs/00-ke-hoach/KE_HOACH_BTL.md`: **phạm vi (B1–B18, N1–N13), sơ đồ phân rã chức năng, milestone, quyết định công nghệ**
 - `docs/01-khao-sat/KHAO_SAT_NGHIEP_VU.md`: quy trình 17 bước, tình huống T1–T24, dữ liệu, trạng thái
 - `docs/00-ke-hoach/KE_HOACH_BTL.md` mục 5: danh sách bảng và cột; mục 6: các điểm đã chốt
 - `docs/01-khao-sat/KHAO_SAT_HE_THONG.md`: các hệ thống tham khảo
