@@ -4,7 +4,7 @@
 **Hạn nộp:** 15/12/2026
 
 ## Tài liệu chính
-- [Kế hoạch BTL](docs/00-ke-hoach/KE_HOACH_BTL.md): phạm vi, 17 nghiệp vụ, use case, CSDL đề xuất, lịch trình, phân công
+- [Kế hoạch BTL](docs/00-ke-hoach/KE_HOACH_BTL.md): phân tích bài toán, phạm vi, sơ đồ phân rã chức năng, use case, CSDL, các việc cần làm, lịch trình
 - [Khảo sát hệ thống hiện có](docs/01-khao-sat/KHAO_SAT_HE_THONG.md): Sapo, CukCuk, iPOS, Toast, Square, Odoo… và những gì nhóm học hỏi
 - [Khảo sát nghiệp vụ](docs/01-khao-sat/KHAO_SAT_NGHIEP_VU.md): quy trình phục vụ, tác nhân, tình huống ngoại lệ, dữ liệu, đề xuất chức năng
 
