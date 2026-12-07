@@ -3,11 +3,11 @@
 Hướng dẫn cho AI (Claude Code, Cursor, ChatGPT…) khi làm việc trong repo này. **Đọc hết file này trước khi viết code.**
 
 ## Dự án
-BTL môn Phân tích thiết kế hệ thống (MI3120) – Nhóm 4: **Hệ thống phục vụ bàn nhà hàng bia hơi** (web). Hạn nộp 15/12/2026.
+BTL môn Phân tích thiết kế hệ thống (MI3120) – Nhóm 4: **Hệ thống quản lý phục vụ bàn nhà hàng bia hơi** (web). Hạn nộp 15/12/2026.
 Người dùng chỉ là nhân viên: phục vụ (điện thoại), bếp và quầy bia (máy tính bảng), thu ngân, dọn bàn, quản lý.
 
 Tài liệu nguồn, khi không chắc thì đọc lại các file này:
-- `docs/00-ke-hoach/KE_HOACH_BTL.md`: **phạm vi (B1–B18, N1–N13), sơ đồ phân rã chức năng, milestone, quyết định công nghệ**
+- `docs/00-ke-hoach/KE_HOACH_BTL.md`: **phạm vi (B1–B19, N1–N14), sơ đồ phân rã chức năng, milestone, quyết định công nghệ**
 - `docs/01-khao-sat/KHAO_SAT_NGHIEP_VU.md`: quy trình 17 bước, tình huống T1–T24, dữ liệu, trạng thái
 - `docs/00-ke-hoach/KE_HOACH_BTL.md` mục 5: danh sách bảng và cột; mục 6: các điểm đã chốt
 - `docs/01-khao-sat/KHAO_SAT_HE_THONG.md`: các hệ thống tham khảo
@@ -48,7 +48,7 @@ tests/
 | auth, ca, quan-ly | `/login`, `/quan-ly`, `/phuc-vu/ban-giao-ca` | TV1 | B1–B4, B17, B18, B2 |
 | ban, order | `/phuc-vu` | TV2 | B5–B7, B12, N3 |
 | bep | `/bep`, `/quay` | TV3 | B8–B11, B13, N2 |
-| thanh-toan | `/thu-ngan`, `/don-ban` | TV4 | B14–B16, N4, N5, N7, N8 |
+| thanh-toan | `/thu-ngan`, `/don-ban` | TV4 | B14–B16, B19, N4, N5, N7, N8 |
 
 ## Quy tắc bắt buộc cho AI
 1. **Chỉ làm đúng task được giao.** Không tự thêm tính năng; đặc biệt không làm các mục "Nếu còn thời gian" (🟩) trong kế hoạch.

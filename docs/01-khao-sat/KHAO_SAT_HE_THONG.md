@@ -1,6 +1,6 @@
 # KHẢO SÁT CÁC HỆ THỐNG PHỤC VỤ BÀN HIỆN CÓ
 
-**Đề tài:** Hệ thống phục vụ bàn của nhà hàng bia hơi – Nhóm 4
+**Đề tài:** Hệ thống quản lý phục vụ bàn của nhà hàng bia hơi – Nhóm 4
 **Ngày khảo sát:** 01/12/2026 · Dùng làm nội dung cho **Chương 1 – Khảo sát hiện trạng** của báo cáo
 
 > **Lưu ý về nguồn:** phần lớn thông tin lấy từ trang giới thiệu và tài liệu hướng dẫn của chính các nhà cung cấp, nên ưu điểm thường được nói nhiều hơn nhược điểm. Nhược điểm lấy từ các trang đánh giá (G2, Capterra, Merchant Maverick), diễn đàn người dùng và bài so sánh của bên thứ ba. Chỗ nào **chưa kiểm chứng được** thì ghi rõ. Danh sách nguồn ở cuối file.
@@ -171,7 +171,7 @@ Ký hiệu: ✔ có trong nguồn đã tìm · ? chưa tìm thấy nguồn xác 
 5. Tính năng giữ món/gửi sau dễ gây lỗi (Square in trùng phiếu) → bài học: **trạng thái phải rõ ràng, món đang giữ tuyệt đối không được gửi bếp**.
 6. QR tại bàn trong quán nhậu: mã dễ bẩn, mờ vì nước, dầu mỡ; khách lớn tuổi khó dùng; vẫn cần nhân viên xác nhận.
 
-→ **Định vị hệ thống của nhóm:** không cạnh tranh làm POS bán hàng đầy đủ, mà làm **hệ thống hỗ trợ quy trình phục vụ bàn** (đúng tên đề tài). Mạnh ở luồng phục vụ ↔ bếp/quầy theo thời gian thực, và **bù vào các khoảng trống NV08, NV11, NV12, NV16, NV17**.
+→ **Định vị hệ thống của nhóm:** làm **hệ thống thông tin quản lý phục vụ bàn** (đúng tên đề tài), tập trung vào quy trình phục vụ từ mở bàn đến dọn bàn, không cạnh tranh làm POS bán hàng đầy đủ. Mạnh ở luồng phục vụ ↔ bếp/quầy theo thời gian thực, và **bù vào các khoảng trống NV08, NV11, NV12, NV16, NV17**.
 
 ---
 

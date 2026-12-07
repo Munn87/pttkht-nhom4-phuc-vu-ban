@@ -1,4 +1,4 @@
-# ĐẶC TẢ USE CASE – HỆ THỐNG PHỤC VỤ BÀN NHÀ HÀNG BIA HƠI
+# ĐẶC TẢ USE CASE – HỆ THỐNG QUẢN LÝ PHỤC VỤ BÀN NHÀ HÀNG BIA HƠI
 
 **Nhóm 4 – BTL PTTKHT (MI3120)** · Task M1.7 · Dùng cho Chương 4 của báo cáo
 
@@ -59,7 +59,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | **UC18** | Yêu cầu thanh toán | Phục vụ | **Chi tiết** |
 | **UC19** | Thanh toán hóa đơn | Thu ngân, Quản lý | **Chi tiết** |
 | UC20 | Đóng lượt | Phục vụ, Quản lý | Ngắn |
-| UC21 | Xem báo cáo 🟨 | Quản lý | Ngắn |
+| UC21 | Xem báo cáo thống kê | Quản lý | Ngắn |
 | UC22 | Quản lý nhân viên và tài khoản 🟨 | Quản lý | Ngắn |
 | UC23 | Quản lý danh mục 🟨 | Quản lý | Ngắn |
 | UC24 | Xem tổng kết thu theo ca 🟨 | Thu ngân, Quản lý | Ngắn |
@@ -141,7 +141,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | Mục | Nội dung |
 |---|---|
 | **Tác nhân** | Phục vụ (chính); Bếp, Quầy (xác nhận hủy); Quản lý |
-| **Nghiệp vụ / chức năng** | NV10 · 5.6, 6.4 |
+| **Nghiệp vụ / chức năng** | NV10 · 5.6, 6.3 |
 | **Mô tả** | Đổi hoặc hủy món đã gửi, tùy theo trạng thái chế biến |
 | **Tiền điều kiện** | Lượt đang `DangPhucVu`; món đã được gửi |
 | **Hậu điều kiện** | Món được sửa, hoặc ở trạng thái `DaHuy` / `ChoHuy`; lý do và người thao tác được lưu |
@@ -178,7 +178,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | Mục | Nội dung |
 |---|---|
 | **Tác nhân** | Bếp, Quầy |
-| **Nghiệp vụ / chức năng** | NV05 · 6.1, 6.2, 6.5 |
+| **Nghiệp vụ / chức năng** | NV05 · 6.1, 6.2, 6.4 |
 | **Mô tả** | Theo dõi hàng đợi và báo tiến độ chế biến từng món |
 | **Tiền điều kiện** | Có món thuộc nơi chế biến của người dùng đang chờ |
 | **Hậu điều kiện** | Món chuyển trạng thái, có lịch sử; nếu `SanSang` thì phục vụ phụ trách được báo |
@@ -357,7 +357,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | **UC16** Ghi nhận yêu cầu chăm sóc | Lượt đang mở | Chọn bàn → nhập yêu cầu → lưu → làm xong đánh dấu | `YeuCauSuCo` loại `ChamSoc`: `Moi` → `DaXuLy` | Yêu cầu có tính tiền thì gọi món (UC11) |
 | **UC17** Xử lý sự cố | Lượt đang mở | Phục vụ lập phiếu (loại, nội dung, món) → người xử lý nhận → ghi cách xử lý → đóng | Phiếu `Moi` → `DangXuLy` → `DaXuLy` | Trả món: món `SanSang` hoặc `DaPhucVu` → `TraLai`, không tính tiền. Làm lại: món lỗi `TraLai`, gọi phiếu mới và tính tiền (P3) |
 | **UC20** Đóng lượt | Hóa đơn `DaThanhToan` (R5) | Chọn lượt → "Đóng bàn" → xác nhận | Lượt `DaDong`, ghi `GioRa`; dòng bàn có `DenLuc`; bàn `ChoDon` | Khách bỏ về (N7): chỉ quản lý, nhập lý do → lượt `BoVe`, bàn `ChoDon` |
-| **UC21** Xem báo cáo 🟨 | – | Chọn loại: doanh thu ngày, món bán chạy, sản lượng bia, món hủy / trả | Không đổi dữ liệu | Doanh thu chỉ tính hóa đơn `DaThanhToan`. Chưa có số liệu: hiện 0 |
+| **UC21** Xem báo cáo thống kê | – | Chọn loại: doanh thu, món bán chạy, sản lượng bia, món hủy / trả → chọn xem theo ngày / tuần / tháng / quý / năm → xem số liệu | Không đổi dữ liệu | Doanh thu chỉ tính hóa đơn `DaThanhToan`. Chưa có số liệu: hiện 0. Xuất file Excel (CSV) đúng khoảng thời gian đang xem (N14 🟨) |
 | **UC22** Quản lý nhân viên và tài khoản 🟨 | – | Thêm, sửa nhân viên → cấp tài khoản, gán vai trò → khóa / mở, đặt lại mật khẩu | Dữ liệu cập nhật; mật khẩu được băm | Trùng tên đăng nhập: từ chối. Không xóa. Không tự khóa chính mình |
 | **UC23** Quản lý danh mục 🟨 | – | Thêm, sửa tên, thứ tự, nơi chế biến → lưu | Danh mục cập nhật | Đổi nơi chế biến chỉ áp dụng cho món gọi sau đó. Không xóa |
 | **UC24** Xem tổng kết thu theo ca 🟨 | – | Chọn ngày, ca → xem số hóa đơn, tiền mặt, chuyển khoản | Không đổi dữ liệu | Tính theo `ThanhToan.ThoiGian` nằm trong giờ của ca |

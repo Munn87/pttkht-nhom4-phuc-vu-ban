@@ -1,6 +1,6 @@
 # BTL Phân tích thiết kế hệ thống (MI3120) – Nhóm 4
 
-**Đề tài:** Hệ thống phục vụ bàn của nhà hàng bia hơi (ứng dụng web)
+**Đề tài:** Hệ thống quản lý phục vụ bàn của nhà hàng bia hơi (ứng dụng web)
 **Hạn nộp:** 15/12/2026
 
 ## Tài liệu chính
