@@ -11,7 +11,7 @@ Soạn ngày 08/12/2026. Mốc 2 (demo nội bộ) là **tối 09/12**, đóng b
 | P1 Đăng nhập, phân quyền | M2.1 · B1 | 1.1, 1.2 · UC01 | `/login`, `/logout`, `/` | **Cả nhóm** (không có session thì không ai test được) |
 | P2 Layout theo vai trò, hàm dùng chung | M2.2 | 1.2 | `views/partials/` | Cả nhóm |
 | P3 Socket.IO: vào phòng theo vai trò | phần nền của M4.3 | – | `src/app.js` | TV2, TV3, TV4 |
-| P4 Phân công ca + kiểm tra khu (R6) | M2.4 · B3 | 3.1 · UC03 | `/quan-ly/phan-cong` | TV2 (mở bàn cần kiểm tra khu) |
+| P4 Lịch phân công ca theo tuần + kiểm tra khu (R6) | M2.4 · B3 | 3.1 · UC03 | `/quan-ly/phan-cong` | TV2 (mở bàn cần kiểm tra khu) |
 | P5 Nhận ca + sơ đồ bàn | M2.3 · B3, B4 | 3.2, 4.1 · UC04, UC06 | `/phuc-vu` (trang chính) | TV2 |
 | P6 Dashboard ưu tiên bàn | M6.2 · B18 | 4.2 · UC06 | `/phuc-vu` | – |
 | P7 Bàn giao ca | M6.1 · B17 | 3.3 · UC05 | `/phuc-vu/ban-giao-ca` | – |
@@ -189,13 +189,18 @@ kết nối socket. Thêm tạm 1 route test phát 'table:status' tới 'quan-ly
 
 ---
 
-## P4. Phân công ca và kiểm tra khu (M2.4 · B3 · UC03, R6) ⚠
+## P4. Lịch phân công ca theo tuần và kiểm tra khu (M2.4 · B3 · UC03, R6, D14) ⚠
 
 Nhánh: `feature/phan-cong-ca`
 
 ```
-Task M2.4: phân công ca theo khu và hàm kiểm tra khu được phân công (R6). Đọc UC03, UC04, mục 3.2
-"3. Quản lý ca làm việc" trong kế hoạch. Trước khi code, liệt kê các câu SQL sẽ dùng để tôi duyệt.
+Task M2.4: lịch phân công ca theo tuần và hàm kiểm tra khu được phân công (R6). Đọc UC03, UC04, mục 3.2
+"3. Quản lý ca làm việc" và quyết định D14 (mục 6) trong kế hoạch. Trước khi code, liệt kê các câu SQL sẽ
+dùng để tôi duyệt.
+
+Đã chốt (D14): quản lý nhập lịch cả tuần trước đầu tuần, KHÔNG có nhân viên đăng ký hay chờ duyệt; chỉ
+phân công nhân viên phục vụ (vai trò khác không gắn với khu); không làm full-time/part-time, chấm công.
+Không đổi CSDL: PhanCong (MaNV, MaCa, NgayLam, MaKV) vẫn lưu mỗi ca đi làm là 1 dòng.
 
 1. src/middleware/khu-vuc.js (thư mục TV1 quản lý), export:
    - layCaHienTai(): trả { MaCa, TenCa, NgayLam } dựa vào strftime('%H:%M','now','localtime') so với
@@ -210,33 +215,69 @@ Task M2.4: phân công ca theo khu và hàm kiểm tra khu được phân công 
      render 'loi' với "Bàn này không thuộc khu bạn được phân công".
    Comment đầu file: TV2 dùng thế nào, ví dụ router.post('/luot/:maLuot/goi-mon', requireRole('PhucVu','QuanLy'), kiemTraLuot(), ...).
 
-2. src/routes/quan-ly.js (gắn ở /quan-ly, requireRole('QuanLy') cho cả router):
-   GET /quan-ly/phan-cong?ngay=YYYY-MM-DD (mặc định hôm nay):
-     - Bảng phân công của ngày: mỗi dòng là 1 nhân viên phục vụ đang làm (VaiTro='PhucVu', TrangThai='DangLam'),
-       mỗi ca là 1 cột chứa ô <select> khu vực (có lựa chọn "– không phân công –").
-     - Một nút "Lưu phân công" gửi cả bảng.
-     - Bên dưới: số bàn và tên người phụ trách của từng khu, khu nào chưa có ai thì cảnh báo vàng.
-   POST /quan-ly/phan-cong:
-     - Kiểm tra ngày đúng dạng, MaCa, MaKV, MaNV tồn tại; nhân viên phải là PhucVu đang làm.
-     - Trong 1 transaction: với ô có khu → INSERT ... ON CONFLICT (MaNV, MaCa, NgayLam) DO UPDATE SET MaKV = excluded.MaKV
-       (UC03: trùng thì sửa dòng cũ); với ô "không phân công" → DELETE dòng PhanCong đó.
-     - Xong thì flash "Đã lưu phân công ngày dd/mm/yyyy" và redirect về đúng ngày.
-     - Chỉ được sửa ngày hôm nay trở đi; ngày đã qua chỉ xem.
+2. src/routes/quan-ly.js (gắn ở /quan-ly, requireRole('QuanLy') cho cả router).
+   Tuần tính từ thứ Hai (giống báo cáo B19). Thứ Hai của tuần chứa ngày d, tính bằng SQLite:
+   date(d, 'weekday 0', '-6 days')   (đúng cả khi d là Chủ nhật).
+
+   GET /quan-ly/phan-cong?tuan=YYYY-MM-DD (ngày bất kỳ trong tuần, mặc định hôm nay → đổi về thứ Hai):
+     - Thanh điều hướng: "‹ Tuần trước", "Tuần 08/12 – 14/12/2026", "Tuần sau ›", "Tuần này".
+     - Bảng lịch: mỗi dòng là 1 nhân viên phục vụ đang làm (VaiTro='PhucVu', TrangThai='DangLam', theo HoTen);
+       7 cột T2 … CN có ngày dd/mm; cột hôm nay tô nổi bật.
+     - Mỗi ô là 1 <select> với các lựa chọn: "Nghỉ"; với mỗi khu: "Chiều · <TenKV>", "Tối · <TenKV>",
+       "Cả ngày · <TenKV>" (lấy ca và khu từ bảng CaLamViec, KhuVuc, không viết cứng).
+       Giá trị gửi lên dạng "<MaCa>:<MaKV>", "tat-ca:<MaKV>" hoặc "" (nghỉ).
+       Nếu dữ liệu cũ của ngày đó không biểu diễn được bằng 1 lựa chọn (2 ca ở 2 khu khác nhau) thì thêm lựa chọn
+       "Giữ nguyên: Chiều · A, Tối · B" với giá trị "giu", được chọn sẵn; lưu thì không đụng ô đó.
+       Ô thuộc ngày đã qua: disabled (chỉ xem).
+     - Ô "Nghỉ" màu xám, ô có ca màu nhạt theo khu, để nhìn lướt được.
+     - Dòng tổng ở đầu bảng, mỗi ngày: "Chiều: n người · Tối: m người"; nếu có khu chưa ai trong một ca thì
+       hiện cảnh báo vàng "Tầng 2 chưa có người ca tối". Đếm bằng 1 câu SQL GROUP BY NgayLam, MaCa, MaKV.
+     - Nút "Lưu lịch tuần" (to, cố định ở cuối màn hình trên điện thoại) gửi cả bảng.
+     - Nút "Chép lịch tuần trước" (form POST riêng, có confirm()).
+   POST /quan-ly/phan-cong (gửi tuan và các ô o[<MaNV>][<NgayLam>]):
+     - Kiểm tra: tuan là thứ Hai hợp lệ; NgayLam nằm trong tuần đó; MaNV là phục vụ đang làm; MaCa, MaKV tồn tại;
+       giá trị ô đúng một trong các dạng trên. Sai thì không ghi gì và báo lỗi.
+     - Ngày đã qua (NgayLam < date('now','localtime')): bỏ qua, kể cả khi bị gửi tay bằng DevTools.
+     - Trong 1 transaction, với mỗi ô không phải "giu":
+         DELETE FROM PhanCong WHERE MaNV = ? AND NgayLam = ?
+         rồi INSERT các dòng (MaNV, MaCa, NgayLam, MaKV) tương ứng (0, 1 hoặc 2 dòng).
+       (Kết quả giống UC03 "trùng thì sửa dòng cũ"; giải thích vì sao xóa rồi thêm theo ngày đơn giản hơn
+        upsert từng ca.)
+     - Xong thì flash "Đã lưu lịch tuần dd/mm – dd/mm" (req.session.thongBao) và redirect về đúng tuần.
+   POST /quan-ly/phan-cong/chep-tuan-truoc (gửi tuan):
+     - Chỉ chép khi tuần đang xem chưa có dòng PhanCong nào từ hôm nay trở đi; nếu đã có thì báo
+       "Tuần này đã có phân công, hãy sửa trực tiếp" và không ghi gì.
+     - 1 câu INSERT INTO PhanCong (...) SELECT MaNV, MaCa, date(NgayLam, '+7 days'), MaKV FROM PhanCong
+       WHERE NgayLam BETWEEN <thứ Hai tuần trước> AND <Chủ nhật tuần trước>
+         AND date(NgayLam, '+7 days') >= date('now','localtime')
+         AND MaNV IN (phục vụ đang làm).
+     - Flash số dòng đã chép.
    Trang chủ /quan-ly: tạm thời là danh sách liên kết tới các trang quản lý (xóa dòng /quan-ly trong trang-tam.js).
 
-3. View src/views/quan-ly/phan-cong.ejs, dùng được trên điện thoại (bảng cuộn ngang).
+3. View src/views/quan-ly/phan-cong.ejs: bảng cuộn ngang trên điện thoại, cột họ tên cố định (position: sticky)
+   khi cuộn. Ghi chú ngắn trên trang: "Sửa lịch hôm nay có hiệu lực ngay: phục vụ chỉ mở được bàn ở khu mới".
 
 Không sửa schema, seed.
 
-Kiểm tra:
-- Seed có phucvu (MaNV 2) ở Trong nhà, phucvu2 (MaNV 7) ở Vỉa hè, Tầng 2 chưa ai → trang báo Tầng 2 chưa có người.
-- Chuyển phucvu2 sang Tầng 2 ca tối, lưu, tải lại thấy đúng; trong DB vẫn chỉ 1 dòng cho (7, 2, hôm nay).
-- Ngày hôm qua: không có nút Lưu; gửi POST tay bằng DevTools vẫn bị server từ chối.
+Kiểm tra (seed chỉ có phân công HÔM NAY: phucvu (MaNV 2) Trong nhà cả 2 ca, phucvu2 (MaNV 7) Vỉa hè cả 2 ca):
+- Mở /quan-ly/phan-cong: tuần hiện tại, ô hôm nay của phucvu là "Cả ngày · Trong nhà", của phucvu2 là
+  "Cả ngày · Vỉa hè"; dòng tổng hôm nay "Chiều: 2 người · Tối: 2 người" và cảnh báo Tầng 2 chưa có người.
+- Đổi phucvu2 hôm nay sang "Tối · Tầng 2", lưu: trong DB chỉ còn 1 dòng (7, 2, hôm nay, 2); cảnh báo đổi thành
+  Tầng 2 có người ca tối, Vỉa hè thiếu cả 2 ca.
+- Điền lịch cho cả tuần, lưu, sang "Tuần sau", bấm "Chép lịch tuần trước" → tuần sau giống tuần này;
+  bấm lần nữa → báo đã có phân công, không ghi gì.
+- Xem tuần trước: mọi ô bị khóa, không có nút Lưu; gửi POST tay cho ngày đã qua → DB không đổi.
+- tuan=2026-12-13 (Chủ nhật) → hiện tuần 07/12 – 13/12.
+- Sửa tay 1 dòng PhanCong cho phucvu: hôm nay ca chiều Trong nhà, ca tối Vỉa hè → ô hiện "Giữ nguyên: …";
+  lưu cả bảng thì 2 dòng đó không bị đổi.
 - Đăng nhập phucvu vào /quan-ly/phan-cong → 403.
 - Thử coQuyenVoiBan bằng route tạm: phucvu với bàn 5 → true, bàn 23 → false; quanly → true. Xóa route tạm trước khi commit.
 ```
 
-**Ghi chú cho bạn:** quy ước "ngoài giờ thì lấy ca gần nhất" là để demo được vào buổi sáng; nếu không muốn thì sửa lại dòng đó trong prompt. Nhớ báo TV2 tên các hàm `kiemTraBan`, `kiemTraLuot`.
+**Ghi chú cho bạn:**
+- Quy ước "ngoài giờ thì lấy ca gần nhất" là để demo được vào buổi sáng; nếu không muốn thì sửa lại dòng đó trong prompt.
+- Lựa chọn "Cả ngày · khu" nghĩa là cả 2 ca ở cùng một khu; một ngày làm 2 ca ở 2 khu khác nhau thì không nhập được bằng lịch tuần (chỉ giữ nguyên nếu đã có). Đây là cách làm gọn có chủ ý, nhớ để trả lời vấn đáp.
+- Nhớ báo TV2 tên các hàm `kiemTraBan`, `kiemTraLuot`.
 
 ---
 

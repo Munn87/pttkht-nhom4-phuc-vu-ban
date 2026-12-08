@@ -119,7 +119,7 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 |---|---|---|---|
 | B1 | Đăng nhập, phân quyền 6 vai trò, tự chuyển tới màn hình theo vai trò | NV01 | Nền cho mọi chức năng |
 | B2 | Quản lý món: thêm/sửa giá, bật/tắt *còn phục vụ* | NV03 | Gọn: không xóa món, ngừng bán bằng *còn phục vụ*; bếp, quầy được bật/tắt món của mình |
-| B3 | Phân công ca theo khu (form đơn giản); phục vụ thấy khu được giao | NV01 | Gọn: 1 form, không có lịch tuần |
+| B3 | Phân công ca theo khu bằng **lịch tuần** (thứ Hai – Chủ nhật); phục vụ thấy khu được giao | NV01 | Gọn: chỉ phân công phục vụ; mỗi ô chọn ca + khu; chép lịch tuần trước; quản lý nhập thẳng, không có đăng ký hay chờ duyệt (D14) |
 | B4 | Sơ đồ bàn theo khu, màu theo trạng thái, thời gian khách đã ngồi | NV01, NV12 | Màn hình trung tâm của demo |
 | B5 | Mở bàn: chọn bàn trống đủ ghế, **chọn được nhiều bàn (gộp khi mở)** | NV02 | Có bảng `LuotPhucVu_Ban` nên gộp ở bước mở bàn gần như không tốn thêm công |
 | B6 | Menu gọi món: lọc danh mục, tìm, ẩn món hết, ghi chú, màn hình xác nhận | NV03, NV04 | Luồng chính |
@@ -259,7 +259,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
-| 3.1 | Phân công ca theo khu | Chọn ngày, ca, nhân viên, khu vực; mỗi nhân viên một khu trong một ca, phân công lại thì sửa dòng cũ | Quản lý | B3 | NV01 |
+| 3.1 | Phân công ca theo khu | Lập lịch tuần (thứ Hai – Chủ nhật) cho nhân viên phục vụ: mỗi ngày chọn nghỉ hoặc ca (chiều / tối / cả ngày) kèm khu; xem số người đi làm từng ngày, từng ca và khu chưa có người; chép lịch tuần trước sang tuần chưa phân công. Mỗi nhân viên một khu trong một ca, phân công lại thì sửa dòng cũ; ngày đã qua chỉ xem (D14) | Quản lý | B3 | NV01 |
 | 3.2 | Nhận ca | Xem khu được giao, sơ đồ bàn và ghi chú bàn giao của ca trước; chưa được phân công thì báo liên hệ quản lý | Phục vụ | B3 | NV01 |
 | 3.3 | Bàn giao ca | Liệt kê lượt, món, hóa đơn còn dở; chọn người nhận, ghi chú; chuyển người phụ trách các lượt (R7). Người nhận không phải xác nhận. Quản lý làm thay được | Phục vụ, Quản lý | B17 | NV17 |
 
@@ -398,7 +398,7 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 
 ## 6. Các điểm đã chốt
 
-Đã chốt ngày **05/12** theo các đề xuất (D1–D13 và P1–P5 phát hiện khi viết đặc tả use case). Muốn đổi thì sửa cột cuối rồi sửa các mục liên quan.
+Đã chốt ngày **05/12** theo các đề xuất (D1–D13 và P1–P5 phát hiện khi viết đặc tả use case); D14 chốt ngày **08/12**. Muốn đổi thì sửa cột cuối rồi sửa các mục liên quan.
 
 | # | Câu hỏi | Đề xuất | Ảnh hưởng | Quyết định |
 |---|---|---|---|---|
@@ -415,6 +415,7 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 | D11 | Khi gộp bàn, trạng thái các bàn đổi thế nào? | Mọi bàn của lượt đổi trạng thái cùng nhau | UC07, UC09 |Mọi bàn của lượt đổi trạng thái cùng nhau |
 | D12 | Có đi khảo sát thực tế 1 quán bia (khảo sát hệ thống mục 7) không? | Có, nửa buổi, nếu kịp trước 05/12; nếu không thì ghi là hạn chế | Ch.1 báo cáo |Đi khảo sát nửa buổi nếu kịp; nếu không thì ghi là hạn chế trong báo cáo |
 | D13 | `NhanVien.TrangThai` dùng những giá trị nào? (CLAUDE.md chưa có, N9 cần để khóa tài khoản) | `DangLam`, `NghiViec`; chỉ `DangLam` được đăng nhập | schema, CLAUDE.md, UC22 |`DangLam`, `NghiViec`; chỉ `DangLam` được đăng nhập |
+| D14 | Phân công ca nhập từng ngày (1 form) hay lập lịch cả tuần? Nhân viên có tự đăng ký ca rồi chờ duyệt không? | Lịch tuần do quản lý nhập trước đầu tuần, không có đăng ký/chờ duyệt; chỉ cho phục vụ (vai trò khác không gắn với khu); mỗi ô chọn ca + khu; không làm full-time/part-time, chấm công | B3, 3.1, UC03, M2.4 | Lịch tuần, chỉ phục vụ, quản lý nhập thẳng; không đổi CSDL (`PhanCong` vẫn lưu theo ngày) |
 | P1 | Món chưa phục vụ có tính tiền khi yêu cầu thanh toán không? (D6 mâu thuẫn với luật tính tiền) | Giữ luật tính tiền; bắt buộc xử lý hết món chưa phục vụ | UC18, R4 | Theo đề xuất |
 | P2 | Khách gọi thêm khi hóa đơn tạm đã trả một phần? | Không cho mở lại | UC18, R11 | Không cho mở lại khi hóa đơn đã có dòng `ThanhToan` |
 | P3 | Món làm lại do sự cố có tính tiền không? | Món lỗi không tính, món làm lại tính một lần | UC17 | Món lỗi chuyển `TraLai`; món làm lại gọi phiếu mới và tính tiền |
@@ -495,7 +496,7 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 | M2.1 Đăng nhập/đăng xuất bằng session + middleware kiểm tra vai trò + chuyển hướng theo vai trò | 3 | 1.1, 1.2 |
 | M2.2 Layout theo vai trò (menu khác nhau), responsive trên điện thoại | 1,5 | 1.2 |
 | M2.3 Sơ đồ bàn theo khu: màu theo trạng thái, số khách, số phút đã ngồi | 3 | 4.1 |
-| M2.4 Form phân công ca (nhân viên, ca, ngày, khu); phục vụ chỉ thao tác bàn thuộc khu mình | 2 | 3.1, 3.2 |
+| M2.4 Lịch phân công ca theo tuần (phục vụ × 7 ngày, mỗi ô chọn ca + khu, đếm người đi làm, chép tuần trước); phục vụ chỉ thao tác bàn thuộc khu mình | 3 | 3.1, 3.2 |
 | M2.5 Mở bàn: nhập số khách, gợi ý bàn đủ ghế, chọn 1 hoặc nhiều bàn → tạo lượt phục vụ | 2,5 | 4.3 |
 
 **DoD:** đăng nhập được 6 tài khoản; phục vụ mở bàn 5 cho 4 khách thì bàn chuyển màu *Có khách*; phục vụ khu khác không mở được bàn này.
