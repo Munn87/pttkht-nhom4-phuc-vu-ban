@@ -25,7 +25,7 @@ Tài liệu đầu vào: [Khảo sát hệ thống](../01-khao-sat/KHAO_SAT_HE_T
 | Gộp bàn bất kỳ lúc nào | **Gộp bàn ngay lúc mở bàn** (chọn nhiều bàn); gộp 2 bàn đang có order để 🟩 | Gộp 2 lượt đang có order rất dễ lỗi dữ liệu |
 | Quản lý làm CRUD đủ menu, bàn, khu vực, nhân viên | Bắt buộc: **quản lý món**. Nên có: nhân viên và tài khoản (N9), danh mục (N10). Bàn, khu vực, ca làm việc nạp sẵn bằng dữ liệu mẫu | CRUD bàn, khu vực tốn công mà ít giá trị khi demo |
 | Quản lý món nằm trong "Quản trị hệ thống" | Tách thành nhánh riêng **Quản lý thực đơn** (danh mục, món, còn phục vụ) | Thực đơn là nghiệp vụ của quán, không phải quản trị hệ thống |
-| Tách sơ đồ chức năng thành bếp riêng, quầy bia riêng | **Một nhánh "Chế biến (bếp, quầy bia)"**; phân biệt Bếp/Quầy ở biểu đồ Use Case và swimlane | Chức năng gần như giống nhau; BFD mô tả hệ thống làm gì, không mô tả ai làm |
+| Tách sơ đồ chức năng thành bếp riêng, quầy bia riêng | **Một nhánh "Chế biến món"**; phân biệt Bếp/Quầy ở biểu đồ Use Case và swimlane | Chức năng gần như giống nhau; BFD mô tả hệ thống làm gì, không mô tả ai làm |
 | Bàn giao ca có bước người nhận xác nhận | **Bỏ bước xác nhận**: chỉ đổi người phụ trách lượt và ghi `BanGiaoCa` | Giảm 1 trạng thái và 1 màn hình (xem D1) |
 | Khách hàng, đặt bàn, QR gọi món | **Không làm** (`KhachHang`, `DatBan` không có trong CSDL) | Người dùng hệ thống chỉ là nhân viên |
 
@@ -96,7 +96,7 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 ### 1.6. Yêu cầu phi chức năng
 - **Thời gian thực:** trạng thái món/bàn cập nhật ≤ 2 giây giữa phục vụ ↔ bếp/quầy (Socket.IO; dự phòng tự tải lại mỗi 5 giây).
 - **Dễ dùng trên điện thoại/máy tính bảng:** nút lớn, ≤ 3 thao tác để gọi 1 món, giao diện tiếng Việt.
-- **Bảo mật:** mật khẩu băm bcrypt, phân quyền theo vai trò kiểm tra ở server.
+- **Bảo mật:** mật khẩu băm bcrypt, server kiểm tra vai trò ở mọi chức năng; phục vụ chỉ thao tác bàn thuộc khu được phân công trong ca, quản lý thao tác được tất cả (R6).
 - **Toàn vẹn dữ liệu:** khóa ngoại, ràng buộc CHECK trạng thái, transaction khi ghi nhiều bảng, chống ghi đè đồng thời (T24).
 - **Truy vết:** mọi lần đổi trạng thái món ghi `LichSuTrangThaiMon` (đo món chậm, chống hủy "ảo").
 - **Chịu lỗi tối thiểu:** tải lại trang không mất dữ liệu; không làm chế độ offline.
@@ -173,9 +173,8 @@ File vẽ: [`docs/02-dac-ta/BFD.drawio`](../02-dac-ta/BFD.drawio) (task M1.1). C
 │
 ├── 1. Quản trị hệ thống
 │   ├── 1.1 Đăng nhập / đăng xuất
-│   ├── 1.2 Phân quyền theo vai trò
-│   ├── 1.3 Quản lý nhân viên                       🟨
-│   └── 1.4 Quản lý tài khoản                       🟨
+│   ├── 1.2 Quản lý nhân viên                       🟨
+│   └── 1.3 Quản lý tài khoản                       🟨
 │
 ├── 2. Quản lý thực đơn
 │   ├── 2.1 Quản lý danh mục món                    🟨
@@ -193,25 +192,24 @@ File vẽ: [`docs/02-dac-ta/BFD.drawio`](../02-dac-ta/BFD.drawio) (task M1.1). C
 │   ├── 4.3 Mở bàn
 │   ├── 4.4 Chuyển bàn                              🟨
 │   ├── 4.5 Đóng lượt phục vụ
-│   ├── 4.6 Đóng lượt khách bỏ về                 🟨
+│   ├── 4.6 Đóng lượt khi khách bỏ về             🟨
 │   └── 4.7 Xác nhận dọn bàn
 │
 ├── 5. Gọi món
 │   ├── 5.1 Tra cứu thực đơn
 │   ├── 5.2 Lập phiếu gọi món
-│   ├── 5.3 Chọn ghi chú nhanh                      🟨
-│   ├── 5.4 Gửi và định tuyến món
-│   ├── 5.5 Gọi thêm món
-│   └── 5.6 Đổi / hủy món
+│   ├── 5.3 Gửi và định tuyến món
+│   ├── 5.4 Gọi thêm món
+│   └── 5.5 Đổi / hủy món
 │
-├── 6. Chế biến (bếp, quầy bia)
+├── 6. Chế biến món
 │   ├── 6.1 Xem hàng đợi món
 │   ├── 6.2 Cập nhật trạng thái chế biến
-│   ├── 6.3 Xác nhận / từ chối hủy món
+│   ├── 6.3 Xác nhận / từ chối yêu cầu hủy món
 │   └── 6.4 Gom đồ uống theo loại                   🟨
 │
 ├── 7. Phục vụ và chăm sóc bàn
-│   ├── 7.1 Nhận thông báo món
+│   ├── 7.1 Thông báo trạng thái món
 │   ├── 7.2 Xác nhận đã phục vụ món
 │   ├── 7.3 Ghi nhận yêu cầu chăm sóc
 │   ├── 7.4 Lập phiếu sự cố
@@ -243,9 +241,8 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
 | 1.1 | Đăng nhập / đăng xuất | Kiểm tra tên đăng nhập, mật khẩu; chỉ nhân viên đang làm việc được đăng nhập; chuyển tới màn hình theo vai trò. Đăng xuất thì hủy phiên | Tất cả | B1 | NV01 |
-| 1.2 | Phân quyền theo vai trò | Server kiểm tra vai trò ở mọi chức năng; phục vụ chỉ thao tác bàn thuộc khu được phân công trong ca, quản lý thao tác được tất cả (R6) | Hệ thống | B1 | – |
-| 1.3 | Quản lý nhân viên | Thêm, sửa thông tin nhân viên, gán vai trò; không xóa nhân viên | Quản lý | N9 🟨 | – |
-| 1.4 | Quản lý tài khoản | Cấp tài khoản, đặt lại mật khẩu; khóa / mở bằng trạng thái nghỉ việc / đang làm. Không trùng tên đăng nhập, không tự khóa chính mình | Quản lý | N9 🟨 | – |
+| 1.2 | Quản lý nhân viên | Thêm, sửa thông tin nhân viên, gán vai trò; không xóa nhân viên | Quản lý | N9 🟨 | – |
+| 1.3 | Quản lý tài khoản | Cấp tài khoản, đặt lại mật khẩu; khóa / mở bằng trạng thái nghỉ việc / đang làm. Không trùng tên đăng nhập, không tự khóa chính mình | Quản lý | N9 🟨 | – |
 
 **2. Quản lý thực đơn**
 
@@ -272,7 +269,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | 4.3 | Mở bàn | Nhập số khách, chọn một hoặc nhiều bàn trống đủ tổng số ghế, tạo một lượt phục vụ (R1) | Phục vụ | B5 | NV02 |
 | 4.4 | Chuyển bàn | Chuyển lượt đang mở sang bàn trống đủ ghế, giữ nguyên món; bàn cũ chuyển Chờ dọn | Phục vụ | N3 🟨 | – |
 | 4.5 | Đóng lượt phục vụ | Khi hóa đơn đã thanh toán: đóng lượt, ghi giờ ra, các bàn của lượt chuyển Chờ dọn (R5) | Phục vụ | B16 | NV15 |
-| 4.6 | Đóng lượt khách bỏ về | Nhập lý do, đóng lượt với trạng thái Bỏ về; bàn chuyển Chờ dọn | Quản lý | N7 🟨 | NV15 |
+| 4.6 | Đóng lượt khi khách bỏ về | Nhập lý do, đóng lượt với trạng thái Bỏ về; bàn chuyển Chờ dọn | Quản lý | N7 🟨 | NV15 |
 | 4.7 | Xác nhận dọn bàn | Xem bàn chờ dọn, xác nhận đã dọn để bàn về Trống; bàn gộp xác nhận từng bàn | Dọn bàn | B16 | NV16 |
 
 **5. Gọi món**
@@ -280,26 +277,25 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
 | 5.1 | Tra cứu thực đơn | Xem theo danh mục, tìm món, thấy món đặc biệt; món hết bị ẩn | Phục vụ | B6 | NV03 |
-| 5.2 | Lập phiếu gọi món | Chọn món, số lượng (số nguyên dương), ghi chú; đọc lại cho khách và xác nhận trước khi gửi | Phục vụ | B6 | NV04 |
-| 5.3 | Chọn ghi chú nhanh | Bấm nút ghi chú có sẵn thay vì gõ | Phục vụ | N12 🟨 | NV04 |
-| 5.4 | Gửi và định tuyến món | Lưu phiếu, chốt giá bán, tự tách món tới bếp hoặc quầy theo danh mục; có món vừa hết thì không lưu phiếu, yêu cầu chọn lại | Hệ thống | B8 | NV05 |
-| 5.5 | Gọi thêm món | Thêm phiếu mới vào cùng lượt; nút "+1 cốc". Bàn đang chờ thanh toán thì mở lại trước (R11) | Phục vụ | B7 | NV09 |
-| 5.6 | Đổi / hủy món | Món chưa làm: đổi số lượng, ghi chú hoặc hủy ngay. Đang làm: gửi yêu cầu hủy. Đã xong hoặc đã phục vụ: chỉ xử lý qua phiếu sự cố. Hủy phải có lý do (R2) | Phục vụ | B12 | NV10 |
+| 5.2 | Lập phiếu gọi món | Chọn món, số lượng (số nguyên dương), ghi chú (🟨 có nút ghi chú nhanh); đọc lại cho khách và xác nhận trước khi gửi | Phục vụ | B6, N12 🟨 | NV04 |
+| 5.3 | Gửi và định tuyến món | Lưu phiếu, chốt giá bán, tự tách món tới bếp hoặc quầy theo danh mục; có món vừa hết thì không lưu phiếu, yêu cầu chọn lại | Hệ thống | B8 | NV05 |
+| 5.4 | Gọi thêm món | Thêm phiếu mới vào cùng lượt; nút "+1 cốc". Bàn đang chờ thanh toán thì mở lại trước (R11) | Phục vụ | B7 | NV09 |
+| 5.5 | Đổi / hủy món | Món chưa làm: đổi số lượng, ghi chú hoặc hủy ngay. Đang làm: gửi yêu cầu hủy. Đã xong hoặc đã phục vụ: chỉ xử lý qua phiếu sự cố. Hủy phải có lý do (R2) | Phục vụ | B12 | NV10 |
 
-**6. Chế biến (bếp, quầy bia)**
+**6. Chế biến món**
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
 | 6.1 | Xem hàng đợi món | Món chờ làm, đang làm, chờ hủy theo thứ tự gọi; số bàn, ghi chú, đồng hồ chờ; đổi màu khi chờ quá 15 phút | Bếp, Quầy | B9 | NV05 |
 | 6.2 | Cập nhật trạng thái chế biến | Đã đặt → Đang chuẩn bị → Sẵn sàng; ghi lịch sử | Bếp, Quầy | B9 | NV05 |
-| 6.3 | Xác nhận / từ chối hủy món | Xác nhận thì món thành Đã hủy; từ chối thì món quay lại Đang chuẩn bị; báo kết quả cho phục vụ | Bếp, Quầy | B12 | NV10 |
+| 6.3 | Xác nhận / từ chối yêu cầu hủy món | Xác nhận thì món thành Đã hủy; từ chối thì món quay lại Đang chuẩn bị; báo kết quả cho phục vụ | Bếp, Quầy | B12 | NV10 |
 | 6.4 | Gom đồ uống theo loại | Cộng số lượng theo loại kèm danh sách bàn để rót một loạt | Quầy | N2 🟨 | NV05 |
 
 **7. Phục vụ và chăm sóc bàn**
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
-| 7.1 | Nhận thông báo món | Phục vụ phụ trách lượt được báo món sẵn sàng, món hết, kết quả yêu cầu hủy | Phục vụ | B10, B11 | NV06, NV07 |
+| 7.1 | Thông báo trạng thái món | Báo cho phục vụ phụ trách lượt món sẵn sàng, món hết, kết quả yêu cầu hủy | Hệ thống → Phục vụ | B10, B11 | NV06, NV07 |
 | 7.2 | Xác nhận đã phục vụ món | Mang món ra bàn rồi chuyển trạng thái Đã phục vụ | Phục vụ | B11 | NV07 |
 | 7.3 | Ghi nhận yêu cầu chăm sóc | Ghi yêu cầu đá, cốc, khăn…; đánh dấu đã xong. Thứ có tính tiền thì gọi món | Phục vụ | B13 | NV08 |
 | 7.4 | Lập phiếu sự cố | Ghi loại (sai món, thiếu món, chậm, chất lượng, khác), nội dung, món liên quan nếu có | Phục vụ | B13 | NV11 |
@@ -329,7 +325,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | 9.5 | Tổng kết thu theo ca | Số hóa đơn, tiền mặt, chuyển khoản theo các khoản thu trong giờ của ca | Thu ngân, Quản lý | N13 🟨 | – |
 | 9.6 | Xuất báo cáo ra file Excel | Xuất báo cáo đang xem (9.1–9.5) ra file CSV mở bằng Excel | Quản lý | N14 🟨 | – |
 
-**Đối chiếu:** 9 nhóm, 44 chức năng lá. 17/17 nghiệp vụ và 19/19 chức năng bắt buộc đều có ít nhất 1 chức năng lá. N1 (bia theo cốc / ca / tháp) là dữ liệu mẫu nên không có chức năng riêng.
+**Đối chiếu:** 9 nhóm, 42 chức năng lá. 17/17 nghiệp vụ và 19/19 chức năng bắt buộc đều có ít nhất 1 chức năng lá. N1 (bia theo cốc / ca / tháp) là dữ liệu mẫu nên không có chức năng riêng.
 
 ---
 
@@ -337,7 +333,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 
 | UC | Tên | BFD | NV | Tác nhân |
 |---|---|---|---|---|
-| UC01 | Đăng nhập | 1.1, 1.2 | NV01 | Tất cả |
+| UC01 | Đăng nhập | 1.1 | NV01 | Tất cả |
 | UC02 | Quản lý món | 2.2, 2.3 | NV03 | Quản lý (bật/tắt: thêm Bếp, Quầy) |
 | UC03 | Phân công ca | 3.1 | NV01 | Quản lý |
 | UC04 | Nhận ca | 3.2 | NV01 | Phục vụ |
@@ -346,9 +342,9 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | UC07 | Mở bàn | 4.3 | NV02 | Phục vụ |
 | UC08 | Chuyển bàn 🟨 | 4.4 | – | Phục vụ |
 | UC09 | Dọn bàn | 4.7 | NV16 | Dọn bàn |
-| UC10 | Gọi món – *include* xác nhận order, *include* định tuyến; *extend*: ghi chú nhanh | 5.1–5.4 | NV03, NV04, NV05 | Phục vụ |
-| UC11 | Gọi thêm | 5.5 | NV09 | Phục vụ |
-| UC12 | Đổi / hủy món – *extend*: xác nhận hủy của bếp/quầy | 5.6, 6.3 | NV10 | Phục vụ, Bếp, Quầy |
+| UC10 | Gọi món – *include* xác nhận order, *include* định tuyến; *extend*: ghi chú nhanh | 5.1–5.3 | NV03, NV04, NV05 | Phục vụ |
+| UC11 | Gọi thêm | 5.4 | NV09 | Phục vụ |
+| UC12 | Đổi / hủy món – *extend*: xác nhận hủy của bếp/quầy | 5.5, 6.3 | NV10 | Phục vụ, Bếp, Quầy |
 | UC13 | Cập nhật trạng thái chế biến – *extend*: gom đồ uống | 6.1, 6.2, 6.4 | NV05 | Bếp, Quầy |
 | UC14 | Báo hết món | 2.3 | NV06 | Bếp, Quầy |
 | UC15 | Xác nhận phục vụ món | 7.1, 7.2 | NV07 | Phục vụ |
@@ -358,7 +354,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | UC19 | Thanh toán hóa đơn – *extend*: giảm giá, chia tiền | 8.2–8.6 | NV14 | Thu ngân, Quản lý (duyệt giảm) |
 | UC20 | Đóng lượt (*extend*: khách bỏ về) | 4.5, 4.6 | NV15 | Phục vụ, Quản lý |
 | UC21 | Xem báo cáo thống kê – *extend* 🟨: xuất file Excel | 9.1–9.4, 9.6 | – | Quản lý |
-| UC22 | Quản lý nhân viên và tài khoản 🟨 | 1.3, 1.4 | – | Quản lý |
+| UC22 | Quản lý nhân viên và tài khoản 🟨 | 1.2, 1.3 | – | Quản lý |
 | UC23 | Quản lý danh mục 🟨 | 2.1 | – | Quản lý |
 | UC24 | Xem tổng kết thu theo ca 🟨 | 9.5 | – | Thu ngân, Quản lý |
 
@@ -493,8 +489,8 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 ### M2 – Đăng nhập, sơ đồ bàn, mở bàn (05–07/12)
 | Task | Giờ | BFD |
 |---|---|---|
-| M2.1 Đăng nhập/đăng xuất bằng session + middleware kiểm tra vai trò + chuyển hướng theo vai trò | 3 | 1.1, 1.2 |
-| M2.2 Layout theo vai trò (menu khác nhau), responsive trên điện thoại | 1,5 | 1.2 |
+| M2.1 Đăng nhập/đăng xuất bằng session + middleware kiểm tra vai trò + chuyển hướng theo vai trò | 3 | 1.1 |
+| M2.2 Layout theo vai trò (menu khác nhau), responsive trên điện thoại | 1,5 | 1.1 |
 | M2.3 Sơ đồ bàn theo khu: màu theo trạng thái, số khách, số phút đã ngồi | 3 | 4.1 |
 | M2.4 Lịch phân công ca theo tuần (phục vụ × 7 ngày, mỗi ô chọn ca + khu, đếm người đi làm, chép tuần trước); phục vụ chỉ thao tác bàn thuộc khu mình | 3 | 3.1, 3.2 |
 | M2.5 Mở bàn: nhập số khách, gợi ý bàn đủ ghế, chọn 1 hoặc nhiều bàn → tạo lượt phục vụ | 2,5 | 4.3 |
@@ -507,10 +503,10 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 | Task | Giờ | BFD |
 |---|---|---|
 | M3.1 Màn hình menu: tab danh mục, ô tìm, ẩn món `ConPhucVu = 0`, đánh dấu món đặc biệt | 3 | 5.1 |
-| M3.2 Giỏ order (JS thuần) + ghi chú + màn hình xác nhận + Gửi → tạo `PhieuOrder` và `ChiTietOrder` (chốt `DonGiaBan`, `NoiCheBien`) ⚠ | 3 | 5.2, 5.4 |
+| M3.2 Giỏ order (JS thuần) + ghi chú + màn hình xác nhận + Gửi → tạo `PhieuOrder` và `ChiTietOrder` (chốt `DonGiaBan`, `NoiCheBien`) ⚠ | 3 | 5.2, 5.3 |
 | M3.3 Trang chi tiết bàn: món theo từng phiếu, trạng thái, tạm tính | 2,5 | 5.2 |
-| M3.4 Gọi thêm (phiếu mới, cùng lượt) + nút **+1 cốc** cho các món bia | 2 | 5.5 |
-| M3.5 Đổi/hủy món theo R2; ghi `LichSuTrangThaiMon` kèm lý do ⚠ | 3 | 5.6 |
+| M3.4 Gọi thêm (phiếu mới, cùng lượt) + nút **+1 cốc** cho các món bia | 2 | 5.4 |
+| M3.5 Đổi/hủy món theo R2; ghi `LichSuTrangThaiMon` kèm lý do ⚠ | 3 | 5.5 |
 
 **DoD:** một bàn có 2 phiếu order, DB đúng số dòng và đúng giá; 3 test case hủy món (mỗi trạng thái 1 case) cho kết quả đúng.
 ⚠ **M3.2:** giỏ order bằng JS dễ rối. **Cách đơn giản hơn:** mỗi món có nút +/−, giỏ chỉ là một form HTML ẩn; đừng để AI dựng "mini React".
@@ -523,7 +519,7 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 |---|---|---|
 | M4.1 Màn hình bếp và quầy (đọc dữ liệu mẫu): thẻ món, số bàn, ghi chú, đồng hồ chờ, đổi màu khi quá 15 phút | 3 | 6.1 |
 | M4.2 Nút đổi trạng thái *Đang chuẩn bị* / *Sẵn sàng* + ghi `LichSuTrangThaiMon` | 2 | 6.2 |
-| M4.3 Socket.IO: phòng theo vai trò; phát `order:new`, `item:status` ⚠ | 3 | 5.4, 7.1 |
+| M4.3 Socket.IO: phòng theo vai trò; phát `order:new`, `item:status` ⚠ | 3 | 5.3, 7.1 |
 | M4.4 Phục vụ nhận thông báo "Bàn X – món sẵn sàng" + nút *Đã phục vụ* | 2 | 7.1, 7.2 |
 | M4.5 Nút "Hết món": `ConPhucVu = 0`, món đang chờ chuyển *Không phục vụ được*, báo phục vụ | 2,5 | 2.3 |
 | M4.6 Bếp xác nhận hoặc từ chối yêu cầu hủy món đang làm (ghép với M3.5) | 1,5 | 6.3 |
@@ -567,9 +563,9 @@ Mở bàn → gọi bia và món → bếp/quầy làm → phục vụ mang ra �
 | M6.8 Biểu đồ tuần tự cho các UC chính, **vẽ theo code thật** (khoảng 8 biểu đồ) | 8 | – |
 | M6.9 Biểu đồ lớp (lớp phân tích Boundary/Control/Entity + lớp thiết kế) | 2 | – |
 | M6.10 Sơ đồ kiến trúc + sơ đồ triển khai | 1 | – |
-| M6.11 Quản lý nhân viên và tài khoản (N9) 🟨 | 3 | 1.3, 1.4 |
+| M6.11 Quản lý nhân viên và tài khoản (N9) 🟨 | 3 | 1.2, 1.3 |
 | M6.12 Báo cáo sản lượng bia, món hủy / trả lại (N11) 🟨 | 2 | 9.3, 9.4 |
-| M6.13 Ghi chú nhanh khi gọi món (N12) 🟨 | 1 | 5.3 |
+| M6.13 Ghi chú nhanh khi gọi món (N12) 🟨 | 1 | 5.2 |
 | M6.14 Tổng kết thu theo ca (N13) 🟨 | 1,5 | 9.5 |
 | M6.15 Quản lý danh mục (N10) 🟨 | 1,5 | 2.1 |
 | M6.16 Thống kê doanh thu (B19) + bộ lọc ngày / tuần / tháng / quý / năm | 2 | 9.1 |

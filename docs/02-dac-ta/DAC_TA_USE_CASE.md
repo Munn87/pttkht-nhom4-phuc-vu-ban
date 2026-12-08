@@ -142,7 +142,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | Mục | Nội dung |
 |---|---|
 | **Tác nhân** | Phục vụ (chính); Bếp, Quầy nhận món |
-| **Nghiệp vụ / chức năng** | NV03, NV04, NV05 · 5.1–5.4 |
+| **Nghiệp vụ / chức năng** | NV03, NV04, NV05 · 5.1–5.3 |
 | **Mô tả** | Lập phiếu gọi món cho một lượt và gửi từng món tới đúng nơi chế biến |
 | **Tiền điều kiện** | Lượt đang `DangPhucVu` (nếu đang `ChoThanhToan` thì xem UC18, luồng A-mở lại) |
 | **Hậu điều kiện** | Có một `PhieuOrder` mới; mỗi món là một `ChiTietOrder` trạng thái `DaDat`, đã chốt `DonGiaBan` và `NoiCheBien`; bếp, quầy thấy món mới |
@@ -178,11 +178,11 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | Mục | Nội dung |
 |---|---|
 | **Tác nhân** | Phục vụ (chính); Bếp, Quầy (xác nhận hủy); Quản lý |
-| **Nghiệp vụ / chức năng** | NV10 · 5.6, 6.3 |
+| **Nghiệp vụ / chức năng** | NV10 · 5.5, 6.3 |
 | **Mô tả** | Đổi hoặc hủy món đã gửi, tùy theo trạng thái chế biến |
 | **Tiền điều kiện** | Lượt đang `DangPhucVu`; món đã được gửi |
 | **Hậu điều kiện** | Món được sửa, hoặc chuyển `DaHuy` / `ChoHuy` (bị từ chối hủy thì về lại `DangChuanBi`); khi hủy, lý do và người thao tác được lưu |
-| **extend** | Xác nhận / từ chối hủy món |
+| **extend** | Xác nhận / từ chối yêu cầu hủy món |
 
 **Luồng chính** (hủy món chưa chế biến)
 1. Phục vụ mở danh sách món của lượt.
