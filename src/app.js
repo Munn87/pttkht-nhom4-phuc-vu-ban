@@ -69,6 +69,7 @@ app.use(giaoDien.ganGiaoDien);
 // Mỗi module gắn route của mình ở đây
 app.use('/', auth);
 app.use('/quan-ly', require('./routes/quan-ly'));
+app.use('/phuc-vu/ban-giao-ca', require('./routes/ban-giao-ca'));
 app.use('/phuc-vu', require('./routes/nhan-ca'));
 
 // Trang tạm phải nằm sau route của các module
