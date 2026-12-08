@@ -1,0 +1,69 @@
+<%- include('../partials/dau-trang') %>
+
+<div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Món ăn</h1>
+  <a class="btn btn-primary d-inline-flex align-items-center" href="<%= urlMon %>/them">Thêm món</a>
+</div>
+
+<label class="visually-hidden" for="tim-mon">Tìm theo tên món</label>
+<input type="search" class="form-control mb-3" id="tim-mon" placeholder="Tìm theo tên món">
+<p class="text-secondary" id="khong-thay" hidden>Không có món nào khớp.</p>
+
+<% nhom.forEach((d) => { %>
+  <section class="nhom-mon mb-3">
+    <h2 class="h5"><%= d.TenDM %> <small class="text-secondary">· <%= tenNoi[d.NoiCheBien] %></small></h2>
+    <ul class="list-group">
+      <% d.mon.forEach((m) => { %>
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" data-ten="<%= m.TenMon %>">
+          <div>
+            <strong><%= m.TenMon %></strong>
+            <% if (m.LaMonDacBiet) { %><span class="badge text-bg-warning">Đặc biệt</span><% } %>
+            <% if (!m.ConPhucVu) { %><span class="badge text-bg-secondary">Hết món</span><% } %>
+            <div class="text-secondary"><%= dinhDangTien(m.DonGia) %> / <%= m.DonViTinh %></div>
+          </div>
+          <div class="d-flex gap-2 ms-auto">
+            <% if (m.ConPhucVu) { %>
+              <form method="post" action="<%= urlMon %>/<%= m.MaMon %>/het-mon"
+                    data-xac-nhan="Báo hết món <%= m.TenMon %>? <%= m.SoDongCho %> dòng đang chờ sẽ chuyển Không phục vụ được.">
+                <button type="submit" class="btn btn-outline-danger">Hết món</button>
+              </form>
+            <% } else { %>
+              <form method="post" action="<%= urlMon %>/<%= m.MaMon %>/ban-lai">
+                <button type="submit" class="btn btn-primary">Bán lại</button>
+              </form>
+            <% } %>
+            <a class="btn btn-outline-primary d-inline-flex align-items-center" href="<%= urlMon %>/<%= m.MaMon %>/sua">Sửa</a>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+<% }) %>
+
+<script>
+  for (const form of document.querySelectorAll('form[data-xac-nhan]')) {
+    form.addEventListener('submit', (e) => {
+      if (!confirm(form.dataset.xacNhan)) e.preventDefault();
+    });
+  }
+
+  // Lọc theo tên ngay ở trình duyệt, ẩn luôn nhóm không còn món nào
+  document.querySelector('#tim-mon').addEventListener('input', (e) => {
+    const tu = e.target.value.trim().toLocaleLowerCase('vi');
+    let tong = 0;
+    for (const nhom of document.querySelectorAll('.nhom-mon')) {
+      let con = 0;
+      for (const mon of nhom.querySelectorAll('[data-ten]')) {
+        const khop = mon.dataset.ten.toLocaleLowerCase('vi').includes(tu);
+        // d-flex của Bootstrap đè thuộc tính hidden nên phải đổi class
+        mon.classList.toggle('d-none', !khop);
+        if (khop) con++;
+      }
+      nhom.hidden = con === 0;
+      tong += con;
+    }
+    document.querySelector('#khong-thay').hidden = tong > 0;
+  });
+</script>
+
+<%- include('../partials/cuoi-trang') %>
