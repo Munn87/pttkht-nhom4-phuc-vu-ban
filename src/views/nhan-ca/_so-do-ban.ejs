@@ -1,0 +1,43 @@
+<ul class="nav nav-pills nav-fill so-do-khu mb-3" role="tablist">
+  <% dsKhu.forEach((k) => { %>
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link<%= k.MaKV === kvChon ? ' active' : '' %>" id="tab-khu-<%= k.MaKV %>"
+              data-bs-toggle="tab" data-bs-target="#khu-<%= k.MaKV %>" role="tab"
+              aria-controls="khu-<%= k.MaKV %>" aria-selected="<%= k.MaKV === kvChon %>">
+        <%= k.TenKV %>
+        <small class="d-block"><%= k.soTrong %>/<%= k.ban.length %> trống</small>
+      </button>
+    </li>
+  <% }) %>
+</ul>
+
+<div class="tab-content">
+  <% dsKhu.forEach((k) => { %>
+    <div class="tab-pane<%= k.MaKV === kvChon ? ' active' : '' %>" id="khu-<%= k.MaKV %>"
+         role="tabpanel" aria-labelledby="tab-khu-<%= k.MaKV %>">
+      <div class="luoi-ban">
+        <% k.ban.forEach((b) => { %>
+          <% const the = b.lienKet ? 'a' : 'div'; %>
+          <<%= the %> class="o-ban ban-<%= b.TrangThai %><%= b.mo ? ' khac-khu' : '' %>" id="ban-<%= b.MaBan %>"
+             <% if (b.lienKet) { %>href="<%= b.lienKet %>"<% } %>>
+            <span class="o-ban-so">Bàn <%= b.SoBan %></span>
+            <span class="o-ban-trang-thai"><%= tenTrangThaiBan(b.TrangThai) %></span>
+            <% if (b.MaLuot) { %>
+              <span><%= b.SoKhach %> khách · <%= b.SoPhutNgoi %> phút</span>
+              <span class="o-ban-phu"><%= b.TenPhucVu %></span>
+              <% if (b.gop) { %><span class="o-ban-gop">Lượt #<%= b.MaLuot %></span><% } %>
+            <% } else { %>
+              <span class="o-ban-phu"><%= b.SoGhe %> ghế</span>
+            <% } %>
+          </<%= the %>>
+        <% }) %>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<ul class="chu-thich" aria-label="Chú thích màu">
+  <% ['Trong', 'CoKhach', 'ChoThanhToan', 'ChoDon'].forEach((ma) => { %>
+    <li><span class="chu-thich-mau ban-<%= ma %>"></span><%= tenTrangThaiBan(ma) %></li>
+  <% }) %>
+</ul>

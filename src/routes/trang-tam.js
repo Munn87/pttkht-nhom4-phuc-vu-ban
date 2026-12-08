@@ -7,7 +7,6 @@ const { requireRole } = require('../middleware/auth');
 const router = express.Router();
 
 const TRANG_TAM = [
-  { duongDan: '/phuc-vu', vaiTro: ['PhucVu', 'QuanLy'], ten: 'Phục vụ' },
   { duongDan: '/bep', vaiTro: ['Bep'], ten: 'Bếp' },
   { duongDan: '/quay', vaiTro: ['Quay'], ten: 'Quầy bia' },
   { duongDan: '/thu-ngan', vaiTro: ['ThuNgan'], ten: 'Thu ngân' },
