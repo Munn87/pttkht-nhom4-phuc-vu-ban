@@ -37,9 +37,28 @@ const sessionMiddleware = session({
   saveUninitialized: false,
 });
 app.use(sessionMiddleware);
-// Socket.IO đọc chung session với Express (để sau này vào đúng phòng theo vai trò)
+// Chỉ máy chủ chọn phòng từ phiên đăng nhập. Mọi thao tác ghi đi qua HTTP POST.
 io.engine.use(sessionMiddleware);
-// Route lấy io bằng req.app.get('io') để phát sự kiện
+const phongTheoVaiTro = new Map([
+  ['Bep', 'bep'], ['Quay', 'quay'], ['ThuNgan', 'thu-ngan'], ['DonBan', 'don-ban'],
+]);
+io.on('connection', (socket) => {
+  const { VaiTro, MaNV } = socket.request.session?.nguoiDung || {};
+  if (!MaNV) return socket.disconnect(true);
+  if (VaiTro === 'PhucVu' || VaiTro === 'QuanLy') {
+    socket.join(`phuc-vu:${MaNV}`);
+    if (VaiTro === 'QuanLy') socket.join('quan-ly');
+    return;
+  }
+  const phong = phongTheoVaiTro.get(VaiTro);
+  if (!phong) return socket.disconnect(true);
+  socket.join(phong);
+});
+
+// Sau khi giao dịch ghi CSDL thành công, route phát sự kiện như sau:
+// const io = req.app.get('io');
+// io.to('bep').emit('order:new', { maLuot });
+// Chỉ dùng order:new, item:status, item:unavailable, table:status, bill:requested, issue:new.
 app.set('io', io);
 
 // Mọi view đều có biến nguoiDung (null nếu chưa đăng nhập)
