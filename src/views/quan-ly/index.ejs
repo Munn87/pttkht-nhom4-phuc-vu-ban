@@ -1,0 +1,19 @@
+<%- include('../partials/dau-trang') %>
+<% const chucNang = [
+  { duongDan: '/quan-ly/phan-cong', ten: 'Phân công ca theo tuần', moTa: 'Xếp nhân viên phục vụ vào ca và khu vực' },
+  { duongDan: '/phuc-vu', ten: 'Sơ đồ bàn', moTa: 'Xem tình trạng bàn của tất cả các khu' },
+]; %>
+<h1 class="h3 mb-3">Quản lý</h1>
+<div class="list-group">
+  <% chucNang.forEach((c) => { %>
+    <a class="list-group-item list-group-item-action muc-chuc-nang" href="<%= c.duongDan %>">
+      <span>
+        <strong><%= c.ten %></strong>
+        <span class="text-secondary"><%= c.moTa %></span>
+      </span>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+    </a>
+  <% }) %>
+</div>
+<%- include('../partials/cuoi-trang') %>

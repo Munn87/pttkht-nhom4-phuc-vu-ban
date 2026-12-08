@@ -12,7 +12,6 @@ const TRANG_TAM = [
   { duongDan: '/quay', vaiTro: ['Quay'], ten: 'Quầy bia' },
   { duongDan: '/thu-ngan', vaiTro: ['ThuNgan'], ten: 'Thu ngân' },
   { duongDan: '/don-ban', vaiTro: ['DonBan'], ten: 'Dọn bàn' },
-  { duongDan: '/quan-ly', vaiTro: ['QuanLy'], ten: 'Quản lý' },
 ];
 
 for (const trang of TRANG_TAM) {
