@@ -178,9 +178,9 @@ File vẽ: [`docs/02-dac-ta/BFD.drawio`](../02-dac-ta/BFD.drawio) (task M1.1). C
 │   └── 1.4 Quản lý tài khoản                       🟨
 │
 ├── 2. Quản lý thực đơn
-│   ├── 2.1 Quản lý danh mục                        🟨
-│   ├── 2.2 Quản lý món
-│   └── 2.3 Bật / tắt món (báo hết món)
+│   ├── 2.1 Quản lý danh mục món                    🟨
+│   ├── 2.2 Quản lý thông tin món
+│   └── 2.3 Cập nhật tình trạng bán (hết món / bán lại)
 │
 ├── 3. Quản lý ca làm việc
 │   ├── 3.1 Phân công ca theo khu
@@ -249,9 +249,9 @@ File vẽ: [`docs/02-dac-ta/BFD.drawio`](../02-dac-ta/BFD.drawio) (task M1.1). C
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
-| 2.1 | Quản lý danh mục | Thêm, sửa tên danh mục, thứ tự hiển thị, nơi chế biến (Bếp / Quầy) | Quản lý | N10 🟨 | NV05 |
-| 2.2 | Quản lý món | Thêm, sửa tên, danh mục, giá, đơn vị tính, đánh dấu món đặc biệt, thời gian chế biến | Quản lý | B2 | NV03 |
-| 2.3 | Bật / tắt món (báo hết món) | Ngừng bán (hết món) hoặc bán lại một món; khi tắt, món đang chờ thành Không phục vụ được và báo phục vụ (R8). Bếp, Quầy chỉ thao tác món của mình | Quản lý, Bếp, Quầy | B2, B10 | NV03, NV06 |
+| 2.1 | Quản lý danh mục món | Thêm, sửa tên danh mục, thứ tự hiển thị, nơi chế biến (Bếp / Quầy) | Quản lý | N10 🟨 | NV05 |
+| 2.2 | Quản lý thông tin món | Thêm, sửa tên, danh mục, giá, đơn vị tính, đánh dấu món đặc biệt, thời gian chế biến | Quản lý | B2 | NV03 |
+| 2.3 | Cập nhật tình trạng bán (hết món / bán lại) | Ngừng bán (hết món) hoặc bán lại một món; khi tắt, món đang chờ thành Không phục vụ được và báo phục vụ (R8). Bếp, Quầy chỉ thao tác món của mình | Quản lý, Bếp, Quầy | B2, B10 | NV03, NV06 |
 
 **3. Quản lý ca làm việc**
 
