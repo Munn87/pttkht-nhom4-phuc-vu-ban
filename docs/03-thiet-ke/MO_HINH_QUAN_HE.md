@@ -48,3 +48,21 @@ Ký hiệu: **in đậm** = khóa chính; *in nghiêng* = khóa ngoại; `?` = �
 - **ThanhToan** (**MaTT**, *MaHD*, PhuongThuc, SoTien, TienKhachDua?, TienThua?, ThoiGian, *MaNV*)
   - (MaNV) → NhanVien (MaNV)
   - (MaHD) → HoaDon (MaHD)
+
+## Dữ liệu dư thừa có chủ đích
+
+Nhóm chốt ngày 08/12: **giữ nguyên các cột dưới đây, không đổi `schema.sql`**.
+
+| Cột | Vì sao lưu | Cách giữ đúng |
+|---|---|---|
+| `ChiTietOrder.NoiCheBien` | Chốt nơi chế biến tại thời điểm gọi, giống `DonGiaBan` chốt giá. Sửa danh mục hoặc chuyển món sang danh mục khác không làm món đã gửi đổi nơi làm | Lấy từ `DanhMuc` khi gửi món, sau đó không sửa |
+| `ChiTietOrder.TrangThai` | Trạng thái hiện tại để bếp, quầy lọc nhanh và chống ghi đè (`UPDATE ... WHERE TrangThai = <cũ>`); `LichSuTrangThaiMon` là nhật ký | Cập nhật món và ghi lịch sử trong cùng một transaction |
+| `ChiTietOrder.LyDo` | Dư thừa: bản sao lý do mới nhất trong lịch sử, giữ để hiển thị cho tiện | Ghi cùng lúc với dòng lịch sử |
+| `Ban.TrangThai` | `CoKhach`, `ChoThanhToan` suy ra được từ lượt đang mở, nhưng `ChoDon` và `Trong` thì không: không có dữ liệu nào khác cho biết bàn đã được dọn | Đổi cùng transaction với lượt; mọi bàn của lượt đổi cùng nhau |
+| `HoaDon.TamTinh` | Số chốt khi lập hóa đơn. Hóa đơn tạm bị hủy (R11) vẫn giữ lại, tính lại từ chi tiết món sẽ gồm cả món gọi sau | Tính một lần khi lập hóa đơn |
+| `HoaDon.TongTien` | Thuộc tính suy diễn (`TamTinh - GiamGia + PhuThu`), giữ làm giá trị chốt | Tính cùng lúc với `TamTinh` |
+| `ThanhToan.TienThua` | Thuộc tính suy diễn (`TienKhachDua - SoTien`), giữ để in hóa đơn | Tính khi ghi nhận thanh toán |
+
+`KhuVuc.MoTa` là thuộc tính mô tả không bắt buộc, không gây dư thừa; hiện giao diện chưa dùng.
+
+Nếu cần vẽ ER mức khái niệm: đánh dấu `TongTien`, `TienThua` là thuộc tính suy diễn (ký hiệu Chen: elip nét đứt).
