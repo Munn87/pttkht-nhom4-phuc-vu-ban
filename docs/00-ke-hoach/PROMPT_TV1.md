@@ -8,15 +8,15 @@ Soạn ngày 08/12/2026. Mốc 2 (demo nội bộ) là **tối 09/12**, đóng b
 
 | Phần | Task kế hoạch | BFD / UC | Route | Ai đang chờ |
 |---|---|---|---|---|
-| P1 Đăng nhập, phân quyền | M2.1 · B1 | 1.1, 1.2 · UC01 | `/login`, `/logout`, `/` | **Cả nhóm** (không có session thì không ai test được) |
-| P2 Layout theo vai trò, hàm dùng chung | M2.2 | 1.2 | `views/partials/` | Cả nhóm |
+| P1 Đăng nhập, phân quyền | M2.1 · B1 | 1.1 · UC01 | `/login`, `/logout`, `/` | **Cả nhóm** (không có session thì không ai test được) |
+| P2 Layout theo vai trò, hàm dùng chung | M2.2 | 1.1 | `views/partials/` | Cả nhóm |
 | P3 Socket.IO: vào phòng theo vai trò | phần nền của M4.3 | – | `src/app.js` | TV2, TV3, TV4 |
 | P4 Lịch phân công ca theo tuần + kiểm tra khu (R6) | M2.4 · B3 | 3.1 · UC03 | `/quan-ly/phan-cong` | TV2 (mở bàn cần kiểm tra khu) |
 | P5 Nhận ca + sơ đồ bàn | M2.3 · B3, B4 | 3.2, 4.1 · UC04, UC06 | `/phuc-vu` (trang chính) | TV2 |
 | P6 Dashboard ưu tiên bàn | M6.2 · B18 | 4.2 · UC06 | `/phuc-vu` | – |
 | P7 Bàn giao ca | M6.1 · B17 | 3.3 · UC05 | `/phuc-vu/ban-giao-ca` | – |
 | P8 Quản lý món | M6.3 · B2 | 2.2, 2.3 · UC02 | `/quan-ly/mon` | – |
-| P9 🟨 Quản lý nhân viên, tài khoản | M6.11 · N9 | 1.3, 1.4 · UC22 | `/quan-ly/nhan-vien` | Chỉ làm sau Mốc 2 |
+| P9 🟨 Quản lý nhân viên, tài khoản | M6.11 · N9 | 1.2, 1.3 · UC22 | `/quan-ly/nhan-vien` | Chỉ làm sau Mốc 2 |
 | P10 🟨 Quản lý danh mục | M6.15 · N10 | 2.1 · UC23 | `/quan-ly/danh-muc` | Chỉ làm sau Mốc 2 |
 | P11 Chuẩn bị vấn đáp, biểu đồ tuần tự | M6.8 (phần của mình) | – | – | – |
 
@@ -488,7 +488,7 @@ Kiểm tra:
 
 ```
 Task M6.11 (N9 – nên có, đã được nhóm cho phép làm): quản lý nhân viên và tài khoản tại /quan-ly/nhan-vien.
-Đọc UC22, mục 1.3, 1.4 trong kế hoạch, quyết định D13.
+Đọc UC22, mục 1.2, 1.3 trong kế hoạch, quyết định D13.
 
 1. Danh sách nhân viên: họ tên, SĐT, vai trò tiếng Việt, ngày vào làm, trạng thái, tên đăng nhập; lọc theo vai trò.
 2. Thêm nhân viên kèm tài khoản trong 1 transaction (INSERT NhanVien rồi INSERT TaiKhoan, mật khẩu băm bcrypt,
