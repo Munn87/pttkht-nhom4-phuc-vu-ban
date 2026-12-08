@@ -1,6 +1,138 @@
+/* ===== Bảng màu chung: xanh chai bia + vàng hổ phách ===== */
+:root {
+  --mau-chai: #14452f;        /* thanh trên cùng */
+  --mau-chinh: #1b6b45;       /* nút, liên kết */
+  --mau-chinh-dam: #135234;
+  --mau-bia: #f2b134;         /* điểm nhấn: mục đang mở, viền chọn */
+  --mau-nen: #f4f6f3;
+  --mau-vien: #dde3dc;
+
+  --bs-primary: var(--mau-chinh);
+  --bs-primary-rgb: 27, 107, 69;
+  --bs-link-color: var(--mau-chinh);
+  --bs-link-color-rgb: 27, 107, 69;
+  --bs-link-hover-color: var(--mau-chinh-dam);
+  --bs-link-hover-color-rgb: 19, 82, 52;
+  --bs-body-color: #1d2721;
+  --bs-border-color: var(--mau-vien);
+  --bs-focus-ring-color: rgba(27, 107, 69, 0.3);
+}
+
+body {
+  background-color: var(--mau-nen);
+  font-variant-numeric: tabular-nums; /* số tiền, số giờ thẳng cột */
+  caret-color: var(--mau-chinh);
+}
+::selection {
+  background: #fbe0a3;
+  color: #1d2721;
+}
+h1, h2, h3 {
+  text-wrap: balance;
+}
+:focus-visible {
+  outline: 3px solid var(--mau-bia);
+  outline-offset: 2px;
+}
+
+/* ===== Nút và ô nhập ===== */
 /* Nút to cho điện thoại */
 .btn {
   min-height: 44px;
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: 0.5rem;
+}
+.btn-primary {
+  --bs-btn-bg: var(--mau-chinh);
+  --bs-btn-border-color: var(--mau-chinh);
+  --bs-btn-hover-bg: var(--mau-chinh-dam);
+  --bs-btn-hover-border-color: var(--mau-chinh-dam);
+  --bs-btn-active-bg: var(--mau-chai);
+  --bs-btn-active-border-color: var(--mau-chai);
+  --bs-btn-disabled-bg: var(--mau-chinh);
+  --bs-btn-disabled-border-color: var(--mau-chinh);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--mau-chinh);
+  --bs-btn-border-color: var(--mau-chinh);
+  --bs-btn-hover-bg: var(--mau-chinh);
+  --bs-btn-hover-border-color: var(--mau-chinh);
+  --bs-btn-active-bg: var(--mau-chinh-dam);
+  --bs-btn-active-border-color: var(--mau-chinh-dam);
+}
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--mau-chinh);
+  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+.form-check-input:checked {
+  background-color: var(--mau-chinh);
+  border-color: var(--mau-chinh);
+}
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--mau-chinh);
+}
+.list-group {
+  --bs-list-group-active-bg: var(--mau-chinh);
+  --bs-list-group-active-border-color: var(--mau-chinh);
+}
+
+/* ===== Thanh trên cùng ===== */
+.thanh-tren {
+  background-color: var(--mau-chai);
+  --bs-navbar-color: #cfe0d5;
+  --bs-navbar-hover-color: #fff;
+  --bs-navbar-active-color: #fff;
+  --bs-navbar-brand-color: #fff;
+  --bs-navbar-brand-hover-color: #fff;
+}
+.thanh-tren .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.thanh-tren .nav-link.active {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--mau-bia);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.5rem;
+}
+.thanh-tren .nguoi-dung {
+  color: #fff;
+  line-height: 1.25;
+}
+.thanh-tren .nguoi-dung small {
+  display: block;
+  color: var(--mau-bia);
+}
+
+/* ===== Trang đăng nhập ===== */
+.khung-dang-nhap {
+  max-width: 24rem;
+  margin: 1.5rem auto;
+}
+.khung-dang-nhap .card {
+  --bs-card-border-radius: 0.75rem;
+  box-shadow: 0 8px 24px rgba(20, 69, 47, 0.1);
+}
+
+/* ===== Danh sách chức năng (trang quản lý) ===== */
+.muc-chuc-nang {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+.muc-chuc-nang strong {
+  display: block;
+}
+.muc-chuc-nang svg {
+  flex: none;
+  margin-left: auto;
+  color: var(--mau-chinh);
 }
 
 /* Màn hình nhỏ: nút và ô nhập cao tối thiểu 48px, chữ to hơn để bấm bằng ngón tay */
@@ -13,7 +145,9 @@
   .form-select {
     min-height: 48px;
   }
-  .navbar-nav .nav-link {
+}
+@media (max-width: 991.98px) {
+  .thanh-tren .nav-link {
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
   }

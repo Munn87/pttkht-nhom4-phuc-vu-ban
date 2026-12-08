@@ -1,27 +1,29 @@
 <%- include('../partials/dau-trang') %>
 
-<div class="row justify-content-center">
-  <div class="col-12 col-sm-8 col-md-6 col-lg-4">
-    <h1 class="h4 mb-3 text-center">Đăng nhập</h1>
-
-    <% if (loi) { %>
-      <div class="alert alert-danger" role="alert"><%= loi %></div>
-    <% } %>
-
-    <form method="post" action="/login" class="card card-body">
-      <div class="mb-3">
-        <label for="tenDangNhap" class="form-label">Tên đăng nhập</label>
-        <input type="text" class="form-control form-control-lg" id="tenDangNhap" name="tenDangNhap"
-               value="<%= tenDangNhap %>" autocomplete="username" autocapitalize="none" required autofocus>
-      </div>
-      <div class="mb-3">
-        <label for="matKhau" class="form-label">Mật khẩu</label>
-        <input type="password" class="form-control form-control-lg" id="matKhau" name="matKhau"
-               autocomplete="current-password" required>
-      </div>
-      <button type="submit" class="btn btn-primary btn-lg w-100">Đăng nhập</button>
-    </form>
+<div class="khung-dang-nhap">
+  <div class="text-center mb-3">
+    <img src="/favicon.svg" alt="" width="72" height="72" class="mb-3">
+    <h1 class="h4 mb-1">Đăng nhập</h1>
+    <p class="text-secondary mb-0">Dành cho nhân viên nhà hàng</p>
   </div>
+
+  <% if (loi) { %>
+    <div class="alert alert-danger" role="alert"><%= loi %></div>
+  <% } %>
+
+  <form method="post" action="/login" class="card card-body p-4">
+    <div class="mb-3">
+      <label for="tenDangNhap" class="form-label">Tên đăng nhập</label>
+      <input type="text" class="form-control form-control-lg" id="tenDangNhap" name="tenDangNhap"
+             value="<%= tenDangNhap %>" autocomplete="username" autocapitalize="none" required autofocus>
+    </div>
+    <div class="mb-4">
+      <label for="matKhau" class="form-label">Mật khẩu</label>
+      <input type="password" class="form-control form-control-lg" id="matKhau" name="matKhau"
+             autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-100">Đăng nhập</button>
+  </form>
 </div>
 
 <%- include('../partials/cuoi-trang') %>
