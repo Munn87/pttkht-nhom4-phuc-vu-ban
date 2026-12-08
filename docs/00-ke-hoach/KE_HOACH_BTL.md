@@ -200,14 +200,14 @@ File vẽ: [`docs/02-dac-ta/BFD.drawio`](../02-dac-ta/BFD.drawio) (task M1.1). C
 │   ├── 5.1 Tra cứu thực đơn
 │   ├── 5.2 Lập phiếu gọi món
 │   ├── 5.3 Chọn ghi chú nhanh                      🟨
-│   ├── 5.4 Gửi và định tuyến món tới bếp / quầy
+│   ├── 5.4 Gửi và định tuyến món
 │   ├── 5.5 Gọi thêm món
 │   └── 5.6 Đổi / hủy món
 │
 ├── 6. Chế biến (bếp, quầy bia)
 │   ├── 6.1 Xem hàng đợi món
 │   ├── 6.2 Cập nhật trạng thái chế biến
-│   ├── 6.3 Xác nhận / từ chối yêu cầu hủy món
+│   ├── 6.3 Xác nhận / từ chối hủy món
 │   └── 6.4 Gom đồ uống theo loại                   🟨
 │
 ├── 7. Phục vụ và chăm sóc bàn
@@ -236,81 +236,83 @@ File vẽ: [`docs/02-dac-ta/BFD.drawio`](../02-dac-ta/BFD.drawio) (task M1.1). C
 
 ### 3.2. Mô tả chức năng lá
 
+Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác nhân không ghi lặp lại. R1–R11 là luật nghiệp vụ ở mục 1.5.
+
 **1. Quản trị hệ thống**
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
-| 1.1 | Đăng nhập / đăng xuất | Kiểm tra tên đăng nhập, mật khẩu; tạo và hủy phiên; chuyển tới màn hình theo vai trò | Tất cả | B1 | NV01 |
-| 1.2 | Phân quyền theo vai trò | Server kiểm tra vai trò ở mọi chức năng; phục vụ chỉ thao tác khu được giao | Hệ thống | B1 | – |
-| 1.3 | Quản lý nhân viên | Thêm, sửa thông tin, gán vai trò, đổi trạng thái làm việc | Quản lý | N9 🟨 | – |
-| 1.4 | Quản lý tài khoản | Cấp tài khoản cho nhân viên, khóa / mở, đặt lại mật khẩu | Quản lý | N9 🟨 | – |
+| 1.1 | Đăng nhập / đăng xuất | Kiểm tra tên đăng nhập, mật khẩu; chỉ nhân viên đang làm việc được đăng nhập; chuyển tới màn hình theo vai trò. Đăng xuất thì hủy phiên | Tất cả | B1 | NV01 |
+| 1.2 | Phân quyền theo vai trò | Server kiểm tra vai trò ở mọi chức năng; phục vụ chỉ thao tác bàn thuộc khu được phân công trong ca, quản lý thao tác được tất cả (R6) | Hệ thống | B1 | – |
+| 1.3 | Quản lý nhân viên | Thêm, sửa thông tin nhân viên, gán vai trò; không xóa nhân viên | Quản lý | N9 🟨 | – |
+| 1.4 | Quản lý tài khoản | Cấp tài khoản, đặt lại mật khẩu; khóa / mở bằng trạng thái nghỉ việc / đang làm. Không trùng tên đăng nhập, không tự khóa chính mình | Quản lý | N9 🟨 | – |
 
 **2. Quản lý thực đơn**
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
-| 2.1 | Quản lý danh mục món | Thêm, sửa tên danh mục, thứ tự hiển thị, nơi chế biến (Bếp / Quầy) | Quản lý | N10 🟨 | NV05 |
-| 2.2 | Quản lý thông tin món | Thêm, sửa tên, danh mục, giá, đơn vị tính, đánh dấu món đặc biệt, thời gian chế biến | Quản lý | B2 | NV03 |
-| 2.3 | Cập nhật tình trạng bán (hết món / bán lại) | Ngừng bán (hết món) hoặc bán lại một món; khi tắt, món đang chờ thành Không phục vụ được và báo phục vụ (R8). Bếp, Quầy chỉ thao tác món của mình | Quản lý, Bếp, Quầy | B2, B10 | NV03, NV06 |
+| 2.1 | Quản lý danh mục món | Thêm, sửa tên danh mục, thứ tự hiển thị, nơi chế biến (Bếp / Quầy); không xóa. Đổi nơi chế biến chỉ áp dụng cho món gọi sau đó | Quản lý | N10 🟨 | NV05 |
+| 2.2 | Quản lý thông tin món | Thêm, sửa tên, danh mục, giá, đơn vị tính, đánh dấu món đặc biệt, thời gian chế biến; không xóa món. Sửa giá không đổi giá món đã gọi (R9) | Quản lý | B2 | NV03 |
+| 2.3 | Cập nhật tình trạng bán (hết món / bán lại) | Đánh dấu hết món (ngừng bán) hoặc bán lại. Khi hết, món bị ẩn khỏi thực đơn, các món đã đặt nhưng chưa làm chuyển Không phục vụ được và phục vụ được báo (R8). Bếp, Quầy chỉ thao tác món của mình | Quản lý, Bếp, Quầy | B2, B10 | NV03, NV06 |
 
 **3. Quản lý ca làm việc**
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
-| 3.1 | Phân công ca theo khu | Chọn nhân viên, ca, ngày, khu vực | Quản lý | B3 | NV01 |
-| 3.2 | Nhận ca | Xem khu được giao và ghi chú bàn giao của ca trước | Phục vụ | B3 | NV01 |
-| 3.3 | Bàn giao ca | Liệt kê lượt, món, hóa đơn còn dở; chọn người nhận, ghi chú; chuyển người phụ trách | Phục vụ, Quản lý | B17 | NV17 |
+| 3.1 | Phân công ca theo khu | Chọn ngày, ca, nhân viên, khu vực; mỗi nhân viên một khu trong một ca, phân công lại thì sửa dòng cũ | Quản lý | B3 | NV01 |
+| 3.2 | Nhận ca | Xem khu được giao, sơ đồ bàn và ghi chú bàn giao của ca trước; chưa được phân công thì báo liên hệ quản lý | Phục vụ | B3 | NV01 |
+| 3.3 | Bàn giao ca | Liệt kê lượt, món, hóa đơn còn dở; chọn người nhận, ghi chú; chuyển người phụ trách các lượt (R7). Người nhận không phải xác nhận. Quản lý làm thay được | Phục vụ, Quản lý | B17 | NV17 |
 
 **4. Quản lý bàn**
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
-| 4.1 | Xem sơ đồ bàn theo khu | Bàn theo khu, màu theo trạng thái, thời gian khách đã ngồi | Phục vụ, Quản lý | B4 | NV01, NV12 |
+| 4.1 | Xem sơ đồ bàn theo khu | Bàn theo khu, màu theo trạng thái (Trống, Có khách, Chờ thanh toán, Chờ dọn), thời gian khách đã ngồi | Phục vụ, Quản lý | B4 | NV01, NV12 |
 | 4.2 | Theo dõi bàn cần ưu tiên | Xếp bàn phụ trách: có món sẵn sàng > có sự cố > món chờ quá 15 phút > còn lại | Phục vụ | B18 | NV12 |
-| 4.3 | Mở bàn | Nhập số khách, chọn một hoặc nhiều bàn trống đủ ghế, tạo lượt phục vụ | Phục vụ | B5 | NV02 |
-| 4.4 | Chuyển bàn | Chuyển lượt đang mở sang bàn trống khác, giữ nguyên món | Phục vụ | N3 🟨 | – |
-| 4.5 | Đóng lượt phục vụ | Hóa đơn đã thanh toán → đóng lượt → bàn Chờ dọn | Phục vụ | B16 | NV15 |
-| 4.6 | Đóng lượt khách bỏ về | Ghi lý do, đóng lượt trạng thái Bỏ về | Quản lý | N7 🟨 | NV15 |
-| 4.7 | Xác nhận dọn bàn | Xem bàn chờ dọn, xác nhận đã dọn để bàn về Trống | Dọn bàn | B16 | NV16 |
+| 4.3 | Mở bàn | Nhập số khách, chọn một hoặc nhiều bàn trống đủ tổng số ghế, tạo một lượt phục vụ (R1) | Phục vụ | B5 | NV02 |
+| 4.4 | Chuyển bàn | Chuyển lượt đang mở sang bàn trống đủ ghế, giữ nguyên món; bàn cũ chuyển Chờ dọn | Phục vụ | N3 🟨 | – |
+| 4.5 | Đóng lượt phục vụ | Khi hóa đơn đã thanh toán: đóng lượt, ghi giờ ra, các bàn của lượt chuyển Chờ dọn (R5) | Phục vụ | B16 | NV15 |
+| 4.6 | Đóng lượt khách bỏ về | Nhập lý do, đóng lượt với trạng thái Bỏ về; bàn chuyển Chờ dọn | Quản lý | N7 🟨 | NV15 |
+| 4.7 | Xác nhận dọn bàn | Xem bàn chờ dọn, xác nhận đã dọn để bàn về Trống; bàn gộp xác nhận từng bàn | Dọn bàn | B16 | NV16 |
 
 **5. Gọi món**
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
 | 5.1 | Tra cứu thực đơn | Xem theo danh mục, tìm món, thấy món đặc biệt; món hết bị ẩn | Phục vụ | B6 | NV03 |
-| 5.2 | Lập phiếu gọi món | Chọn món, số lượng, ghi chú; đọc lại và xác nhận trước khi gửi | Phục vụ | B6 | NV04 |
+| 5.2 | Lập phiếu gọi món | Chọn món, số lượng (số nguyên dương), ghi chú; đọc lại cho khách và xác nhận trước khi gửi | Phục vụ | B6 | NV04 |
 | 5.3 | Chọn ghi chú nhanh | Bấm nút ghi chú có sẵn thay vì gõ | Phục vụ | N12 🟨 | NV04 |
-| 5.4 | Gửi và định tuyến món | Lưu phiếu, chốt giá bán, tự tách món tới bếp hoặc quầy theo danh mục | Hệ thống | B8 | NV05 |
-| 5.5 | Gọi thêm món | Thêm phiếu mới vào cùng lượt; nút "+1 cốc" | Phục vụ | B7 | NV09 |
-| 5.6 | Đổi / hủy món | Theo trạng thái chế biến (luật R2), bắt buộc lý do | Phục vụ | B12 | NV10 |
+| 5.4 | Gửi và định tuyến món | Lưu phiếu, chốt giá bán, tự tách món tới bếp hoặc quầy theo danh mục; có món vừa hết thì không lưu phiếu, yêu cầu chọn lại | Hệ thống | B8 | NV05 |
+| 5.5 | Gọi thêm món | Thêm phiếu mới vào cùng lượt; nút "+1 cốc". Bàn đang chờ thanh toán thì mở lại trước (R11) | Phục vụ | B7 | NV09 |
+| 5.6 | Đổi / hủy món | Món chưa làm: đổi số lượng, ghi chú hoặc hủy ngay. Đang làm: gửi yêu cầu hủy. Đã xong hoặc đã phục vụ: chỉ xử lý qua phiếu sự cố. Hủy phải có lý do (R2) | Phục vụ | B12 | NV10 |
 
 **6. Chế biến (bếp, quầy bia)**
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
-| 6.1 | Xem hàng đợi món | Thẻ món theo thứ tự gọi, số bàn, ghi chú, đồng hồ chờ | Bếp, Quầy | B9 | NV05 |
+| 6.1 | Xem hàng đợi món | Món chờ làm, đang làm, chờ hủy theo thứ tự gọi; số bàn, ghi chú, đồng hồ chờ; đổi màu khi chờ quá 15 phút | Bếp, Quầy | B9 | NV05 |
 | 6.2 | Cập nhật trạng thái chế biến | Đã đặt → Đang chuẩn bị → Sẵn sàng; ghi lịch sử | Bếp, Quầy | B9 | NV05 |
-| 6.3 | Xác nhận / từ chối hủy món | Xử lý yêu cầu hủy món đang chế biến | Bếp, Quầy | B12 | NV10 |
+| 6.3 | Xác nhận / từ chối hủy món | Xác nhận thì món thành Đã hủy; từ chối thì món quay lại Đang chuẩn bị; báo kết quả cho phục vụ | Bếp, Quầy | B12 | NV10 |
 | 6.4 | Gom đồ uống theo loại | Cộng số lượng theo loại kèm danh sách bàn để rót một loạt | Quầy | N2 🟨 | NV05 |
 
 **7. Phục vụ và chăm sóc bàn**
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
-| 7.1 | Nhận thông báo món | Báo món sẵn sàng, món hết, kết quả yêu cầu hủy | Phục vụ | B10, B11 | NV06, NV07 |
+| 7.1 | Nhận thông báo món | Phục vụ phụ trách lượt được báo món sẵn sàng, món hết, kết quả yêu cầu hủy | Phục vụ | B10, B11 | NV06, NV07 |
 | 7.2 | Xác nhận đã phục vụ món | Mang món ra bàn rồi chuyển trạng thái Đã phục vụ | Phục vụ | B11 | NV07 |
-| 7.3 | Ghi nhận yêu cầu chăm sóc | Đá, cốc, khăn…; đánh dấu đã xong | Phục vụ | B13 | NV08 |
-| 7.4 | Lập phiếu sự cố | Sai món, thiếu, chậm (nhắc bếp), chất lượng | Phục vụ | B13 | NV11 |
-| 7.5 | Xử lý và đóng phiếu sự cố | Nhận xử lý, ghi cách xử lý, trả món nếu cần, đóng phiếu | Bếp, Quầy, Quản lý | B13 | NV11 |
+| 7.3 | Ghi nhận yêu cầu chăm sóc | Ghi yêu cầu đá, cốc, khăn…; đánh dấu đã xong. Thứ có tính tiền thì gọi món | Phục vụ | B13 | NV08 |
+| 7.4 | Lập phiếu sự cố | Ghi loại (sai món, thiếu món, chậm, chất lượng, khác), nội dung, món liên quan nếu có | Phục vụ | B13 | NV11 |
+| 7.5 | Xử lý và đóng phiếu sự cố | Nhận xử lý, ghi cách xử lý, đóng phiếu. Trả món thì món không tính tiền; làm lại thì gọi phiếu mới và tính tiền | Bếp, Quầy, Quản lý | B13 | NV11 |
 
 **8. Thanh toán**
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
-| 8.1 | Yêu cầu thanh toán | Rà soát món, gửi thu ngân; mở lại nếu khách gọi thêm (R11) | Phục vụ | B14 | NV13 |
-| 8.2 | Lập hóa đơn | Tự tính tiền, loại món không tính tiền (R3) | Thu ngân | B15 | NV14 |
-| 8.3 | Giảm giá theo quyền | Thu ngân ≤ 10%, cao hơn cần quản lý duyệt, ghi lý do | Thu ngân, Quản lý | N5 🟨 | NV14 |
-| 8.4 | Ghi nhận thanh toán | Tiền mặt (tính tiền thừa) hoặc chuyển khoản (QR tĩnh) | Thu ngân | B15 | NV14 |
+| 8.1 | Yêu cầu thanh toán | Rà soát món, gửi thu ngân; còn món chưa phục vụ thì chưa gửi được (R4). Khách gọi thêm thì mở lại, trừ khi hóa đơn đã có khoản thanh toán (R11) | Phục vụ | B14 | NV13 |
+| 8.2 | Lập hóa đơn | Tự tính tổng số lượng × giá bán, loại món không tính tiền (R3) | Thu ngân | B15 | NV14 |
+| 8.3 | Giảm giá theo quyền | Nhập số tiền giảm và lý do; thu ngân giảm tối đa 10%, cao hơn thì quản lý nhập tài khoản, mật khẩu để duyệt (R10) | Thu ngân, Quản lý | N5 🟨 | NV14 |
+| 8.4 | Ghi nhận thanh toán | Tiền mặt (tính tiền thừa) hoặc chuyển khoản (QR tĩnh); trả đủ thì hóa đơn thành Đã thanh toán và không sửa được nữa (R9) | Thu ngân | B15 | NV14 |
 | 8.5 | Chia tiền, trả kết hợp | Chia đều N người; nhiều khoản, nhiều phương thức trên một hóa đơn | Thu ngân | N4 🟨 | NV14 |
 | 8.6 | In hóa đơn | In qua trình duyệt | Thu ngân | B15 | NV14 |
 
@@ -320,11 +322,11 @@ File vẽ: [`docs/02-dac-ta/BFD.drawio`](../02-dac-ta/BFD.drawio) (task M1.1). C
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
-| 9.1 | Thống kê doanh thu | Tổng doanh thu, tách tiền mặt / chuyển khoản | Quản lý | B19 | – |
+| 9.1 | Thống kê doanh thu | Tổng doanh thu từ hóa đơn đã thanh toán, tách tiền mặt / chuyển khoản; tuần tính từ thứ Hai | Quản lý | B19 | – |
 | 9.2 | Thống kê món bán chạy | Top 5 món theo số lượng | Quản lý | N8 🟨 | – |
 | 9.3 | Thống kê sản lượng bia tiêu thụ | Số lượng bia đã phục vụ theo từng loại | Quản lý | N11 🟨 | – |
 | 9.4 | Thống kê món hủy / trả lại | Danh sách món hủy, trả, lý do, người thao tác | Quản lý | N11 🟨 | – |
-| 9.5 | Tổng kết thu theo ca | Số hóa đơn, tiền mặt, chuyển khoản trong ca | Thu ngân, Quản lý | N13 🟨 | – |
+| 9.5 | Tổng kết thu theo ca | Số hóa đơn, tiền mặt, chuyển khoản theo các khoản thu trong giờ của ca | Thu ngân, Quản lý | N13 🟨 | – |
 | 9.6 | Xuất báo cáo ra file Excel | Xuất báo cáo đang xem (9.1–9.5) ra file CSV mở bằng Excel | Quản lý | N14 🟨 | – |
 
 **Đối chiếu:** 9 nhóm, 44 chức năng lá. 17/17 nghiệp vụ và 19/19 chức năng bắt buộc đều có ít nhất 1 chức năng lá. N1 (bia theo cốc / ca / tháp) là dữ liệu mẫu nên không có chức năng riêng.
