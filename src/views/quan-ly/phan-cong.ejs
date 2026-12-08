@@ -1,0 +1,90 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/lich.css">
+<% const sua = t.cuoi >= t.nay; %>
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Phân công ca</h1>
+    <strong>Tuần <%= dm(t.dau) %> – <%= dm(t.cuoi) %>/<%= t.cuoi.slice(0,4) %></strong>
+  </div>
+  <div class="lich-cong-cu">
+    <nav class="btn-group" aria-label="Chọn tuần">
+      <a class="btn btn-outline-primary bg-white text-primary" href="?tuan=<%= t.truoc %>">‹ Tuần trước</a>
+      <a class="btn btn-outline-primary bg-white text-primary" href="<%= url %>">Tuần này</a>
+      <a class="btn btn-outline-primary bg-white text-primary" href="?tuan=<%= t.sau %>">Tuần sau ›</a>
+    </nav>
+    <% if (sua) { %>
+    <form method="post" action="<%= url %>/chep-tuan-truoc"
+          onsubmit="return confirm('Chép lịch tuần trước vào tuần này? Thay đổi chưa lưu trên màn hình sẽ mất.')">
+      <input type="hidden" name="tuan" value="<%= t.dau %>">
+      <button class="btn btn-outline-primary w-100">Chép lịch tuần trước</button>
+    </form>
+    <% } %>
+  </div>
+</div>
+<p class="small text-secondary">Chỉ phân công nhân viên phục vụ. Ngày đã qua chỉ xem được. Thay đổi lịch hôm nay có hiệu lực ngay khi lưu.</p>
+<% const thu = ['T2','T3','T4','T5','T6','T7','CN'];
+   const soCaThieu = tong.flat().filter(c => c.thieu.length).length; %>
+<% if (soCaThieu) { %>
+<details class="lich-canh-bao mb-3">
+  <summary><%= tong.flat().every(c => c.n === 0) ? 'Tuần này chưa có phân công' : soCaThieu + ' ca còn khu thiếu người' %></summary>
+  <ul class="small mb-0 mt-2">
+    <% tong.forEach((ds, i) => ds.filter(c => c.thieu.length).forEach(c => { %>
+      <li><%= thu[i] %> <%= dm(t.ngay[i]) %> · <%= c.ten %> · <%= c.thieu.join(', ') %></li>
+    <% })); %>
+  </ul>
+</details>
+<% } %>
+<form method="post" action="<%= url %>" id="lich">
+  <input type="hidden" name="tuan" value="<%= t.dau %>">
+  <div class="lich-bang border rounded">
+  <table class="table mb-0">
+    <thead>
+      <tr><th scope="col">Nhân viên</th>
+      <% t.ngay.forEach((d,i) => { %>
+        <th scope="col" class="<%= d===t.nay?'hom-nay':'' %>" <%- d===t.nay?'aria-current="date"':'' %>>
+          <span><%= thu[i] %> <%= dm(d) %></span>
+          <% tong[i].forEach(c => { %>
+            <small class="d-block fw-normal"><%= c.ten %> <%= c.n %></small>
+          <% }) %>
+        </th>
+      <% }) %></tr>
+    </thead>
+    <tbody>
+    <% nv.forEach(n=>{ %>
+      <tr><th scope="row"><%= n.HoTen %></th>
+      <% t.ngay.forEach(d=>{ const v=o.get(n.MaNV+'/'+d)||{ma:''}; %>
+        <td class="<%= d===t.nay?'hom-nay':'' %>">
+          <% const nhan = (chon.get(v.ma)?.ten || v.ten).split(' · '); %>
+          <div class="lich-o" style="background-color:<%= chon.get(v.ma)?.mau || '#fff1c2' %>">
+          <span class="lich-ca" aria-hidden="true"><%= v.ma==='giu' ? 'Khác khu' : nhan[0] %></span>
+          <small class="lich-khu" aria-hidden="true"><%= v.ma==='giu' ? '' : nhan[1] %></small>
+          <select name="o[<%= n.MaNV %>][<%= d %>]" aria-label="<%= n.HoTen %> ngày <%= dm(d) %>"
+                  title="<%= chon.get(v.ma)?.ten || v.ten %>" <%= d<t.nay?'disabled':'' %>>
+            <% if(v.ma==='giu'){ %><option selected value="giu" data-mau="#fff1c2"><%= v.ten %></option><% } %>
+            <% chon.forEach((x,ma)=>{ %>
+              <option value="<%= ma %>" data-mau="<%= x.mau %>" <%= v.ma===ma?'selected':'' %>><%= x.ten %></option>
+            <% }) %>
+          </select>
+          </div>
+        </td>
+      <% }) %></tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+  <% if(!nv.length){ %><p>Chưa có nhân viên phục vụ đang làm.</p><% } %>
+  <% if(sua && nv.length){ %><div class="luu py-3 text-end"><button class="btn btn-primary btn-lg">Lưu lịch tuần</button></div><% } %>
+</form>
+<script>
+  document.querySelector('#lich').addEventListener('change', ({target}) => {
+    if (!target.matches('select')) return;
+    const muc = target.selectedOptions[0];
+    const [ca, khu] = muc.textContent.trim().split(' · ');
+    const o = target.closest('.lich-o');
+    o.style.backgroundColor = muc.dataset.mau;
+    o.querySelector('.lich-ca').textContent = muc.value === 'giu' ? 'Khác khu' : ca;
+    o.querySelector('.lich-khu').textContent = muc.value === 'giu' ? '' : (khu || '');
+    target.title = muc.textContent.trim();
+  });
+</script>
+<%- include('../partials/cuoi-trang') %>

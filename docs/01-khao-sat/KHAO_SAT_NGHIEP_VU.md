@@ -1,4 +1,4 @@
-# KHẢO SÁT NGHIỆP VỤ – HỆ THỐNG PHỤC VỤ BÀN NHÀ HÀNG BIA HƠI
+# KHẢO SÁT NGHIỆP VỤ – HỆ THỐNG QUẢN LÝ PHỤC VỤ BÀN NHÀ HÀNG BIA HƠI
 
 **Nhóm 4 – BTL PTTKHT (MI3120)** · Dùng cho Chương 1–3 của báo cáo (khảo sát, mô tả bài toán, đặc tả yêu cầu)
 Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [Khảo sát hệ thống hiện có](KHAO_SAT_HE_THONG.md)
@@ -16,7 +16,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | Thanh toán | Thu ngân ngồi quầy lập hóa đơn; phục vụ mang hóa đơn ra bàn; khách trả **tiền mặt** hoặc **quét QR chuyển khoản** |
 | Người dùng hệ thống | **Chỉ nhân viên**: khách gọi qua phục vụ. Gọi món bằng QR là mở rộng |
 | Thiết bị | Phục vụ: điện thoại. Bếp, quầy bia: máy tính bảng/laptop treo màn hình. Thu ngân: máy tính + máy in hóa đơn (in qua trình duyệt) |
-| Hình thức, công nghệ | Web responsive: React + Node.js/Express + Socket.IO + SQL Server |
+| Hình thức, công nghệ | Web responsive: Node.js + Express + EJS + Socket.IO + SQLite (đã chốt ở [kế hoạch](../00-ke-hoach/KE_HOACH_BTL.md) mục 7) |
 | Nhóm | 4 người, 2 tuần (hạn 15/12/2026) |
 
 ---
@@ -141,7 +141,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | Đối tượng | Thông tin cần lưu | Ghi chú |
 |---|---|---|
 | **KhuVuc** | Mã, tên, mô tả | Trong nhà / Tầng 2 / Vỉa hè |
-| **Ban** | Mã, số bàn, số ghế, khu vực, trạng thái | Trạng thái: Trống, Đã đặt, Có khách, Chờ thanh toán, Chờ dọn |
+| **Ban** | Mã, số bàn, số ghế, khu vực, trạng thái | Trạng thái: Trống, Có khách, Chờ thanh toán, Chờ dọn (Đã đặt chỉ có nếu làm đặt bàn – không làm) |
 | **NhanVien** | Mã, họ tên, SĐT, vai trò, ngày vào làm, trạng thái | Vai trò: Phục vụ, Bếp, Quầy, Thu ngân, Dọn bàn, Quản lý |
 | **TaiKhoan** | Tên đăng nhập, mật khẩu (băm), nhân viên | |
 | **CaLamViec** | Mã, tên ca, giờ bắt đầu, giờ kết thúc | |
@@ -149,7 +149,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | **BanGiaoCa** | Mã, người giao, người nhận, ca, ngày, thời gian, ghi chú, trạng thái xác nhận | Kèm danh sách bàn/lượt được bàn giao |
 | **DanhMuc** | Mã, tên, thứ tự, **nơi chế biến** (Bếp/Quầy) | Dùng để tự định tuyến món |
 | **MonAn** | Mã, tên, danh mục, giá, đơn vị tính, còn phục vụ, món đặc biệt, thời gian chế biến dự kiến, ảnh | |
-| **BienTheMon** *(bia)* | Mã, món, tên biến thể (cốc/ca 1L/ca 2L/tháp), giá | Hoặc tạo mỗi biến thể là một món riêng cho đơn giản |
+| ~~BienTheMon~~ *(đã bỏ)* | – | **Đã chốt:** mỗi cỡ bia (cốc/ca 1L/ca 2L/tháp) là một món riêng trong danh mục "Bia hơi" |
 | **LuotPhucVu** | Mã, phục vụ phụ trách, số khách, giờ vào, giờ ra, trạng thái, ghi chú | Một lần một nhóm khách ngồi |
 | **LuotPhucVu_Ban** | Lượt, bàn | Cho phép gộp bàn (một lượt nhiều bàn) |
 | **PhieuOrder** | Mã, lượt, người tạo, thời gian, số thứ tự lượt gọi | Mỗi lần gọi/gọi thêm là một phiếu |
@@ -184,7 +184,9 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 
 ## 6. Đề xuất chức năng và phạm vi
 
-### 6.1. Bắt buộc (phủ đủ 17 nghiệp vụ, phải xong trước 12/12)
+> **Lưu ý:** mục 6 là đề xuất ban đầu từ khảo sát. Phạm vi **chính thức** đã chốt nằm ở [kế hoạch](../00-ke-hoach/KE_HOACH_BTL.md) mục 0 và mục 2 (B2 chỉ quản lý món; B17 bỏ bước xác nhận; N3 chỉ chuyển bàn, gộp bàn làm ngay khi mở bàn; N1 là dữ liệu mẫu; N9–N14 bổ sung sau, chỉ ghi ở kế hoạch).
+
+### 6.1. Bắt buộc (phủ đủ 17 nghiệp vụ, phải xong trước tối 11/12)
 | # | Chức năng | NV | Tình huống |
 |---|---|---|---|
 | B1 | Đăng nhập, phân quyền theo vai trò | NV01 | |
@@ -205,6 +207,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | B16 | Đóng bàn → Chờ dọn; màn hình dọn bàn → Trống | NV15, NV16 | |
 | B17 | Bàn giao ca: liệt kê việc dở, chọn người nhận, xác nhận | NV17 | T21 |
 | B18 | Dashboard ưu tiên bàn cho phục vụ | NV12 | |
+| B19 | Thống kê doanh thu theo ngày / tuần / tháng / quý / năm | – | |
 
 ### 6.2. Nên có (làm sau Mốc 2 – 09/12)
 | # | Chức năng | Tình huống |
@@ -216,7 +219,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | N5 | Giảm giá có giới hạn theo quyền, quản lý duyệt | T17 |
 | N6 | Chuyển món mang nhầm sang bàn khác | T9 |
 | N7 | Đóng lượt "khách bỏ về" | T19 |
-| N8 | Báo cáo: doanh thu theo ca/ngày, món bán chạy, thời gian ra món trung bình | |
+| N8 | Báo cáo: món bán chạy, thời gian ra món trung bình | |
 
 ### 6.3. Nếu còn thời gian
 | # | Chức năng | Tình huống |
@@ -231,7 +234,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 Chạy khi mất mạng, quản lý kho nguyên liệu theo định mức, kế toán, tích điểm khách hàng, kết nối GrabFood/ShopeeFood, cổng thanh toán thật.
 
 ### 6.5. Gợi ý phạm vi cho 2 tuần
-- **Phạm vi chốt:** toàn bộ nhóm **Bắt buộc (B1–B18)** cộng **N1, N3, N4**, vì đây là 3 điểm thể hiện rõ đặc thù bia hơi mà không tốn nhiều công.
+- **Phạm vi chốt:** toàn bộ nhóm **Bắt buộc (B1–B19)** cộng **N1, N3, N4**, vì đây là 3 điểm thể hiện rõ đặc thù bia hơi mà không tốn nhiều công.
 - N2, N5–N8 làm nếu xong Bắt buộc trước 10/12. Nhóm "Nếu còn thời gian" chỉ đụng tới sau khi đã khóa tính năng ổn định.
-- **Ước lượng công sức:** B1–B18 khoảng 70% khối lượng code. Phần tốn nhất là B9 (realtime) và B12 (luật hủy món), nên làm sớm.
-- Thay đổi so với [`KE_HOACH_BTL.md`](../00-ke-hoach/KE_HOACH_BTL.md): thêm các bảng `ThanhToan`, `LichSuTrangThaiMon`, `LuotPhucVu_Ban`, `BienTheMon`; thêm trạng thái bàn quay lại *Có khách* (T18) và trạng thái lượt *Bỏ về* (T19).
+- **Ước lượng công sức:** B1–B19 khoảng 70% khối lượng code. Phần tốn nhất là B9 (realtime) và B12 (luật hủy món), nên làm sớm.
+- Kết quả khảo sát đã đưa vào [`KE_HOACH_BTL.md`](../00-ke-hoach/KE_HOACH_BTL.md): thêm các bảng `ThanhToan`, `LichSuTrangThaiMon`, `LuotPhucVu_Ban` (mục 5); thêm trạng thái bàn quay lại *Có khách* (T18), trạng thái lượt *Bỏ về* (T19) và trạng thái món *Chờ hủy* (mục 1.7). Bảng `BienTheMon` đã bỏ.

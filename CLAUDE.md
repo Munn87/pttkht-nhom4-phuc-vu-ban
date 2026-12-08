@@ -3,13 +3,13 @@
 Hướng dẫn cho AI (Claude Code, Cursor, ChatGPT…) khi làm việc trong repo này. **Đọc hết file này trước khi viết code.**
 
 ## Dự án
-BTL môn Phân tích thiết kế hệ thống (MI3120) – Nhóm 4: **Hệ thống phục vụ bàn nhà hàng bia hơi** (web). Hạn nộp 15/12/2026.
+BTL môn Phân tích thiết kế hệ thống (MI3120) – Nhóm 4: **Hệ thống quản lý phục vụ bàn nhà hàng bia hơi** (web). Hạn nộp 15/12/2026.
 Người dùng chỉ là nhân viên: phục vụ (điện thoại), bếp và quầy bia (máy tính bảng), thu ngân, dọn bàn, quản lý.
 
 Tài liệu nguồn, khi không chắc thì đọc lại các file này:
-- `docs/00-ke-hoach/KE_HOACH_BTL.md`: **phạm vi (B1–B18, N1–N8), milestone, quyết định công nghệ**
+- `docs/00-ke-hoach/KE_HOACH_BTL.md`: **phạm vi (B1–B19, N1–N14), sơ đồ phân rã chức năng, milestone, quyết định công nghệ**
 - `docs/01-khao-sat/KHAO_SAT_NGHIEP_VU.md`: quy trình 17 bước, tình huống T1–T24, dữ liệu, trạng thái
-- `docs/00-ke-hoach/KE_HOACH_BTL_cu.md` mục 5: danh sách bảng và cột
+- `docs/00-ke-hoach/KE_HOACH_BTL.md` mục 5: danh sách bảng và cột; mục 6: các điểm đã chốt
 - `docs/01-khao-sat/KHAO_SAT_HE_THONG.md`: các hệ thống tham khảo
 
 ## Công nghệ (đã chốt, không tự đổi)
@@ -48,7 +48,7 @@ tests/
 | auth, ca, quan-ly | `/login`, `/quan-ly`, `/phuc-vu/ban-giao-ca` | TV1 | B1–B4, B17, B18, B2 |
 | ban, order | `/phuc-vu` | TV2 | B5–B7, B12, N3 |
 | bep | `/bep`, `/quay` | TV3 | B8–B11, B13, N2 |
-| thanh-toan | `/thu-ngan`, `/don-ban` | TV4 | B14–B16, N4, N5, N7, N8 |
+| thanh-toan | `/thu-ngan`, `/don-ban` | TV4 | B14–B16, B19, N4, N5, N7, N8 |
 
 ## Quy tắc bắt buộc cho AI
 1. **Chỉ làm đúng task được giao.** Không tự thêm tính năng; đặc biệt không làm các mục "Nếu còn thời gian" (🟩) trong kế hoạch.
@@ -80,6 +80,7 @@ tests/
 | Cột | Giá trị |
 |---|---|
 | `NhanVien.VaiTro` | `PhucVu`, `Bep`, `Quay`, `ThuNgan`, `DonBan`, `QuanLy` |
+| `NhanVien.TrangThai` | `DangLam`, `NghiViec` |
 | `DanhMuc.NoiCheBien` | `Bep`, `Quay` |
 | `Ban.TrangThai` | `Trong`, `CoKhach`, `ChoThanhToan`, `ChoDon` |
 | `LuotPhucVu.TrangThai` | `DangPhucVu`, `ChoThanhToan`, `DaThanhToan`, `DaDong`, `BoVe` |
@@ -99,9 +100,9 @@ tests/
   - `SanSang`, `DaPhucVu` → không hủy, chỉ xử lý qua phiếu sự cố (có thể thành `TraLai`);
   - luôn bắt buộc có lý do.
 - **Hết món:** `MonAn.ConPhucVu = 0` → món ẩn khỏi menu; các món đang `DaDat` chuyển thành `KhongPhucVu`, đồng thời báo cho phục vụ.
-- **Tính tiền:** tổng `SoLuong * DonGiaBan` của các món **không** thuộc `DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`. Sau đó trừ giảm giá (thu ngân ≤ 10%, cao hơn cần quản lý).
+- **Tính tiền:** tổng `SoLuong * DonGiaBan` của các món **không** thuộc `DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`. Sau đó trừ giảm giá (thu ngân ≤ 10%, cao hơn cần quản lý). Chỉ gửi được yêu cầu thanh toán khi không còn món chưa phục vụ.
 - **Thanh toán:** một `HoaDon` có nhiều `ThanhToan`; hóa đơn chỉ thành `DaThanhToan` khi tổng `SoTien` ≥ `TongTien`. Không sửa hóa đơn đã thanh toán.
-- **Kết thúc bàn:** chỉ đóng lượt khi hóa đơn `DaThanhToan` → bàn `ChoDon` → người dọn xác nhận → `Trong`. Nếu khách gọi thêm khi bàn đang `ChoThanhToan` thì quay về `CoKhach`/`DangPhucVu` và hủy hóa đơn tạm.
+- **Kết thúc bàn:** chỉ đóng lượt khi hóa đơn `DaThanhToan` → bàn `ChoDon` → người dọn xác nhận → `Trong`. Nếu khách gọi thêm khi bàn đang `ChoThanhToan` thì quay về `CoKhach`/`DangPhucVu` và hủy hóa đơn tạm. Không cho gọi thêm kiểu này nếu hóa đơn đã có khoản thanh toán.
 
 ## Realtime (Socket.IO)
 - **Phòng:** `bep`, `quay`, `thu-ngan`, `don-ban`, `quan-ly`, `phuc-vu:<MaNV>`.

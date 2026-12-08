@@ -1,0 +1,75 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/so-do-ban.css">
+
+<h1 class="h3 mb-2">Sơ đồ bàn</h1>
+
+<% if (nguoiDung.VaiTro === 'PhucVu' && !phanCong) { %>
+  <div class="alert alert-warning">Bạn chưa được phân công ca này, vui lòng liên hệ quản lý.</div>
+<% } else { %>
+  <p class="ca-cua-ban">
+    <strong>Ca của bạn:</strong>
+    <% if (ca) { %><%= ca.TenCa %> (<%= ca.GioBatDau %> – <%= ca.GioKetThuc %>) ·<% } %>
+    <%= nguoiDung.VaiTro === 'QuanLy' ? 'Quản lý – xem tất cả khu' : 'Khu ' + phanCong.TenKV %>
+  </p>
+<% } %>
+
+<% if (ghiChu.length) { %>
+  <section class="ghi-chu-ban-giao mb-3" aria-labelledby="tieu-de-ghi-chu">
+    <h2 class="h6" id="tieu-de-ghi-chu">Ghi chú bàn giao</h2>
+    <% ghiChu.forEach((g) => { %>
+      <div class="mt-2">
+        <strong><%= g.TenNguoiGiao %></strong> lúc <%= g.Gio %>
+        <div class="noi-dung"><%= g.GhiChu || 'Không có ghi chú' %></div>
+      </div>
+    <% }) %>
+  </section>
+<% } %>
+
+<div id="dashboard-uu-tien">
+  <%- include('_uu-tien') %>
+</div>
+
+<div id="so-do-ban">
+  <%- include('_so-do-ban') %>
+</div>
+
+<script>
+  // theoDoi và bootstrap được nạp ở cuối trang nên đợi DOMContentLoaded
+  document.addEventListener('DOMContentLoaded', () => {
+    // Mỗi vùng tự tải lại phần HTML của mình, chỉ thay khi nội dung đổi
+    function taoTaiLai(vung, duongDan) {
+      let htmlCu = null;
+      let dangTai = false;
+
+      return async () => {
+        if (dangTai) return;
+        dangTai = true;
+        const phanHoi = await fetch(duongDan).finally(() => { dangTai = false; });
+        // Hết phiên đăng nhập: tải lại cả trang để về màn hình đăng nhập
+        if (phanHoi.redirected) return location.reload();
+        if (!phanHoi.ok) return;
+        const html = await phanHoi.text();
+        if (html === htmlCu) return;
+        htmlCu = html;
+
+        // Giữ nguyên tab khu và ô đang chọn bằng bàn phím
+        const tabDangMo = vung.querySelector('.so-do-khu .active')?.id;
+        const dangChon = vung.contains(document.activeElement) ? document.activeElement.id : null;
+        vung.innerHTML = html;
+        const tab = tabDangMo && document.getElementById(tabDangMo);
+        if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
+        if (dangChon) document.getElementById(dangChon)?.focus();
+      };
+    }
+
+    const taiSoDo = taoTaiLai(document.querySelector('#so-do-ban'), '/phuc-vu/so-do-ban');
+    const taiUuTien = taoTaiLai(document.querySelector('#dashboard-uu-tien'), '/phuc-vu/uu-tien');
+    const taiLai = () => { taiUuTien(); taiSoDo(); };
+
+    theoDoi(['table:status', 'item:status', 'item:unavailable', 'order:new', 'issue:new', 'bill:requested'], taiLai);
+    // Tải lại đều 5 giây: số phút tăng, và thay đổi không gửi sự kiện tới mình vẫn hiện
+    setInterval(taiLai, 5000);
+  });
+</script>
+
+<%- include('../partials/cuoi-trang') %>

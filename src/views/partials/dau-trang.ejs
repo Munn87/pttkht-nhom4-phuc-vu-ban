@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= tieuDe %> – Bia hơi Nhóm 4</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#14452f">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark thanh-tren">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/">
+        <img src="/favicon.svg" alt="" width="32" height="32">
+        Bia hơi – Phục vụ bàn
+      </a>
+      <% if (locals.nguoiDung) { %>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuChinh"
+                aria-controls="menuChinh" aria-expanded="false" aria-label="Mở menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuChinh">
+          <ul class="navbar-nav me-auto">
+            <% locals.menu.forEach((muc) => { %>
+              <li class="nav-item">
+                <a class="nav-link<%= muc.duongDan === locals.mucDangMo ? ' active' : '' %>"
+                   <%- muc.duongDan === locals.mucDangMo ? 'aria-current="page"' : '' %>
+                   href="<%= muc.duongDan %>"><%= muc.ten %></a>
+              </li>
+            <% }) %>
+          </ul>
+          <div class="d-flex align-items-lg-center flex-column flex-lg-row gap-2 gap-lg-3 py-2 py-lg-0">
+            <span class="nguoi-dung text-lg-end">
+              <%= nguoiDung.HoTen %> <small><%= tenVaiTro(nguoiDung.VaiTro) %></small>
+            </span>
+            <form method="post" action="/logout">
+              <button type="submit" class="btn btn-outline-light">Đăng xuất</button>
+            </form>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </nav>
+  <main class="container py-3">
+    <%# Trang lỗi cũng dùng tên thongBao (là chuỗi), nên chỉ hiện khi đúng là thông báo một lần %>
+    <% if (locals.thongBao && locals.thongBao.noiDung) { %>
+      <div class="alert alert-<%= thongBao.loai %> alert-dismissible fade show" role="alert">
+        <%= thongBao.noiDung %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+      </div>
+    <% } %>
