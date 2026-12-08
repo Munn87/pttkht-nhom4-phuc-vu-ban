@@ -21,7 +21,7 @@ npm start          # mở http://localhost:3000
 
 File `.npmrc` giúp `npm install` không cần Visual Studio, **không xóa**.
 
-Tài khoản demo (mật khẩu `123456`): `quanly`, `phucvu`, `phucvu2`, `bep`, `quay`, `thungan`, `donban`. Màn hình đăng nhập làm ở task M2.1.
+Tài khoản demo (mật khẩu `123456`): `quanly`, `phucvu`, `phucvu2`, `bep`, `quay`, `thungan`, `donban`. Đăng nhập tại `http://localhost:3000/login`; xong sẽ tự chuyển tới màn hình theo vai trò.
 
 ## Cấu trúc thư mục
 ```

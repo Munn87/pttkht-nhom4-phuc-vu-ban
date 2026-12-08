@@ -6,7 +6,9 @@ const express = require('express');
 const session = require('express-session');
 const { Server } = require('socket.io');
 
-const trangChu = require('./routes/trang-chu');
+const { ganNguoiDung } = require('./middleware/auth');
+const auth = require('./routes/auth');
+const trangTam = require('./routes/trang-tam');
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -32,8 +34,14 @@ io.engine.use(sessionMiddleware);
 // Route lấy io bằng req.app.get('io') để phát sự kiện
 app.set('io', io);
 
+// Mọi view đều có biến nguoiDung (null nếu chưa đăng nhập)
+app.use(ganNguoiDung);
+
 // Mỗi module gắn route của mình ở đây
-app.use('/', trangChu);
+app.use('/', auth);
+
+// Trang tạm phải nằm sau route của các module
+app.use('/', trangTam);
 
 app.use((req, res) => {
   res.status(404).render('loi', { tieuDe: 'Không tìm thấy trang', thongBao: 'Đường dẫn không tồn tại.' });

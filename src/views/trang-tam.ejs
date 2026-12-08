@@ -1,0 +1,12 @@
+<%- include('partials/dau-trang') %>
+
+<div class="alert alert-info">
+  <h1 class="h5">Đang xây dựng – <%= tenTrang %></h1>
+  <p class="mb-0">Xin chào <strong><%= nguoiDung.HoTen %></strong>. Màn hình này sẽ có khi module được làm xong.</p>
+</div>
+
+<form method="post" action="/logout">
+  <button type="submit" class="btn btn-outline-secondary btn-lg">Đăng xuất</button>
+</form>
+
+<%- include('partials/cuoi-trang') %>
