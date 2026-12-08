@@ -331,13 +331,23 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 
 **Luồng thay thế**
 - **A1a – Lượt đã có hóa đơn chưa thanh toán:** hệ thống mở lại hóa đơn đó, không lập thêm (D8).
-- **A3a – Giảm giá 🟨:** thu ngân nhập số tiền giảm và lý do. Nếu quá 10% tạm tính, quản lý nhập tài khoản, mật khẩu để duyệt; hệ thống lưu `MaNVDuyetGiam` (R10).
+- **A3a – Giảm giá 🟨:** thu ngân chọn **một** lý do trong danh sách cố định; hệ thống kiểm tra điều kiện, tính số tiền giảm (số nguyên VNĐ, làm tròn xuống) và ghi tên lý do vào `LyDoGiam`.
+
+  | Lý do | Điều kiện | Mức giảm |
+  |---|---|---|
+  | Bù sự cố | Lượt có phiếu sự cố (không tính yêu cầu chăm sóc `ChamSoc`) | Thu ngân chọn, tối đa 10% |
+  | Khách đoàn | `SoKhach` từ 10 người trở lên | 5% |
+  | Làm tròn tiền lẻ | Tạm tính có phần lẻ dưới 10.000đ | Bằng phần lẻ |
+  | Khác / quản lý mời | Quản lý duyệt, ghi rõ nội dung | Quản lý quyết định |
+
+  Mức giảm trên 10% tạm tính, hoặc lý do "khác / quản lý mời": quản lý nhập tài khoản, mật khẩu để duyệt; hệ thống lưu `MaNVDuyetGiam` (R10).
 - **A5a – Chuyển khoản:** hệ thống hiện ảnh QR tĩnh và số tiền; thu ngân tự kiểm tra đã nhận tiền rồi xác nhận.
 - **A5b – Chia đều N người 🟨:** hệ thống gợi ý số tiền mỗi phần (phần cuối nhận số lẻ); lặp bước 5–8 cho từng phần.
 - **A5c – Trả kết hợp 🟨:** ghi một khoản tiền mặt và một khoản chuyển khoản.
 
 **Ngoại lệ**
 - **E3a:** quản lý nhập sai mật khẩu → không áp dụng mức giảm.
+- **E3b:** lượt không đủ điều kiện của lý do đã chọn → không áp dụng, báo điều kiện còn thiếu.
 - **E6a:** tiền khách đưa nhỏ hơn số tiền của khoản đang trả → không cho xác nhận.
 - **E7a:** hóa đơn vừa bị hủy do khách gọi thêm (R11) → lỗi ghi đè, không ghi khoản thu.
 - **E8a:** tổng đã trả chưa đủ → hóa đơn giữ `ChuaThanhToan`, hiện số còn thiếu.

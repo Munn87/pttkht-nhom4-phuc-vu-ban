@@ -90,7 +90,7 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 | R7 | Kết thúc ca: lượt/order/hóa đơn còn dở phải được bàn giao cho người nhận |
 | R8 | Món `ConPhucVu = 0` không hiện để gọi; món đang `DaDat` chuyển `KhongPhucVu` |
 | R9 | `DonGiaBan` chốt lúc gọi; không sửa hóa đơn đã thanh toán |
-| R10 | Giảm giá: thu ngân ≤ 10%, cao hơn cần quản lý; ghi lý do và người duyệt |
+| R10 | Giảm giá: chọn một lý do trong danh sách cố định (bù sự cố, khách đoàn, làm tròn tiền lẻ, khác / quản lý mời); thu ngân ≤ 10%, cao hơn cần quản lý; lý do "khác / quản lý mời" luôn cần quản lý; ghi lý do và người duyệt |
 | R11 | Khách gọi thêm khi bàn `ChoThanhToan` → bàn về `CoKhach`, lượt về `DangPhucVu`, hóa đơn tạm `DaHuy`; không mở lại được nếu hóa đơn đã có khoản thanh toán |
 
 ### 1.6. Yêu cầu phi chức năng
@@ -144,7 +144,7 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 | N2 | Màn hình quầy gom đồ uống theo loại | 1,5 giờ; demo giờ cao điểm rất ấn tượng |
 | N3 | Chuyển bàn | Đóng dòng `LuotPhucVu_Ban` cũ, thêm dòng mới; bàn cũ chuyển `ChoDon` |
 | N4 | Chia tiền đều, trả kết hợp tiền mặt + chuyển khoản | Bảng `ThanhToan` đã thiết kế sẵn |
-| N5 | Giảm giá có giới hạn theo quyền (thu ngân ≤ 10%) | |
+| N5 | Giảm giá theo lý do cố định, giới hạn theo quyền (thu ngân ≤ 10%) | Danh sách lý do cố định trong code, ghi vào `HoaDon.LyDoGiam`; không sửa CSDL |
 | N7 | Đóng lượt "khách bỏ về" (chỉ quản lý) | 1 giờ |
 | N8 | Thống kê món bán chạy (top 5), xem theo ngày / tuần / tháng / quý / năm | Dùng chung bộ lọc thời gian với B19 |
 | N9 | Quản lý nhân viên và tài khoản: thêm, sửa, gán vai trò, khóa/mở, đặt lại mật khẩu | Không xóa; khóa bằng `NhanVien.TrangThai` (D13), đăng nhập phải kiểm tra cột này |
@@ -311,7 +311,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 |---|---|---|---|---|---|
 | 8.1 | Yêu cầu thanh toán | Rà soát món, gửi thu ngân; còn món chưa phục vụ thì chưa gửi được (R4). Khách gọi thêm thì mở lại, trừ khi hóa đơn đã có khoản thanh toán (R11) | Phục vụ | B14 | NV13 |
 | 8.2 | Lập hóa đơn | Tự tính tổng số lượng × giá bán, loại món không tính tiền (R3) | Thu ngân | B15 | NV14 |
-| 8.3 | Giảm giá theo quyền | Nhập số tiền giảm và lý do; thu ngân giảm tối đa 10%, cao hơn thì quản lý nhập tài khoản, mật khẩu để duyệt (R10) | Thu ngân, Quản lý | N5 🟨 | NV14 |
+| 8.3 | Giảm giá theo quyền | Chọn một lý do cố định, hệ thống kiểm tra điều kiện và mức giảm; trên 10% hoặc lý do "khác / quản lý mời" thì quản lý nhập tài khoản, mật khẩu để duyệt (R10) | Thu ngân, Quản lý | N5 🟨 | NV14 |
 | 8.4 | Ghi nhận thanh toán | Tiền mặt (tính tiền thừa) hoặc chuyển khoản (QR tĩnh); trả đủ thì hóa đơn thành Đã thanh toán và không sửa được nữa (R9) | Thu ngân | B15 | NV14 |
 | 8.5 | Chia tiền, trả kết hợp | Chia đều N người; nhiều khoản, nhiều phương thức trên một hóa đơn | Thu ngân | N4 🟨 | NV14 |
 | 8.6 | In hóa đơn | In qua trình duyệt | Thu ngân | B15 | NV14 |
