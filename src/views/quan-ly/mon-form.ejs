@@ -1,0 +1,52 @@
+<%- include('../partials/dau-trang') %>
+
+<h1 class="h3 mb-3"><%= tieuDe %></h1>
+
+<%# novalidate: để server kiểm tra và báo lỗi từng ô bằng tiếng Việt %>
+<form method="post" action="<%= hanhDong %>" class="col-lg-6" novalidate>
+  <div class="mb-3">
+    <label class="form-label" for="TenMon">Tên món</label>
+    <input class="form-control<%= loiO.TenMon ? ' is-invalid' : '' %>" id="TenMon" name="TenMon"
+           value="<%= nhap.TenMon ?? '' %>" type="text" required>
+    <div class="invalid-feedback"><%= loiO.TenMon %></div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="MaDM">Danh mục</label>
+    <select class="form-select<%= loiO.MaDM ? ' is-invalid' : '' %>" id="MaDM" name="MaDM">
+      <option value="">Chọn danh mục</option>
+      <% dsDanhMuc.forEach((d) => { %>
+        <option value="<%= d.MaDM %>"<%= String(nhap.MaDM) === String(d.MaDM) ? ' selected' : '' %>><%= d.TenDM %> (<%= tenNoi[d.NoiCheBien] %>)</option>
+      <% }) %>
+    </select>
+    <div class="invalid-feedback"><%= loiO.MaDM %></div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="DonGia">Đơn giá (đồng)</label>
+    <input class="form-control<%= loiO.DonGia ? ' is-invalid' : '' %>" id="DonGia" name="DonGia"
+           value="<%= nhap.DonGia ?? '' %>" type="text" inputmode="numeric" required>
+    <div class="invalid-feedback"><%= loiO.DonGia %></div>
+  </div>
+  <% if (maMon) { %><p class="form-text">Giá mới chỉ áp dụng cho món gọi sau khi lưu.</p><% } %>
+  <div class="mb-3">
+    <label class="form-label" for="DonViTinh">Đơn vị tính</label>
+    <input class="form-control<%= loiO.DonViTinh ? ' is-invalid' : '' %>" id="DonViTinh" name="DonViTinh"
+           value="<%= nhap.DonViTinh ?? '' %>" type="text" required>
+    <div class="invalid-feedback"><%= loiO.DonViTinh %></div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="ThoiGianCheBien">Thời gian chế biến (phút, có thể để trống)</label>
+    <input class="form-control<%= loiO.ThoiGianCheBien ? ' is-invalid' : '' %>" id="ThoiGianCheBien" name="ThoiGianCheBien"
+           value="<%= nhap.ThoiGianCheBien ?? '' %>" type="text" inputmode="numeric">
+    <div class="invalid-feedback"><%= loiO.ThoiGianCheBien %></div>
+  </div>
+  <div class="form-check mb-3">
+    <input class="form-check-input" type="checkbox" id="LaMonDacBiet" name="LaMonDacBiet" value="1"<%= nhap.LaMonDacBiet ? ' checked' : '' %>>
+    <label class="form-check-label" for="LaMonDacBiet">Món đặc biệt</label>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary">Lưu món</button>
+    <a class="btn btn-outline-secondary d-inline-flex align-items-center" href="<%= urlMon %>">Quay lại</a>
+  </div>
+</form>
+
+<%- include('../partials/cuoi-trang') %>
