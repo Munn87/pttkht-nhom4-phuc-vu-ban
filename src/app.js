@@ -1,0 +1,49 @@
+// Khởi tạo Express, session, Socket.IO và gắn route
+const http = require('http');
+const os = require('os');
+const path = require('path');
+const express = require('express');
+const session = require('express-session');
+const { Server } = require('socket.io');
+
+const trangChu = require('./routes/trang-chu');
+
+const PORT = process.env.PORT || 3000;
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+app.use(express.static(path.join(__dirname, 'public')));
+// Bootstrap lấy từ node_modules nên chạy được khi không có Internet
+app.use('/vendor/bootstrap', express.static(path.join(__dirname, '..', 'node_modules', 'bootstrap', 'dist')));
+app.use(express.urlencoded({ extended: false }));
+
+const sessionMiddleware = session({
+  secret: process.env.SESSION_SECRET || 'chi-dung-cho-demo',
+  resave: false,
+  saveUninitialized: false,
+});
+app.use(sessionMiddleware);
+// Socket.IO đọc chung session với Express (để sau này vào đúng phòng theo vai trò)
+io.engine.use(sessionMiddleware);
+// Route lấy io bằng req.app.get('io') để phát sự kiện
+app.set('io', io);
+
+// Mỗi module gắn route của mình ở đây
+app.use('/', trangChu);
+
+app.use((req, res) => {
+  res.status(404).render('loi', { tieuDe: 'Không tìm thấy trang', thongBao: 'Đường dẫn không tồn tại.' });
+});
+
+server.listen(PORT, () => {
+  const diaChiLan = Object.values(os.networkInterfaces())
+    .flat()
+    .filter((i) => i.family === 'IPv4' && !i.internal)
+    .map((i) => `http://${i.address}:${PORT}`);
+  process.stdout.write(`Server đang chạy: http://localhost:${PORT}\n`);
+  process.stdout.write(`Điện thoại cùng wifi: ${diaChiLan.join('  ') || 'chưa có mạng'}\n`);
+});

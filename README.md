@@ -8,6 +8,21 @@
 - [Khảo sát hệ thống hiện có](docs/01-khao-sat/KHAO_SAT_HE_THONG.md): Sapo, CukCuk, iPOS, Toast, Square, Odoo… và những gì nhóm học hỏi
 - [Khảo sát nghiệp vụ](docs/01-khao-sat/KHAO_SAT_NGHIEP_VU.md): quy trình phục vụ, tác nhân, tình huống ngoại lệ, dữ liệu, đề xuất chức năng
 
+## Cách chạy
+Cần **Node.js 26 LTS** (cả nhóm cùng phiên bản; đã thử với v26.14.0).
+
+```
+npm install        # cài thư viện
+npm run db:reset   # tạo lại database/app.db kèm dữ liệu mẫu (tắt server trước khi chạy)
+npm start          # mở http://localhost:3000
+```
+
+Điện thoại cùng wifi vào `http://<IP máy>:3000` (địa chỉ được in ra khi `npm start`). Nếu PowerShell không cho chạy `npm`, dùng `npm.cmd`.
+
+File `.npmrc` giúp `npm install` không cần Visual Studio, **không xóa**.
+
+Tài khoản demo (mật khẩu `123456`): `quanly`, `phucvu`, `phucvu2`, `bep`, `quay`, `thungan`, `donban`. Màn hình đăng nhập làm ở task M2.1.
+
 ## Cấu trúc thư mục
 ```
 .

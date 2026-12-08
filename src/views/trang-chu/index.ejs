@@ -1,0 +1,19 @@
+<%- include('../partials/dau-trang') %>
+
+<h1 class="h4 mb-3">Hệ thống phục vụ bàn nhà hàng bia hơi</h1>
+<p class="text-muted">Khung dự án đã chạy và đọc được cơ sở dữ liệu.</p>
+
+<div class="row g-3">
+  <% khuVuc.forEach((k) => { %>
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5 card-title"><%= k.TenKV %></h2>
+          <p class="card-text mb-0"><%= k.SoBanBan %> / <%= k.SoBan %> bàn đang bận</p>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('../partials/cuoi-trang') %>
