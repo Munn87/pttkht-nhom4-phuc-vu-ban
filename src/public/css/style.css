@@ -2,3 +2,41 @@
 .btn {
   min-height: 44px;
 }
+
+/* Màn hình nhỏ: nút và ô nhập cao tối thiểu 48px, chữ to hơn để bấm bằng ngón tay */
+@media (max-width: 767.98px) {
+  body {
+    font-size: 1.05rem;
+  }
+  .btn,
+  .form-control,
+  .form-select {
+    min-height: 48px;
+  }
+  .navbar-nav .nav-link {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+
+/* Màu trạng thái bàn dùng chung cho mọi màn hình */
+.ban-Trong {
+  background-color: #d1e7dd;
+  border-color: #198754;
+  color: #0a3622;
+}
+.ban-CoKhach {
+  background-color: #cfe2ff;
+  border-color: #0d6efd;
+  color: #052c65;
+}
+.ban-ChoThanhToan {
+  background-color: #fff3cd;
+  border-color: #ffc107;
+  color: #664d03;
+}
+.ban-ChoDon {
+  background-color: #e2e3e5;
+  border-color: #6c757d;
+  color: #2b2f32;
+}

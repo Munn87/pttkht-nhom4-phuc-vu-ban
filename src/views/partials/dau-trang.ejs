@@ -8,9 +8,40 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="bg-light">
-  <nav class="navbar navbar-dark bg-dark">
+  <nav class="navbar navbar-expand-md navbar-dark bg-dark">
     <div class="container-fluid">
       <a class="navbar-brand" href="/">Bia hơi – Phục vụ bàn</a>
+      <% if (locals.nguoiDung) { %>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuChinh"
+                aria-controls="menuChinh" aria-expanded="false" aria-label="Mở menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuChinh">
+          <ul class="navbar-nav me-auto">
+            <% locals.menu.forEach((muc) => { %>
+              <li class="nav-item">
+                <a class="nav-link<%= muc.duongDan === locals.mucDangMo ? ' active fw-bold' : '' %>"
+                   <%- muc.duongDan === locals.mucDangMo ? 'aria-current="page"' : '' %>
+                   href="<%= muc.duongDan %>"><%= muc.ten %></a>
+              </li>
+            <% }) %>
+          </ul>
+          <div class="d-flex align-items-md-center flex-column flex-md-row gap-2 py-2 py-md-0">
+            <span class="navbar-text text-light">
+              <%= nguoiDung.HoTen %> <span class="text-secondary">(<%= tenVaiTro(nguoiDung.VaiTro) %>)</span>
+            </span>
+            <form method="post" action="/logout">
+              <button type="submit" class="btn btn-outline-light">Đăng xuất</button>
+            </form>
+          </div>
+        </div>
+      <% } %>
     </div>
   </nav>
   <main class="container py-3">
+    <% if (locals.thongBao) { %>
+      <div class="alert alert-<%= thongBao.loai %> alert-dismissible fade show" role="alert">
+        <%= thongBao.noiDung %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+      </div>
+    <% } %>

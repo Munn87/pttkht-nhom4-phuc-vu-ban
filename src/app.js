@@ -7,6 +7,7 @@ const session = require('express-session');
 const { Server } = require('socket.io');
 
 const { ganNguoiDung } = require('./middleware/auth');
+const giaoDien = require('./middleware/giao-dien');
 const auth = require('./routes/auth');
 const trangTam = require('./routes/trang-tam');
 
@@ -17,6 +18,13 @@ const io = new Server(server);
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+// Hàm hiển thị dùng được trong mọi view: dinhDangTien, tenVaiTro, tenTrangThaiBan, tenTrangThaiMon
+Object.assign(app.locals, {
+  dinhDangTien: giaoDien.dinhDangTien,
+  tenVaiTro: giaoDien.tenVaiTro,
+  tenTrangThaiBan: giaoDien.tenTrangThaiBan,
+  tenTrangThaiMon: giaoDien.tenTrangThaiMon,
+});
 
 app.use(express.static(path.join(__dirname, 'public')));
 // Bootstrap lấy từ node_modules nên chạy được khi không có Internet
@@ -36,6 +44,8 @@ app.set('io', io);
 
 // Mọi view đều có biến nguoiDung (null nếu chưa đăng nhập)
 app.use(ganNguoiDung);
+// Menu theo vai trò và thông báo một lần (req.session.thongBao)
+app.use(giaoDien.ganGiaoDien);
 
 // Mỗi module gắn route của mình ở đây
 app.use('/', auth);
