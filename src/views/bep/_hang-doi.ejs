@@ -1,0 +1,142 @@
+<%# Một món trong hàng đợi. Nút dùng data-hanh-dong, bep.js gửi POST rồi tải lại vùng này %>
+<% const dong = (d) => d.MaOrder + '-' + d.STT; %>
+<% const thoiGian = (d) => d.TrangThai === 'SanSang' ? 'xong ' + d.SoPhut + ' phút trước' : 'chờ ' + d.SoPhut + ' phút'; %>
+<% const LY_DO_TU_CHOI = laBep ? ['Đã làm gần xong', 'Đã nấu xong'] : ['Đã làm gần xong', 'Đã rót xong']; %>
+
+<%# Hai nút từ chối hủy: chọn lý do bằng nút, "Khác" mới mở ô gõ (không bắt buộc) %>
+<% const nutHuy = (d) => { %>
+  <div class="bep-hanh-dong bep-hanh-dong-huy">
+    <button type="button" class="btn btn-outline-secondary" data-mo-ly-do>Từ chối, làm tiếp</button>
+    <button type="button" class="btn btn-danger" data-hanh-dong="dong-y-huy" data-dong="<%= dong(d) %>">Đồng ý hủy</button>
+  </div>
+  <div class="bep-ly-do" hidden>
+    <span class="fw-bold">Chạm lý do từ chối:</span>
+    <div class="bep-ly-do-nut">
+      <% LY_DO_TU_CHOI.forEach((ly) => { %>
+        <button type="button" class="btn btn-outline-primary rounded-pill" data-hanh-dong="tu-choi" data-dong="<%= dong(d) %>" data-ly-do="<%= ly %>"><%= ly %></button>
+      <% }) %>
+      <button type="button" class="btn btn-outline-primary rounded-pill" data-mo-khac>Khác</button>
+    </div>
+    <div class="bep-ly-do-khac" hidden>
+      <label class="form-label fw-bold mb-1">Lý do khác (không bắt buộc)
+        <input type="text" class="form-control" maxlength="200" data-ly-do-khac>
+      </label>
+      <button type="button" class="btn btn-primary w-100" data-hanh-dong="tu-choi" data-dong="<%= dong(d) %>" data-ly-do-tu-o>Gửi từ chối</button>
+    </div>
+    <button type="button" class="btn btn-link text-secondary p-0" data-dong-ly-do>Quay lại</button>
+  </div>
+<% } %>
+
+<% if (laBep) { %>
+  <div class="bep-cot-luoi">
+    <% cot.forEach((c) => { %>
+      <section class="bep-cot" aria-label="<%= c.tieuDe %>">
+        <h2 class="bep-cot-tieu-de"><%= c.tieuDe %><span class="bep-dem" style="background: <%= c.mau %>"><%= c.dsDong.length %></span></h2>
+        <div class="bep-cot-noi-dung">
+          <% c.dsDong.forEach((d) => { %>
+            <article class="bep-the<%= d.ChoLau ? ' cho-lau' : '' %>">
+              <div class="bep-the-dong">
+                <strong class="bep-the-ban">Bàn <%= d.CacBan %></strong>
+                <span class="bep-the-gio<%= d.ChoLau ? ' cho-lau' : '' %>"><%= thoiGian(d) %></span>
+              </div>
+              <div class="bep-the-mon-ten-lon"><%= d.TenMon %> <span class="bep-so-luong">×<%= d.SoLuong %></span></div>
+              <% if (d.GhiChu) { %><span class="bep-ghi-chu"><%= d.GhiChu %></span><% } %>
+              <% if (d.TrangThai === 'ChoHuy' && d.LyDo) { %><span class="bep-ly-do-huy">Lý do hủy: <%= d.LyDo %></span><% } %>
+              <span class="bep-phu">Phục vụ: <%= d.TenPhucVu %></span>
+              <% if (d.TrangThai === 'DaDat') { %>
+                <div class="bep-hanh-dong">
+                  <button type="button" class="btn bep-nut-bat-dau" data-hanh-dong="bat-dau" data-dong="<%= dong(d) %>">Bắt đầu làm</button>
+                  <button type="button" class="btn btn-outline-danger" data-het-mon="<%= d.MaMon %>" data-ten="<%= d.TenMon %>" aria-label="Báo hết món <%= d.TenMon %>">Hết món</button>
+                </div>
+              <% } else if (d.TrangThai === 'DangChuanBi') { %>
+                <button type="button" class="btn btn-primary" data-hanh-dong="san-sang" data-dong="<%= dong(d) %>">Xong · Sẵn sàng</button>
+              <% } else if (d.TrangThai === 'ChoHuy') { %>
+                <% nutHuy(d) %>
+              <% } %>
+            </article>
+          <% }) %>
+          <% if (!c.dsDong.length) { %><p class="bep-rong"><%= c.rong %></p><% } %>
+        </div>
+      </section>
+    <% }) %>
+  </div>
+<% } else { %>
+  <% if (dsHuy.length) { %>
+    <section class="bep-khung-huy" aria-label="Yêu cầu hủy">
+      <h2 class="bep-cot-tieu-de text-danger">Yêu cầu hủy (<%= dsHuy.length %>)</h2>
+      <% dsHuy.forEach((d) => { %>
+        <div class="bep-dong-huy">
+          <div>
+            <strong>Bàn <%= d.CacBan %> · <%= d.TenMon %> ×<%= d.SoLuong %></strong>
+            <div class="bep-ly-do-huy">Lý do hủy: <%= d.LyDo || '—' %> · <%= d.TenPhucVu %></div>
+          </div>
+          <div><% nutHuy(d) %></div>
+        </div>
+      <% }) %>
+    </section>
+  <% } %>
+
+  <div class="bep-quay-luoi">
+    <section class="bep-cot" aria-label="Cần rót">
+      <h2 class="bep-cot-tieu-de">Cần rót<span class="bep-dem" style="background: #34405a"><%= soCanRot %></span></h2>
+      <div class="bep-cot-noi-dung bep-ba-cot">
+        <% if (cach === 'ban') { %>
+          <% dsBan.forEach((b) => { %>
+            <% const nhieu = b.dong.length > 1; const lau = b.soPhutMax > PHUT_CHO_LAU; %>
+            <article class="bep-the<%= lau ? ' cho-lau' : b.banMoi ? ' ban-moi' : '' %>">
+              <div class="bep-the-dong">
+                <strong class="bep-the-ban">Bàn <%= b.cacBan %></strong>
+                <span class="bep-the-gio<%= lau ? ' cho-lau' : '' %>">chờ <%= b.soPhutMax %> phút</span>
+              </div>
+              <% if (b.banMoi) { %><span class="bep-nhan-ban-moi">Bàn mới · mang trước</span><% } %>
+              <% b.dong.forEach((d) => { %>
+                <div class="bep-dong-do-uong">
+                  <div class="flex-fill">
+                    <div class="bep-the-mon-ten-lon"><%= d.TenMon %> <span class="bep-so-luong">×<%= d.SoLuong %></span></div>
+                    <% if (d.GhiChu) { %><span class="bep-ghi-chu dam"><%= d.GhiChu %></span><% } %>
+                  </div>
+                  <% if (nhieu) { %>
+                    <button type="button" class="btn btn-outline-primary" data-hanh-dong="san-sang" data-dong="<%= dong(d) %>" aria-label="Rót xong <%= d.TenMon %>, bàn <%= b.cacBan %>">Xong</button>
+                  <% } %>
+                </div>
+              <% }) %>
+              <span class="bep-phu">Phục vụ: <%= b.dong[0].TenPhucVu %></span>
+              <button type="button" class="btn btn-primary bep-nut-lon" data-hanh-dong="san-sang"
+                      data-dong="<%= b.dong.map(dong).join(',') %>"><%= nhieu ? 'Xong cả bàn · báo phục vụ' : 'Rót xong · báo phục vụ' %></button>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <% dsLoai.forEach((g) => { %>
+            <article class="bep-the">
+              <div class="bep-the-dong"><strong class="bep-the-mon-ten-lon"><%= g.tenMon %></strong><strong class="bep-tong"><%= g.tong %></strong></div>
+              <div class="bep-vien-ban">
+                <% g.dong.forEach((d) => { %>
+                  <button type="button" class="btn btn-outline-secondary rounded-pill<%= d.GhiChu ? ' co-ghi-chu' : '' %>" data-hanh-dong="san-sang" data-dong="<%= dong(d) %>"
+                          aria-label="Rót xong <%= g.tenMon %>, bàn <%= d.CacBan %>">Bàn <%= d.CacBan %> · <%= d.SoLuong %><%= d.GhiChu ? ' · ' + d.GhiChu : '' %></button>
+                <% }) %>
+              </div>
+              <span class="bep-phu">Chạm số bàn để báo riêng bàn đó.</span>
+              <button type="button" class="btn btn-primary bep-nut-lon" data-hanh-dong="san-sang"
+                      data-dong="<%= g.dong.map(dong).join(',') %>">Rót xong cả loạt · báo phục vụ</button>
+            </article>
+          <% }) %>
+        <% } %>
+        <% if (!soCanRot) { %><p class="bep-rong">Không còn đồ uống chờ rót.</p><% } %>
+      </div>
+    </section>
+
+    <section class="bep-cot" aria-label="Đã rót, chờ mang">
+      <h2 class="bep-cot-tieu-de">Đã rót · chờ mang<span class="bep-dem" style="background: #1b6b45"><%= daRot.length %></span></h2>
+      <div class="bep-cot-noi-dung">
+        <% daRot.forEach((d) => { %>
+          <div class="bep-dong-da-rot">
+            <div class="bep-the-dong"><strong>Bàn <%= d.CacBan %></strong><span class="bep-phu"><%= thoiGian(d) %></span></div>
+            <span><%= d.TenMon %> <strong class="bep-so-luong">×<%= d.SoLuong %></strong></span>
+            <span class="bep-phu">Phục vụ: <%= d.TenPhucVu %></span>
+          </div>
+        <% }) %>
+        <% if (!daRot.length) { %><p class="bep-rong">Chưa có đồ uống chờ mang.</p><% } %>
+      </div>
+    </section>
+  </div>
+<% } %>
