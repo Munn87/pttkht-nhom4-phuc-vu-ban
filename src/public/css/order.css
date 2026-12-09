@@ -36,6 +36,8 @@
 .ob-hop-huy-ghi-chu { font-size: .8125rem; color: #3c4a41; }
 .ob-ly-do { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .ob-chip-ly-do { min-height: 52px; padding: 0 .625rem; background: #fff; border: 2px solid var(--mau-vien); border-radius: .75rem; font-weight: 700; font-size: .875rem; }
+.ob-sua-sl { display: flex; align-items: center; justify-content: center; gap: 1.25rem; }
+.ob-sua-so { min-width: 2.5rem; text-align: center; font-size: 1.5rem; }
 .ob-ly-do-khac { display: flex; flex-direction: column; gap: .5rem; }
 .ob-toast { position: fixed; left: .875rem; right: .875rem; bottom: calc(5rem + env(safe-area-inset-bottom)); z-index: 1080; padding: .75rem 1rem; border-radius: .75rem; background: #1d2721; color: #fff; box-shadow: 0 8px 24px #0004; }
 .ob-toast.warning { background: #6b4a00; }

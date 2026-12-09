@@ -38,6 +38,10 @@
           <% if (m.TrangThai === 'SanSang') { %>
             <button type="button" class="btn btn-primary" data-da-phuc-vu="<%= m.MaOrder %>-<%= m.STT %>" data-ten="<%= m.TenMon %>">Đã phục vụ</button>
           <% } %>
+          <% if (luot.TrangThai === 'DangPhucVu' && m.TrangThai === 'DaDat') { %>
+            <button type="button" class="btn btn-outline-secondary" data-sua="<%= m.MaOrder %>-<%= m.STT %>" data-ten="<%= m.TenMon %>"
+                    data-so-luong="<%= m.SoLuong %>" data-ghi-chu="<%= m.GhiChu || '' %>">Sửa</button>
+          <% } %>
           <% if (luot.TrangThai === 'DangPhucVu' && (m.TrangThai === 'DaDat' || m.TrangThai === 'DangChuanBi')) { %>
             <button type="button" class="btn btn-outline-danger" data-huy="<%= m.MaOrder %>-<%= m.STT %>" data-ten="<%= m.TenMon %>"
                     data-trang-thai="<%= m.TrangThai %>"><%= m.TrangThai === 'DaDat' ? 'Hủy' : 'Yêu cầu hủy' %></button>
