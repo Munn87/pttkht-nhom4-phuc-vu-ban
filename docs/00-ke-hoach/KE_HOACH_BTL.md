@@ -52,7 +52,7 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 | Quầy bia | `Quay` | Như bếp nhưng cho bia và đồ uống | Máy tính bảng |
 | Thu ngân | `ThuNgan` | Lập hóa đơn, giảm giá ≤ 10%, nhận tiền, in hóa đơn | Máy tính |
 | Dọn bàn | `DonBan` | Danh sách bàn chờ dọn, xác nhận đã dọn | Điện thoại |
-| Quản lý | `QuanLy` | Quản lý thực đơn, nhân viên và tài khoản, phân công ca, xử lý sự cố, duyệt giảm giá > 10%, khách bỏ về, báo cáo; được làm mọi thao tác của phục vụ | Điện thoại/máy tính |
+| Quản lý | `QuanLy` | Quản lý thực đơn, nhân viên và tài khoản, phân công ca, xử lý sự cố, khách bỏ về, báo cáo; được làm mọi thao tác của phục vụ | Điện thoại/máy tính |
 | Khách hàng | – (tác nhân nghiệp vụ, không đăng nhập) | Gọi món, thanh toán qua nhân viên | – |
 
 ### 1.4. 17 nghiệp vụ → chức năng web
@@ -90,7 +90,7 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 | R7 | Kết thúc ca: lượt/order/hóa đơn còn dở phải được bàn giao cho người nhận |
 | R8 | Món `ConPhucVu = 0` không hiện để gọi; món đang `DaDat` chuyển `KhongPhucVu` |
 | R9 | `DonGiaBan` chốt lúc gọi; không sửa hóa đơn đã thanh toán |
-| R10 | Giảm giá: chọn một lý do trong danh sách cố định (bù sự cố, khách đoàn, làm tròn tiền lẻ, khác / quản lý mời); thu ngân ≤ 10%, cao hơn cần quản lý; lý do "khác / quản lý mời" luôn cần quản lý; ghi lý do và người duyệt |
+| R10 | Giảm giá: thu ngân chọn một lý do trong danh sách cố định (bù sự cố, khách đoàn, làm tròn tiền lẻ); tối đa 10% tạm tính, không có mức cao hơn và không có bước quản lý duyệt (D7); ghi lý do vào hóa đơn |
 | R11 | Khách gọi thêm khi bàn `ChoThanhToan` → bàn về `CoKhach`, lượt về `DangPhucVu`, hóa đơn tạm `DaHuy`; không mở lại được nếu hóa đơn đã có khoản thanh toán |
 
 ### 1.6. Yêu cầu phi chức năng
@@ -144,7 +144,7 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 | N2 | Màn hình quầy gom đồ uống theo loại | 1,5 giờ; demo giờ cao điểm rất ấn tượng |
 | N3 | Chuyển bàn | Đóng dòng `LuotPhucVu_Ban` cũ, thêm dòng mới; bàn cũ chuyển `ChoDon` |
 | N4 | Chia tiền đều, trả kết hợp tiền mặt + chuyển khoản | Bảng `ThanhToan` đã thiết kế sẵn |
-| N5 | Giảm giá theo lý do cố định, giới hạn theo quyền (thu ngân ≤ 10%) | Danh sách lý do cố định trong code, ghi vào `HoaDon.LyDoGiam`; không sửa CSDL |
+| N5 | Giảm giá theo lý do cố định, thu ngân tối đa 10%, không cần quản lý duyệt | Danh sách lý do cố định trong code, ghi vào `HoaDon.LyDoGiam`; không sửa CSDL |
 | N7 | Đóng lượt "khách bỏ về" (chỉ quản lý) | 1 giờ |
 | N8 | Thống kê món bán chạy (top 5), xem theo ngày / tuần / tháng / quý / năm | Dùng chung bộ lọc thời gian với B19 |
 | N9 | Quản lý nhân viên và tài khoản: thêm, sửa, gán vai trò, khóa/mở, đặt lại mật khẩu | Không xóa; khóa bằng `NhanVien.TrangThai` (D13), đăng nhập phải kiểm tra cột này |
@@ -307,7 +307,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 |---|---|---|---|---|---|
 | 8.1 | Yêu cầu thanh toán | Rà soát món, gửi thu ngân; còn món chưa phục vụ thì chưa gửi được (R4). Khách gọi thêm thì mở lại, trừ khi hóa đơn đã có khoản thanh toán (R11) | Phục vụ | B14 | NV13 |
 | 8.2 | Lập hóa đơn | Tự tính tổng số lượng × giá bán, loại món không tính tiền (R3) | Thu ngân | B15 | NV14 |
-| 8.3 | Giảm giá theo quyền | Chọn một lý do cố định, hệ thống kiểm tra điều kiện và mức giảm; trên 10% hoặc lý do "khác / quản lý mời" thì quản lý nhập tài khoản, mật khẩu để duyệt (R10) | Thu ngân, Quản lý | N5 🟨 | NV14 |
+| 8.3 | Giảm giá theo quyền | Chọn một lý do cố định, hệ thống kiểm tra điều kiện và mức giảm, tối đa 10% tạm tính; không có bước quản lý duyệt (R10, D7) | Thu ngân | N5 🟨 | NV14 |
 | 8.4 | Ghi nhận thanh toán | Tiền mặt (tính tiền thừa) hoặc chuyển khoản (QR tĩnh); trả đủ thì hóa đơn thành Đã thanh toán và không sửa được nữa (R9) | Thu ngân | B15 | NV14 |
 | 8.5 | Chia tiền, trả kết hợp | Chia đều N người; nhiều khoản, nhiều phương thức trên một hóa đơn | Thu ngân | N4 🟨 | NV14 |
 | 8.6 | In hóa đơn | In qua trình duyệt | Thu ngân | B15 | NV14 |
@@ -351,7 +351,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | UC16 | Ghi nhận yêu cầu chăm sóc | 7.3 | NV08 | Phục vụ |
 | UC17 | Xử lý sự cố | 7.4, 7.5 | NV11 | Phục vụ, Bếp, Quầy, Quản lý |
 | UC18 | Yêu cầu thanh toán | 8.1 | NV13 | Phục vụ |
-| UC19 | Thanh toán hóa đơn – *extend*: giảm giá, chia tiền | 8.2–8.6 | NV14 | Thu ngân, Quản lý (duyệt giảm) |
+| UC19 | Thanh toán hóa đơn – *extend*: giảm giá, chia tiền | 8.2–8.6 | NV14 | Thu ngân |
 | UC20 | Đóng lượt (*extend*: khách bỏ về) | 4.5, 4.6 | NV15 | Phục vụ, Quản lý |
 | UC21 | Xem báo cáo thống kê – *extend* 🟨: xuất file Excel | 9.1–9.4, 9.6 | – | Quản lý |
 | UC22 | Quản lý nhân viên và tài khoản 🟨 | 1.2, 1.3 | – | Quản lý |
@@ -404,7 +404,7 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 | D4 | `PhieuOrder.TrangThai` dùng những giá trị nào? (CLAUDE.md chưa có) | Bỏ cột này, vì trạng thái theo dõi ở từng món; nếu giữ thì chỉ `DaGui` | ERD, CLAUDE.md |Bỏ cột `PhieuOrder.TrangThai`; trạng thái theo dõi ở từng món |
 | D5 | Thông báo "món sẵn sàng" gửi cho ai: phục vụ phụ trách lượt hay mọi phục vụ của khu? | Phục vụ phụ trách lượt (`LuotPhucVu.MaNV`, phòng `phuc-vu:<MaNV>`) | UC15, socket |Phục vụ phụ trách lượt (phòng `phuc-vu:<MaNV>`) |
 | D6 | Yêu cầu thanh toán khi còn món `DaDat`/`DangChuanBi`/`SanSang`: chặn hay chỉ cảnh báo? | Cảnh báo, phục vụ phải hủy hoặc chờ xong; món chưa xong không tính tiền | UC18, R4 |Cảnh báo và liệt kê món chưa phục vụ; phải chờ xong hoặc hủy hết mới gửi được yêu cầu (sửa theo P1) |
-| D7 | Giảm giá > 10%: quản lý duyệt bằng cách nào? | Thu ngân nhập tài khoản + mật khẩu quản lý ngay trên form; lưu `MaNVDuyetGiam` | UC19 |Thu ngân để quản lý nhập tài khoản + mật khẩu ngay trên form; lưu `MaNVDuyetGiam` |
+| D7 | Giảm giá > 10%: quản lý duyệt bằng cách nào? | Thu ngân nhập tài khoản + mật khẩu quản lý ngay trên form; lưu `MaNVDuyetGiam` | UC19 | Sửa ngày 09/12: bỏ bước duyệt; thu ngân giảm tối đa 10%, không có mức cao hơn (khớp bản thử UI) |
 | D8 | Một lượt có thể có hóa đơn `DaHuy` (R11) rồi hóa đơn mới, vậy `HoaDon.MaLuot` có UNIQUE không? | Không UNIQUE; kiểm tra "chỉ 1 hóa đơn chưa hủy" bằng code (hoặc partial unique index của SQLite) | schema |Không UNIQUE; code kiểm tra "chỉ 1 hóa đơn chưa hủy" trong transaction |
 | D9 | Ai chuyển món sang `TraLai` khi xử lý sự cố, và giảm giá bù sự cố ghi vào đâu? | Người đóng phiếu sự cố (bếp/quản lý) chọn "Trả món" → `TraLai`; giảm giá bù ghi ở hóa đơn (`LyDoGiam`) | UC17 |Người đóng phiếu sự cố chọn "Trả món" → `TraLai`; giảm giá bù ghi ở `HoaDon.LyDoGiam` |
 | D10 | Quản lý có được hủy hóa đơn đã thanh toán không? (khảo sát mục 2 có quyền này) | Không làm, vì luật R9 "không sửa hóa đơn đã thanh toán" | UC19 |Không làm (R9) |
@@ -538,7 +538,7 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 | M5.3 Ghi nhận `ThanhToan`: tiền mặt (tiền thừa) / chuyển khoản (ảnh QR tĩnh + số tiền); nhiều khoản; "chia đều N người" | 3 | 8.4, 8.5 |
 | M5.4 Trang in hóa đơn (CSS cho in + `window.print()`) | 1,5 | 8.6 |
 | M5.5 Đóng bàn → *Chờ dọn*; màn hình dọn bàn → *Trống* | 2 | 4.5, 4.7 |
-| N5 Giảm giá: thu ngân ≤ 10%, cao hơn cần quản lý 🟨 | 1,5 | 8.3 |
+| N5 Giảm giá: thu ngân chọn lý do, tối đa 10%, không cần quản lý duyệt 🟨 | 1,5 | 8.3 |
 
 **DoD:** test case "bàn có 1 món hủy, 1 món trả lại, chia đều 3 người, trả 2 lần" ra tổng tiền đúng; bàn quay về *Trống*.
 ⚠ **M5.2:** AI hay cộng nhầm cả món đã hủy. Tính tổng bằng **1 câu SQL có điều kiện trạng thái**, rồi kiểm tra bằng tay với test case.
