@@ -1,0 +1,47 @@
+<% const cho = luot.TrangThai === 'ChoThanhToan'; %>
+<div class="ob-hop ob-dau">
+  <span class="ob-thong-tin"><%= luot.SoKhach %> khách · ngồi <%= luot.SoPhutNgoi %> phút<%= luot.CacBan.includes('+') ? ' · ghép bàn ' + luot.CacBan : '' %>
+    <small>Phụ trách: <%= luot.TenPhucVu %></small></span>
+  <span class="ob-nhan-luot <%= cho ? 'cho' : 'dang' %>"><%= cho ? 'Chờ thanh toán' : 'Đang phục vụ' %></span>
+</div>
+
+<% if (luot.TrangThai === 'DangPhucVu') { %>
+  <div class="ob-nut-chinh">
+    <a class="btn btn-primary ob-nut-lon" href="/phuc-vu/luot/<%= luot.MaLuot %>/goi-mon">Gọi món</a>
+    <% if (coMonNhanh) { %><button type="button" class="btn ob-nut-bia" data-them-bia>+1 cốc bia</button><% } %>
+  </div>
+<% } else { %>
+  <p class="ob-ghi-chu-luot">Bàn đang <%= cho ? 'chờ thanh toán' : 'ở trạng thái ' + luot.TrangThai %>, chưa gọi thêm món được.</p>
+<% } %>
+
+<div class="ob-hop ob-ds-mon">
+  <% dsMon.forEach((m) => { const tat = ['DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy'].includes(m.TrangThai); %>
+    <div class="ob-mon">
+      <div class="ob-mon-dong">
+        <span class="ob-mon-ten<%= tat ? ' tat' : '' %>"><%= m.TenMon %> <span class="ob-mon-sl">×<%= m.SoLuong %></span></span>
+        <span class="ob-mon-tien<%= tat ? ' tat' : '' %>"><%= dinhDangTien(m.SoLuong * m.DonGiaBan) %></span>
+      </div>
+      <div class="ob-mon-dong ob-mon-phu">
+        <span class="huy-hieu-mon mon-<%= m.TrangThai %>"><%= tenTrangThaiMon(m.TrangThai) %></span>
+        <span class="ob-mon-ghi-chu">
+          <%= [m.GhiChu, m.LyDo && (tat || m.TrangThai === 'ChoHuy') ? 'Lý do: ' + m.LyDo : '',
+               ['DaDat', 'DangChuanBi'].includes(m.TrangThai) ? 'chờ ' + m.SoPhut + ' phút' : ''].filter(Boolean).join(' · ') %>
+        </span>
+        <span class="ob-mon-nut">
+          <% if (m.TrangThai === 'SanSang') { %>
+            <button type="button" class="btn btn-primary" data-da-phuc-vu="<%= m.MaOrder %>-<%= m.STT %>" data-ten="<%= m.TenMon %>">Đã phục vụ</button>
+          <% } %>
+          <% if (luot.TrangThai === 'DangPhucVu' && (m.TrangThai === 'DaDat' || m.TrangThai === 'DangChuanBi')) { %>
+            <button type="button" class="btn btn-outline-danger" data-huy="<%= m.MaOrder %>-<%= m.STT %>" data-ten="<%= m.TenMon %>"
+                    data-trang-thai="<%= m.TrangThai %>"><%= m.TrangThai === 'DaDat' ? 'Hủy' : 'Yêu cầu hủy' %></button>
+          <% } %>
+        </span>
+      </div>
+    </div>
+  <% }) %>
+  <% if (!dsMon.length) { %><p class="ob-rong">Chưa gọi món nào.</p><% } %>
+  <div class="ob-tong">
+    <span>Tạm tính<br><small>không tính món hủy, hết, trả lại, chờ hủy</small></span>
+    <strong><%= dinhDangTien(tamTinh) %></strong>
+  </div>
+</div>

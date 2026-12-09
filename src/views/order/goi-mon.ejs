@@ -1,0 +1,34 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/order.css">
+
+<%# Thực đơn nhúng vào trang dưới dạng JSON; "<" được thay để không thoát khỏi thẻ script %>
+<script type="application/json" id="du-lieu-thuc-don"><%- JSON.stringify({ maLuot: luot.MaLuot, danhMuc: dsDanhMuc, mon: dsMon }).replace(/</g, '\\u003c') %></script>
+
+<div id="man-thuc-don">
+  <label class="visually-hidden" for="tim-mon">Tìm món</label>
+  <input type="search" class="form-control mb-2" id="tim-mon" placeholder="Tìm món…" autocomplete="off">
+  <div class="gm-danh-muc" id="gm-danh-muc" role="group" aria-label="Danh mục"></div>
+  <div class="ob-hop gm-ds-mon" id="gm-ds-mon"></div>
+  <p class="ob-ghi-chu-luot">Món hết đã tự ẩn khỏi thực đơn.</p>
+</div>
+
+<div id="man-xac-nhan" hidden>
+  <p class="ob-ghi-chu-luot">Đọc lại cho khách trước khi gửi.</p>
+  <div class="ob-hop" id="gm-dong-phieu"></div>
+  <div class="gm-dem">
+    <div class="ob-hop"><span>Gửi Quầy bia</span><strong id="gm-so-quay">0 món</strong></div>
+    <div class="ob-hop"><span>Gửi Bếp</span><strong id="gm-so-bep">0 món</strong></div>
+  </div>
+  <div class="gm-canh-bao" id="gm-canh-bao" role="alert" hidden></div>
+  <button type="button" class="btn btn-primary btn-lg w-100" id="gm-gui"></button>
+  <button type="button" class="btn btn-link w-100" id="gm-quay-lai">← Quay lại thực đơn</button>
+</div>
+
+<div class="gm-thanh-gio" id="gm-thanh-gio">
+  <button type="button" class="btn btn-lg gm-nut-gio" id="gm-xem-lai" disabled>
+    <span id="gm-gio-dem">0 món · xem lại</span><span id="gm-gio-tien">0đ</span>
+  </button>
+</div>
+
+<script src="/js/goi-mon.js"></script>
+<%- include('../partials/cuoi-trang') %>

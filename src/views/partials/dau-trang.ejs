@@ -10,7 +10,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#14452f">
 </head>
-<body<%- locals.khungDienThoai ? ' class="khung-dt"' : '' %>>
+<body<%- locals.khungDienThoai ? ' class="khung-dt' + (locals.anThanhDuoi ? ' khong-thanh-duoi' : '') + '"' : '' %>>
   <% if (locals.nguoiDung && locals.khungDienThoai) { %>
     <%# Điện thoại: thanh trên gọn thay cho menu; từ màn lớn (lg) quay về thanh menu thường %>
     <header class="dt-tren d-lg-none">
