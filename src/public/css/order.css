@@ -49,22 +49,19 @@
 .ob-ra-soat { display: flex; flex-direction: column; gap: .375rem; max-height: 45vh; overflow-y: auto; font-size: .875rem; }
 .ob-ra-soat-tong { padding-top: .5rem; border-top: 1px solid var(--mau-ke); }
 
-/* Trang thông báo của phục vụ (B11) */
-.tb-tieu-de { margin: 1rem 0 .5rem; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: .5rem; }
-.tb-tieu-de:first-of-type { margin-top: 0; }
-.tb-tieu-de small { font-size: .75rem; font-weight: 600; color: var(--mau-chu-phu); }
-.tb-dem { min-width: 1.5rem; padding: 0 .375rem; border-radius: 1rem; background: var(--mau-do); color: #fff; font-size: .75rem; text-align: center; }
-.tb-ban { margin-bottom: .75rem; }
-.tb-ban-dau { display: flex; align-items: center; gap: .75rem; padding: .625rem .75rem; background: var(--mau-vang-nhat); border-bottom: 1px solid var(--mau-ke); color: var(--mau-vang-dam); text-decoration: none; }
-.tb-so-ban { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-.tb-so-ban small { font-size: .625rem; font-weight: 700; }
-.tb-so-ban strong { font-size: 1.25rem; }
-.tb-ban-phu { font-size: .8125rem; font-weight: 600; }
-.tb-nut { min-height: 44px; flex-shrink: 0; }
-.tb-gio { font-size: .75rem; color: var(--mau-chu-phu); flex-shrink: 0; }
-.tb-su-kien { border-left: 4px solid var(--mau-vien-dam); }
-.tb-het, .tb-tu-choi { border-left-color: var(--mau-vang); }
-.tb-huy { border-left-color: var(--mau-do); }
+/* Trang thông báo của phục vụ (B11): mỗi thông báo một thẻ, chấm màu theo loại */
+.tb-ds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.tb-the { display: flex; align-items: flex-start; gap: .625rem; min-height: 56px; padding: .75rem; background: #fff; border: 1px solid var(--mau-vien); border-radius: .75rem; color: var(--mau-chu); text-decoration: none; }
+.tb-the.tb-moi { border-color: var(--mau-bia); background: var(--mau-vang-nhat); }
+.tb-cham { width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; flex-shrink: 0; background: var(--mau-chu-mo); }
+.tb-cham.tb-san-sang { background: var(--mau-chinh); }
+.tb-cham.tb-het { background: var(--mau-do); }
+.tb-cham.tb-huy { background: var(--mau-cam-dam); }
+.tb-cham.tb-tu-choi { background: var(--mau-vang); }
+.tb-noi-dung { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tb-noi-dung strong { font-size: .875rem; }
+.tb-noi-dung span { font-size: .8125rem; color: var(--mau-chu-vua); }
+.tb-gio { font-size: .6875rem; color: var(--mau-chu-phu); white-space: nowrap; }
 
 /* Gọi món */
 .gm-danh-muc { display: flex; gap: .375rem; margin-bottom: .75rem; overflow-x: auto; padding-bottom: .125rem; }

@@ -388,62 +388,64 @@ router.post('/luot/:maLuot/mo-lai', ...THEO_LUOT, (req, res) => {
 });
 
 // ---------- Thông báo của phục vụ (B11, UC15, BFD 7.1) ----------
-// Không có bảng thông báo: dựng từ ChiTietOrder (món đang SanSang) và LichSuTrangThaiMon (sự kiện gần đây).
-// Phục vụ thấy lượt mình phụ trách (D5); quản lý thấy tất cả.
-const SQL_CAC_BAN_LUOT = `(SELECT group_concat(b.SoBan, '+') FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
-  WHERE lb.MaLuot = l.MaLuot AND lb.DenLuc IS NULL)`;
-const PHUT_GAN_DAY = 60;
-
-const layMonSanSang = db.prepare(`
-  SELECT l.MaLuot, ${SQL_CAC_BAN_LUOT} AS CacBan,
-         (SELECT MIN(lb.MaBan) FROM LuotPhucVu_Ban lb WHERE lb.MaLuot = l.MaLuot AND lb.DenLuc IS NULL) AS MaBanDau,
-         c.MaOrder, c.STT, m.TenMon, c.SoLuong, c.GhiChu, c.NoiCheBien,
-         CAST((julianday('now','localtime') - julianday(COALESCE(
-           (SELECT MAX(h.ThoiDiem) FROM LichSuTrangThaiMon h
-             WHERE h.MaOrder = c.MaOrder AND h.STT = c.STT AND h.TrangThaiMoi = 'SanSang'),
-           p.ThoiGian))) * 1440 AS INTEGER) AS SoPhut
-  FROM ChiTietOrder c JOIN PhieuOrder p ON p.MaOrder = c.MaOrder
-       JOIN LuotPhucVu l ON l.MaLuot = p.MaLuot JOIN MonAn m ON m.MaMon = c.MaMon
-  WHERE c.TrangThai = 'SanSang' AND l.TrangThai NOT IN ('DaDong', 'BoVe') AND (? = 1 OR l.MaNV = ?)
-  ORDER BY SoPhut DESC, c.MaOrder, c.STT`);
-
-// Món hết (→ KhongPhucVu), bếp/quầy đồng ý hủy (ChoHuy → DaHuy) hoặc từ chối hủy (ChoHuy → DangChuanBi)
-const laySuKienGanDay = db.prepare(`
+// Không có bảng thông báo: mỗi thông báo là một dòng LichSuTrangThaiMon của lượt chưa đóng:
+// món sẵn sàng, món hết, bếp/quầy đồng ý hoặc từ chối hủy. Phục vụ thấy lượt mình phụ trách (D5), quản lý thấy tất cả.
+// "Đã xem tới" là MaLS lớn nhất đã hiện, lưu trong session (đếm số đỏ ở middleware/giao-dien.js, cùng điều kiện).
+const SO_THONG_BAO_TOI_DA = 50;
+const layThongBao = db.prepare(`
   SELECT h.MaLS, h.TrangThaiCu, h.TrangThaiMoi, h.LyDo, substr(h.ThoiDiem, 12, 5) AS Gio,
-         m.TenMon, c.SoLuong, l.MaLuot, ${SQL_CAC_BAN_LUOT} AS CacBan, nv.HoTen AS NguoiLam
+         CAST((julianday('now','localtime') - julianday(h.ThoiDiem)) * 1440 AS INTEGER) AS SoPhut,
+         m.TenMon, c.SoLuong, c.NoiCheBien,
+         (SELECT group_concat(b.SoBan, '+') FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
+           WHERE lb.MaLuot = l.MaLuot AND lb.DenLuc IS NULL) AS CacBan,
+         (SELECT MIN(lb.MaBan) FROM LuotPhucVu_Ban lb WHERE lb.MaLuot = l.MaLuot AND lb.DenLuc IS NULL) AS MaBanDau
   FROM LichSuTrangThaiMon h
        JOIN ChiTietOrder c ON c.MaOrder = h.MaOrder AND c.STT = h.STT
        JOIN PhieuOrder p ON p.MaOrder = c.MaOrder JOIN LuotPhucVu l ON l.MaLuot = p.MaLuot
-       JOIN MonAn m ON m.MaMon = c.MaMon JOIN NhanVien nv ON nv.MaNV = h.MaNV
-  WHERE h.ThoiDiem >= datetime('now', 'localtime', ?)
-    AND (h.TrangThaiMoi = 'KhongPhucVu' OR (h.TrangThaiCu = 'ChoHuy' AND h.TrangThaiMoi IN ('DaHuy', 'DangChuanBi')))
+       JOIN MonAn m ON m.MaMon = c.MaMon
+  WHERE (h.TrangThaiMoi IN ('SanSang', 'KhongPhucVu') OR (h.TrangThaiCu = 'ChoHuy' AND h.TrangThaiMoi IN ('DaHuy', 'DangChuanBi')))
     AND l.TrangThai NOT IN ('DaDong', 'BoVe') AND (? = 1 OR l.MaNV = ?)
-  ORDER BY h.ThoiDiem DESC, h.MaLS DESC LIMIT 30`);
+  ORDER BY h.ThoiDiem DESC, h.MaLS DESC LIMIT ${SO_THONG_BAO_TOI_DA}`);
 
-function duLieuThongBao(nguoiDung) {
-  const tatCa = nguoiDung.VaiTro === 'QuanLy' ? 1 : 0;
-  const dsMon = layMonSanSang.all(tatCa, nguoiDung.MaNV);
-  // Gom món sẵn sàng theo lượt (bàn), giữ thứ tự món chờ lâu nhất lên đầu
-  const dsBan = [];
-  for (const m of dsMon) {
-    let ban = dsBan.find((b) => b.MaLuot === m.MaLuot);
-    if (!ban) {
-      ban = { MaLuot: m.MaLuot, CacBan: m.CacBan, MaBanDau: m.MaBanDau, dsMon: [] };
-      dsBan.push(ban);
-    }
-    ban.dsMon.push(m);
+const NOI = { Bep: 'Bếp', Quay: 'Quầy' };
+const gioTuongDoi = (t) => (t.SoPhut < 1 ? 'vừa xong' : t.SoPhut < 60 ? t.SoPhut + ' phút' : t.Gio);
+
+// Tiêu đề, nội dung, màu chấm của một thông báo (theo bản thiết kế giao diện)
+function noiDungThongBao(t) {
+  const mon = t.TenMon + (t.SoLuong > 1 ? ' ×' + t.SoLuong : '');
+  const ban = ' · Bàn ' + (t.CacBan || '?');
+  if (t.TrangThaiMoi === 'SanSang') {
+    return { loai: 'san-sang', tieuDe: 'Món sẵn sàng' + ban, noiDung: `${mon} – mang ra bàn` };
   }
-  const dsSuKien = laySuKienGanDay.all(`-${PHUT_GAN_DAY} minutes`, tatCa, nguoiDung.MaNV);
-  return { dsBan, soSanSang: dsMon.length, dsSuKien, PHUT_GAN_DAY, laQuanLy: Boolean(tatCa) };
+  if (t.TrangThaiMoi === 'KhongPhucVu') {
+    return { loai: 'het', tieuDe: 'Hết món' + ban, noiDung: `${t.TenMon} đã hết, món chuyển Không phục vụ. Báo khách chọn món khác.` };
+  }
+  if (t.TrangThaiMoi === 'DaHuy') {
+    return { loai: 'huy', tieuDe: `${NOI[t.NoiCheBien]} đồng ý hủy` + ban, noiDung: mon };
+  }
+  // ChoHuy → DangChuanBi; LyDo đã có dạng "Từ chối hủy: …"
+  return { loai: 'tu-choi', tieuDe: `${NOI[t.NoiCheBien]} từ chối hủy` + ban, noiDung: `${mon} – vẫn làm tiếp. ${t.LyDo || ''}`.trim() };
+}
+
+// Đọc danh sách và đánh dấu đã xem tới thông báo mới nhất đang hiện
+function duLieuThongBao(req) {
+  const nguoiDung = req.session.nguoiDung;
+  const dsGoc = layThongBao.all(nguoiDung.VaiTro === 'QuanLy' ? 1 : 0, nguoiDung.MaNV);
+  const daXem = req.session.thongBaoDaXem || 0;
+  const dsThongBao = dsGoc.map((t) => ({
+    ...noiDungThongBao(t), gio: gioTuongDoi(t), moi: t.MaLS > daXem, MaBanDau: t.MaBanDau,
+  }));
+  req.session.thongBaoDaXem = Math.max(daXem, ...dsGoc.map((t) => t.MaLS));
+  return { dsThongBao };
 }
 
 router.get('/thong-bao', phucVu, (req, res) => {
-  const duLieu = duLieuThongBao(req.session.nguoiDung);
-  res.render('order/thong-bao', { tieuDe: 'Thông báo', soChuaDoc: duLieu.soSanSang, ...duLieu });
+  // Mở trang là đã xem hết: số đỏ về 0
+  res.render('order/thong-bao', { tieuDe: 'Thông báo', ...duLieuThongBao(req), soChuaDoc: 0 });
 });
 
 router.get('/thong-bao/noi-dung', phucVu, (req, res) => {
-  res.render('order/_thong-bao', duLieuThongBao(req.session.nguoiDung));
+  res.render('order/_thong-bao', duLieuThongBao(req));
 });
 
 module.exports = router;

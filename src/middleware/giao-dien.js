@@ -10,7 +10,7 @@
 // Biến tùy chọn route truyền vào res.render để dùng khung điện thoại:
 //   quayLai: '/phuc-vu'      → hiện nút ← ở thanh trên
 //   phuDe: 'Ca tối · Khu A'  → dòng chữ nhỏ dưới tiêu đề (mặc định là tên vai trò)
-//   soChuaDoc: 2             → số đỏ trên mục Thông báo (với Phục vụ, ganGiaoDien tự đếm số món sẵn sàng)
+//   soChuaDoc: 2             → số đỏ trên mục Thông báo (với Phục vụ, ganGiaoDien tự đếm số thông báo chưa xem)
 //
 // Thông báo một lần (hiện ở đầu trang tiếp theo rồi tự mất):
 //   req.session.thongBao = { loai: 'success', noiDung: 'Đã lưu' };   // loai: success | danger | warning | info
@@ -84,10 +84,13 @@ const TEN_TRANG_THAI_LUOT = {
 const LOAI_THONG_BAO = ['success', 'danger', 'warning', 'info'];
 
 const db = require('../db');
-const demMonSanSang = db.prepare(`
-  SELECT COUNT(*) AS So FROM ChiTietOrder c JOIN PhieuOrder p ON p.MaOrder = c.MaOrder
-       JOIN LuotPhucVu l ON l.MaLuot = p.MaLuot
-  WHERE c.TrangThai = 'SanSang' AND l.TrangThai NOT IN ('DaDong', 'BoVe') AND l.MaNV = ?`);
+// Thông báo chưa xem của phục vụ: cùng điều kiện với layThongBao trong routes/order.js, chỉ lấy MaLS > mốc đã xem
+const demThongBaoChuaXem = db.prepare(`
+  SELECT COUNT(*) AS So FROM LichSuTrangThaiMon h
+       JOIN PhieuOrder p ON p.MaOrder = h.MaOrder JOIN LuotPhucVu l ON l.MaLuot = p.MaLuot
+  WHERE h.MaLS > ?
+    AND (h.TrangThaiMoi IN ('SanSang', 'KhongPhucVu') OR (h.TrangThaiCu = 'ChoHuy' AND h.TrangThaiMoi IN ('DaHuy', 'DangChuanBi')))
+    AND l.TrangThai NOT IN ('DaDong', 'BoVe') AND l.MaNV = ?`);
 
 // Tiền là số nguyên VNĐ; dấu chấm ngăn cách hàng nghìn
 function dinhDangTien(soTien) {
@@ -128,8 +131,9 @@ function ganGiaoDien(req, res, next) {
   res.locals.khungDienThoai = Boolean(thanhDuoi);
   res.locals.thanhDuoi = thanhDuoi || [];
   res.locals.mucThanhDuoi = timMucDangMo(res.locals.thanhDuoi, req.path);
-  // Số đỏ trên mục Thông báo: số món sẵn sàng chờ mang ra của lượt mình phụ trách (B11)
-  res.locals.soChuaDoc = nguoiDung?.VaiTro === 'PhucVu' ? demMonSanSang.get(nguoiDung.MaNV).So : 0;
+  // Số đỏ trên mục Thông báo: số thông báo chưa xem của lượt mình phụ trách (B11); mở trang Thông báo thì về 0
+  res.locals.soChuaDoc = nguoiDung?.VaiTro === 'PhucVu'
+    ? demThongBaoChuaXem.get(req.session.thongBaoDaXem || 0, nguoiDung.MaNV).So : 0;
 
   // Thông báo một lần: đọc ra rồi xóa khỏi session
   const thongBao = req.session.thongBao;
