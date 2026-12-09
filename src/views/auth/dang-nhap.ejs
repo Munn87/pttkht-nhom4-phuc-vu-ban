@@ -1,25 +1,22 @@
 <%- include('../partials/dau-trang') %>
 
 <div class="khung-dang-nhap">
-  <div class="text-center mb-3">
-    <img src="/favicon.svg" alt="" width="72" height="72" class="mb-3">
-    <h1 class="h4 mb-1">Đăng nhập</h1>
-    <p class="text-secondary mb-0">Dành cho nhân viên nhà hàng</p>
-  </div>
+  <form method="post" action="/login" class="card card-body">
+    <h1 class="tieu-de-dang-nhap">Đăng nhập</h1>
+    <p class="text-secondary">Dành cho nhân viên nhà hàng</p>
 
-  <% if (loi) { %>
-    <div class="alert alert-danger" role="alert"><%= loi %></div>
-  <% } %>
+    <% if (loi) { %>
+      <div class="alert alert-danger" role="alert"><%= loi %></div>
+    <% } %>
 
-  <form method="post" action="/login" class="card card-body p-4">
     <div class="mb-3">
-      <label for="tenDangNhap" class="form-label">Tên đăng nhập</label>
-      <input type="text" class="form-control form-control-lg" id="tenDangNhap" name="tenDangNhap"
+      <label for="tenDangNhap" class="form-label fw-semibold">Tên đăng nhập</label>
+      <input type="text" class="form-control" id="tenDangNhap" name="tenDangNhap"
              value="<%= tenDangNhap %>" autocomplete="username" autocapitalize="none" required autofocus>
     </div>
     <div class="mb-4">
-      <label for="matKhau" class="form-label">Mật khẩu</label>
-      <input type="password" class="form-control form-control-lg" id="matKhau" name="matKhau"
+      <label for="matKhau" class="form-label fw-semibold">Mật khẩu</label>
+      <input type="password" class="form-control" id="matKhau" name="matKhau"
              autocomplete="current-password" required>
     </div>
     <button type="submit" class="btn btn-primary btn-lg w-100">Đăng nhập</button>
