@@ -15,17 +15,21 @@
   <% dsKhu.forEach((k) => { %>
     <div class="tab-pane<%= k.MaKV === kvChon ? ' active' : '' %>" id="khu-<%= k.MaKV %>"
          role="tabpanel" aria-labelledby="tab-khu-<%= k.MaKV %>">
+      <% if (k.ban.length && k.ban.every((b) => b.mo)) { %>
+        <p class="canh-bao-khu">Khu này không được phân công cho bạn trong ca: chỉ xem, không thao tác.</p>
+      <% } %>
       <div class="luoi-ban">
         <% k.ban.forEach((b) => { %>
           <% const the = b.lienKet ? 'a' : 'div'; %>
           <<%= the %> class="o-ban ban-<%= b.TrangThai %><%= b.mo ? ' khac-khu' : '' %>" id="ban-<%= b.MaBan %>"
+             aria-label="Bàn <%= b.SoBan %>, <%= tenTrangThaiBan(b.TrangThai) %>"
              <% if (b.lienKet) { %>href="<%= b.lienKet %>"<% } %>>
-            <span class="o-ban-so">Bàn <%= b.SoBan %></span>
+            <span class="o-ban-so"><%= b.SoBan %></span>
             <span class="o-ban-trang-thai"><%= tenTrangThaiBan(b.TrangThai) %></span>
             <% if (b.MaLuot) { %>
-              <span><%= b.SoKhach %> khách · <%= b.SoPhutNgoi %> phút</span>
-              <span class="o-ban-phu"><%= b.TenPhucVu %></span>
-              <% if (b.gop) { %><span class="o-ban-gop">Lượt #<%= b.MaLuot %></span><% } %>
+              <span class="o-ban-phu"><%= b.SoKhach %> khách · <%= b.SoPhutNgoi %> phút</span>
+              <span class="o-ban-phu d-none d-lg-block"><%= b.TenPhucVu %></span>
+              <% if (b.gop) { %><span class="o-ban-gop d-none d-lg-inline-block">Lượt #<%= b.MaLuot %></span><% } %>
             <% } else { %>
               <span class="o-ban-phu"><%= b.SoGhe %> ghế</span>
             <% } %>

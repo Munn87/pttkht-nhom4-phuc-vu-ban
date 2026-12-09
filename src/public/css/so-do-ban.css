@@ -1,14 +1,23 @@
 .ca-cua-ban { margin-bottom: .75rem; }
-.ghi-chu-ban-giao { background: #fff; border: 1px solid var(--mau-vien); border-radius: .5rem; padding: .75rem 1rem; }
+.ghi-chu-ban-giao { background: #fff; border: 1px solid var(--mau-vien); border-radius: .75rem; padding: .75rem 1rem; font-size: .875rem; }
 .ghi-chu-ban-giao .noi-dung { white-space: pre-line; }
 
-.so-do-khu { gap: .5rem; flex-wrap: nowrap; }
-.so-do-khu .nav-link { background: #fff; border: 1px solid var(--mau-vien); height: 100%; padding-inline: .25rem; font-weight: 600; }
-.so-do-khu .nav-link.active { border-color: var(--mau-chinh); }
-.so-do-khu small { font-weight: 400; }
+/* Hai tab lớn: Cần ưu tiên | Sơ đồ bàn */
+.hai-tab { gap: .25rem; padding: .25rem; background: #e4e9e3; border-radius: .75rem; flex-wrap: nowrap; }
+.hai-tab .nav-link { min-height: 42px; border-radius: .5625rem; color: var(--mau-chai); font-weight: 700; }
+.hai-tab .nav-link.active { background: #fff; color: var(--mau-chai); box-shadow: 0 1px 3px #14452f22; }
 
-/* 3 cột trên điện thoại, 6 cột trên máy tính */
-.luoi-ban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.trang-thai-rong { margin: 1.5rem 0; text-align: center; color: #55635a; }
+
+/* Chọn khu: nút bấm cạnh nhau */
+.so-do-khu { gap: .375rem; flex-wrap: nowrap; }
+.so-do-khu .nav-link { background: #fff; border: 1px solid #c9d2c8; min-height: 44px; padding-inline: .25rem; border-radius: .625rem; color: var(--mau-chai); font-weight: 700; font-size: .8125rem; line-height: 1.2; }
+.so-do-khu .nav-link.active { background: var(--mau-chai); border-color: var(--mau-chai); color: #fff; }
+.so-do-khu small { font-weight: 400; opacity: .85; }
+.canh-bao-khu { margin: 0 0 .5rem; padding: .5rem .625rem; border-radius: .5rem; background: #fdf3dc; color: #6b4a00; font-size: .8125rem; }
+
+/* 4 cột trên điện thoại, 6 cột trên máy tính */
+.luoi-ban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
 @media (min-width: 992px) {
   .luoi-ban { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .75rem; }
 }
@@ -17,50 +26,75 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 1;
-  min-height: 7rem;
-  padding: .35rem;
+  gap: 1px;
+  min-height: 78px;
+  padding: .125rem;
   border-width: 2px;
   border-style: solid;
   border-radius: .75rem;
   text-align: center;
   text-decoration: none;
-  font-size: .8rem;
-  line-height: 1.3;
+  font-size: .625rem;
+  line-height: 1.25;
+}
+@media (min-width: 992px) {
+  .o-ban { min-height: 6.5rem; font-size: .8rem; }
 }
 a.o-ban:hover { box-shadow: 0 4px 12px #14452f33; }
-.o-ban-so { font-size: 1.15rem; font-weight: 700; }
+.o-ban-so { font-size: 1.25rem; font-weight: 800; color: #1d2721; }
 .o-ban-trang-thai { font-weight: 600; }
-.o-ban-phu { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o-ban-phu { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #55635a; }
 .o-ban-gop { margin-top: .15rem; padding: 0 .4rem; border-radius: 1rem; background: var(--mau-chai); color: #fff; font-weight: 600; }
 /* Bàn ngoài khu được phân công: mờ đi và không bấm được */
 .o-ban.khac-khu { opacity: .5; }
 
-.chu-thich { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: .9rem; }
-.chu-thich li { display: flex; align-items: center; gap: .4rem; }
-.chu-thich-mau { width: 1rem; height: 1rem; border: 2px solid; border-radius: .25rem; }
+.chu-thich { display: flex; flex-wrap: wrap; gap: .375rem 1rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: .8125rem; }
+.chu-thich li { display: flex; align-items: center; gap: .3rem; }
+.chu-thich-mau { width: .75rem; height: .75rem; border: 2px solid; border-radius: .1875rem; }
 
-/* Dashboard ưu tiên: vạch màu bên trái theo mức, luôn kèm chữ để không phụ thuộc màu */
+/* Dashboard ưu tiên: ô số bàn bên trái tô theo mức, luôn kèm chữ để không phụ thuộc màu */
 .ds-uu-tien { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 992px) {
   .ds-uu-tien { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .ds-uu-tien li { display: grid; }
 .the-uu-tien {
-  display: block;
+  --uu-tien-nen: #eef1ed;
+  --uu-tien-chu: #3c4a41;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
   min-height: 48px;
-  padding: .5rem .75rem;
+  padding: .75rem;
   background: #fff;
   border: 1px solid var(--mau-vien);
-  border-left: .4rem solid var(--mau-vien);
-  border-radius: .5rem;
+  border-radius: .875rem;
   color: inherit;
   text-decoration: none;
 }
 a.the-uu-tien:hover { box-shadow: 0 4px 12px #14452f33; }
-.the-uu-tien-dong { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .75rem; }
-.the-uu-tien-ly-do { font-weight: 600; }
-.the-uu-tien-chi-tiet { display: block; font-size: .85rem; color: #55635a; }
-.the-uu-tien.muc-1 { border-left-color: #198754; }
-.the-uu-tien.muc-2 { border-left-color: #dc3545; }
-.the-uu-tien.muc-3 { border-left-color: #ffc107; }
+.the-uu-tien.muc-1 { --uu-tien-nen: #e7f3ec; --uu-tien-chu: #14452f; }
+.the-uu-tien.muc-2 { --uu-tien-nen: #fdecea; --uu-tien-chu: #a12a1f; }
+.the-uu-tien.muc-3 { --uu-tien-nen: #fdf3dc; --uu-tien-chu: #6b4a00; }
+.the-uu-tien-ban {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.25rem;
+  height: 3.25rem;
+  padding-inline: .25rem;
+  border-radius: .75rem;
+  background: var(--uu-tien-nen);
+  color: var(--uu-tien-chu);
+  line-height: 1.05;
+}
+.the-uu-tien-ban small { font-size: .625rem; font-weight: 600; }
+.the-uu-tien-ban strong { font-size: 1.125rem; font-weight: 800; }
+.the-uu-tien-noi-dung { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1875rem; }
+.the-uu-tien-ly-do { font-size: .75rem; font-weight: 700; color: var(--uu-tien-chu); }
+.the-uu-tien-chi-tiet { font-size: .8125rem; color: #3c4a41; line-height: 1.35; }
+.the-uu-tien-phu { font-size: .75rem; color: #55635a; }
+.the-uu-tien-mui-ten { flex: none; color: #8a948d; }
+.chu-thich-thu-tu { margin: .75rem 0 0; font-size: .75rem; color: #55635a; }

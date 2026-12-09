@@ -1,8 +1,10 @@
-<section class="uu-tien mb-3" aria-labelledby="tieu-de-uu-tien">
-  <h2 class="h5" id="tieu-de-uu-tien"><%= laQuanLy ? 'Bàn đang phục vụ theo mức ưu tiên' : 'Bàn bạn phụ trách theo mức ưu tiên' %></h2>
+<section class="uu-tien" aria-labelledby="tieu-de-uu-tien">
+  <h2 class="visually-hidden" id="tieu-de-uu-tien"><%= laQuanLy ? 'Bàn đang phục vụ theo mức ưu tiên' : 'Bàn bạn phụ trách theo mức ưu tiên' %></h2>
+  <%# Số lượng để trang cập nhật con số trên tab sau mỗi lần tải lại %>
+  <span hidden data-so-luong="<%= dsUuTien.length %>"></span>
 
   <% if (!dsUuTien.length) { %>
-    <p class="text-secondary mb-0"><%= laQuanLy ? 'Chưa có bàn nào đang phục vụ.' : 'Bạn chưa phụ trách bàn nào.' %></p>
+    <p class="trang-thai-rong"><%= laQuanLy ? 'Chưa có bàn nào đang phục vụ.' : 'Bạn chưa phụ trách bàn nào.' %> Mở bàn ở tab Sơ đồ bàn.</p>
   <% } else { %>
     <% const NHAN = { 1: 'Món sẵn sàng', 2: 'Có yêu cầu, sự cố', 3: 'Món chờ lâu', 4: 'Đang ngồi' }; %>
     <ol class="ds-uu-tien">
@@ -11,22 +13,27 @@
         <li>
           <<%= the %> class="the-uu-tien muc-<%= l.Muc %>" id="uu-tien-<%= l.MaLuot %>"
              <% if (l.lienKet) { %>href="<%= l.lienKet %>"<% } %>>
-            <span class="the-uu-tien-dong">
-              <strong>Bàn <%= l.cacBan %></strong>
-              <span class="the-uu-tien-ly-do"><%= NHAN[l.Muc] %> · <%= l.SoPhut %> phút</span>
+            <span class="the-uu-tien-ban"><small>BÀN</small><strong><%= l.cacBan.replace(/ \+ /g, '+') %></strong></span>
+            <span class="the-uu-tien-noi-dung">
+              <span class="the-uu-tien-ly-do"><%= NHAN[l.Muc] %></span>
+              <span class="the-uu-tien-chi-tiet">
+                <% const chiTiet = [
+                  l.SoSanSang && l.SoSanSang + ' món sẵn sàng',
+                  l.SoSuCo && l.SoSuCo + ' yêu cầu, sự cố',
+                  l.SoChoLau && l.SoChoLau + ' món chờ quá 15 phút',
+                  l.TrangThai === 'ChoThanhToan' && tenTrangThaiBan('ChoThanhToan'),
+                ].filter(Boolean); %>
+                <%= chiTiet.join(' · ') || 'Không có việc cần làm' %>
+              </span>
+              <span class="the-uu-tien-phu"><%= l.SoPhut %> phút</span>
             </span>
-            <span class="the-uu-tien-chi-tiet">
-              <% const chiTiet = [
-                l.SoSanSang && l.SoSanSang + ' món sẵn sàng',
-                l.SoSuCo && l.SoSuCo + ' yêu cầu, sự cố',
-                l.SoChoLau && l.SoChoLau + ' món chờ quá 15 phút',
-                l.TrangThai === 'ChoThanhToan' && tenTrangThaiBan('ChoThanhToan'),
-              ].filter(Boolean); %>
-              <%= chiTiet.join(' · ') || 'Không có việc cần làm' %>
-            </span>
+            <% if (l.lienKet) { %>
+              <svg class="the-uu-tien-mui-ten" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+            <% } %>
           </<%= the %>>
         </li>
       <% }) %>
     </ol>
+    <p class="chu-thich-thu-tu">Thứ tự: có món sẵn sàng › có sự cố › món chờ quá 15 phút › còn lại.</p>
   <% } %>
 </section>

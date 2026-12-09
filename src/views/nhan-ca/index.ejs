@@ -1,12 +1,12 @@
 <%- include('../partials/dau-trang') %>
 <link rel="stylesheet" href="/css/so-do-ban.css">
 
-<h1 class="h3 mb-2">Sơ đồ bàn</h1>
+<h1 class="h3 mb-2 d-none d-lg-block">Sơ đồ bàn</h1>
 
 <% if (nguoiDung.VaiTro === 'PhucVu' && !phanCong) { %>
   <div class="alert alert-warning">Bạn chưa được phân công ca này, vui lòng liên hệ quản lý.</div>
 <% } else { %>
-  <p class="ca-cua-ban">
+  <p class="ca-cua-ban d-none d-lg-block">
     <strong>Ca của bạn:</strong>
     <% if (ca) { %><%= ca.TenCa %> (<%= ca.GioBatDau %> – <%= ca.GioKetThuc %>) ·<% } %>
     <%= nguoiDung.VaiTro === 'QuanLy' ? 'Quản lý – xem tất cả khu' : 'Khu ' + phanCong.TenKV %>
@@ -25,12 +25,34 @@
   </section>
 <% } %>
 
-<div id="dashboard-uu-tien">
-  <%- include('_uu-tien') %>
-</div>
+<%# Phục vụ mở app thì thấy việc cần làm trước; chưa có bàn nào thì mở sẵn sơ đồ để mở bàn %>
+<% const moUuTien = dsUuTien.length > 0; %>
+<ul class="nav nav-pills nav-fill hai-tab mb-3" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link<%= moUuTien ? ' active' : '' %>" id="tab-uu-tien" data-bs-toggle="tab"
+            data-bs-target="#pane-uu-tien" role="tab" aria-controls="pane-uu-tien" aria-selected="<%= moUuTien %>">
+      Cần ưu tiên (<span id="dem-uu-tien"><%= dsUuTien.length %></span>)
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link<%= moUuTien ? '' : ' active' %>" id="tab-so-do" data-bs-toggle="tab"
+            data-bs-target="#pane-so-do" role="tab" aria-controls="pane-so-do" aria-selected="<%= !moUuTien %>">
+      Sơ đồ bàn
+    </button>
+  </li>
+</ul>
 
-<div id="so-do-ban">
-  <%- include('_so-do-ban') %>
+<div class="tab-content">
+  <div class="tab-pane<%= moUuTien ? ' active' : '' %>" id="pane-uu-tien" role="tabpanel" aria-labelledby="tab-uu-tien">
+    <div id="dashboard-uu-tien">
+      <%- include('_uu-tien') %>
+    </div>
+  </div>
+  <div class="tab-pane<%= moUuTien ? '' : ' active' %>" id="pane-so-do" role="tabpanel" aria-labelledby="tab-so-do">
+    <div id="so-do-ban">
+      <%- include('_so-do-ban') %>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -56,6 +78,9 @@
         const tabDangMo = vung.querySelector('.so-do-khu .active')?.id;
         const dangChon = vung.contains(document.activeElement) ? document.activeElement.id : null;
         vung.innerHTML = html;
+        // Cập nhật con số trên tab Cần ưu tiên
+        const dem = vung.querySelector('[data-so-luong]');
+        if (dem) document.getElementById('dem-uu-tien').textContent = dem.dataset.soLuong;
         const tab = tabDangMo && document.getElementById(tabDangMo);
         if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
         if (dangChon) document.getElementById(dangChon)?.focus();
