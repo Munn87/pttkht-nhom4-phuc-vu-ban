@@ -1,0 +1,20 @@
+<% const nhanTrangThai = (l) => l.TrangThaiHD === 'DaThanhToan' ? ['Đã thanh toán', 'tn-xong']
+     : l.DaThu > 0 ? ['Đã thu một phần', 'tn-mot-phan'] : ['Chưa thanh toán', 'tn-chua']; %>
+<% dsLuot.forEach((l) => { const [chu, lop] = nhanTrangThai(l); %>
+  <button type="button" class="tn-the-ban<%= l.MaLuot === chon ? ' dang-chon' : '' %><%= l.MaHD ? '' : ' moi' %>" data-luot="<%= l.MaLuot %>">
+    <span class="tn-dong"><strong class="tn-so-ban">Bàn <%= l.CacBan %></strong><strong><%= dinhDangTien(l.Tong) %></strong></span>
+    <span class="tn-phu"><%= l.TenPhucVu %> · <%= l.SoKhach %> khách · chờ <%= l.SoPhut %> phút</span>
+    <span class="tn-nhan-hang">
+      <% if (!l.MaHD) { %><span class="tn-nhan tn-moi">Mới</span><% } %>
+      <span class="tn-nhan <%= lop %>"><%= chu %></span>
+    </span>
+  </button>
+<% }) %>
+<% dsDaHuy.forEach((l) => { %>
+  <button type="button" class="tn-the-ban da-huy<%= l.MaLuot === chon ? ' dang-chon' : '' %>" data-luot="<%= l.MaLuot %>" data-da-huy="<%= l.MaHD %>">
+    <span class="tn-dong"><strong class="tn-so-ban">Bàn <%= l.CacBan %></strong><strong><%= dinhDangTien(l.Tong) %></strong></span>
+    <span class="tn-phu"><%= l.TenPhucVu %> · <%= l.SoKhach %> khách</span>
+    <span class="tn-nhan-hang"><span class="tn-nhan tn-huy">Đã hủy · khách gọi thêm</span></span>
+  </button>
+<% }) %>
+<% if (!dsLuot.length && !dsDaHuy.length) { %><p class="tn-goi-y">Không còn bàn chờ thanh toán.</p><% } %>
