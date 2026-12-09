@@ -324,6 +324,9 @@ h1.h3 {
   body.khung-dt {
     padding-bottom: calc(60px + env(safe-area-inset-bottom));
   }
+  body.khung-dt.khong-thanh-duoi {
+    padding-bottom: 0;
+  }
 }
 
 /* ===== Quản lý trên máy tính: menu dọc bên trái ===== */

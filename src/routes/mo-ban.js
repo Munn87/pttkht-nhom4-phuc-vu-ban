@@ -90,7 +90,8 @@ router.post('/', (req, res) => {
   // Chỉ phát sự kiện sau khi đã ghi CSDL thành công: sơ đồ bàn của quản lý và phục vụ tự cập nhật
   req.app.get('io').to(['quan-ly', 'phuc-vu:' + nguoiDung.MaNV]).emit('table:status', { maLuot: kq.maLuot, dsBan: dsMaBan });
   req.session.thongBao = { loai: 'success', noiDung: `Đã mở bàn ${kq.soBan} cho ${soKhach} khách.` };
-  res.redirect(303, '/phuc-vu');
+  // Mở bàn xong vào luôn màn gọi món của lượt vừa tạo
+  res.redirect(303, '/phuc-vu/luot/' + kq.maLuot + '/goi-mon');
 });
 
 module.exports = router;

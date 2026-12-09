@@ -1,6 +1,6 @@
   </main>
   <% if (locals.nguoiDung && locals.menuDoc) { %></div><% } %>
-  <% if (locals.nguoiDung && locals.thanhDuoi && locals.thanhDuoi.length) { %>
+  <% if (locals.nguoiDung && locals.thanhDuoi && locals.thanhDuoi.length && !locals.anThanhDuoi) { %>
     <%
       const BIEU_TUONG = {
         ban: '<rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect>',

@@ -72,6 +72,7 @@ app.use('/quan-ly', require('./routes/quan-ly'));
 app.use('/phuc-vu/ban-giao-ca', require('./routes/ban-giao-ca'));
 app.use('/phuc-vu/mo-ban', require('./routes/mo-ban'));
 app.use('/phuc-vu', require('./routes/nhan-ca'));
+app.use('/phuc-vu', require('./routes/order'));
 
 app.use('/thu-ngan', require('./routes/thu-ngan'));
 app.use('/don-ban', require('./routes/don-ban'));

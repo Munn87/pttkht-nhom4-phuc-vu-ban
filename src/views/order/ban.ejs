@@ -1,0 +1,28 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/order.css">
+
+<div id="vung-ban" data-ma-luot="<%= luot.MaLuot %>"><%- include('_ban') %></div>
+
+<%# Hộp chọn lý do hủy món: trượt từ dưới lên, lý do chọn bằng nút (bắt buộc, "Khác" cho ghi thêm) %>
+<div class="offcanvas offcanvas-bottom ob-hop-huy" tabindex="-1" id="hop-huy" aria-labelledby="hop-huy-tieu-de">
+  <div class="offcanvas-body ob-hop-huy-noi-dung">
+    <strong class="ob-hop-huy-tieu-de" id="hop-huy-tieu-de"></strong>
+    <span class="ob-hop-huy-ghi-chu" id="hop-huy-ghi-chu"></span>
+    <div class="ob-ly-do">
+      <% ['Khách đổi ý', 'Gọi nhầm', 'Chờ lâu quá'].forEach((ly) => { %>
+        <button type="button" class="ob-chip-ly-do" data-ly-do="<%= ly %>"><%= ly %></button>
+      <% }) %>
+      <button type="button" class="ob-chip-ly-do" id="chon-ly-do-khac">Khác</button>
+    </div>
+    <div class="ob-ly-do-khac" id="ly-do-khac" hidden>
+      <label class="fw-bold" for="o-ly-do-khac">Ghi lý do</label>
+      <input type="text" class="form-control" id="o-ly-do-khac" maxlength="200" placeholder="vd: khách đổi sang món khác">
+      <button type="button" class="btn btn-danger" id="gui-ly-do-khac">Xác nhận</button>
+    </div>
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Thôi, không hủy</button>
+  </div>
+</div>
+
+<div class="ob-toast" id="ob-toast" role="status" hidden></div>
+<script src="/js/chi-tiet-ban.js"></script>
+<%- include('../partials/cuoi-trang') %>
