@@ -1,4 +1,4 @@
-// Chi tiết bàn: +1 cốc bia, đã phục vụ, hủy món, tự tải lại khi có sự kiện (xem views/order/ban.ejs).
+// Chi tiết bàn: +1 bia, đã phục vụ, sửa món, hủy món, tự tải lại khi có sự kiện (xem views/order/ban.ejs).
 document.addEventListener('DOMContentLoaded', () => {
   const vung = document.getElementById('vung-ban');
   const maLuot = vung.dataset.maLuot;
@@ -10,6 +10,12 @@ document.addEventListener('DOMContentLoaded', () => {
   let dangTai = false;
   let hen = null;
   let monDangHuy = null;
+  const hopSua = document.getElementById('hop-sua');
+  const offcanvasSua = bootstrap.Offcanvas.getOrCreateInstance(hopSua);
+  const oSoLuong = document.getElementById('sua-so-luong');
+  const oGhiChu = document.getElementById('o-sua-ghi-chu');
+  let monDangSua = null;
+  let soLuongSua = 1;
 
   function hienThongBao(loai, noiDung) {
     khungToast.textContent = noiDung;
@@ -56,6 +62,13 @@ document.addEventListener('DOMContentLoaded', () => {
       nut.disabled = true;
       const [maOrder, stt] = nut.dataset.daPhucVu.split('-');
       gui('/mon/' + maOrder + '/' + stt + '/da-phuc-vu');
+    } else if (nut.dataset.sua) {
+      monDangSua = nut.dataset.sua;
+      soLuongSua = Number(nut.dataset.soLuong);
+      oSoLuong.textContent = soLuongSua;
+      oGhiChu.value = nut.dataset.ghiChu;
+      document.getElementById('hop-sua-tieu-de').textContent = 'Sửa món: ' + nut.dataset.ten;
+      offcanvasSua.show();
     } else if (nut.dataset.huy) {
       monDangHuy = nut.dataset.huy;
       const ngay = nut.dataset.trangThai === 'DaDat';
@@ -84,6 +97,20 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (nut.id === 'gui-ly-do-khac') {
       // "Khác": ghi thêm là không bắt buộc, không ghi thì lưu chữ "Khác"
       huy('Khác' + (document.getElementById('o-ly-do-khac').value.trim() ? ': ' + document.getElementById('o-ly-do-khac').value.trim() : ''));
+    }
+  });
+
+  // Số lượng sửa từ 1 đến 99; muốn bỏ món thì dùng Hủy
+  hopSua.addEventListener('click', (e) => {
+    const nut = e.target.closest('button');
+    if (!nut) return;
+    if (nut.id === 'sua-bot' || nut.id === 'sua-them') {
+      soLuongSua = Math.min(99, Math.max(1, soLuongSua + (nut.id === 'sua-them' ? 1 : -1)));
+      oSoLuong.textContent = soLuongSua;
+    } else if (nut.id === 'luu-sua') {
+      const [maOrder, stt] = monDangSua.split('-');
+      offcanvasSua.hide();
+      gui('/mon/' + maOrder + '/' + stt + '/sua', { soLuong: soLuongSua, ghiChu: oGhiChu.value });
     }
   });
 

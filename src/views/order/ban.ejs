@@ -23,6 +23,23 @@
   </div>
 </div>
 
+<%# Hộp sửa món chưa làm (DaDat): đổi số lượng, ghi chú %>
+<div class="offcanvas offcanvas-bottom ob-hop-huy" tabindex="-1" id="hop-sua" aria-labelledby="hop-sua-tieu-de">
+  <div class="offcanvas-body ob-hop-huy-noi-dung">
+    <strong class="ob-hop-huy-tieu-de" id="hop-sua-tieu-de"></strong>
+    <span class="ob-hop-huy-ghi-chu">Bếp/quầy chưa làm món này nên sửa được. Muốn bỏ món thì bấm Hủy.</span>
+    <div class="ob-sua-sl">
+      <button type="button" class="gm-nut-so" id="sua-bot" aria-label="Bớt 1">−</button>
+      <strong class="ob-sua-so" id="sua-so-luong" aria-live="polite">1</strong>
+      <button type="button" class="gm-nut-so them" id="sua-them" aria-label="Thêm 1">+</button>
+    </div>
+    <label class="fw-bold" for="o-sua-ghi-chu">Ghi chú</label>
+    <input type="text" class="form-control" id="o-sua-ghi-chu" maxlength="200" placeholder="vd: ít cay, không hành">
+    <button type="button" class="btn btn-primary ob-nut-lon" id="luu-sua">Lưu</button>
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Thôi</button>
+  </div>
+</div>
+
 <div class="ob-toast" id="ob-toast" role="status" hidden></div>
 <script src="/js/chi-tiet-ban.js"></script>
 <%- include('../partials/cuoi-trang') %>

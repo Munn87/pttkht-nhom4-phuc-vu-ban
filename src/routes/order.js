@@ -240,6 +240,39 @@ router.post('/luot/:maLuot/mon/:maOrder/:stt/huy', ...THEO_LUOT, (req, res) => {
   });
 });
 
+// Đổi số lượng, ghi chú (UC12 – A2a): chỉ món DaDat (bếp/quầy chưa làm).
+// Giữ DonGiaBan đã chốt; trạng thái không đổi nên không ghi LichSuTrangThaiMon
+const suaMon = db.prepare(`UPDATE ChiTietOrder SET SoLuong = ?, GhiChu = ? WHERE MaOrder = ? AND STT = ? AND TrangThai = 'DaDat'`);
+
+const giaoDichSua = db.transaction((maLuot, maOrder, stt, soLuong, ghiChu) => {
+  if (layTrangThaiLuot.get(maLuot)?.TrangThai !== 'DangPhucVu') return { loi: 'luot' };
+  const dong = layDongCuaLuot.get(maOrder, stt, maLuot);
+  if (!dong) return { loi: 'khongThay' };
+  if (!suaMon.run(soLuong, ghiChu || null, maOrder, stt).changes) return { loi: 'doi' };
+  return { dong };
+});
+
+router.post('/luot/:maLuot/mon/:maOrder/:stt/sua', ...THEO_LUOT, (req, res) => {
+  const maOrder = Number(req.params.maOrder);
+  const stt = Number(req.params.stt);
+  if (!Number.isSafeInteger(maOrder) || !Number.isSafeInteger(stt)) return traLoi(res, 400, 'danger', 'Yêu cầu không hợp lệ');
+  // Muốn bỏ hẳn món thì dùng Hủy (bắt buộc lý do), không cho giảm về 0
+  const soLuong = soNguyenDuong(Number(req.body?.soLuong), SO_LUONG_TOI_DA);
+  if (!soLuong) return traLoi(res, 400, 'danger', `Số lượng từ 1 đến ${SO_LUONG_TOI_DA}. Muốn bỏ món thì bấm Hủy.`);
+  const ghiChu = String(req.body?.ghiChu ?? '').trim().slice(0, GHI_CHU_TOI_DA);
+
+  const kq = giaoDichSua.immediate(Number(req.params.maLuot), maOrder, stt, soLuong, ghiChu);
+  if (kq.loi === 'luot') return traLoi(res, 409, 'warning', 'Bàn không còn ở trạng thái đang phục vụ, vui lòng tải lại');
+  if (kq.loi === 'khongThay') return traLoi(res, 404, 'danger', 'Không tìm thấy món');
+  if (kq.loi === 'doi') {
+    return traLoi(res, 409, 'warning', 'Dữ liệu đã thay đổi, vui lòng tải lại (bếp/quầy có thể vừa bắt đầu làm món này)');
+  }
+  req.app.get('io').to([PHONG_NOI_CHE_BIEN[kq.dong.NoiCheBien], 'quan-ly']).emit('item:status', {
+    dong: [{ maOrder, stt, trangThai: 'DaDat' }],
+  });
+  res.json({ loai: 'success', thongBao: `Đã sửa ${kq.dong.TenMon}: ×${soLuong}${ghiChu ? ' · ' + ghiChu : ''}.` });
+});
+
 // Xác nhận đã mang món ra cho khách (UC15): SanSang → DaPhucVu
 const giaoDichDaPhucVu = db.transaction((maLuot, maOrder, stt, maNV) => {
   const dong = layDongCuaLuot.get(maOrder, stt, maLuot);
