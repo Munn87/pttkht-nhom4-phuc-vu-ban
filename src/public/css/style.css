@@ -112,12 +112,30 @@ h1, h2, h3 {
 
 /* ===== Trang đăng nhập ===== */
 .khung-dang-nhap {
-  max-width: 24rem;
+  max-width: 26rem;
   margin: 1.5rem auto;
 }
 .khung-dang-nhap .card {
-  --bs-card-border-radius: 0.75rem;
+  --bs-card-border-radius: 1rem;
+  --bs-card-spacer-x: 1.75rem;
+  --bs-card-spacer-y: 1.75rem;
   box-shadow: 0 8px 24px rgba(20, 69, 47, 0.1);
+}
+.khung-dang-nhap .form-control {
+  min-height: 48px;
+  font-size: 1rem;
+}
+.tieu-de-dang-nhap {
+  margin-bottom: 0.25rem;
+  color: var(--mau-chai);
+  font-size: 1.625rem;
+  font-weight: 800;
+}
+.thanh-tren .thuong-hieu-phu {
+  margin-left: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  opacity: 0.75;
 }
 
 /* ===== Danh sách chức năng (trang quản lý) ===== */
