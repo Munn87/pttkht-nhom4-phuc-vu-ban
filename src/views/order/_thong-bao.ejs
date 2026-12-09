@@ -1,0 +1,53 @@
+<%# Số món sẵn sàng để trang cập nhật số đỏ trên mục Thông báo sau mỗi lần tải lại %>
+<span hidden data-so-san-sang="<%= soSanSang %>"></span>
+
+<h2 class="tb-tieu-de">Cần mang ra<% if (soSanSang) { %> <span class="tb-dem"><%= soSanSang %></span><% } %></h2>
+<% if (!dsBan.length) { %>
+  <p class="ob-hop ob-rong">Không có món nào chờ mang ra.</p>
+<% } %>
+<% dsBan.forEach((ban) => { %>
+  <div class="ob-hop tb-ban">
+    <a class="tb-ban-dau" href="/phuc-vu/ban/<%= ban.MaBanDau %>">
+      <span class="tb-so-ban"><small>BÀN</small><strong><%= ban.CacBan %></strong></span>
+      <span class="tb-ban-phu"><%= ban.dsMon.length %> món sẵn sàng · mở chi tiết bàn ›</span>
+    </a>
+    <% ban.dsMon.forEach((m) => { %>
+      <div class="ob-mon">
+        <div class="ob-mon-dong">
+          <span class="ob-mon-ten"><%= m.TenMon %> <span class="ob-mon-sl">×<%= m.SoLuong %></span></span>
+          <button type="button" class="btn btn-primary tb-nut" data-da-phuc-vu="<%= ban.MaLuot %>-<%= m.MaOrder %>-<%= m.STT %>"
+                  data-ten="<%= m.TenMon %>">Đã phục vụ</button>
+        </div>
+        <div class="ob-mon-dong ob-mon-phu">
+          <span class="ob-mon-ghi-chu">
+            <%= [m.NoiCheBien === 'Quay' ? 'Lấy ở quầy' : 'Lấy ở bếp', 'sẵn sàng ' + m.SoPhut + ' phút', m.GhiChu].filter(Boolean).join(' · ') %>
+          </span>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% }) %>
+
+<h2 class="tb-tieu-de">Gần đây <small><%= PHUT_GAN_DAY %> phút qua</small></h2>
+<div class="ob-hop">
+  <% if (!dsSuKien.length) { %>
+    <p class="ob-rong">Không có món hết hay kết quả hủy món nào.</p>
+  <% } %>
+  <% dsSuKien.forEach((s) => { %>
+    <%
+      const loai = s.TrangThaiMoi === 'KhongPhucVu' ? 'het' : s.TrangThaiMoi === 'DaHuy' ? 'huy' : 'tu-choi';
+      const tieuDe = { het: 'Hết món', huy: 'Đã hủy theo yêu cầu', 'tu-choi': 'Bếp/quầy từ chối hủy' }[loai];
+    %>
+    <div class="ob-mon tb-su-kien tb-<%= loai %>">
+      <div class="ob-mon-dong">
+        <span class="ob-mon-ten"><%= tieuDe %>: <%= s.TenMon %> <span class="ob-mon-sl">×<%= s.SoLuong %></span></span>
+        <span class="tb-gio"><%= s.Gio %></span>
+      </div>
+      <div class="ob-mon-dong ob-mon-phu">
+        <span class="ob-mon-ghi-chu">
+          <%= ['Bàn ' + (s.CacBan || '?'), s.NguoiLam, loai === 'tu-choi' ? 'món vẫn đang làm' : '', s.LyDo].filter(Boolean).join(' · ') %>
+        </span>
+      </div>
+    </div>
+  <% }) %>
+</div>
