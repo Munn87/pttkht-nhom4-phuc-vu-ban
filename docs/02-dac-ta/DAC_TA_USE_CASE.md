@@ -338,7 +338,6 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
   |---|---|---|
   | Bù sự cố | Lượt có phiếu sự cố (không tính yêu cầu chăm sóc `ChamSoc`) | Thu ngân chọn, tối đa 10% |
   | Khách đoàn | `SoKhach` từ 10 người trở lên | 5% |
-  | Làm tròn tiền lẻ | Tạm tính có phần lẻ dưới 10.000đ | Bằng phần lẻ |
 
   Tổng mức giảm tối đa 10% tạm tính; không có mức cao hơn và không có bước quản lý duyệt (R10, D7).
 - **A5a – Chuyển khoản:** hệ thống hiện ảnh QR tĩnh và số tiền; thu ngân tự kiểm tra đã nhận tiền rồi xác nhận.

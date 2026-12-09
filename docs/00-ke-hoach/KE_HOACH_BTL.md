@@ -90,7 +90,7 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 | R7 | Kết thúc ca: lượt/order/hóa đơn còn dở phải được bàn giao cho người nhận |
 | R8 | Món `ConPhucVu = 0` không hiện để gọi; món đang `DaDat` chuyển `KhongPhucVu` |
 | R9 | `DonGiaBan` chốt lúc gọi; không sửa hóa đơn đã thanh toán |
-| R10 | Giảm giá: thu ngân chọn một lý do trong danh sách cố định (bù sự cố, khách đoàn, làm tròn tiền lẻ); tối đa 10% tạm tính, không có mức cao hơn và không có bước quản lý duyệt (D7); ghi lý do vào hóa đơn |
+| R10 | Giảm giá: thu ngân chọn một lý do trong danh sách cố định (bù sự cố, khách đoàn); tối đa 10% tạm tính, không có mức cao hơn và không có bước quản lý duyệt (D7); ghi lý do vào hóa đơn |
 | R11 | Khách gọi thêm khi bàn `ChoThanhToan` → bàn về `CoKhach`, lượt về `DangPhucVu`, hóa đơn tạm `DaHuy`; không mở lại được nếu hóa đơn đã có khoản thanh toán |
 
 ### 1.6. Yêu cầu phi chức năng
