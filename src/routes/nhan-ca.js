@@ -9,6 +9,8 @@ const duocXem = requireRole('PhucVu', 'QuanLy');
 
 // Trang chi tiết bàn do module order làm: đổi đường dẫn thì chỉ sửa ở đây
 const duongDanBan = (maBan) => '/phuc-vu/ban/' + maBan;
+// Bàn Trống thì chạm vào để mở bàn (module mo-ban)
+const duongDanMoBan = (maBan) => '/phuc-vu/mo-ban?ban=' + maBan;
 
 // Mỗi bàn một dòng, kèm lượt đang mở nếu có (DenLuc rỗng)
 const layBan = db.prepare(`
@@ -53,7 +55,7 @@ function duLieuSoDo(nguoiDung, phanCong) {
       ...b,
       gop: soBanCuaLuot.get(b.MaLuot) > 1,
       mo: !laQuanLy && Boolean(phanCong) && !trongKhu,
-      lienKet: trongKhu ? duongDanBan(b.MaBan) : null,
+      lienKet: !trongKhu ? null : b.TrangThai === 'Trong' ? duongDanMoBan(b.MaBan) : duongDanBan(b.MaBan),
     });
   }
 

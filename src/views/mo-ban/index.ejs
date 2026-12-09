@@ -1,0 +1,42 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/mo-ban.css">
+
+<h1 class="h3 mb-3 d-none d-lg-block">Mở bàn</h1>
+
+<% if (!laQuanLy && !phanCong) { %>
+  <div class="alert alert-warning">Bạn chưa được phân công ca này, vui lòng liên hệ quản lý.</div>
+<% } else if (!dsBan.length) { %>
+  <div class="alert alert-warning">Không còn bàn trống phù hợp trong khu của bạn.</div>
+  <a class="btn btn-outline-primary" href="/phuc-vu">Về sơ đồ bàn</a>
+<% } else { %>
+  <form method="post" action="/phuc-vu/mo-ban" id="form-mo-ban" class="mb-form" novalidate>
+    <div class="mb-hop">
+      <label class="fw-bold" for="so-khach-hien">Số khách</label>
+      <div class="mb-so-khach">
+        <button type="button" class="mb-nut-so" id="bot-khach" aria-label="Bớt khách">−</button>
+        <input type="text" inputmode="numeric" class="mb-so-hien" id="so-khach-hien" name="soKhach" value="<%= soKhach %>" autocomplete="off">
+        <button type="button" class="mb-nut-so" id="them-khach" aria-label="Thêm khách">+</button>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend class="mb-tieu-de">Chọn bàn trống (chọn nhiều bàn để ghép)</legend>
+      <% dsKhu.forEach((khu) => { %>
+        <% if (laQuanLy) { %><h2 class="mb-ten-khu"><%= khu.TenKV %></h2><% } %>
+        <div class="mb-luoi">
+          <% khu.ban.forEach((b) => { %>
+            <input type="checkbox" class="btn-check" name="ban" id="ban-<%= b.MaBan %>" value="<%= b.MaBan %>"
+                   data-ghe="<%= b.SoGhe %>" data-so="<%= b.SoBan %>"<%= chon.includes(b.MaBan) ? ' checked' : '' %>>
+            <label class="mb-o-ban" for="ban-<%= b.MaBan %>"><strong><%= b.SoBan %></strong><small><%= b.SoGhe %> ghế</small></label>
+          <% }) %>
+        </div>
+      <% }) %>
+    </fieldset>
+
+    <div class="mb-thong-bao" id="thong-bao-ghe" role="status" aria-live="polite"></div>
+    <button type="submit" class="btn btn-primary btn-lg w-100" id="nut-mo-ban">Mở bàn</button>
+  </form>
+  <script src="/js/mo-ban.js"></script>
+<% } %>
+
+<%- include('../partials/cuoi-trang') %>
