@@ -1,0 +1,40 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/order.css">
+
+<%# Lập yêu cầu chăm sóc / phiếu sự cố (B13, UC16, UC17), theo bản thiết kế. Gửi xong quay về chi tiết bàn %>
+<form class="sc-form" id="sc-form" method="post" action="/phuc-vu/luot/<%= luot.MaLuot %>/su-co">
+  <% if (loi) { %><div class="gm-canh-bao" role="alert"><%= loi %></div><% } %>
+
+  <fieldset>
+    <legend class="sc-nhan">Loại yêu cầu</legend>
+    <div class="sc-chip-luoi">
+      <% Object.entries(TEN_LOAI_YC).forEach(([ma, ten]) => { %>
+        <input class="sc-radio" type="radio" name="loai" id="loai-<%= ma %>" value="<%= ma %>" <%= nhap.loai === ma ? 'checked' : '' %> required>
+        <label class="sc-chip" for="loai-<%= ma %>"><%= ten %></label>
+      <% }) %>
+    </div>
+  </fieldset>
+
+  <%# Ẩn khi chọn Chăm sóc (CSS :has); server cũng bỏ món nếu loại là Chăm sóc. Chạm lại món đang chọn để bỏ chọn %>
+  <fieldset class="sc-chon-mon">
+    <legend class="sc-nhan">Món liên quan (nếu có)</legend>
+    <% if (!dsMon.length) { %><p class="ob-ghi-chu-luot">Bàn chưa có món nào.</p><% } %>
+    <div class="sc-vien-luoi">
+      <% dsMon.forEach((m) => { const ma = m.MaOrder + '-' + m.STT; %>
+        <input class="sc-radio" type="radio" name="mon" id="mon-<%= ma %>" value="<%= ma %>" <%= nhap.mon === ma ? 'checked' : '' %>>
+        <label class="sc-vien" for="mon-<%= ma %>"><%= m.TenMon %> ×<%= m.SoLuong %></label>
+      <% }) %>
+    </div>
+  </fieldset>
+
+  <label class="sc-nhan sc-noi-dung">Nội dung
+    <textarea class="form-control" id="noi-dung" name="noiDung" rows="3" maxlength="<%= NOI_DUNG_YC_TOI_DA %>" required
+              placeholder="<%= nhap.loai === 'ChamSoc' ? 'vd: thêm 1 xô đá, 4 cốc' : 'Mô tả sự cố…' %>"><%= nhap.noiDung %></textarea>
+  </label>
+
+  <button type="submit" class="btn btn-primary ob-nut-lon" id="sc-ghi-nhan">Ghi nhận</button>
+  <p class="ob-ghi-chu-luot">Chăm sóc (đá, cốc, khăn…) do phục vụ tự đánh dấu xong. Sự cố gửi quản lý xử lý; trả món thì món không tính tiền.</p>
+</form>
+
+<script src="/js/su-co.js"></script>
+<%- include('../partials/cuoi-trang') %>

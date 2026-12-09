@@ -31,6 +31,7 @@ const MENU = {
     { duongDan: '/quan-ly/phan-cong', ten: 'Phân công ca' },
     { duongDan: '/quan-ly/mon', ten: 'Món ăn' },
     { duongDan: '/phuc-vu/ban-giao-ca', ten: 'Bàn giao ca' },
+    { duongDan: '/quan-ly/su-co', ten: 'Sự cố' },
     { duongDan: '/quan-ly/bao-cao', ten: 'Báo cáo' },
   ],
 };

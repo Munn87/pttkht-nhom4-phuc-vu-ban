@@ -2,6 +2,7 @@ const router = require('express').Router();
 const db = require('../db');
 const { requireRole } = require('../middleware/auth');
 const { danhDauHetMon } = require('../nghiep-vu/het-mon');
+const { TEN_LOAI_YC, TEN_TRANG_THAI_YC, CACH_XU_LY } = require('../nghiep-vu/su-co');
 const url = '/quan-ly/phan-cong';
 const dangLam = "VaiTro='PhucVu' AND TrangThai='DangLam'";
 const dm = d => d.slice(8) + '/' + d.slice(5, 7);
@@ -267,6 +268,121 @@ router.post('/mon/:maMon/ban-lai', (req, res) => {
     ? { loai: 'success', noiDung: 'Đã bán lại món ' + mon.TenMon }
     : { loai: 'danger', noiDung: 'Dữ liệu đã thay đổi, vui lòng tải lại' };
   res.redirect(303, urlMon);
+});
+
+// ---------- Sự cố (B13, UC17): nhận xử lý → chọn cách xử lý → đóng phiếu ----------
+// Yêu cầu chăm sóc do phục vụ tự đánh dấu xong nên không hiện ở đây.
+const urlSuCo = '/quan-ly/su-co';
+const layDsSuCo = db.prepare(`
+  SELECT y.MaYC, y.Loai, y.NoiDung, y.TrangThai, y.CachXuLy, strftime('%H:%M', y.TGTao) AS Gio,
+         nv.HoTen AS NguoiBao, l.TrangThai AS TrangThaiLuot,
+         m.TenMon, c.SoLuong, c.TrangThai AS TrangThaiMon,
+         (SELECT group_concat(b.SoBan, '+') FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
+           WHERE lb.MaLuot = l.MaLuot) AS CacBan
+  FROM YeuCauSuCo y
+       JOIN LuotPhucVu l ON l.MaLuot = y.MaLuot
+       JOIN NhanVien nv ON nv.MaNV = y.MaNVTao
+       LEFT JOIN ChiTietOrder c ON c.MaOrder = y.MaOrder AND c.STT = y.STT
+       LEFT JOIN MonAn m ON m.MaMon = c.MaMon
+  WHERE y.Loai <> 'ChamSoc'
+    AND (l.TrangThai NOT IN ('DaDong', 'BoVe') OR date(y.TGTao) = date('now', 'localtime'))
+  ORDER BY CASE y.TrangThai WHEN 'Moi' THEN 0 WHEN 'DangXuLy' THEN 1 ELSE 2 END, y.TGTao DESC`);
+
+router.get('/su-co', (req, res) => {
+  const dsSuCo = layDsSuCo.all().map((y) => ({
+    ...y,
+    // Trả món, làm lại: chỉ khi phiếu gắn món đã làm xong và bàn chưa gửi thu ngân (hóa đơn tạm chưa chốt tiền)
+    doiMonDuoc: ['SanSang', 'DaPhucVu'].includes(y.TrangThaiMon) && y.TrangThaiLuot === 'DangPhucVu',
+  }));
+  res.render('quan-ly/su-co', { tieuDe: 'Sự cố', dsSuCo, urlSuCo, TEN_LOAI_YC, TEN_TRANG_THAI_YC, CACH_XU_LY });
+});
+
+const baoVe = (req, res, loai, noiDung) => {
+  req.session.thongBao = { loai, noiDung };
+  res.redirect(303, urlSuCo);
+};
+const layPhongPhucVu = db.prepare(`
+  SELECT l.MaLuot, l.MaNV FROM YeuCauSuCo y JOIN LuotPhucVu l ON l.MaLuot = y.MaLuot WHERE y.MaYC = ?`);
+const nhanSuCo = db.prepare(`
+  UPDATE YeuCauSuCo SET TrangThai = 'DangXuLy', MaNVXuLy = ?
+  WHERE MaYC = ? AND Loai <> 'ChamSoc' AND TrangThai = 'Moi'`);
+
+router.post('/su-co/:maYC/nhan', (req, res) => {
+  const maYC = Number(req.params.maYC);
+  if (!nhanSuCo.run(req.session.nguoiDung.MaNV, maYC).changes) return baoVe(req, res, 'danger', 'Dữ liệu đã thay đổi, vui lòng tải lại');
+  const luot = layPhongPhucVu.get(maYC);
+  req.app.get('io').to(['quan-ly', 'phuc-vu:' + luot.MaNV]).emit('issue:new', { maLuot: luot.MaLuot, maYC });
+  baoVe(req, res, 'success', 'Đã nhận xử lý sự cố.');
+});
+
+const layPhieuDong = db.prepare(`
+  SELECT y.MaYC, y.MaLuot, y.MaOrder, y.STT, y.NoiDung, y.TrangThai, l.TrangThai AS TrangThaiLuot, l.MaNV AS MaNVPhuTrach,
+         c.MaMon, c.SoLuong, c.DonGiaBan, c.NoiCheBien, c.TrangThai AS TrangThaiMon, m.TenMon, m.ConPhucVu
+  FROM YeuCauSuCo y JOIN LuotPhucVu l ON l.MaLuot = y.MaLuot
+       LEFT JOIN ChiTietOrder c ON c.MaOrder = y.MaOrder AND c.STT = y.STT
+       LEFT JOIN MonAn m ON m.MaMon = c.MaMon
+  WHERE y.MaYC = ? AND y.Loai <> 'ChamSoc'`);
+const dongSuCo = db.prepare(`
+  UPDATE YeuCauSuCo SET TrangThai = 'DaXuLy', TGXuLy = datetime('now', 'localtime'), CachXuLy = ?
+  WHERE MaYC = ? AND TrangThai = 'DangXuLy'`);
+const traMon = db.prepare(`UPDATE ChiTietOrder SET TrangThai = 'TraLai', LyDo = ? WHERE MaOrder = ? AND STT = ? AND TrangThai = ?`);
+const ghiLichSuMon = db.prepare(`
+  INSERT INTO LichSuTrangThaiMon (MaOrder, STT, TrangThaiCu, TrangThaiMoi, MaNV, LyDo) VALUES (?, ?, ?, ?, ?, ?)`);
+const themPhieuLamLai = db.prepare('INSERT INTO PhieuOrder (MaLuot, MaNV) VALUES (?, ?)');
+const themDongLamLai = db.prepare(`
+  INSERT INTO ChiTietOrder (MaOrder, STT, MaMon, SoLuong, DonGiaBan, GhiChu, NoiCheBien, TrangThai)
+  VALUES (?, 1, ?, ?, ?, 'Làm lại do sự cố', ?, 'DaDat')`);
+
+// Kiểm tra hết rồi mới ghi (immediate: không ai chen vào giữa lúc kiểm tra và lúc ghi)
+const giaoDichDongSuCo = db.transaction((maYC, maNV, cach) => {
+  const y = layPhieuDong.get(maYC);
+  if (!y || y.TrangThai !== 'DangXuLy') return { loi: 'doi' };
+  if (cach.doiMon) {
+    if (!y.MaOrder || !['SanSang', 'DaPhucVu'].includes(y.TrangThaiMon)) return { loi: 'mon' };
+    // Hóa đơn tạm đã chốt tiền khi bàn chờ thanh toán: không đổi món, dùng giảm giá bù sự cố (D9)
+    if (y.TrangThaiLuot !== 'DangPhucVu') return { loi: 'luot' };
+    if (cach.lamLai && !y.ConPhucVu) return { loi: 'het', tenMon: y.TenMon };
+  }
+  if (!dongSuCo.run(cach.ten, maYC).changes) return { loi: 'doi' };
+  let maOrderMoi = null;
+  if (cach.doiMon) {
+    // P3: món lỗi chuyển TraLai, không tính tiền (R3)
+    const lyDo = ('Sự cố: ' + y.NoiDung).slice(0, 200);
+    if (!traMon.run(lyDo, y.MaOrder, y.STT, y.TrangThaiMon).changes) throw new Error('Món của phiếu sự cố vừa đổi trạng thái');
+    ghiLichSuMon.run(y.MaOrder, y.STT, y.TrangThaiMon, 'TraLai', maNV, lyDo);
+    if (cach.lamLai) {
+      // Gọi lại đúng món, số lượng, giữ DonGiaBan đã chốt; món làm lại tính tiền một lần (P3)
+      maOrderMoi = themPhieuLamLai.run(y.MaLuot, maNV).lastInsertRowid;
+      themDongLamLai.run(maOrderMoi, y.MaMon, y.SoLuong, y.DonGiaBan, y.NoiCheBien);
+      ghiLichSuMon.run(maOrderMoi, 1, null, 'DaDat', maNV, 'Làm lại do sự cố');
+    }
+  }
+  return { y, maOrderMoi };
+});
+
+router.post('/su-co/:maYC/dong', (req, res) => {
+  const cach = CACH_XU_LY[Number(req.body?.cach)];
+  if (!cach) return baoVe(req, res, 'danger', 'Chọn cách xử lý');
+  const kq = giaoDichDongSuCo.immediate(Number(req.params.maYC), req.session.nguoiDung.MaNV, cach);
+  if (kq.loi === 'doi') return baoVe(req, res, 'danger', 'Dữ liệu đã thay đổi, vui lòng tải lại');
+  if (kq.loi === 'mon') return baoVe(req, res, 'warning', 'Phiếu không gắn món đã làm xong nên không trả hay làm lại được.');
+  if (kq.loi === 'luot') {
+    return baoVe(req, res, 'warning', 'Bàn đã gửi thu ngân nên không đổi món được: chọn "Giảm giá cho bàn" để thu ngân giảm bù sự cố.');
+  }
+  if (kq.loi === 'het') return baoVe(req, res, 'warning', `${kq.tenMon} đã hết nên không làm lại được.`);
+
+  // Chỉ phát sự kiện sau khi đã ghi CSDL thành công
+  const { y, maOrderMoi } = kq;
+  const io = req.app.get('io');
+  const phongNoi = y.NoiCheBien === 'Bep' ? 'bep' : 'quay';
+  io.to(['quan-ly', 'phuc-vu:' + y.MaNVPhuTrach]).emit('issue:new', { maLuot: y.MaLuot, maYC: y.MaYC });
+  if (cach.doiMon) {
+    io.to(['quan-ly', phongNoi, 'phuc-vu:' + y.MaNVPhuTrach]).emit('item:status', {
+      dong: [{ maOrder: y.MaOrder, stt: y.STT, trangThai: 'TraLai' }],
+    });
+  }
+  if (maOrderMoi) io.to([phongNoi, 'quan-ly']).emit('order:new', { maLuot: y.MaLuot, maOrder: maOrderMoi });
+  baoVe(req, res, 'success', 'Đã đóng phiếu: ' + cach.ten + (maOrderMoi ? `. Đã gửi làm lại ${y.TenMon} ×${y.SoLuong}.` : '.'));
 });
 
 module.exports = router;

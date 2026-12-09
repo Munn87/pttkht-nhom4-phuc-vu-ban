@@ -64,6 +64,10 @@ document.addEventListener('DOMContentLoaded', () => {
       // Bàn chờ thanh toán: +1 cũng là gửi món nên server mở lại bàn (R11)
       nut.disabled = true;
       gui('/them-bia', { maMon: nut.dataset.themBia });
+    } else if (nut.dataset.xongYc) {
+      // Yêu cầu chăm sóc đã đáp ứng (B13)
+      nut.disabled = true;
+      gui('/su-co/' + nut.dataset.xongYc + '/xong');
     } else if (nut.dataset.daPhucVu) {
       nut.disabled = true;
       const [maOrder, stt] = nut.dataset.daPhucVu.split('-');
@@ -131,6 +135,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // theoDoi nạp ở cuối trang; 15 giây một lần để số phút chờ tăng
-  theoDoi(['item:status', 'item:unavailable', 'order:new', 'table:status'], taiLai);
+  theoDoi(['item:status', 'item:unavailable', 'order:new', 'table:status', 'issue:new'], taiLai);
   setInterval(taiLai, 15000);
 });

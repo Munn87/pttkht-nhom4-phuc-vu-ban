@@ -1,0 +1,46 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/quan-ly.css">
+
+<%# Sự cố và yêu cầu (B13, UC17): Mới → Nhận xử lý → chọn cách xử lý → Đã xong %>
+<h1 class="h3 mb-3">Sự cố và yêu cầu</h1>
+
+<% if (!dsSuCo.length) { %>
+  <p class="text-secondary">Chưa có sự cố nào trong hôm nay.</p>
+<% } %>
+<div class="ds-su-co" id="ds-su-co">
+  <% dsSuCo.forEach((y) => { %>
+    <article class="the-su-co the-su-co-<%= y.TrangThai %>">
+      <div class="the-su-co-noi-dung">
+        <div class="the-su-co-dau">
+          <strong>Bàn <%= y.CacBan %> · <%= TEN_LOAI_YC[y.Loai] %></strong>
+          <span class="nhan-su-co nhan-su-co-<%= y.TrangThai %>"><%= y.TrangThai === 'DaXuLy' ? 'Đã xử lý' : TEN_TRANG_THAI_YC[y.TrangThai] %></span>
+        </div>
+        <span><%= y.TenMon ? y.TenMon + ' ×' + y.SoLuong + ' – ' : '' %><%= y.NoiDung %></span>
+        <small class="text-secondary">
+          Báo bởi <%= y.NguoiBao %> lúc <%= y.Gio %><%= y.CachXuLy ? ' · Cách xử lý: ' + y.CachXuLy : '' %>
+        </small>
+      </div>
+
+      <% if (y.TrangThai === 'Moi') { %>
+        <form method="post" action="<%= urlSuCo %>/<%= y.MaYC %>/nhan">
+          <button type="submit" class="btn nut-nhan-xu-ly">Nhận xử lý</button>
+        </form>
+      <% } else if (y.TrangThai === 'DangXuLy') { %>
+        <form class="cach-xu-ly" method="post" action="<%= urlSuCo %>/<%= y.MaYC %>/dong">
+          <% CACH_XU_LY.forEach((c, i) => { if (c.doiMon && !y.doiMonDuoc) return; %>
+            <button type="submit" class="btn btn-outline-primary" name="cach" value="<%= i %>"><%= c.ten %></button>
+          <% }) %>
+          <% if (y.TenMon && !y.doiMonDuoc && ['SanSang', 'DaPhucVu'].includes(y.TrangThaiMon)) { %>
+            <small class="text-secondary w-100">Bàn đã gửi thu ngân nên không trả hay làm lại món: chọn "Giảm giá cho bàn" để thu ngân giảm bù sự cố.</small>
+          <% } %>
+        </form>
+      <% } %>
+    </article>
+  <% }) %>
+</div>
+
+<script>
+  // Có phiếu mới hoặc phiếu đổi trạng thái thì tải lại trang (theoDoi nạp ở cuối trang)
+  document.addEventListener('DOMContentLoaded', () => theoDoi(['issue:new'], () => location.reload()));
+</script>
+<%- include('../partials/cuoi-trang') %>
