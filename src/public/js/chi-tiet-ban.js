@@ -49,9 +49,9 @@ document.addEventListener('DOMContentLoaded', () => {
   vung.addEventListener('click', (e) => {
     const nut = e.target.closest('button');
     if (!nut) return;
-    if (nut.dataset.themBia !== undefined) {
+    if (nut.dataset.themBia) {
       nut.disabled = true;
-      gui('/them-bia');
+      gui('/them-bia', { maMon: nut.dataset.themBia });
     } else if (nut.dataset.daPhucVu) {
       nut.disabled = true;
       const [maOrder, stt] = nut.dataset.daPhucVu.split('-');

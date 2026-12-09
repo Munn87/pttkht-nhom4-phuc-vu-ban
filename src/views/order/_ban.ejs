@@ -8,7 +8,9 @@
 <% if (luot.TrangThai === 'DangPhucVu') { %>
   <div class="ob-nut-chinh">
     <a class="btn btn-primary ob-nut-lon" href="/phuc-vu/luot/<%= luot.MaLuot %>/goi-mon">Gọi món</a>
-    <% if (coMonNhanh) { %><button type="button" class="btn ob-nut-bia" data-them-bia>+1 cốc bia</button><% } %>
+    <% dsBiaNhanh.forEach((b) => { %>
+      <button type="button" class="btn ob-nut-bia" data-them-bia="<%= b.MaMon %>">+1 <%= b.DonViTinh %><small><%= b.TenMon %></small></button>
+    <% }) %>
   </div>
 <% } else { %>
   <p class="ob-ghi-chu-luot">Bàn đang <%= cho ? 'chờ thanh toán' : 'ở trạng thái ' + luot.TrangThai %>, chưa gọi thêm món được.</p>

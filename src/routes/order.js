@@ -11,7 +11,7 @@ const THEO_LUOT = [phucVu, kiemTraLuot('maLuot')];
 
 // Món không tính tiền (R3)
 const KHONG_TINH_TIEN = ['DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy'];
-// Nút "+1 cốc bia" gọi nhanh món này (B12)
+// Nút "+1" mặc định khi bàn chưa gọi bia nào (B7)
 const TEN_MON_NHANH = 'Bia hơi cốc 0,5L';
 const LY_DO_HUY_TOI_DA = 200;
 const GHI_CHU_TOI_DA = 200;
@@ -49,7 +49,23 @@ const layThucDon = db.prepare(`
 const layMon = db.prepare(`
   SELECT m.MaMon, m.TenMon, m.DonGia, m.ConPhucVu, d.NoiCheBien
   FROM MonAn m JOIN DanhMuc d ON d.MaDM = m.MaDM WHERE m.MaMon = ?`);
-const layMonNhanh = db.prepare('SELECT MaMon FROM MonAn WHERE TenMon = ? AND ConPhucVu = 1');
+// Món bia = món thuộc danh mục 1 "Bia hơi" hoặc 2 "Bia chai, lon" (seed.sql)
+const layMonNhanh = db.prepare('SELECT MaMon, TenMon, DonViTinh FROM MonAn WHERE TenMon = ? AND ConPhucVu = 1');
+const layMonBia = db.prepare('SELECT MaMon, TenMon FROM MonAn WHERE MaMon = ? AND MaDM IN (1, 2)');
+// Nút "+1" cho từng món bia lượt đã gọi (bỏ món đã hủy, hết, trả lại), xếp theo lần gọi đầu tiên
+const layBiaCuaLuot = db.prepare(`
+  SELECT m.MaMon, m.TenMon, m.DonViTinh
+  FROM PhieuOrder p JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder JOIN MonAn m ON m.MaMon = c.MaMon
+  WHERE p.MaLuot = ? AND m.MaDM IN (1, 2) AND m.ConPhucVu = 1
+    AND c.TrangThai NOT IN ('DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy')
+  GROUP BY m.MaMon ORDER BY MIN(c.MaOrder), MIN(c.STT)`);
+
+function dsBiaNhanh(maLuot) {
+  const ds = layBiaCuaLuot.all(maLuot);
+  if (ds.length) return ds;
+  const macDinh = layMonNhanh.get(TEN_MON_NHANH);
+  return macDinh ? [macDinh] : [];
+}
 
 function duLieuChiTiet(maLuot) {
   const luot = layLuot.get(maLuot);
@@ -66,7 +82,7 @@ function duLieuChiTiet(maLuot) {
     }
     phieu.dsMon.push(m);
   }
-  return { luot, dsPhieu, tamTinh, coMonNhanh: Boolean(layMonNhanh.get(TEN_MON_NHANH)) };
+  return { luot, dsPhieu, tamTinh, dsBiaNhanh: dsBiaNhanh(maLuot) };
 }
 
 // ---------- Trang ----------
@@ -170,9 +186,10 @@ router.post('/luot/:maLuot/goi-mon', ...THEO_LUOT, (req, res) => {
 });
 
 router.post('/luot/:maLuot/them-bia', ...THEO_LUOT, (req, res) => {
-  const mon = layMonNhanh.get(TEN_MON_NHANH);
-  if (!mon) return traLoi(res, 404, 'danger', 'Món gọi nhanh hiện không phục vụ');
-  guiPhieu(req, res, [{ maMon: mon.MaMon, soLuong: 1, ghiChu: '' }], () => `+1 ${TEN_MON_NHANH} đã gửi quầy.`);
+  // Chỉ nhận món bia; món vừa hết hay lượt không còn phục vụ thì giaoDichGuiPhieu báo lỗi
+  const mon = layMonBia.get(Number(req.body?.maMon));
+  if (!mon) return traLoi(res, 404, 'danger', 'Không tìm thấy món bia này');
+  guiPhieu(req, res, [{ maMon: mon.MaMon, soLuong: 1, ghiChu: '' }], () => `+1 ${mon.TenMon} đã gửi quầy.`);
 });
 
 // ---------- Hủy món, đã phục vụ ----------
