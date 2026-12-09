@@ -1,18 +1,8 @@
 // Dọn bàn: xác nhận dọn xong bằng fetch rồi tải lại danh sách (xem views/don-ban).
 document.addEventListener('DOMContentLoaded', () => {
   const vung = document.getElementById('vung-don-ban');
-  const khungThongBao = document.getElementById('db-thong-bao');
   let htmlCu = null;
   let dangTai = false;
-  let hen = null;
-
-  function hienThongBao(loai, noiDung) {
-    khungThongBao.textContent = noiDung;
-    khungThongBao.className = 'db-thong-bao ' + loai;
-    khungThongBao.hidden = false;
-    clearTimeout(hen);
-    hen = setTimeout(() => { khungThongBao.hidden = true; }, 3000);
-  }
 
   async function taiLai() {
     if (dangTai) return;

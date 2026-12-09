@@ -19,17 +19,17 @@
   background: #fff;
   border: 1px solid var(--mau-vien);
   border-radius: .875rem;
-  color: #1d2721;
+  color: var(--mau-chu);
   text-decoration: none;
 }
-.the-chuc-nang:hover { border-color: var(--mau-chinh); box-shadow: 0 6px 18px #14452f22; color: #1d2721; }
+.the-chuc-nang:hover { border-color: var(--mau-chinh); box-shadow: 0 6px 18px #14452f22; color: var(--mau-chu); }
 .the-chuc-nang strong { display: block; font-size: 1.125rem; font-weight: 800; color: var(--mau-chai); }
-.the-chuc-nang span span { font-size: .875rem; color: #3c4a41; }
+.the-chuc-nang span span { font-size: .875rem; color: var(--mau-chu-vua); }
 .the-chuc-nang svg { flex: none; color: var(--mau-chinh); }
 
 /* Món ăn */
 .huy-hieu-dac-biet { background: var(--mau-bia); color: #3d2a00; }
-.huy-hieu-dang-ban { background: #e7f3ec; color: #14452f; }
+.huy-hieu-dang-ban { background: var(--mau-chinh-nhat); color: var(--mau-chai); }
 .dong-mon.het-mon strong,
 .dong-mon.het-mon .text-secondary { color: #6b6b6b !important; }
 

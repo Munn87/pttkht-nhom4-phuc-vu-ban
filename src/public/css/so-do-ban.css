@@ -7,14 +7,14 @@
 .hai-tab .nav-link { min-height: 42px; border-radius: .5625rem; color: var(--mau-chai); font-weight: 700; }
 .hai-tab .nav-link.active { background: #fff; color: var(--mau-chai); box-shadow: 0 1px 3px #14452f22; }
 
-.trang-thai-rong { margin: 1.5rem 0; text-align: center; color: #55635a; }
+.trang-thai-rong { margin: 1.5rem 0; text-align: center; color: var(--mau-chu-phu); }
 
 /* Chọn khu: nút bấm cạnh nhau */
 .so-do-khu { gap: .375rem; flex-wrap: nowrap; }
-.so-do-khu .nav-link { background: #fff; border: 1px solid #c9d2c8; min-height: 44px; padding-inline: .25rem; border-radius: .625rem; color: var(--mau-chai); font-weight: 700; font-size: .8125rem; line-height: 1.2; }
+.so-do-khu .nav-link { background: #fff; border: 1px solid var(--mau-vien-dam); min-height: 44px; padding-inline: .25rem; border-radius: .625rem; color: var(--mau-chai); font-weight: 700; font-size: .8125rem; line-height: 1.2; }
 .so-do-khu .nav-link.active { background: var(--mau-chai); border-color: var(--mau-chai); color: #fff; }
 .so-do-khu small { font-weight: 400; opacity: .85; }
-.canh-bao-khu { margin: 0 0 .5rem; padding: .5rem .625rem; border-radius: .5rem; background: #fdf3dc; color: #6b4a00; font-size: .8125rem; }
+.canh-bao-khu { margin: 0 0 .5rem; padding: .5rem .625rem; border-radius: .5rem; background: var(--mau-vang-nhat); color: var(--mau-vang-dam); font-size: .8125rem; }
 
 /* 4 cột trên điện thoại, 6 cột trên máy tính */
 .luoi-ban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
@@ -41,9 +41,9 @@
   .o-ban { min-height: 6.5rem; font-size: .8rem; }
 }
 a.o-ban:hover { box-shadow: 0 4px 12px #14452f33; }
-.o-ban-so { font-size: 1.25rem; font-weight: 800; color: #1d2721; }
+.o-ban-so { font-size: 1.25rem; font-weight: 800; color: var(--mau-chu); }
 .o-ban-trang-thai { font-weight: 600; }
-.o-ban-phu { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #55635a; }
+.o-ban-phu { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mau-chu-phu); }
 .o-ban-gop { margin-top: .15rem; padding: 0 .4rem; border-radius: 1rem; background: var(--mau-chai); color: #fff; font-weight: 600; }
 /* Bàn ngoài khu được phân công: mờ đi và không bấm được */
 .o-ban.khac-khu { opacity: .5; }
@@ -59,8 +59,8 @@ a.o-ban:hover { box-shadow: 0 4px 12px #14452f33; }
 }
 .ds-uu-tien li { display: grid; }
 .the-uu-tien {
-  --uu-tien-nen: #eef1ed;
-  --uu-tien-chu: #3c4a41;
+  --uu-tien-nen: var(--mau-ke);
+  --uu-tien-chu: var(--mau-chu-vua);
   display: flex;
   align-items: center;
   gap: .75rem;
@@ -73,9 +73,9 @@ a.o-ban:hover { box-shadow: 0 4px 12px #14452f33; }
   text-decoration: none;
 }
 a.the-uu-tien:hover { box-shadow: 0 4px 12px #14452f33; }
-.the-uu-tien.muc-1 { --uu-tien-nen: #e7f3ec; --uu-tien-chu: #14452f; }
-.the-uu-tien.muc-2 { --uu-tien-nen: #fdecea; --uu-tien-chu: #a12a1f; }
-.the-uu-tien.muc-3 { --uu-tien-nen: #fdf3dc; --uu-tien-chu: #6b4a00; }
+.the-uu-tien.muc-1 { --uu-tien-nen: var(--mau-chinh-nhat); --uu-tien-chu: var(--mau-chai); }
+.the-uu-tien.muc-2 { --uu-tien-nen: var(--mau-do-nhat); --uu-tien-chu: var(--mau-do); }
+.the-uu-tien.muc-3 { --uu-tien-nen: var(--mau-vang-nhat); --uu-tien-chu: var(--mau-vang-dam); }
 .the-uu-tien-ban {
   flex: none;
   display: flex;
@@ -94,7 +94,7 @@ a.the-uu-tien:hover { box-shadow: 0 4px 12px #14452f33; }
 .the-uu-tien-ban strong { font-size: 1.125rem; font-weight: 800; }
 .the-uu-tien-noi-dung { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1875rem; }
 .the-uu-tien-ly-do { font-size: .75rem; font-weight: 700; color: var(--uu-tien-chu); }
-.the-uu-tien-chi-tiet { font-size: .8125rem; color: #3c4a41; line-height: 1.35; }
-.the-uu-tien-phu { font-size: .75rem; color: #55635a; }
-.the-uu-tien-mui-ten { flex: none; color: #8a948d; }
-.chu-thich-thu-tu { margin: .75rem 0 0; font-size: .75rem; color: #55635a; }
+.the-uu-tien-chi-tiet { font-size: .8125rem; color: var(--mau-chu-vua); line-height: 1.35; }
+.the-uu-tien-phu { font-size: .75rem; color: var(--mau-chu-phu); }
+.the-uu-tien-mui-ten { flex: none; color: var(--mau-chu-mo); }
+.chu-thich-thu-tu { margin: .75rem 0 0; font-size: .75rem; color: var(--mau-chu-phu); }
