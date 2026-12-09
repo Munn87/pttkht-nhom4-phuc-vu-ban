@@ -2,21 +2,11 @@
 document.addEventListener('DOMContentLoaded', () => {
   const vungDanhSach = document.getElementById('vung-danh-sach');
   const vungHoaDon = document.getElementById('vung-hoa-don');
-  const khungThongBao = document.getElementById('tn-thong-bao');
   const dinhDang = (n) => n.toLocaleString('vi-VN') + 'đ';
   const an = new Set(JSON.parse(sessionStorage.getItem('tnAn') || '[]'));
   let maLuotChon = 0;
-  let hen = null;
   let htmlCu = null;
   let dangTai = false;
-
-  function hienThongBao(loai, noiDung) {
-    khungThongBao.textContent = noiDung;
-    khungThongBao.className = 'tn-thong-bao ' + loai;
-    khungThongBao.hidden = false;
-    clearTimeout(hen);
-    hen = setTimeout(() => { khungThongBao.hidden = true; }, 3500);
-  }
 
   async function taiDanhSach() {
     if (dangTai) return;
