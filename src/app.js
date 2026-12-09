@@ -72,6 +72,10 @@ app.use('/quan-ly', require('./routes/quan-ly'));
 app.use('/phuc-vu/ban-giao-ca', require('./routes/ban-giao-ca'));
 app.use('/phuc-vu', require('./routes/nhan-ca'));
 
+const taoRouterBepQuay = require('./routes/bep-quay');
+app.use('/bep', taoRouterBepQuay('Bep'));
+app.use('/quay', taoRouterBepQuay('Quay'));
+
 // Trang tạm phải nằm sau route của các module
 app.use('/', trangTam);
 

@@ -1,0 +1,15 @@
+<div class="bep-luoi-mon">
+  <% dsMon.forEach((m) => { %>
+    <div class="bep-the-mon<%= m.ConPhucVu ? '' : ' het' %>">
+      <div class="bep-the-mon-ten">
+        <strong><%= m.TenMon %></strong>
+        <small><%= m.TenDM %> · <%= !m.ConPhucVu ? 'đã ẩn khỏi thực đơn' : m.SoPhieuCho ? m.SoPhieuCho + ' phiếu đang chờ' : 'còn phục vụ' %></small>
+      </div>
+      <% if (m.ConPhucVu) { %>
+        <button type="button" class="btn btn-outline-danger" data-het-mon="<%= m.MaMon %>" data-ten="<%= m.TenMon %>">Báo hết món</button>
+      <% } else { %>
+        <button type="button" class="btn btn-primary" data-ban-lai="<%= m.MaMon %>">Bán lại</button>
+      <% } %>
+    </div>
+  <% }) %>
+</div>

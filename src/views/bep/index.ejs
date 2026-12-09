@@ -1,0 +1,28 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/bep.css">
+
+<div class="bep-thanh-tab">
+  <nav class="bep-tab" aria-label="Chọn màn hình">
+    <a class="btn <%= tab === 'hang-doi' ? 'btn-primary' : 'btn-outline-primary bg-white text-primary' %>"
+       <%- tab === 'hang-doi' ? 'aria-current="page"' : '' %> href="<%= goc %>"><%= laBep ? 'Hàng đợi món' : 'Hàng đợi đồ uống' %></a>
+    <a class="btn <%= tab === 'mon' ? 'btn-primary' : 'btn-outline-primary bg-white text-primary' %>"
+       <%- tab === 'mon' ? 'aria-current="page"' : '' %> href="<%= goc %>?tab=mon"><%= laBep ? 'Món của bếp · hết món' : 'Đồ uống · hết món' %></a>
+  </nav>
+  <% if (!laBep && tab === 'hang-doi') { %>
+    <div class="btn-group" role="group" aria-label="Cách xếp đồ uống chờ rót">
+      <a class="btn <%= cach === 'ban' ? 'btn-primary' : 'btn-outline-primary bg-white text-primary' %>" href="<%= goc %>?cach=ban" aria-pressed="<%= cach === 'ban' %>">Theo bàn</a>
+      <a class="btn <%= cach === 'loai' ? 'btn-primary' : 'btn-outline-primary bg-white text-primary' %>" href="<%= goc %>?cach=loai" aria-pressed="<%= cach === 'loai' %>">Theo loại</a>
+    </div>
+  <% } %>
+</div>
+
+<div id="vung-bep" data-duong-dan="<%= goc %>/<%= tab === 'mon' ? 'mon-an' : 'hang-doi' + (cach === 'loai' ? '?cach=loai' : '') %>"
+     data-goc="<%= goc %>">
+  <%- include(tab === 'mon' ? '_mon-an' : '_hang-doi') %>
+</div>
+
+<div class="bep-thong-bao" id="bep-thong-bao" role="status" hidden></div>
+
+<script src="/js/bep.js"></script>
+
+<%- include('../partials/cuoi-trang') %>
