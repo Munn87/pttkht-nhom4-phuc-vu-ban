@@ -1,0 +1,38 @@
+<div class="db-so-lieu">
+  <div class="db-o"><span>Chờ dọn</span><strong><%= soBanCho %></strong></div>
+  <div class="db-o"><span>Bạn đã dọn hôm nay</span><strong><%= soDaDon %></strong></div>
+</div>
+
+<h1 class="db-tieu-de">Bàn chờ dọn</h1>
+<% dsThe.forEach((the) => { const lau = the.soPhut !== null && the.soPhut > 15; const nhieu = the.dsBan.length > 1; %>
+  <article class="db-the<%= lau ? ' lau' : '' %>">
+    <div class="db-the-dau">
+      <span class="db-ban"><small>BÀN</small><strong><%= the.nhan %></strong></span>
+      <div class="db-thong-tin">
+        <strong><%= the.khu %> · <%= the.soGhe %> ghế</strong>
+        <% if (the.soPhut !== null) { %><span class="db-cho<%= lau ? ' lau' : '' %>">Chờ <%= the.soPhut %> phút</span><% } %>
+        <% if (the.ghiChu) { %><span class="db-ghi-chu"><%= the.ghiChu %></span><% } %>
+      </div>
+    </div>
+    <% if (nhieu) { %>
+      <div class="db-tung-ban">
+        <% the.dsBan.forEach((b) => { %>
+          <button type="button" class="btn btn-outline-primary" data-ban="<%= b.MaBan %>">Bàn <%= b.SoBan %> xong</button>
+        <% }) %>
+      </div>
+    <% } %>
+    <button type="button" class="btn btn-primary db-nut-xong" data-ban="<%= the.dsBan.map((b) => b.MaBan).join(',') %>">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+      <%= nhieu ? 'Xong cả ' + the.dsBan.length + ' bàn' : 'Đã dọn xong' %>
+    </button>
+  </article>
+<% }) %>
+<% if (!dsThe.length) { %><div class="db-rong">Không còn bàn chờ dọn.</div><% } %>
+
+<h2 class="db-tieu-de">Bạn đã dọn hôm nay</h2>
+<div class="db-da-don">
+  <% daDon.forEach((d) => { %>
+    <div class="db-dong"><span>Bàn <%= d.soBan %> · <%= d.khu %></span><span class="db-gio"><%= d.gio %></span></div>
+  <% }) %>
+  <% if (!daDon.length) { %><div class="db-dong text-secondary">Chưa dọn bàn nào.</div><% } %>
+</div>
