@@ -11,6 +11,14 @@
       <button type="button" class="btn ob-nut-bia" data-them-bia="<%= b.MaMon %>">+1 <%= b.DonViTinh %><small><%= b.TenMon %></small></button>
     <% }) %>
   </div>
+<% } else if (luot.TrangThai === 'ChoThanhToan' && !daCoKhoanThu) { %>
+  <%# R11: khách gọi thêm thì mở lại bàn, hóa đơn tạm bị hủy %>
+  <div class="ob-nut-chinh ob-nut-mot">
+    <button type="button" class="btn btn-outline-primary ob-nut-lon" id="nut-mo-lai">Khách gọi thêm (mở lại bàn)</button>
+  </div>
+  <p class="ob-ghi-chu-luot">Đã gửi yêu cầu thanh toán, đang chờ thu ngân.</p>
+<% } else if (luot.TrangThai === 'ChoThanhToan') { %>
+  <p class="ob-ghi-chu-luot">Hóa đơn đã thu tiền nên không gọi thêm được. Thanh toán xong, đóng lượt rồi mở lượt mới.</p>
 <% } else { %>
   <p class="ob-ghi-chu-luot"><%= tenTrangThaiLuot(luot.TrangThai) %>: chưa gọi thêm món được.</p>
 <% } %>
@@ -56,3 +64,37 @@
     <strong><%= dinhDangTien(tamTinh) %></strong>
   </div>
 </div>
+
+<% if (luot.TrangThai === 'DangPhucVu' && dsPhieu.length) { %>
+  <button type="button" class="btn btn-primary ob-nut-lon ob-nut-thanh-toan" id="nut-yeu-cau-thanh-toan">Yêu cầu thanh toán</button>
+
+  <%# Nội dung hộp rà soát (UC18 bước 2), chép vào #hop-thanh-toan khi mở; tải lại cùng phần chi tiết bàn %>
+  <template id="mau-ra-soat">
+    <strong class="ob-hop-huy-tieu-de">Rà soát trước khi thanh toán · Bàn <%= luot.CacBan %></strong>
+    <% if (dsChuaPhucVu.length) { %>
+      <div class="ob-canh-bao">
+        <strong>Còn <%= dsChuaPhucVu.length %> món chưa phục vụ</strong>
+        <span>Chờ món xong rồi mang ra, hoặc hủy món. Món làm xong mà khách không nhận thì lập phiếu sự cố.</span>
+        <ul>
+          <% dsChuaPhucVu.forEach((m) => { %>
+            <li><%= m.TenMon %> ×<%= m.SoLuong %> · <span class="huy-hieu-mon mon-<%= m.TrangThai %>"><%= tenTrangThaiMon(m.TrangThai) %></span></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } else if (!dsTinhTien.length) { %>
+      <div class="ob-canh-bao"><strong>Chưa có món tính tiền nên chưa yêu cầu thanh toán được.</strong></div>
+    <% } else { %>
+      <span class="ob-hop-huy-ghi-chu">Đọc lại các món với khách. Món hủy, hết, trả lại không tính tiền.</span>
+      <div class="ob-ra-soat">
+        <% dsTinhTien.forEach((m) => { %>
+          <div class="ob-mon-dong"><span><%= m.TenMon %> <span class="ob-mon-sl">×<%= m.SoLuong %></span></span>
+            <span><%= dinhDangTien(m.SoLuong * m.DonGiaBan) %></span></div>
+        <% }) %>
+        <div class="ob-mon-dong ob-ra-soat-tong"><span>Tạm tính</span><strong><%= dinhDangTien(tamTinh) %></strong></div>
+      </div>
+    <% } %>
+    <button type="button" class="btn btn-primary ob-nut-lon" id="gui-thanh-toan"
+            <%= dsChuaPhucVu.length || !dsTinhTien.length ? 'disabled' : '' %>>Gửi thu ngân</button>
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Thôi</button>
+  </template>
+<% } %>
