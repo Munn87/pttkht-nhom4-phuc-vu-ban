@@ -6,6 +6,11 @@
 //   tenTrangThaiBan('ChoDon')     → "Chờ dọn"
 //   tenTrangThaiMon('DangChuanBi')→ "Đang làm"
 //
+// Biến tùy chọn route truyền vào res.render để dùng khung điện thoại:
+//   quayLai: '/phuc-vu'      → hiện nút ← ở thanh trên
+//   phuDe: 'Ca tối · Khu A'  → dòng chữ nhỏ dưới tiêu đề (mặc định là tên vai trò)
+//   soChuaDoc: 2             → số đỏ trên mục Thông báo
+//
 // Thông báo một lần (hiện ở đầu trang tiếp theo rồi tự mất):
 //   req.session.thongBao = { loai: 'success', noiDung: 'Đã lưu' };   // loai: success | danger | warning | info
 //   res.redirect('/...');
@@ -26,6 +31,17 @@ const MENU = {
     { duongDan: '/phuc-vu/ban-giao-ca', ten: 'Bàn giao ca' },
     { duongDan: '/quan-ly/bao-cao', ten: 'Báo cáo' },
   ],
+};
+
+// Thanh điều hướng dưới cho điện thoại (chỉ hiện ở màn hẹp, vai trò có khung điện thoại).
+// sapCo: true = route chưa có, hiện mờ "Sắp có"; module phụ trách xóa cờ khi làm xong route.
+const THANH_DUOI = {
+  PhucVu: [
+    { duongDan: '/phuc-vu', ten: 'Bàn', bieuTuong: 'ban' },
+    { duongDan: '/phuc-vu/thong-bao', ten: 'Thông báo', bieuTuong: 'chuong', sapCo: true },
+    { duongDan: '/phuc-vu/ban-giao-ca', ten: 'Bàn giao ca', bieuTuong: 'doi-ca' },
+  ],
+  DonBan: [],
 };
 
 const TEN_VAI_TRO = {
@@ -87,6 +103,12 @@ function ganGiaoDien(req, res, next) {
   const menu = nguoiDung ? MENU[nguoiDung.VaiTro] || [] : [];
   res.locals.menu = menu;
   res.locals.mucDangMo = timMucDangMo(menu, req.path);
+
+  // Khung điện thoại: thanh trên gọn + thanh dưới (xem partials/dau-trang, cuoi-trang)
+  const thanhDuoi = nguoiDung ? THANH_DUOI[nguoiDung.VaiTro] : undefined;
+  res.locals.khungDienThoai = Boolean(thanhDuoi);
+  res.locals.thanhDuoi = thanhDuoi || [];
+  res.locals.mucThanhDuoi = timMucDangMo(res.locals.thanhDuoi, req.path);
 
   // Thông báo một lần: đọc ra rồi xóa khỏi session
   const thongBao = req.session.thongBao;

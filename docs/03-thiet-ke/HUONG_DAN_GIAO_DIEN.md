@@ -26,6 +26,15 @@ Mọi trang có dạng:
 - Tiêu đề có nút hành động chính (vd. "Thêm món"): đặt chung một hàng
   `<div class="d-flex justify-content-between align-items-center gap-2 mb-3">`.
 
+### Font và khung điện thoại
+- **Font:** Be Vietnam Pro, file nằm trong `src/public/fonts/`, khai báo ở `css/fonts.css` (chạy được khi không có Internet). Đã gán sẵn cho `body`, không khai báo lại.
+- **Khung điện thoại** (vai trò Phục vụ, Dọn bàn): dưới màn hình lớn (< 992px) thanh menu được thay bằng thanh trên gọn (tiêu đề, dòng phụ, Đăng xuất) và thanh dưới **Bàn · Thông báo · Bàn giao ca**; từ màn lớn vẫn là thanh menu thường. Tự bật theo vai trò, view không cần làm gì thêm. Route có thể truyền thêm vào `res.render`:
+  - `quayLai: '/phuc-vu'` → hiện nút ← ở thanh trên (dùng ở màn con: bàn, thực đơn, xác nhận);
+  - `phuDe: 'Ca tối · Khu A'` → dòng nhỏ dưới tiêu đề (mặc định: tên người dùng · vai trò);
+  - `soChuaDoc: 2` → số đỏ trên mục Thông báo.
+- Mục **Thông báo** đang hiện mờ "Sắp có" vì chưa có route `/phuc-vu/thong-bao`. Module phục vụ (TV2) làm xong route thì xóa `sapCo: true` ở `THANH_DUOI` trong `middleware/giao-dien.js` (báo TV1 sửa).
+- Thanh dưới cố định nên không đặt nút quan trọng sát đáy trang; `body` đã chừa chỗ.
+
 ## 3. Màu
 Khai báo trong `src/public/css/style.css`. Trong CSS module **chỉ dùng biến**, không viết mã màu mới cho những thứ đã có biến.
 

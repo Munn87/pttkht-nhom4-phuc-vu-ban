@@ -2,15 +2,33 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title><%= tieuDe %> – Bia hơi Nhóm 4</title>
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#14452f">
 </head>
-<body>
-  <nav class="navbar navbar-expand-lg navbar-dark thanh-tren">
+<body<%- locals.khungDienThoai ? ' class="khung-dt"' : '' %>>
+  <% if (locals.nguoiDung && locals.khungDienThoai) { %>
+    <%# Điện thoại: thanh trên gọn thay cho menu; từ màn lớn (lg) quay về thanh menu thường %>
+    <header class="dt-tren d-lg-none">
+      <% if (locals.quayLai) { %>
+        <a class="dt-quay-lai" href="<%= quayLai %>" aria-label="Quay lại">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+        </a>
+      <% } %>
+      <div class="dt-tieu-de">
+        <div class="dt-tieu-de-chinh"><%= tieuDe %></div>
+        <div class="dt-tieu-de-phu"><%= locals.phuDe || (nguoiDung.HoTen + ' · ' + tenVaiTro(nguoiDung.VaiTro)) %></div>
+      </div>
+      <form method="post" action="/logout">
+        <button type="submit" class="dt-dang-xuat">Đăng xuất</button>
+      </form>
+    </header>
+  <% } %>
+  <nav class="navbar navbar-expand-lg navbar-dark thanh-tren<%= locals.nguoiDung && locals.khungDienThoai ? ' d-none d-lg-flex' : '' %>">
     <div class="container-fluid">
       <a class="navbar-brand" href="/">
         <img src="/favicon.svg" alt="" width="32" height="32">
