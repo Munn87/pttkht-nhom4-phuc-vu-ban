@@ -25,6 +25,7 @@ const MENU = {
   ThuNgan: [{ duongDan: '/thu-ngan', ten: 'Thu ngân' }],
   DonBan: [{ duongDan: '/don-ban', ten: 'Bàn chờ dọn' }],
   QuanLy: [
+    { duongDan: '/quan-ly', ten: 'Trang chính' },
     { duongDan: '/phuc-vu', ten: 'Sơ đồ bàn' },
     { duongDan: '/quan-ly/phan-cong', ten: 'Phân công ca' },
     { duongDan: '/quan-ly/mon', ten: 'Món ăn' },
@@ -103,6 +104,8 @@ function ganGiaoDien(req, res, next) {
   const menu = nguoiDung ? MENU[nguoiDung.VaiTro] || [] : [];
   res.locals.menu = menu;
   res.locals.mucDangMo = timMucDangMo(menu, req.path);
+  // Quản lý trên máy tính: menu dọc bên trái thay cho menu ngang (xem partials/dau-trang, cuoi-trang)
+  res.locals.menuDoc = nguoiDung?.VaiTro === 'QuanLy';
 
   // Khung điện thoại: thanh trên gọn + thanh dưới (xem partials/dau-trang, cuoi-trang)
   const thanhDuoi = nguoiDung ? THANH_DUOI[nguoiDung.VaiTro] : undefined;

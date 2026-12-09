@@ -325,3 +325,49 @@ h1.h3 {
     padding-bottom: calc(60px + env(safe-area-inset-bottom));
   }
 }
+
+/* ===== Quản lý trên máy tính: menu dọc bên trái ===== */
+.noi-dung-quan-ly {
+  padding: 1rem;
+}
+@media (min-width: 992px) {
+  .khung-quan-ly {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    max-width: 90rem;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem 2.5rem;
+  }
+  .noi-dung-quan-ly {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+  }
+  .menu-doc {
+    position: sticky;
+    top: 1rem;
+    flex: none;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 14rem;
+  }
+  .menu-doc-muc {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border-radius: 0.625rem;
+    color: var(--mau-chai);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .menu-doc-muc:hover {
+    background: #e4e9e3;
+    color: var(--mau-chai);
+  }
+  .menu-doc-muc.active {
+    background: var(--mau-chai);
+    color: #fff;
+  }
+}

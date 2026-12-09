@@ -33,6 +33,7 @@ Mọi trang có dạng:
   - `phuDe: 'Ca tối · Khu A'` → dòng nhỏ dưới tiêu đề (mặc định: tên người dùng · vai trò);
   - `soChuaDoc: 2` → số đỏ trên mục Thông báo.
 - Mục **Thông báo** đang hiện mờ "Sắp có" vì chưa có route `/phuc-vu/thong-bao`. Module phục vụ (TV2) làm xong route thì xóa `sapCo: true` ở `THANH_DUOI` trong `middleware/giao-dien.js` (báo TV1 sửa).
+- **Quản lý trên máy tính** (từ 992px): menu dọc bên trái thay cho menu ngang, tự bật theo vai trò; nội dung nằm trong `<main class="noi-dung-quan-ly">`, view không cần làm gì thêm. Thêm mục menu: báo TV1 sửa `MENU.QuanLy` trong `middleware/giao-dien.js`.
 - Thanh dưới cố định nên không đặt nút quan trọng sát đáy trang; `body` đã chừa chỗ.
 
 ## 3. Màu
