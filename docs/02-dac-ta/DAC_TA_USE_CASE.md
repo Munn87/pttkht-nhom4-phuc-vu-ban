@@ -26,7 +26,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | D1, D2 | Bàn giao ca không cần người nhận xác nhận; danh sách lượt được giao ghi vào `BanGiaoCa.GhiChu` | UC05 |
 | D5 | Thông báo món sẵn sàng gửi cho phục vụ phụ trách lượt | UC13, UC15 |
 | D6, P1 | Còn món chưa phục vụ thì cảnh báo; phải chờ xong hoặc hủy hết mới yêu cầu thanh toán được | UC18 |
-| D7 | Quản lý duyệt giảm giá bằng cách nhập tài khoản, mật khẩu ngay trên form | UC19 |
+| D7 | Không có bước quản lý duyệt giảm giá; thu ngân giảm tối đa 10% tạm tính (sửa ngày 09/12) | UC19 |
 | D8 | Một lượt chỉ có một hóa đơn chưa hủy | UC19 |
 | D9 | Người đóng phiếu sự cố chọn "Trả món"; giảm giá bù ghi ở hóa đơn | UC17 |
 | D10 | Không hủy hóa đơn đã thanh toán, kể cả quản lý | UC19 |
@@ -311,7 +311,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 
 | Mục | Nội dung |
 |---|---|
-| **Tác nhân** | Thu ngân (chính); Quản lý (duyệt giảm giá) |
+| **Tác nhân** | Thu ngân |
 | **Nghiệp vụ / chức năng** | NV14 · 8.2–8.6 |
 | **Mô tả** | Lập hóa đơn, nhận tiền và hoàn tất thanh toán cho một lượt |
 | **Tiền điều kiện** | Lượt đang `ChoThanhToan` |
@@ -338,10 +338,8 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
   |---|---|---|
   | Bù sự cố | Lượt có phiếu sự cố (không tính yêu cầu chăm sóc `ChamSoc`) | Thu ngân chọn, tối đa 10% |
   | Khách đoàn | `SoKhach` từ 10 người trở lên | 5% |
-  | Làm tròn tiền lẻ | Tạm tính có phần lẻ dưới 10.000đ | Bằng phần lẻ |
-  | Khác / quản lý mời | Quản lý duyệt, ghi rõ nội dung | Quản lý quyết định |
 
-  Mức giảm trên 10% tạm tính, hoặc lý do "khác / quản lý mời": quản lý nhập tài khoản, mật khẩu để duyệt; hệ thống lưu `MaNVDuyetGiam` (R10).
+  Tổng mức giảm tối đa 10% tạm tính; không có mức cao hơn và không có bước quản lý duyệt (R10, D7).
 - **A5a – Chuyển khoản:** hệ thống hiện ảnh QR tĩnh và số tiền; thu ngân tự kiểm tra đã nhận tiền rồi xác nhận.
 - **A5b – Chia đều N người 🟨:** hệ thống gợi ý số tiền mỗi phần (phần cuối nhận số lẻ); lặp bước 5–8 cho từng phần.
 - **A5c – Trả kết hợp 🟨:** ghi một khoản tiền mặt và một khoản chuyển khoản.

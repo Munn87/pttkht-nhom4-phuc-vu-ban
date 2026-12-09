@@ -100,7 +100,7 @@ tests/
   - `SanSang`, `DaPhucVu` → không hủy, chỉ xử lý qua phiếu sự cố (có thể thành `TraLai`);
   - luôn bắt buộc có lý do.
 - **Hết món:** `MonAn.ConPhucVu = 0` → món ẩn khỏi menu; các món đang `DaDat` chuyển thành `KhongPhucVu`, đồng thời báo cho phục vụ.
-- **Tính tiền:** tổng `SoLuong * DonGiaBan` của các món **không** thuộc `DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`. Sau đó trừ giảm giá (thu ngân ≤ 10%, cao hơn cần quản lý). Chỉ gửi được yêu cầu thanh toán khi không còn món chưa phục vụ.
+- **Tính tiền:** tổng `SoLuong * DonGiaBan` của các món **không** thuộc `DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`. Sau đó trừ giảm giá: thu ngân chọn lý do cố định, mức giảm tối đa 10% tạm tính; không có mức cao hơn và không có bước quản lý duyệt (D7). Chỉ gửi được yêu cầu thanh toán khi không còn món chưa phục vụ.
 - **Thanh toán:** một `HoaDon` có nhiều `ThanhToan`; hóa đơn chỉ thành `DaThanhToan` khi tổng `SoTien` ≥ `TongTien`. Không sửa hóa đơn đã thanh toán.
 - **Kết thúc bàn:** chỉ đóng lượt khi hóa đơn `DaThanhToan` → bàn `ChoDon` → người dọn xác nhận → `Trong`. Nếu khách gọi thêm khi bàn đang `ChoThanhToan` thì quay về `CoKhach`/`DangPhucVu` và hủy hóa đơn tạm. Không cho gọi thêm kiểu này nếu hóa đơn đã có khoản thanh toán.
 

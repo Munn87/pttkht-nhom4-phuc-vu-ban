@@ -42,7 +42,7 @@ Ký hiệu: **in đậm** = khóa chính; *in nghiêng* = khóa ngoại; `?` = �
   - (MaNVTao) → NhanVien (MaNV)
   - (MaLuot) → LuotPhucVu (MaLuot)
 - **HoaDon** (**MaHD**, *MaLuot*, *MaNVThuNgan*, ThoiGianLap, TamTinh, GiamGia, LyDoGiam?, *MaNVDuyetGiam*?, PhuThu, TongTien, TrangThai)
-  - (MaNVDuyetGiam) → NhanVien (MaNV)
+  - (MaNVDuyetGiam) → NhanVien (MaNV): giữ lại nhưng luôn để trống, vì không có bước duyệt giảm giá (D7)
   - (MaNVThuNgan) → NhanVien (MaNV)
   - (MaLuot) → LuotPhucVu (MaLuot)
 - **ThanhToan** (**MaTT**, *MaHD*, PhuongThuc, SoTien, TienKhachDua?, TienThua?, ThoiGian, *MaNV*)
