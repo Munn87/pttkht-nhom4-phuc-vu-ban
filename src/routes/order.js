@@ -192,7 +192,8 @@ function guiPhieu(req, res, dsDong, thongBaoThanhCong) {
 }
 
 router.post('/luot/:maLuot/goi-mon', ...THEO_LUOT, (req, res) => {
-  const dsDong = docPhieu(req.body.phieu);
+  // Express 5: không có body thì req.body là undefined
+  const dsDong = docPhieu(req.body?.phieu);
   if (!dsDong) return traLoi(res, 400, 'danger', 'Chọn ít nhất một món, số lượng là số nguyên dương');
   guiPhieu(req, res, dsDong, (kq) => `Đã gửi ${kq.soMon} món tới bếp/quầy.`);
 });
@@ -228,7 +229,8 @@ router.post('/luot/:maLuot/mon/:maOrder/:stt/huy', ...THEO_LUOT, (req, res) => {
   const maLuot = Number(req.params.maLuot);
   const maOrder = Number(req.params.maOrder);
   const stt = Number(req.params.stt);
-  const lyDo = (req.body.lyDo || '').trim().slice(0, LY_DO_HUY_TOI_DA);
+  // Không có body, hoặc gửi lyDo nhiều lần (thành mảng) thì coi như chưa có lý do
+  const lyDo = typeof req.body?.lyDo === 'string' ? req.body.lyDo.trim().slice(0, LY_DO_HUY_TOI_DA) : '';
   if (!lyDo) return traLoi(res, 400, 'danger', 'Chọn hoặc nhập lý do hủy');
   if (!Number.isSafeInteger(maOrder) || !Number.isSafeInteger(stt)) return traLoi(res, 400, 'danger', 'Yêu cầu không hợp lệ');
 
