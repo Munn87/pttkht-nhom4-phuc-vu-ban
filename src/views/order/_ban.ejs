@@ -15,7 +15,12 @@
 <% } %>
 
 <div class="ob-hop ob-ds-mon">
-  <% dsMon.forEach((m) => { const tat = ['DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy'].includes(m.TrangThai); %>
+  <% dsPhieu.forEach((phieu) => { %>
+  <div class="ob-phieu">
+    <span class="ob-phieu-ten">Lần gọi <%= phieu.LanGoi %></span>
+    <span class="ob-phieu-phu"><%= phieu.GioGoi %> · <%= phieu.NguoiGoi %></span>
+  </div>
+  <% phieu.dsMon.forEach((m) => { const tat = m.khongTinhTien; %>
     <div class="ob-mon">
       <div class="ob-mon-dong">
         <span class="ob-mon-ten<%= tat ? ' tat' : '' %>"><%= m.TenMon %> <span class="ob-mon-sl">×<%= m.SoLuong %></span></span>
@@ -39,7 +44,8 @@
       </div>
     </div>
   <% }) %>
-  <% if (!dsMon.length) { %><p class="ob-rong">Chưa gọi món nào.</p><% } %>
+  <% }) %>
+  <% if (!dsPhieu.length) { %><p class="ob-rong">Chưa gọi món nào.</p><% } %>
   <div class="ob-tong">
     <span>Tạm tính<br><small>không tính món hủy, hết, trả lại, chờ hủy</small></span>
     <strong><%= dinhDangTien(tamTinh) %></strong>

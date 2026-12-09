@@ -12,6 +12,9 @@
 .ob-ghi-chu-luot { margin: 0 0 .75rem; font-size: .8125rem; color: #55635a; }
 .ob-rong { margin: 0; padding: 1rem; text-align: center; color: #55635a; }
 
+.ob-phieu { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; padding: .5rem .75rem; background: #f9faf8; border-bottom: 1px solid #eef1ed; font-size: .75rem; }
+.ob-phieu-ten { font-weight: 700; color: #3c4a41; }
+.ob-phieu-phu { color: #55635a; }
 .ob-mon { padding: .625rem .75rem; border-bottom: 1px solid #eef1ed; display: flex; flex-direction: column; gap: .375rem; }
 .ob-mon-dong { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .ob-mon-ten { font-weight: 600; }

@@ -10,7 +10,7 @@ const THEO_BAN = [phucVu, kiemTraBan('maBan')];
 const THEO_LUOT = [phucVu, kiemTraLuot('maLuot')];
 
 // Món không tính tiền (R3)
-const KHONG_TINH_TIEN = "('DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy')";
+const KHONG_TINH_TIEN = ['DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy'];
 // Nút "+1 cốc bia" gọi nhanh món này (B12)
 const TEN_MON_NHANH = 'Bia hơi cốc 0,5L';
 const LY_DO_HUY_TOI_DA = 200;
@@ -33,10 +33,12 @@ const layLuot = db.prepare(`
 // Số phút chờ lấy từ lần đổi trạng thái gần nhất của món (chưa có thì từ lúc gọi)
 const layMonCuaLuot = db.prepare(`
   SELECT c.MaOrder, c.STT, c.MaMon, m.TenMon, c.SoLuong, c.DonGiaBan, c.GhiChu, c.TrangThai, c.LyDo,
+         substr(p.ThoiGian, 12, 5) AS GioGoi, nv.HoTen AS NguoiGoi,
          CAST((julianday('now','localtime') - julianday(COALESCE(
            (SELECT MAX(h.ThoiDiem) FROM LichSuTrangThaiMon h WHERE h.MaOrder = c.MaOrder AND h.STT = c.STT),
            p.ThoiGian))) * 1440 AS INTEGER) AS SoPhut
   FROM PhieuOrder p JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder JOIN MonAn m ON m.MaMon = c.MaMon
+       JOIN NhanVien nv ON nv.MaNV = p.MaNV
   WHERE p.MaLuot = ? ORDER BY p.MaOrder, c.STT`);
 
 const layDanhMuc = db.prepare('SELECT MaDM, TenDM, NoiCheBien FROM DanhMuc ORDER BY ThuTu, MaDM');
@@ -52,10 +54,19 @@ const layMonNhanh = db.prepare('SELECT MaMon FROM MonAn WHERE TenMon = ? AND Con
 function duLieuChiTiet(maLuot) {
   const luot = layLuot.get(maLuot);
   const dsMon = layMonCuaLuot.all(maLuot);
-  const tamTinh = dsMon
-    .filter((m) => !['DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy'].includes(m.TrangThai))
-    .reduce((t, m) => t + m.SoLuong * m.DonGiaBan, 0);
-  return { luot, dsMon, tamTinh, coMonNhanh: Boolean(layMonNhanh.get(TEN_MON_NHANH)) };
+  dsMon.forEach((m) => { m.khongTinhTien = KHONG_TINH_TIEN.includes(m.TrangThai); });
+  const tamTinh = dsMon.filter((m) => !m.khongTinhTien).reduce((t, m) => t + m.SoLuong * m.DonGiaBan, 0);
+  // Gom món theo phiếu order (mỗi lần gọi là một phiếu), giữ thứ tự gọi
+  const dsPhieu = [];
+  for (const m of dsMon) {
+    let phieu = dsPhieu[dsPhieu.length - 1];
+    if (!phieu || phieu.MaOrder !== m.MaOrder) {
+      phieu = { MaOrder: m.MaOrder, LanGoi: dsPhieu.length + 1, GioGoi: m.GioGoi, NguoiGoi: m.NguoiGoi, dsMon: [] };
+      dsPhieu.push(phieu);
+    }
+    phieu.dsMon.push(m);
+  }
+  return { luot, dsPhieu, tamTinh, coMonNhanh: Boolean(layMonNhanh.get(TEN_MON_NHANH)) };
 }
 
 // ---------- Trang ----------
