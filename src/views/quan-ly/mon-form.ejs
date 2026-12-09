@@ -1,9 +1,10 @@
 <%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/quan-ly.css">
 
 <h1 class="h3 mb-3"><%= tieuDe %></h1>
 
 <%# novalidate: để server kiểm tra và báo lỗi từng ô bằng tiếng Việt %>
-<form method="post" action="<%= hanhDong %>" class="col-lg-6" novalidate>
+<form method="post" action="<%= hanhDong %>" class="the-form" novalidate>
   <div class="mb-3">
     <label class="form-label" for="TenMon">Tên món</label>
     <input class="form-control<%= loiO.TenMon ? ' is-invalid' : '' %>" id="TenMon" name="TenMon"

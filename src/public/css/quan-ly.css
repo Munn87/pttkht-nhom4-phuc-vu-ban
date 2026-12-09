@@ -1,0 +1,57 @@
+/* Quản lý: trang chức năng, món ăn, form món */
+.tieu-de-muc { margin: 0 0 .5rem; font-size: 1rem; font-weight: 700; }
+
+/* Trang chức năng: thẻ bấm được */
+.luoi-chuc-nang { display: grid; grid-template-columns: 1fr; gap: .75rem; }
+@media (min-width: 768px) {
+  .luoi-chuc-nang { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .luoi-chuc-nang { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.the-chuc-nang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 5.5rem;
+  padding: 1.125rem;
+  background: #fff;
+  border: 1px solid var(--mau-vien);
+  border-radius: .875rem;
+  color: #1d2721;
+  text-decoration: none;
+}
+.the-chuc-nang:hover { border-color: var(--mau-chinh); box-shadow: 0 6px 18px #14452f22; color: #1d2721; }
+.the-chuc-nang strong { display: block; font-size: 1.125rem; font-weight: 800; color: var(--mau-chai); }
+.the-chuc-nang span span { font-size: .875rem; color: #3c4a41; }
+.the-chuc-nang svg { flex: none; color: var(--mau-chinh); }
+
+/* Món ăn */
+.huy-hieu-dac-biet { background: var(--mau-bia); color: #3d2a00; }
+.huy-hieu-dang-ban { background: #e7f3ec; color: #14452f; }
+.dong-mon.het-mon strong,
+.dong-mon.het-mon .text-secondary { color: #6b6b6b !important; }
+
+/* Form món: hai cột từ màn vừa; tên món, ghi chú giá, ô tích và nút chiếm cả hàng */
+.the-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  max-width: 40rem;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid var(--mau-vien);
+  border-radius: .875rem;
+}
+.the-form > * { margin: 0 !important; }
+@media (min-width: 768px) {
+  .the-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .the-form > :first-child,
+  .the-form > .form-text,
+  .the-form > .form-check,
+  .the-form > .d-flex { grid-column: 1 / -1; }
+}
+@media (max-width: 575.98px) {
+  .the-form > .d-flex { flex-direction: column-reverse; }
+}
