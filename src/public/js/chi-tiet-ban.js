@@ -5,10 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const goc = '/phuc-vu/luot/' + maLuot;
   const hopHuy = document.getElementById('hop-huy');
   const offcanvas = bootstrap.Offcanvas.getOrCreateInstance(hopHuy);
-  const khungToast = document.getElementById('ob-toast');
   let htmlCu = null;
   let dangTai = false;
-  let hen = null;
   let monDangHuy = null;
   const hopSua = document.getElementById('hop-sua');
   const offcanvasSua = bootstrap.Offcanvas.getOrCreateInstance(hopSua);
@@ -16,14 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const oGhiChu = document.getElementById('o-sua-ghi-chu');
   let monDangSua = null;
   let soLuongSua = 1;
-
-  function hienThongBao(loai, noiDung) {
-    khungToast.textContent = noiDung;
-    khungToast.className = 'ob-toast ' + loai;
-    khungToast.hidden = false;
-    clearTimeout(hen);
-    hen = setTimeout(() => { khungToast.hidden = true; }, 3500);
-  }
 
   async function taiLai() {
     if (dangTai) return;

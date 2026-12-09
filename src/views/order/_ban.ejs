@@ -1,8 +1,7 @@
-<% const cho = luot.TrangThai === 'ChoThanhToan'; %>
 <div class="ob-hop ob-dau">
   <span class="ob-thong-tin"><%= luot.SoKhach %> khách · ngồi <%= luot.SoPhutNgoi %> phút<%= luot.CacBan.includes('+') ? ' · ghép bàn ' + luot.CacBan : '' %>
     <small>Phụ trách: <%= luot.TenPhucVu %></small></span>
-  <span class="ob-nhan-luot <%= cho ? 'cho' : 'dang' %>"><%= cho ? 'Chờ thanh toán' : 'Đang phục vụ' %></span>
+  <span class="ob-nhan-luot ob-luot-<%= luot.TrangThai %>"><%= tenTrangThaiLuot(luot.TrangThai) %></span>
 </div>
 
 <% if (luot.TrangThai === 'DangPhucVu') { %>
@@ -13,7 +12,7 @@
     <% }) %>
   </div>
 <% } else { %>
-  <p class="ob-ghi-chu-luot">Bàn đang <%= cho ? 'chờ thanh toán' : 'ở trạng thái ' + luot.TrangThai %>, chưa gọi thêm món được.</p>
+  <p class="ob-ghi-chu-luot"><%= tenTrangThaiLuot(luot.TrangThai) %>: chưa gọi thêm món được.</p>
 <% } %>
 
 <div class="ob-hop ob-ds-mon">
@@ -22,11 +21,11 @@
     <span class="ob-phieu-ten">Lần gọi <%= phieu.LanGoi %></span>
     <span class="ob-phieu-phu"><%= phieu.GioGoi %> · <%= phieu.NguoiGoi %></span>
   </div>
-  <% phieu.dsMon.forEach((m) => { const tat = m.khongTinhTien; %>
+  <% phieu.dsMon.forEach((m) => { const tat = m.khongTinhTien; const gach = tat ? ' mon-khong-tinh-tien' : ''; %>
     <div class="ob-mon">
       <div class="ob-mon-dong">
-        <span class="ob-mon-ten<%= tat ? ' tat' : '' %>"><%= m.TenMon %> <span class="ob-mon-sl">×<%= m.SoLuong %></span></span>
-        <span class="ob-mon-tien<%= tat ? ' tat' : '' %>"><%= dinhDangTien(m.SoLuong * m.DonGiaBan) %></span>
+        <span class="ob-mon-ten<%= gach %>"><%= m.TenMon %> <span class="ob-mon-sl">×<%= m.SoLuong %></span></span>
+        <span class="ob-mon-tien<%= gach %>"><%= dinhDangTien(m.SoLuong * m.DonGiaBan) %></span>
       </div>
       <div class="ob-mon-dong ob-mon-phu">
         <span class="huy-hieu-mon mon-<%= m.TrangThai %>"><%= tenTrangThaiMon(m.TrangThai) %></span>
