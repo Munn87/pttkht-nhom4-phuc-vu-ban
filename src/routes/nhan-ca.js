@@ -146,6 +146,7 @@ router.get('/', duocXem, (req, res) => {
   const phanCong = phanCongCua(nguoiDung);
   res.render('nhan-ca/index', {
     tieuDe: 'Sơ đồ bàn',
+    phuDe: [ca?.TenCa, phanCong ? 'Khu ' + phanCong.TenKV : nguoiDung.VaiTro === 'QuanLy' ? 'Tất cả khu' : null].filter(Boolean).join(' · ') || undefined,
     ca: ca && { ...ca, ...layGioCa.get(ca.MaCa) },
     phanCong,
     ghiChu: layGhiChuBanGiao.all(nguoiDung.MaNV),
