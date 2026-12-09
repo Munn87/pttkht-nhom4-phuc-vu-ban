@@ -2,17 +2,17 @@
 .mb-form { display: flex; flex-direction: column; gap: .875rem; max-width: 40rem; }
 .mb-hop { display: flex; flex-direction: column; gap: .625rem; padding: .875rem; background: #fff; border: 1px solid var(--mau-vien); border-radius: .875rem; }
 .mb-so-khach { display: flex; align-items: center; gap: .75rem; }
-.mb-nut-so { width: 52px; height: 52px; border: 1px solid #c9d2c8; border-radius: .75rem; background: #fff; font-size: 1.5rem; font-weight: 700; }
+.mb-nut-so { width: 52px; height: 52px; border: 1px solid var(--mau-vien-dam); border-radius: .75rem; background: #fff; font-size: 1.5rem; font-weight: 700; }
 .mb-so-hien { width: 4.5rem; min-height: 52px; border: 0; background: transparent; text-align: center; font-size: 1.875rem; font-weight: 800; }
 .mb-tieu-de { float: none; margin-bottom: .5rem; font-size: 1rem; font-weight: 700; }
-.mb-ten-khu { margin: .75rem 0 .375rem; font-size: .875rem; font-weight: 700; color: #55635a; }
+.mb-ten-khu { margin: .75rem 0 .375rem; font-size: .875rem; font-weight: 700; color: var(--mau-chu-phu); }
 .mb-luoi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
 @media (min-width: 768px) { .mb-luoi { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.mb-o-ban { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; background: #fff; border: 2px solid #c9d2c8; border-radius: .75rem; cursor: pointer; }
+.mb-o-ban { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; background: #fff; border: 2px solid var(--mau-vien-dam); border-radius: .75rem; cursor: pointer; }
 .mb-o-ban strong { font-size: 1.125rem; font-weight: 800; }
-.mb-o-ban small { font-size: .6875rem; color: #55635a; }
-.btn-check:checked + .mb-o-ban { border-color: var(--mau-chinh); background: #e7f3ec; }
+.mb-o-ban small { font-size: .6875rem; color: var(--mau-chu-phu); }
+.btn-check:checked + .mb-o-ban { border-color: var(--mau-chinh); background: var(--mau-chinh-nhat); }
 .btn-check:focus-visible + .mb-o-ban { outline: 3px solid var(--mau-bia); outline-offset: 2px; }
 .mb-thong-bao { padding: .625rem .75rem; border-radius: .625rem; font-size: .875rem; }
-.mb-thong-bao.du { background: #e7f3ec; color: var(--mau-chai); }
-.mb-thong-bao.thieu { background: #fdf3dc; color: #6b4a00; }
+.mb-thong-bao.du { background: var(--mau-chinh-nhat); color: var(--mau-chai); }
+.mb-thong-bao.thieu { background: var(--mau-vang-nhat); color: var(--mau-vang-dam); }

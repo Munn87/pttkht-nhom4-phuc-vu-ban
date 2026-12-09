@@ -1,19 +1,9 @@
 // Bếp và quầy bia: gửi thao tác bằng fetch rồi tải lại vùng hàng đợi (xem views/bep).
 document.addEventListener('DOMContentLoaded', () => {
   const vung = document.getElementById('vung-bep');
-  const khungThongBao = document.getElementById('bep-thong-bao');
   const goc = vung.dataset.goc;
   let htmlCu = null;
   let dangTai = false;
-  let hen = null;
-
-  function hienThongBao(loai, noiDung) {
-    khungThongBao.textContent = noiDung;
-    khungThongBao.className = 'bep-thong-bao ' + loai;
-    khungThongBao.hidden = false;
-    clearTimeout(hen);
-    hen = setTimeout(() => { khungThongBao.hidden = true; }, 3500);
-  }
 
   async function taiVung() {
     if (dangTai) return;

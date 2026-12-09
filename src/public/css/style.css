@@ -7,6 +7,24 @@
   --mau-nen: #f4f6f3;
   --mau-vien: #dde3dc;
 
+  /* Màu phụ: dùng trong CSS module thay cho mã màu */
+  --mau-chu: #1d2721;        /* chữ chính, nền thông báo nổi */
+  --mau-chu-vua: #3c4a41;    /* chữ phụ đậm */
+  --mau-chu-phu: #55635a;    /* chữ phụ, chú thích */
+  --mau-chu-mo: #8a948d;     /* chữ mờ, viền Chờ dọn */
+  --mau-ke: #eef1ed;         /* đường kẻ giữa dòng, nền xám nhạt */
+  --mau-nen-nhat: #f9faf8;   /* nền dòng tổng, đầu nhóm */
+  --mau-vien-dam: #c9d2c8;   /* viền nút −/+, chip */
+  --mau-chinh-nhat: #e7f3ec; /* nền ô đang chọn */
+  --mau-vang-nhat: #fdf3dc;  /* nền Có khách, Đang làm */
+  --mau-vang: #e0a020;       /* viền Có khách */
+  --mau-vang-dam: #6b4a00;   /* chữ Có khách, thông báo cảnh báo */
+  --mau-xanh-duong-nhat: #e3edfb; /* nền Chờ thanh toán */
+  --mau-xanh-duong-dam: #1f4f9a;  /* chữ Chờ thanh toán */
+  --mau-cam-dam: #8a3a0c;    /* chữ Chờ hủy */
+  --mau-do: #a12a1f;         /* lỗi, thông báo lỗi */
+  --mau-do-nhat: #fdecea;    /* nền cảnh báo lỗi */
+
   --bs-primary: var(--mau-chinh);
   --bs-primary-rgb: 27, 107, 69;
   --bs-link-color: var(--mau-chinh);
@@ -14,7 +32,7 @@
   --bs-link-hover-color: var(--mau-chinh-dam);
   --bs-link-hover-color-rgb: 19, 82, 52;
   --bs-body-font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --bs-body-color: #1d2721;
+  --bs-body-color: var(--mau-chu);
   --bs-border-color: var(--mau-vien);
   --bs-focus-ring-color: rgba(27, 107, 69, 0.3);
 }
@@ -26,7 +44,7 @@ body {
 }
 ::selection {
   background: #fbe0a3;
-  color: #1d2721;
+  color: var(--mau-chu);
 }
 h1, h2, h3 {
   text-wrap: balance;
@@ -180,22 +198,22 @@ h1.h3 {
 .ban-Trong {
   background-color: #fff;
   border-color: #b9c4b8;
-  color: #55635a;
+  color: var(--mau-chu-phu);
 }
 .ban-CoKhach {
-  background-color: #fdf3dc;
-  border-color: #e0a020;
-  color: #6b4a00;
+  background-color: var(--mau-vang-nhat);
+  border-color: var(--mau-vang);
+  color: var(--mau-vang-dam);
 }
 .ban-ChoThanhToan {
-  background-color: #e3edfb;
+  background-color: var(--mau-xanh-duong-nhat);
   border-color: #2f6fd0;
-  color: #1f4f9a;
+  color: var(--mau-xanh-duong-dam);
 }
 .ban-ChoDon {
   background-color: #eceeed;
-  border-color: #8a948d;
-  color: #3c4a41;
+  border-color: var(--mau-chu-mo);
+  color: var(--mau-chu-vua);
 }
 .o-ban.ban-ChoDon,
 .chu-thich-mau.ban-ChoDon {
@@ -214,10 +232,10 @@ h1.h3 {
   white-space: nowrap;
 }
 .mon-DaDat { background-color: #e8ecf3; color: #34405a; }
-.mon-DangChuanBi { background-color: #fdf3dc; color: #6b4a00; }
-.mon-SanSang { background-color: #1b6b45; color: #fff; }
-.mon-DaPhucVu { background-color: #eef1ed; color: #3c4a41; }
-.mon-ChoHuy { background-color: #fde5d6; color: #8a3a0c; }
+.mon-DangChuanBi { background-color: var(--mau-vang-nhat); color: var(--mau-vang-dam); }
+.mon-SanSang { background-color: var(--mau-chinh); color: #fff; }
+.mon-DaPhucVu { background-color: var(--mau-ke); color: var(--mau-chu-vua); }
+.mon-ChoHuy { background-color: #fde5d6; color: var(--mau-cam-dam); }
 .mon-DaHuy,
 .mon-KhongPhucVu,
 .mon-TraLai { background-color: #f1f1f1; color: #6b6b6b; }
@@ -292,7 +310,7 @@ h1.h3 {
   justify-content: center;
   gap: 0.2rem;
   min-height: 60px;
-  color: #55635a;
+  color: var(--mau-chu-phu);
   font-size: 0.75rem;
   font-weight: 700;
   text-decoration: none;
@@ -373,4 +391,28 @@ h1.h3 {
     background: var(--mau-chai);
     color: #fff;
   }
+}
+
+/* ===== Thông báo nổi dùng chung: hienThongBao(loai, noiDung) trong js/thong-bao.js =====
+   Dùng cho thao tác gửi bằng fetch (không chuyển trang); có chuyển trang thì dùng req.session.thongBao. */
+.toast-chung {
+  position: fixed;
+  left: 0.875rem;
+  right: 0.875rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 1080;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--mau-chu);
+  color: #fff;
+  box-shadow: 0 8px 24px #0004;
+}
+.toast-chung.warning { background: var(--mau-vang-dam); }
+.toast-chung.danger { background: var(--mau-do); }
+@media (min-width: 768px) {
+  .toast-chung { left: auto; right: 1.25rem; bottom: 1.25rem; max-width: 28rem; }
+}
+/* Điện thoại có thanh dưới: nổi lên trên thanh dưới */
+@media (max-width: 991.98px) {
+  body.khung-dt:has(.dt-duoi) .toast-chung { bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }

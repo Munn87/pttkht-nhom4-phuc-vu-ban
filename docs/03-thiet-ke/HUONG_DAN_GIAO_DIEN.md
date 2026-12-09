@@ -48,6 +48,25 @@ Khai báo trong `src/public/css/style.css`. Trong CSS module **chỉ dùng biế
 | `--mau-nen` | `#f4f6f3` | Nền trang |
 | `--mau-vien` | `#dde3dc` | Viền thẻ, ô |
 
+**Màu phụ** (giá trị lấy đúng từ các màu các module đã dùng; gặp mã màu nào có trong bảng thì thay bằng biến):
+
+| Biến | Mã | Dùng cho |
+|---|---|---|
+| `--mau-chu` | `#1d2721` | Chữ chính (`body`), nền thông báo nổi |
+| `--mau-chu-vua` | `#3c4a41` | Chữ phụ đậm |
+| `--mau-chu-phu` | `#55635a` | Chữ phụ, chú thích, số phút |
+| `--mau-chu-mo` | `#8a948d` | Chữ mờ, món gạch ngang |
+| `--mau-ke` | `#eef1ed` | Đường kẻ giữa các dòng, nền xám nhạt |
+| `--mau-nen-nhat` | `#f9faf8` | Nền dòng tổng, đầu nhóm |
+| `--mau-vien-dam` | `#c9d2c8` | Viền nút −/+, chip |
+| `--mau-chinh-nhat` | `#e7f3ec` | Nền ô đang chọn |
+| `--mau-vang-nhat` / `--mau-vang` / `--mau-vang-dam` | `#fdf3dc` / `#e0a020` / `#6b4a00` | Nền / viền / chữ Có khách, Đang làm; thông báo cảnh báo |
+| `--mau-xanh-duong-nhat` / `--mau-xanh-duong-dam` | `#e3edfb` / `#1f4f9a` | Nền / chữ Chờ thanh toán |
+| `--mau-cam-dam` | `#8a3a0c` | Chữ Chờ hủy |
+| `--mau-do` / `--mau-do-nhat` | `#a12a1f` / `#fdecea` | Chữ, nền lỗi; thông báo lỗi |
+
+`#fff`, bóng đổ (`#0004`) và màu chỉ một module dùng thì được viết thẳng; màu mới mà nhiều module cần thì đề xuất TV1 thêm biến.
+
 Màu ngữ nghĩa dùng class Bootstrap: `danger` cho hủy, xóa, lỗi; `warning` cho cảnh báo, chờ; `success` cho thành công; `secondary` cho trạng thái đã xong, không còn tác dụng.
 
 ## 4. Hiện trạng thái
@@ -112,6 +131,7 @@ Kiểm tra mọi trang ở bề rộng **375px** (DevTools, chế độ điện 
 | `khung-dang-nhap`, `tieu-de-dang-nhap` | Trang đăng nhập | |
 | `dt-tren`, `dt-duoi`, `dt-muc` | Khung điện thoại: thanh trên, thanh dưới | **Tự sinh** từ `dau-trang`/`cuoi-trang`, view không dùng trực tiếp |
 | `khung-quan-ly`, `menu-doc`, `noi-dung-quan-ly` | Menu dọc của quản lý | **Tự sinh**, như trên |
+| `toast-chung` | Thông báo nổi sau thao tác gửi bằng fetch | **Tự sinh** ở `cuoi-trang`; gọi `hienThongBao(loai, noiDung)` (xem mục 8) |
 | `muc-chuc-nang` | Dòng chức năng có mũi tên | Cũ, không còn trang nào dùng; làm mới thì dùng `the-chuc-nang` |
 
 **Theo từng module**: chỉ có khi view nạp file CSS đó bằng `<link rel="stylesheet" href="/css/<tên>.css">` ngay sau `dau-trang`. Muốn dùng ở module khác thì **đề xuất với TV1 chuyển vào `style.css`**, không tự sao chép.
@@ -143,6 +163,7 @@ Phần việc bếp, quầy, thu ngân, dọn bàn: nếu cần kiểu thẻ m�
 ## 8. Trạng thái rỗng, lỗi, cập nhật thời gian thực
 - Danh sách rỗng: một câu `p.text-secondary` nói rõ tình huống ("Chưa có món nào chờ làm."), không để trang trắng.
 - Báo kết quả sau khi gửi form: đặt `req.session.thongBao = { loai, noiDung }` rồi `redirect`; không tự làm alert riêng.
+- Thao tác gửi bằng `fetch` (không chuyển trang): server trả JSON `{ loai, thongBao }`, trình duyệt gọi `hienThongBao(kq.loai, kq.thongBao)` (nạp sẵn từ `js/thong-bao.js`, tự ẩn sau 3,5 giây, nằm trên thanh dưới ở điện thoại). Không tự làm khung thông báo riêng trong module.
 - Lỗi "Dữ liệu đã thay đổi, vui lòng tải lại" dùng `loai: 'warning'`.
 - Trang cần cập nhật ngay: dùng `theoDoi([...sựKiện], hamTaiLai)` trong `public/js/realtime.js` (tự tải lại mỗi 5 giây khi mất kết nối). Phần được tải lại nên là một partial `_ten.ejs` riêng, giống `views/nhan-ca/_so-do-ban.ejs`.
 
