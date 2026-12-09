@@ -101,13 +101,44 @@ Món không tính tiền (`DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`): thêm cla
 Kiểm tra mọi trang ở bề rộng **375px** (DevTools, chế độ điện thoại): không có thanh cuộn ngang, trừ bảng nằm trong `table-responsive`.
 
 ## 7. Thành phần dùng chung đã có
-| Class | File | Dùng cho |
+**Dùng được ở mọi trang**: nằm trong `css/style.css`, `dau-trang` đã nạp sẵn.
+
+| Class | Dùng cho | Ghi chú |
 |---|---|---|
-| `.luoi-ban`, `.o-ban`, `.chu-thich` | `css/so-do-ban.css` | Sơ đồ bàn (lưới, ô bàn, chú thích màu) |
-| `.ds-uu-tien`, `.the-uu-tien.muc-1..3` | `css/so-do-ban.css` | Thẻ có vạch màu bên trái theo mức |
-| `.muc-chuc-nang` | `css/style.css` | Danh sách chức năng trang quản lý |
-| `.khung-dang-nhap` | `css/style.css` | Trang đăng nhập |
-| `#lich`, `.lich-*` | `css/lich.css` | Lịch phân công tuần |
+| `ban-<TrangThai>` | Màu nền, viền, chữ theo trạng thái bàn | Xem mục 4 |
+| `huy-hieu-mon mon-<TrangThai>` | Huy hiệu trạng thái món | Xem mục 4 |
+| `mon-khong-tinh-tien` | Gạch ngang tên, số tiền của món không tính tiền | |
+| `h1.h3` | Tiêu đề trang (chữ đậm) | |
+| `khung-dang-nhap`, `tieu-de-dang-nhap` | Trang đăng nhập | |
+| `dt-tren`, `dt-duoi`, `dt-muc` | Khung điện thoại: thanh trên, thanh dưới | **Tự sinh** từ `dau-trang`/`cuoi-trang`, view không dùng trực tiếp |
+| `khung-quan-ly`, `menu-doc`, `noi-dung-quan-ly` | Menu dọc của quản lý | **Tự sinh**, như trên |
+| `muc-chuc-nang` | Dòng chức năng có mũi tên | Cũ, không còn trang nào dùng; làm mới thì dùng `the-chuc-nang` |
+
+**Theo từng module**: chỉ có khi view nạp file CSS đó bằng `<link rel="stylesheet" href="/css/<tên>.css">` ngay sau `dau-trang`. Muốn dùng ở module khác thì **đề xuất với TV1 chuyển vào `style.css`**, không tự sao chép.
+
+| File | Class | Dùng cho |
+|---|---|---|
+| `so-do-ban.css` | `hai-tab` (+ `nav-pills`) | Hai tab lớn kiểu nút chuyển, vd. Cần ưu tiên / Sơ đồ bàn |
+| | `so-do-khu` (+ `nav-pills`) | Hàng nút chọn khu |
+| | `luoi-ban`, `o-ban`, `o-ban-so`, `o-ban-trang-thai`, `o-ban-phu`, `o-ban-gop` | Lưới bàn 4 cột (điện thoại) / 6 cột (máy tính) và ô bàn; thêm `khac-khu` cho bàn không được thao tác |
+| | `chu-thich`, `chu-thich-mau` | Chú thích màu trạng thái bàn |
+| | `canh-bao-khu` | Dòng cảnh báo vàng nhạt trên một khu |
+| | `ds-uu-tien`, `the-uu-tien muc-1..3`, `the-uu-tien-ban`, `-noi-dung`, `-ly-do`, `-chi-tiet`, `-phu`, `-mui-ten` | Thẻ ưu tiên: ô "BÀN + số" tô theo mức, lý do, chi tiết, mũi tên |
+| | `ghi-chu-ban-giao`, `trang-thai-rong` | Hộp ghi chú; câu trạng thái rỗng căn giữa |
+| `ban-giao-ca.css` | `ds-viec-do`, `viec-do`, `viec-do-dong`, `-phu`, `-nhan`, `-mon`, `-hoa-don`, `-trang-thai` | Danh sách việc còn dở |
+| | `ds-nguoi-nhan` + `<input type="radio" class="btn-check">` + `the-nguoi-nhan` | Chọn một trong nhiều bằng thẻ bấm to (thay cho ô chọn sổ xuống) |
+| | `khong-con-viec`, `tieu-de-muc` | Hộp "không còn việc"; tiêu đề nhóm cỡ 1rem đậm |
+| `quan-ly.css` | `luoi-chuc-nang`, `the-chuc-nang` | Lưới thẻ chức năng bấm được |
+| | `huy-hieu-dac-biet`, `huy-hieu-dang-ban`, `dong-mon het-mon` | Huy hiệu món đặc biệt, đang bán; dòng món hết |
+| | `the-form` | Form trong thẻ trắng, hai cột từ màn vừa |
+| `lich.css` | `#lich`, `lich-*` | Lịch phân công tuần |
+
+Ví dụ nút chọn một trong nhiều bằng thẻ:
+```ejs
+<input type="radio" class="btn-check" name="maNVNhan" id="nhan-<%= n.MaNV %>" value="<%= n.MaNV %>" required>
+<label class="the-nguoi-nhan" for="nhan-<%= n.MaNV %>"><%= n.HoTen %></label>
+```
+Phần việc bếp, quầy, thu ngân, dọn bàn: nếu cần kiểu thẻ mới (thẻ phiếu món, thẻ hóa đơn…), tự đặt trong `css/<module>.css` của mình, dùng biến `--mau-*` và màu trạng thái ở mục 4; cái nào thấy dùng chung được thì báo TV1.
 
 ## 8. Trạng thái rỗng, lỗi, cập nhật thời gian thực
 - Danh sách rỗng: một câu `p.text-secondary` nói rõ tình huống ("Chưa có món nào chờ làm."), không để trang trắng.
