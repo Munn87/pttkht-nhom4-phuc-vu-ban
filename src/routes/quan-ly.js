@@ -255,7 +255,7 @@ router.post('/mon/:maMon/het-mon', (req, res) => {
   req.app.get('io').to(phong).emit('item:unavailable', { maMon: mon.MaMon });
   req.session.thongBao = {
     loai: 'success',
-    noiDung: `Đã báo hết món ${mon.TenMon}. ${dsAnhHuong.length} dòng đang chờ chuyển Không phục vụ được.`,
+    noiDung: `Đã báo hết món ${mon.TenMon}. ${dsAnhHuong.length} dòng đang chờ chuyển Hết món.`,
   };
   res.redirect(303, urlMon);
 });

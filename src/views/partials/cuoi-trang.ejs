@@ -1,4 +1,26 @@
   </main>
+  <% if (locals.nguoiDung && locals.thanhDuoi && locals.thanhDuoi.length) { %>
+    <%
+      const BIEU_TUONG = {
+        ban: '<rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect>',
+        chuong: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10 21a2 2 0 0 0 4 0"></path>',
+        'doi-ca': '<path d="M7 7h11l-3-3"></path><path d="M17 17H6l3 3"></path>',
+      };
+    %>
+    <nav class="dt-duoi d-lg-none" aria-label="Điều hướng chính">
+      <% thanhDuoi.forEach((muc) => { %>
+        <% const dang = muc.duongDan === locals.mucThanhDuoi; %>
+        <% const the = muc.sapCo ? 'span' : 'a'; %>
+        <<%= the %> class="dt-muc<%= dang ? ' active' : '' %><%= muc.sapCo ? ' dt-muc-tat' : '' %>"
+           <% if (muc.sapCo) { %>aria-disabled="true" title="Sắp có"<% } else { %>href="<%= muc.duongDan %>"<% } %>
+           <%- dang ? 'aria-current="page"' : '' %>>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><%- BIEU_TUONG[muc.bieuTuong] %></svg>
+          <%= muc.ten %>
+          <% if (muc.bieuTuong === 'chuong' && locals.soChuaDoc > 0) { %><span class="dt-so-do"><%= soChuaDoc %></span><% } %>
+        </<%= the %>>
+      <% }) %>
+    </nav>
+  <% } %>
   <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <% if (locals.nguoiDung) { %>
     <script src="/socket.io/socket.io.js"></script>

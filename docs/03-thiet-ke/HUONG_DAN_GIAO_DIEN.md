@@ -26,6 +26,15 @@ Mọi trang có dạng:
 - Tiêu đề có nút hành động chính (vd. "Thêm món"): đặt chung một hàng
   `<div class="d-flex justify-content-between align-items-center gap-2 mb-3">`.
 
+### Font và khung điện thoại
+- **Font:** Be Vietnam Pro, file nằm trong `src/public/fonts/`, khai báo ở `css/fonts.css` (chạy được khi không có Internet). Đã gán sẵn cho `body`, không khai báo lại.
+- **Khung điện thoại** (vai trò Phục vụ, Dọn bàn): dưới màn hình lớn (< 992px) thanh menu được thay bằng thanh trên gọn (tiêu đề, dòng phụ, Đăng xuất) và thanh dưới **Bàn · Thông báo · Bàn giao ca**; từ màn lớn vẫn là thanh menu thường. Tự bật theo vai trò, view không cần làm gì thêm. Route có thể truyền thêm vào `res.render`:
+  - `quayLai: '/phuc-vu'` → hiện nút ← ở thanh trên (dùng ở màn con: bàn, thực đơn, xác nhận);
+  - `phuDe: 'Ca tối · Khu A'` → dòng nhỏ dưới tiêu đề (mặc định: tên người dùng · vai trò);
+  - `soChuaDoc: 2` → số đỏ trên mục Thông báo.
+- Mục **Thông báo** đang hiện mờ "Sắp có" vì chưa có route `/phuc-vu/thong-bao`. Module phục vụ (TV2) làm xong route thì xóa `sapCo: true` ở `THANH_DUOI` trong `middleware/giao-dien.js` (báo TV1 sửa).
+- Thanh dưới cố định nên không đặt nút quan trọng sát đáy trang; `body` đã chừa chỗ.
+
 ## 3. Màu
 Khai báo trong `src/public/css/style.css`. Trong CSS module **chỉ dùng biến**, không viết mã màu mới cho những thứ đã có biến.
 
@@ -41,29 +50,35 @@ Khai báo trong `src/public/css/style.css`. Trong CSS module **chỉ dùng biế
 Màu ngữ nghĩa dùng class Bootstrap: `danger` cho hủy, xóa, lỗi; `warning` cho cảnh báo, chờ; `success` cho thành công; `secondary` cho trạng thái đã xong, không còn tác dụng.
 
 ## 4. Hiện trạng thái
-Luôn lấy chữ hiển thị từ hàm dùng chung, **không tự gõ lại chữ**: `tenTrangThaiBan(...)`, `tenTrangThaiMon(...)`, `tenVaiTro(...)`; tiền dùng `dinhDangTien(...)` → `150.000đ`.
+Màu theo bản thiết kế UI/UX (canvas). Luôn lấy chữ từ hàm dùng chung, **không tự gõ lại chữ**: `tenTrangThaiBan(...)`, `tenTrangThaiMon(...)`, `tenVaiTro(...)`; tiền dùng `dinhDangTien(...)` → `150.000đ`.
 
-**Bàn** – class có sẵn `ban-<TrangThai>` (nền + viền + chữ):
+**Bàn** – class có sẵn `ban-<TrangThai>` (nền + viền + chữ), trong `style.css`:
 
-| Trạng thái | Class | Màu |
+| Trạng thái | Class | Nền / viền | Ghi chú |
+|---|---|---|---|
+| Trống | `ban-Trong` | trắng / xám nhạt | |
+| Có khách | `ban-CoKhach` | vàng nhạt / vàng | |
+| Chờ thanh toán | `ban-ChoThanhToan` | xanh dương nhạt / xanh dương | |
+| Chờ dọn | `ban-ChoDon` | xám / xám | viền **đứt** (`.o-ban`, `.chu-thich-mau`) |
+
+**Món** – huy hiệu `huy-hieu-mon mon-<TrangThai>`, thống nhất cho phục vụ, bếp, quầy, thu ngân:
+
+```ejs
+<span class="huy-hieu-mon mon-<%= m.TrangThai %>"><%= tenTrangThaiMon(m.TrangThai) %></span>
+```
+
+| Mã trạng thái | Chữ hiển thị | Màu |
 |---|---|---|
-| Trống | `ban-Trong` | xanh lá |
-| Có khách | `ban-CoKhach` | xanh dương |
-| Chờ thanh toán | `ban-ChoThanhToan` | vàng |
-| Chờ dọn | `ban-ChoDon` | xám |
+| `DaDat` | Đã đặt | xanh xám nhạt |
+| `DangChuanBi` | **Đang làm** | vàng nhạt |
+| `SanSang` | Sẵn sàng | **xanh chai đậm, chữ trắng** (nổi nhất: phục vụ cần mang ra) |
+| `DaPhucVu` | Đã phục vụ | xám nhạt |
+| `ChoHuy` | Chờ hủy | cam nhạt |
+| `DaHuy` | Đã hủy | xám |
+| `KhongPhucVu` | **Hết món** | xám |
+| `TraLai` | Trả lại | xám |
 
-**Món** – dùng badge Bootstrap, thống nhất cho phục vụ, bếp, quầy, thu ngân:
-
-| Trạng thái | Class |
-|---|---|
-| Đã đặt | `badge text-bg-light border` |
-| Đang chuẩn bị | `badge text-bg-primary` |
-| Sẵn sàng | `badge text-bg-success` |
-| Đã phục vụ | `badge text-bg-secondary` |
-| Chờ hủy | `badge text-bg-warning` |
-| Đã hủy, Không phục vụ được, Trả lại | `badge text-bg-danger` (dòng món thêm `text-decoration-line-through` ở cột tên) |
-
-Món bị loại khỏi tiền (Đã hủy, Không phục vụ được, Trả lại, Chờ hủy) phải nhìn ra được là **không tính tiền**.
+Món không tính tiền (`DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`): thêm class `mon-khong-tinh-tien` vào tên và số tiền (gạch ngang) và ghi rõ "không tính tiền" ở dòng tổng.
 
 ## 5. Nút và form
 - Nút đã cao tối thiểu 44px (48px trên điện thoại) nhờ `style.css`; **không** dùng `btn-sm` cho thao tác chính.

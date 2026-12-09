@@ -24,7 +24,7 @@
           <div class="d-flex gap-2 ms-auto">
             <% if (m.ConPhucVu) { %>
               <form method="post" action="<%= urlMon %>/<%= m.MaMon %>/het-mon"
-                    data-xac-nhan="Báo hết món <%= m.TenMon %>? <%= m.SoDongCho %> dòng đang chờ sẽ chuyển Không phục vụ được.">
+                    data-xac-nhan="Báo hết món <%= m.TenMon %>? <%= m.SoDongCho %> dòng đang chờ sẽ chuyển Hết món.">
                 <button type="submit" class="btn btn-outline-danger">Hết món</button>
               </form>
             <% } else { %>
