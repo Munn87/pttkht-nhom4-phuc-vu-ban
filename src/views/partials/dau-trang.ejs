@@ -41,7 +41,7 @@
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="menuChinh">
-          <ul class="navbar-nav me-auto">
+          <ul class="navbar-nav me-auto<%= locals.menuDoc ? ' d-lg-none' : '' %>">
             <% locals.menu.forEach((muc) => { %>
               <li class="nav-item">
                 <a class="nav-link<%= muc.duongDan === locals.mucDangMo ? ' active' : '' %>"
@@ -62,7 +62,19 @@
       <% } %>
     </div>
   </nav>
+  <% if (locals.nguoiDung && locals.menuDoc) { %>
+  <div class="khung-quan-ly">
+    <nav class="menu-doc d-none d-lg-flex" aria-label="Menu quản lý">
+      <% locals.menu.forEach((muc) => { %>
+        <a class="menu-doc-muc<%= muc.duongDan === locals.mucDangMo ? ' active' : '' %>"
+           <%- muc.duongDan === locals.mucDangMo ? 'aria-current="page"' : '' %>
+           href="<%= muc.duongDan %>"><%= muc.ten %></a>
+      <% }) %>
+    </nav>
+  <main class="noi-dung-quan-ly">
+  <% } else { %>
   <main class="container py-3">
+  <% } %>
     <%# Trang lỗi cũng dùng tên thongBao (là chuỗi), nên chỉ hiện khi đúng là thông báo một lần %>
     <% if (locals.thongBao && locals.thongBao.noiDung) { %>
       <div class="alert alert-<%= thongBao.loai %> alert-dismissible fade show" role="alert">

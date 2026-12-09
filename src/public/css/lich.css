@@ -1,4 +1,3 @@
-main.container:has(#lich) { max-width: 90rem; }
 .lich-cong-cu { display: flex; flex-wrap: wrap; gap: .5rem; }
 .lich-bang { overflow-x: auto; background: white; }
 #lich table { table-layout: fixed; width: 100%; min-width: 44rem; }
