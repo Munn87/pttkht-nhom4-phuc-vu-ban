@@ -440,7 +440,18 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 
 ## 8. Các việc cần làm
 
-> **Chưa phân công.** Cột "Giờ" là ước lượng công cho 1 người. Phân công sẽ làm ở task M0.1 sau khi chốt phân tích (mục 6).
+> Cột "Giờ" là ước lượng công cho 1 người.
+
+**Phân công (cập nhật 09/12/2026):**
+
+| Thành viên | Phụ trách |
+|---|---|
+| TV1 | **Thiết kế giao diện toàn hệ thống**: layout chung, `style.css`, menu, hướng dẫn giao diện ([HUONG_DAN_GIAO_DIEN.md](../03-thiet-ke/HUONG_DAN_GIAO_DIEN.md)), duyệt phần giao diện của mọi PR. Vẫn giữ module auth, ca, quan-ly (B1–B4, B17, B18) và CSDL |
+| TV2 | Rà soát, hoàn thiện module ban, order (B5–B7, B12, N3) |
+| TV3 | Rà soát, hoàn thiện module bếp, quầy (B8–B11, B13, N2) |
+| TV4 | Rà soát, hoàn thiện module thanh toán, dọn bàn (B14–B16, B19, N4, N5, N7, N8) |
+
+TV2–TV4 tự viết view EJS của module mình theo hướng dẫn giao diện; thành phần dùng chung nhiều trang thì đề xuất để TV1 thêm vào file chung.
 
 **Định nghĩa "xong" chung cho mọi task code:**
 1. Chạy được sau `npm run db:reset && npm start`.

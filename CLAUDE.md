@@ -49,10 +49,17 @@ tests/
 | ban, order | `/phuc-vu` | TV2 | B5–B7, B12, N3 |
 | bep | `/bep`, `/quay` | TV3 | B8–B11, B13, N2 |
 | thanh-toan | `/thu-ngan`, `/don-ban` | TV4 | B14–B16, B19, N4, N5, N7, N8 |
+| **Giao diện chung** | (mọi trang) | **TV1** | Thiết kế giao diện toàn hệ thống, duyệt phần giao diện của mọi PR |
+
+**Phân công giao diện (từ 09/12/2026):** TV1 là người thiết kế giao diện cho toàn bộ hệ thống, vẫn giữ module auth, ca, quan-ly và CSDL. TV2–TV4 rà soát kỹ, hoàn thiện module của mình (route, SQL, view EJS) và **làm theo** [`docs/03-thiet-ke/HUONG_DAN_GIAO_DIEN.md`](docs/03-thiet-ke/HUONG_DAN_GIAO_DIEN.md).
+- **Chỉ TV1 sửa:** `src/views/partials/`, `src/public/css/style.css`, `src/public/js/` dùng chung, `src/middleware/giao-dien.js` (menu, hàm hiển thị) và file hướng dẫn giao diện.
+- **Mỗi module tự viết:** `src/views/<module>/`; CSS riêng (nếu cần) để ở `src/public/css/<module>.css`, chỉ chứa bố cục riêng của module, dùng biến màu `--mau-*` của `style.css`, không định nghĩa lại màu, nút, ô nhập.
+- Cần thành phần giao diện mới dùng ở nhiều trang (màu trạng thái, thẻ món, hộp thoại…) thì **đề xuất với TV1**, không tự thêm vào file chung.
+- PR có sửa view hoặc CSS phải có TV1 duyệt phần giao diện.
 
 ## Quy tắc bắt buộc cho AI
 1. **Chỉ làm đúng task được giao.** Không tự thêm tính năng; đặc biệt không làm các mục "Nếu còn thời gian" (🟩) trong kế hoạch.
-2. **Không sửa** `database/schema.sql`, `database/seed.sql`, `src/app.js`, `src/db.js`, `src/middleware/`, `src/views/partials/` hay file của module khác, trừ khi người dùng yêu cầu rõ. Nếu cần đổi thì **dừng lại, nêu đề xuất** để người dùng quyết.
+2. **Không sửa** `database/schema.sql`, `database/seed.sql`, `src/app.js`, `src/db.js`, `src/middleware/`, `src/views/partials/`, `src/public/css/style.css`, `src/public/js/` hay file của module khác, trừ khi người dùng yêu cầu rõ. Nếu cần đổi thì **dừng lại, nêu đề xuất** để người dùng quyết.
 3. **Không tự đổi tên bảng hoặc cột**, không thêm bảng. Tên phải khớp ERD.
 4. **Không cài thêm thư viện npm** khi chưa hỏi.
 5. **Không chạy lệnh nguy hiểm:** `git reset --hard`, `git push --force`, `git clean`, xóa file/thư mục, xóa `database/app.db` (trừ khi dùng `npm run db:reset`).
@@ -61,7 +68,7 @@ tests/
 8. **Sau mỗi task:** liệt kê file đã tạo/sửa, các bước test bằng tay, và giải thích ngắn code làm gì (người dùng phải trả lời vấn đáp về code này).
 
 ## Quy ước code
-- **Giao diện:** tiếng Việt có dấu, dùng được trên điện thoại (nút to, tối đa khoảng 3 thao tác để gọi 1 món).
+- **Giao diện:** tiếng Việt có dấu, dùng được trên điện thoại (nút to, tối đa khoảng 3 thao tác để gọi 1 món). Màu, nút, bố cục, cách hiện trạng thái: theo `docs/03-thiet-ke/HUONG_DAN_GIAO_DIEN.md`.
 - **Tên:**
   - bảng, cột: tiếng Việt không dấu, PascalCase (`ChiTietOrder.DonGiaBan`);
   - biến, hàm JS: camelCase;
