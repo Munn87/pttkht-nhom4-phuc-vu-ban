@@ -4,7 +4,7 @@
 //   dinhDangTien(150000)          → "150.000đ"
 //   tenVaiTro('PhucVu')           → "Phục vụ"
 //   tenTrangThaiBan('ChoDon')     → "Chờ dọn"
-//   tenTrangThaiMon('DangChuanBi')→ "Đang chuẩn bị"
+//   tenTrangThaiMon('DangChuanBi')→ "Đang làm"
 //
 // Thông báo một lần (hiện ở đầu trang tiếp theo rồi tự mất):
 //   req.session.thongBao = { loai: 'success', noiDung: 'Đã lưu' };   // loai: success | danger | warning | info
@@ -46,12 +46,12 @@ const TEN_TRANG_THAI_BAN = {
 
 const TEN_TRANG_THAI_MON = {
   DaDat: 'Đã đặt',
-  DangChuanBi: 'Đang chuẩn bị',
+  DangChuanBi: 'Đang làm',
   SanSang: 'Sẵn sàng',
   DaPhucVu: 'Đã phục vụ',
   ChoHuy: 'Chờ hủy',
   DaHuy: 'Đã hủy',
-  KhongPhucVu: 'Không phục vụ được',
+  KhongPhucVu: 'Hết món',
   TraLai: 'Trả lại',
 };
 
