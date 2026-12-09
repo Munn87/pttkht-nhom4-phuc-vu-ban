@@ -49,6 +49,20 @@
 .ob-ra-soat { display: flex; flex-direction: column; gap: .375rem; max-height: 45vh; overflow-y: auto; font-size: .875rem; }
 .ob-ra-soat-tong { padding-top: .5rem; border-top: 1px solid var(--mau-ke); }
 
+/* Trang thông báo của phục vụ (B11): mỗi thông báo một thẻ, chấm màu theo loại */
+.tb-ds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.tb-the { display: flex; align-items: flex-start; gap: .625rem; min-height: 56px; padding: .75rem; background: #fff; border: 1px solid var(--mau-vien); border-radius: .75rem; color: var(--mau-chu); text-decoration: none; }
+.tb-the.tb-moi { border-color: var(--mau-bia); background: var(--mau-vang-nhat); }
+.tb-cham { width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; flex-shrink: 0; background: var(--mau-chu-mo); }
+.tb-cham.tb-san-sang { background: var(--mau-chinh); }
+.tb-cham.tb-het { background: var(--mau-do); }
+.tb-cham.tb-huy { background: var(--mau-cam-dam); }
+.tb-cham.tb-tu-choi { background: var(--mau-vang); }
+.tb-noi-dung { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tb-noi-dung strong { font-size: .875rem; }
+.tb-noi-dung span { font-size: .8125rem; color: var(--mau-chu-vua); }
+.tb-gio { font-size: .6875rem; color: var(--mau-chu-phu); white-space: nowrap; }
+
 /* Gọi món */
 .gm-danh-muc { display: flex; gap: .375rem; margin-bottom: .75rem; overflow-x: auto; padding-bottom: .125rem; }
 .gm-chip { flex: none; min-height: 38px; padding: 0 .75rem; background: #fff; border: 1px solid var(--mau-vien-dam); border-radius: 99px; font-size: .8125rem; font-weight: 600; white-space: nowrap; }

@@ -1,0 +1,18 @@
+<%# Danh sách thông báo, mới nhất trên cùng; chạm một thông báo để mở chi tiết bàn %>
+<% if (!dsThongBao.length) { %>
+  <p class="ob-hop ob-rong">Chưa có thông báo nào.</p>
+<% } %>
+<ul class="tb-ds">
+  <% dsThongBao.forEach((t) => { %>
+    <li>
+      <a class="tb-the<%= t.moi ? ' tb-moi' : '' %>" href="/phuc-vu/ban/<%= t.MaBanDau %>">
+        <span class="tb-cham tb-<%= t.loai %>" aria-hidden="true"></span>
+        <span class="tb-noi-dung">
+          <strong><%= t.tieuDe %></strong>
+          <span><%= t.noiDung %></span>
+        </span>
+        <span class="tb-gio"><%= t.gio %><% if (t.moi) { %><span class="visually-hidden"> · mới</span><% } %></span>
+      </a>
+    </li>
+  <% }) %>
+</ul>
