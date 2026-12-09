@@ -55,3 +55,18 @@
 @media (max-width: 575.98px) {
   .the-form > .d-flex { flex-direction: column-reverse; }
 }
+
+/* Sự cố (B13): mỗi phiếu một thẻ; Mới, Đang xử lý nổi bật hơn Đã xong */
+.ds-su-co { display: flex; flex-direction: column; gap: .75rem; max-width: 56rem; }
+.the-su-co { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem; background: #fff; border: 1px solid var(--mau-vien); border-radius: .875rem; }
+.the-su-co-DaXuLy { background: var(--mau-nen-nhat); }
+.the-su-co-noi-dung { flex: 1 1 22rem; display: flex; flex-direction: column; gap: .25rem; }
+.the-su-co-dau { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.nhan-su-co { padding: .125rem .625rem; border-radius: 99px; font-size: .75rem; font-weight: 700; }
+.nhan-su-co-Moi { background: var(--mau-do-nhat); color: var(--mau-do); }
+.nhan-su-co-DangXuLy { background: var(--mau-vang-nhat); color: var(--mau-vang-dam); }
+.nhan-su-co-DaXuLy { background: var(--mau-chinh-nhat); color: var(--mau-chai); }
+.cach-xu-ly { flex: 1 1 18rem; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+.the-su-co .btn { min-height: 44px; }
+.nut-nhan-xu-ly { background: var(--mau-vang); border-color: var(--mau-vang); color: var(--mau-chu); font-weight: 700; }
+.nut-nhan-xu-ly:hover, .nut-nhan-xu-ly:focus-visible { background: var(--mau-bia); border-color: var(--mau-bia); color: var(--mau-chu); }
