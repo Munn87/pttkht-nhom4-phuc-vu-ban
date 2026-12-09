@@ -1,0 +1,113 @@
+<%# Chi tiết một hóa đơn + khung giảm giá và thanh toán. thu-ngan.js gắn thao tác qua data-* %>
+<% const khongTinh = ['DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy']; %>
+<% const TEN_LY_DO = { DaHuy: 'Đã hủy', KhongPhucVu: 'Hết món', TraLai: 'Trả lại', ChoHuy: 'Chờ hủy' }; %>
+<% const pctHienTai = hd.TamTinh ? Math.round(hd.GiamGia * 100 / hd.TamTinh) : 0; %>
+
+<div class="tn-hai-cot" data-ma-hd="<%= hd.MaHD %>" data-ma-luot="<%= hd.MaLuot %>" data-con-lai="<%= conLai %>">
+  <div class="tn-the" id="hoa-don-in">
+    <div class="tn-the-dau">
+      <strong class="tn-ma-hd">Hóa đơn <%= maHienThi %> · Bàn <%= luot.CacBan %></strong>
+      <span class="tn-nhan <%= daHuy ? 'tn-huy' : xong ? 'tn-xong' : 'tn-chua' %>"><%= daHuy ? 'Đã hủy' : xong ? 'Đã thanh toán' : 'Chưa thanh toán' %></span>
+    </div>
+    <div class="table-responsive">
+      <table class="table tn-bang-mon mb-0">
+        <thead><tr><th>Món</th><th class="text-end">SL</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th></tr></thead>
+        <tbody>
+          <% dsDong.forEach((d) => { const tat = khongTinh.includes(d.TrangThai); %>
+            <tr class="<%= tat ? 'tn-dong-tat' : '' %>">
+              <td><%= d.TenMon %><% if (d.GhiChu) { %> <small class="text-secondary">(<%= d.GhiChu %>)</small><% } %>
+                <% if (tat) { %><small class="tn-ly-do-tat"><%= TEN_LY_DO[d.TrangThai] %><%= d.LyDo ? ': ' + d.LyDo : '' %> – không tính tiền</small><% } %></td>
+              <td class="text-end"><%= d.SoLuong %></td>
+              <td class="text-end"><%= dinhDangTien(d.DonGiaBan) %></td>
+              <td class="text-end"><span class="<%= tat ? 'text-decoration-line-through' : '' %>"><%= dinhDangTien(d.SoLuong * d.DonGiaBan) %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <div class="tn-tong">
+      <div class="tn-dong"><span>Tạm tính</span><span><%= dinhDangTien(hd.TamTinh) %></span></div>
+      <% if (hd.GiamGia > 0) { %>
+        <div class="tn-dong tn-giam"><span>Giảm giá (<%= pctHienTai %>% · <%= hd.LyDoGiam %>)</span><span>− <%= dinhDangTien(hd.GiamGia) %></span></div>
+      <% } %>
+      <div class="tn-dong tn-tong-can-thu"><span>Tổng cần thu</span><span><%= dinhDangTien(hd.TongTien) %></span></div>
+      <div class="tn-dong tn-da-thu"><span>Đã thu</span><span><%= dinhDangTien(daThu) %></span></div>
+      <div class="tn-dong"><strong>Còn lại</strong><strong><%= dinhDangTien(conLai) %></strong></div>
+    </div>
+    <% if (khoanThu.length) { %>
+      <div class="tn-khoan-thu">
+        <strong>Các khoản đã thu</strong>
+        <% khoanThu.forEach((k) => { %>
+          <div class="tn-dong"><span><%= k.Gio %> · <%= k.PhuongThuc === 'TienMat' ? 'Tiền mặt' : 'Chuyển khoản' %></span><span><%= dinhDangTien(k.SoTien) %></span></div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="tn-cot-phai">
+    <% if (xong) { %>
+      <div class="tn-hop tn-hop-xong">
+        <strong>Đã thanh toán đủ. Hóa đơn đã khóa, không sửa được.</strong>
+        <% if (tienThua > 0) { %><span>Trả lại khách: <strong><%= dinhDangTien(tienThua) %></strong></span><% } %>
+        <div class="tn-hai-nut">
+          <button type="button" class="btn btn-outline-primary bg-white" data-in-hoa-don>In hóa đơn</button>
+          <% if (luot.TrangThai === 'DaThanhToan') { %>
+            <button type="button" class="btn btn-primary" data-dong-luot>Đóng lượt · bàn chờ dọn</button>
+          <% } %>
+        </div>
+      </div>
+    <% } else if (daHuy) { %>
+      <div class="tn-hop tn-hop-huy" role="alert">
+        <strong>Hóa đơn đã hủy: khách gọi thêm món.</strong>
+        <span>Không thu theo hóa đơn này.</span>
+        <button type="button" class="btn btn-outline-danger bg-white align-self-start" data-an-hoa-don="<%= hd.MaLuot %>">Ẩn khỏi danh sách</button>
+      </div>
+    <% } else { %>
+      <div class="tn-hop">
+        <strong>Giảm giá</strong>
+        <span class="tn-phu">Bù sự cố: lượt có phiếu sự cố, 5% hoặc 10%. Khách đoàn: từ <%= SO_KHACH_DOAN %> khách, 5%.</span>
+        <div class="tn-chips">
+          <% Object.keys(LY_DO_GIAM).forEach((ten) => {
+               const dang = ten === 'Không giảm' ? hd.GiamGia === 0 : hd.LyDoGiam === ten; %>
+            <button type="button" class="tn-chip<%= dang ? ' on' : '' %>" aria-pressed="<%= dang %>" data-giam="<%= ten %>"
+                    data-pct="<%= ten === 'Không giảm' ? 0 : ten === 'Bù sự cố' ? (pctHienTai || 5) : 5 %>"
+                    <%= khoaGiamGia || !duDieuKien[ten] ? 'disabled' : '' %>><%= ten %></button>
+          <% }) %>
+        </div>
+        <% if (hd.LyDoGiam === 'Bù sự cố') { %>
+          <div class="tn-chips">
+            <% [5, 10].forEach((p) => { %>
+              <button type="button" class="tn-chip<%= pctHienTai === p ? ' on' : '' %>" data-giam="Bù sự cố" data-pct="<%= p %>" <%= khoaGiamGia ? 'disabled' : '' %>><%= p %>%</button>
+            <% }) %>
+          </div>
+        <% } %>
+        <% if (khoaGiamGia && !xong) { %><span class="tn-phu">Đã có khoản thu nên không đổi giảm giá được.</span><% } %>
+      </div>
+
+      <div class="tn-hop" id="tn-thanh-toan" data-qr="<%= coAnhQr ? duongDanQr : '' %>" data-ma-hien-thi="<%= maHienThi %>">
+        <strong>Thanh toán</strong>
+        <div class="tn-chon-pt" role="group" aria-label="Phương thức">
+          <button type="button" class="on" data-phuong-thuc="TienMat" aria-pressed="true">Tiền mặt</button>
+          <button type="button" data-phuong-thuc="ChuyenKhoan" aria-pressed="false">Chuyển khoản</button>
+        </div>
+        <label class="form-label fw-semibold mb-0"><span id="tn-nhan-so-tien">Khách đưa</span>
+          <input type="text" inputmode="numeric" class="form-control tn-so-tien" id="tn-so-tien" autocomplete="off">
+        </label>
+        <div class="tn-chips" id="tn-nhanh">
+          <button type="button" class="tn-chip" data-dien="<%= conLai %>" data-tien-mat>Vừa đủ</button>
+          <button type="button" class="tn-chip" data-dien="500000" data-tien-mat>500.000đ</button>
+          <button type="button" class="tn-chip" data-dien="1000000" data-tien-mat>1.000.000đ</button>
+          <button type="button" class="tn-chip" data-dien="<%= conLai %>" data-chuyen-khoan hidden>Còn lại</button>
+        </div>
+        <div class="tn-dong tn-thua" id="tn-hang-thua"><span>Tiền thừa trả khách</span><strong id="tn-tien-thua">0đ</strong></div>
+        <div id="tn-khung-qr" hidden>
+          <% if (coAnhQr) { %><img class="tn-qr" src="<%= duongDanQr %>" alt="Mã QR chuyển khoản của quán"><% }
+             else { %><div class="tn-qr tn-qr-trong">Chưa có ảnh QR của quán</div><% } %>
+          <span>Chuyển <strong id="tn-so-tien-ck">0đ</strong><br>Nội dung: <strong><%= maHienThi %></strong></span>
+        </div>
+        <span class="tn-canh-bao" id="tn-canh-bao" role="alert" hidden></span>
+        <button type="button" class="btn btn-primary btn-lg" id="tn-ghi-nhan" disabled>Ghi nhận khoản thu</button>
+      </div>
+    <% } %>
+  </div>
+</div>

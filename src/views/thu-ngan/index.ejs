@@ -1,0 +1,45 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/thu-ngan.css">
+
+<nav class="tn-tab" aria-label="Chọn màn hình">
+  <a class="btn <%= tab === 'cho-thanh-toan' ? 'btn-primary' : 'btn-outline-primary bg-white text-primary' %>" <%- tab === 'cho-thanh-toan' ? 'aria-current="page"' : '' %>
+     href="/thu-ngan">Chờ thanh toán (<%= dsLuot.filter((l) => l.TrangThaiHD !== 'DaThanhToan').length %>)</a>
+  <a class="btn <%= tab === 'tong-ket' ? 'btn-primary' : 'btn-outline-primary bg-white text-primary' %>" <%- tab === 'tong-ket' ? 'aria-current="page"' : '' %>
+     href="/thu-ngan?tab=tong-ket">Tổng kết ca</a>
+</nav>
+
+<% if (tab === 'cho-thanh-toan') { %>
+  <div class="tn-bo-cuc">
+    <section class="tn-cot-danh-sach" aria-labelledby="tn-tieu-de-ds">
+      <h1 class="tn-tieu-de" id="tn-tieu-de-ds">Bàn yêu cầu thanh toán</h1>
+      <div id="vung-danh-sach"><%- include('_danh-sach', { chon: 0 }) %></div>
+    </section>
+    <section class="tn-cot-hoa-don" id="vung-hoa-don" aria-live="polite">
+      <p class="tn-goi-y">Chọn một bàn ở bên trái để xem hóa đơn.</p>
+    </section>
+  </div>
+  <div class="tn-thong-bao" id="tn-thong-bao" role="status" hidden></div>
+  <script src="/js/thu-ngan.js"></script>
+<% } else { %>
+  <h1 class="tn-tieu-de-lon">Tổng kết thu <%= gio.TenCa.toLowerCase() %> · <%= gio.GioBatDau %>–<%= gio.GioKetThuc %></h1>
+  <div class="tn-o-so-lieu">
+    <div class="tn-o"><span>Số hóa đơn đã thu</span><strong><%= soHoaDon %></strong></div>
+    <div class="tn-o"><span>Tiền mặt</span><strong><%= dinhDangTien(tienMat) %></strong></div>
+    <div class="tn-o"><span>Chuyển khoản</span><strong><%= dinhDangTien(chuyenKhoan) %></strong></div>
+    <div class="tn-o"><span>Tổng thu</span><strong><%= dinhDangTien(tienMat + chuyenKhoan) %></strong></div>
+  </div>
+  <div class="table-responsive tn-bang">
+    <table class="table mb-0">
+      <thead><tr><th>Giờ</th><th>Hóa đơn</th><th>Bàn</th><th>Phương thức</th><th class="text-end">Số tiền</th></tr></thead>
+      <tbody>
+        <% dsKhoan.forEach((k) => { %>
+          <tr><td><%= k.Gio %></td><td><%= maHienThi(k.MaHD) %></td><td><%= k.CacBan %></td>
+              <td><%= k.PhuongThuc === 'TienMat' ? 'Tiền mặt' : 'Chuyển khoản' %></td><td class="text-end"><%= dinhDangTien(k.SoTien) %></td></tr>
+        <% }) %>
+        <% if (!dsKhoan.length) { %><tr><td colspan="5" class="text-secondary text-center py-3">Chưa có khoản thu nào trong ca này.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('../partials/cuoi-trang') %>
