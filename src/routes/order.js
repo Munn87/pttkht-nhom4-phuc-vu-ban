@@ -11,6 +11,8 @@ const THEO_LUOT = [phucVu, kiemTraLuot('maLuot')];
 
 // Món không tính tiền (R3)
 const KHONG_TINH_TIEN = ['DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy'];
+// Món chưa phục vụ: còn món này thì chưa yêu cầu thanh toán được (R4)
+const CHUA_PHUC_VU = ['DaDat', 'DangChuanBi', 'SanSang', 'ChoHuy'];
 // Nút "+1" mặc định khi bàn chưa gọi bia nào (B7)
 const TEN_MON_NHANH = 'Bia hơi cốc 0,5L';
 const LY_DO_HUY_TOI_DA = 200;
@@ -60,6 +62,11 @@ const layBiaCuaLuot = db.prepare(`
     AND c.TrangThai NOT IN ('DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy')
   GROUP BY m.MaMon ORDER BY MIN(c.MaOrder), MIN(c.STT)`);
 
+// Khoản thu của hóa đơn chưa hủy thuộc lượt (P2)
+const demKhoanThuCuaLuot = db.prepare(`
+  SELECT COUNT(*) AS So FROM ThanhToan tt JOIN HoaDon hd ON hd.MaHD = tt.MaHD
+  WHERE hd.MaLuot = ? AND hd.TrangThai <> 'DaHuy'`);
+
 function dsBiaNhanh(maLuot) {
   const ds = layBiaCuaLuot.all(maLuot);
   if (ds.length) return ds;
@@ -82,7 +89,12 @@ function duLieuChiTiet(maLuot) {
     }
     phieu.dsMon.push(m);
   }
-  return { luot, dsPhieu, tamTinh, dsBiaNhanh: dsBiaNhanh(maLuot) };
+  // Rà soát trước khi yêu cầu thanh toán (UC18): món chưa phục vụ chặn gửi (R4)
+  const dsChuaPhucVu = dsMon.filter((m) => CHUA_PHUC_VU.includes(m.TrangThai));
+  const dsTinhTien = dsMon.filter((m) => !m.khongTinhTien);
+  // P2: hóa đơn đã có khoản thu thì không mở lại bàn được
+  const daCoKhoanThu = luot.TrangThai === 'ChoThanhToan' && demKhoanThuCuaLuot.get(maLuot).So > 0;
+  return { luot, dsPhieu, tamTinh, dsBiaNhanh: dsBiaNhanh(maLuot), dsChuaPhucVu, dsTinhTien, daCoKhoanThu };
 }
 
 // ---------- Trang ----------
@@ -293,6 +305,84 @@ router.post('/luot/:maLuot/mon/:maOrder/:stt/da-phuc-vu', ...THEO_LUOT, (req, re
     dong: [{ maOrder, stt, trangThai: 'DaPhucVu' }],
   });
   res.json({ loai: 'success', thongBao: `Đã phục vụ: ${kq.dong.TenMon}` });
+});
+
+// ---------- Yêu cầu thanh toán (UC18, B14), mở lại khi khách gọi thêm (R11) ----------
+const layMonChuaPhucVu = db.prepare(`
+  SELECT m.TenMon, c.SoLuong, c.TrangThai
+  FROM PhieuOrder p JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder JOIN MonAn m ON m.MaMon = c.MaMon
+  WHERE p.MaLuot = ? AND c.TrangThai IN ('DaDat', 'DangChuanBi', 'SanSang', 'ChoHuy')
+  ORDER BY p.MaOrder, c.STT`);
+const demMonTinhTien = db.prepare(`
+  SELECT COUNT(*) AS So FROM PhieuOrder p JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder
+  WHERE p.MaLuot = ? AND c.TrangThai NOT IN ('DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy')`);
+const demBanKhacTrangThai = db.prepare(`
+  SELECT COUNT(*) AS So FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
+  WHERE lb.MaLuot = ? AND lb.DenLuc IS NULL AND b.TrangThai <> ?`);
+const doiTrangThaiLuot = db.prepare('UPDATE LuotPhucVu SET TrangThai = ? WHERE MaLuot = ? AND TrangThai = ?');
+// Các bàn gộp trong một lượt đổi trạng thái cùng nhau (D11)
+const doiTrangThaiBanCuaLuot = db.prepare(`
+  UPDATE Ban SET TrangThai = ?
+  WHERE TrangThai = ? AND MaBan IN (SELECT MaBan FROM LuotPhucVu_Ban WHERE MaLuot = ? AND DenLuc IS NULL)`);
+const huyHoaDonTam = db.prepare(`UPDATE HoaDon SET TrangThai = 'DaHuy' WHERE MaLuot = ? AND TrangThai = 'ChuaThanhToan'`);
+
+// Kiểm tra hết rồi mới ghi, nên không có trường hợp ghi dở dang
+const giaoDichYeuCauThanhToan = db.transaction((maLuot) => {
+  if (layTrangThaiLuot.get(maLuot)?.TrangThai !== 'DangPhucVu') return { loi: 'doi' };
+  // R4: còn món chưa phục vụ thì phải chờ xong hoặc hủy
+  const dsChua = layMonChuaPhucVu.all(maLuot);
+  if (dsChua.length) return { loi: 'chuaPhucVu', dsChua };
+  if (!demMonTinhTien.get(maLuot).So) return { loi: 'rong' };
+  if (demBanKhacTrangThai.get(maLuot, 'CoKhach').So) return { loi: 'doi' };
+  if (!doiTrangThaiLuot.run('ChoThanhToan', maLuot, 'DangPhucVu').changes) return { loi: 'doi' };
+  doiTrangThaiBanCuaLuot.run('ChoThanhToan', 'CoKhach', maLuot);
+  return {};
+});
+
+// R11: lượt về DangPhucVu, bàn về CoKhach, hóa đơn tạm (nếu có) bị hủy. P2: đã thu tiền thì không mở lại
+const giaoDichMoLai = db.transaction((maLuot) => {
+  if (layTrangThaiLuot.get(maLuot)?.TrangThai !== 'ChoThanhToan') return { loi: 'doi' };
+  if (demKhoanThuCuaLuot.get(maLuot).So) return { loi: 'daThu' };
+  if (demBanKhacTrangThai.get(maLuot, 'ChoThanhToan').So) return { loi: 'doi' };
+  const huyHD = huyHoaDonTam.run(maLuot).changes;
+  if (!doiTrangThaiLuot.run('DangPhucVu', maLuot, 'ChoThanhToan').changes) return { loi: 'doi' };
+  doiTrangThaiBanCuaLuot.run('CoKhach', 'ChoThanhToan', maLuot);
+  return { huyHD };
+});
+
+const DA_DOI = 'Dữ liệu đã thay đổi, vui lòng tải lại';
+
+router.post('/luot/:maLuot/yeu-cau-thanh-toan', ...THEO_LUOT, (req, res) => {
+  const maLuot = Number(req.params.maLuot);
+  const kq = giaoDichYeuCauThanhToan.immediate(maLuot);
+  if (kq.loi === 'doi') return traLoi(res, 409, 'warning', DA_DOI);
+  if (kq.loi === 'rong') return traLoi(res, 422, 'warning', 'Chưa có món tính tiền nên chưa yêu cầu thanh toán được.');
+  if (kq.loi === 'chuaPhucVu') {
+    const ds = kq.dsChua.map((m) => `${m.TenMon} ×${m.SoLuong}`).join(', ');
+    return traLoi(res, 409, 'warning', 'Còn món chưa phục vụ, chờ xong hoặc hủy rồi gửi lại: ' + ds);
+  }
+  // Chỉ phát sự kiện sau khi đã ghi CSDL thành công
+  const luot = layLuot.get(maLuot);
+  const io = req.app.get('io');
+  io.to(['thu-ngan', 'quan-ly']).emit('bill:requested', { maLuot });
+  io.to(['quan-ly', 'phuc-vu:' + luot.MaNVPhuTrach]).emit('table:status', { maLuot });
+  res.json({ loai: 'success', thongBao: `Đã gửi yêu cầu thanh toán bàn ${luot.CacBan} tới thu ngân.` });
+});
+
+router.post('/luot/:maLuot/mo-lai', ...THEO_LUOT, (req, res) => {
+  const maLuot = Number(req.params.maLuot);
+  const kq = giaoDichMoLai.immediate(maLuot);
+  if (kq.loi === 'doi') return traLoi(res, 409, 'warning', DA_DOI);
+  if (kq.loi === 'daThu') {
+    return traLoi(res, 409, 'warning', 'Hóa đơn đã thu tiền nên không gọi thêm được. Thanh toán xong, đóng lượt rồi mở lượt mới.');
+  }
+  const luot = layLuot.get(maLuot);
+  req.app.get('io').to(['thu-ngan', 'quan-ly', 'phuc-vu:' + luot.MaNVPhuTrach]).emit('table:status', { maLuot });
+  req.session.thongBao = {
+    loai: 'success',
+    noiDung: `Đã mở lại bàn ${luot.CacBan}${kq.huyHD ? ', hóa đơn tạm đã hủy' : ''}. Chọn món gọi thêm.`,
+  };
+  res.json({ loai: 'success', thongBao: 'Đã mở lại bàn.', chuyenDen: `/phuc-vu/luot/${maLuot}/goi-mon` });
 });
 
 module.exports = router;

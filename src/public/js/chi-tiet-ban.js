@@ -14,6 +14,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const oGhiChu = document.getElementById('o-sua-ghi-chu');
   let monDangSua = null;
   let soLuongSua = 1;
+  const hopThanhToan = document.getElementById('hop-thanh-toan');
+  const noiDungThanhToan = document.getElementById('hop-thanh-toan-noi-dung');
+  const offcanvasThanhToan = bootstrap.Offcanvas.getOrCreateInstance(hopThanhToan);
+  const hopMoLai = document.getElementById('hop-mo-lai');
+  const offcanvasMoLai = bootstrap.Offcanvas.getOrCreateInstance(hopMoLai);
+
+  // Chép nội dung rà soát mới nhất (từ phần chi tiết bàn vừa tải) vào hộp thanh toán
+  function capNhatRaSoat() {
+    const mau = document.getElementById('mau-ra-soat');
+    if (mau) noiDungThanhToan.replaceChildren(mau.content.cloneNode(true));
+    else offcanvasThanhToan.hide();
+  }
 
   async function taiLai() {
     if (dangTai) return;
@@ -26,6 +38,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (html === htmlCu) return;
     htmlCu = html;
     vung.innerHTML = html;
+    // Hộp rà soát đang mở thì cập nhật theo (vd. món vừa được phục vụ)
+    if (hopThanhToan.classList.contains('show')) capNhatRaSoat();
+    if (!document.getElementById('nut-mo-lai')) offcanvasMoLai.hide();
   }
 
   async function gui(duongDan, thamSo) {
@@ -45,7 +60,12 @@ document.addEventListener('DOMContentLoaded', () => {
   vung.addEventListener('click', (e) => {
     const nut = e.target.closest('button');
     if (!nut) return;
-    if (nut.dataset.themBia) {
+    if (nut.id === 'nut-yeu-cau-thanh-toan') {
+      capNhatRaSoat();
+      offcanvasThanhToan.show();
+    } else if (nut.id === 'nut-mo-lai') {
+      offcanvasMoLai.show();
+    } else if (nut.dataset.themBia) {
       nut.disabled = true;
       gui('/them-bia', { maMon: nut.dataset.themBia });
     } else if (nut.dataset.daPhucVu) {
@@ -104,7 +124,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Gửi yêu cầu thanh toán (UC18); server kiểm tra lại món chưa phục vụ (R4)
+  hopThanhToan.addEventListener('click', async (e) => {
+    const nut = e.target.closest('#gui-thanh-toan');
+    if (!nut) return;
+    nut.disabled = true;
+    const kq = await gui('/yeu-cau-thanh-toan');
+    if (kq) offcanvasThanhToan.hide();
+    else nut.disabled = false;
+  });
+
+  // Khách gọi thêm khi đang chờ thanh toán (R11): mở lại rồi sang trang gọi món
+  const nutXacNhanMoLai = document.getElementById('xac-nhan-mo-lai');
+  nutXacNhanMoLai.addEventListener('click', async () => {
+    nutXacNhanMoLai.disabled = true;
+    const kq = await gui('/mo-lai');
+    nutXacNhanMoLai.disabled = false;
+    offcanvasMoLai.hide();
+    if (kq && kq.chuyenDen) location.href = kq.chuyenDen;
+  });
+
   // theoDoi nạp ở cuối trang; 15 giây một lần để số phút chờ tăng
-  theoDoi(['item:status', 'item:unavailable', 'order:new'], taiLai);
+  theoDoi(['item:status', 'item:unavailable', 'order:new', 'table:status'], taiLai);
   setInterval(taiLai, 15000);
 });
