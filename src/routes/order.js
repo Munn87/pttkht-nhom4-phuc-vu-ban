@@ -119,12 +119,18 @@ router.get('/luot/:maLuot/goi-mon', ...THEO_LUOT, (req, res) => {
   const luot = layLuot.get(req.params.maLuot);
   if (!luot) return res.status(404).render('loi', { tieuDe: 'Không tìm thấy lượt', thongBao: 'Lượt này không tồn tại.' });
   const urlBan = '/phuc-vu/ban/' + luot.MaBanDau;
-  if (luot.TrangThai !== 'DangPhucVu') {
+  // Bàn chờ thanh toán vẫn gọi thêm được (gửi món thì mở lại, R11), trừ khi hóa đơn đã thu tiền (P2)
+  const choThanhToan = luot.TrangThai === 'ChoThanhToan';
+  if (choThanhToan && demKhoanThuCuaLuot.get(luot.MaLuot).So) {
+    req.session.thongBao = { loai: 'warning', noiDung: 'Hóa đơn đã thu tiền nên không gọi thêm được. Thanh toán xong, đóng lượt rồi mở lượt mới.' };
+    return res.redirect(urlBan);
+  }
+  if (luot.TrangThai !== 'DangPhucVu' && !choThanhToan) {
     req.session.thongBao = { loai: 'warning', noiDung: 'Bàn không còn ở trạng thái đang phục vụ nên chưa gọi món được.' };
     return res.redirect(urlBan);
   }
   res.render('order/goi-mon', {
-    tieuDe: 'Gọi món · Bàn ' + luot.CacBan, quayLai: urlBan, anThanhDuoi: true, luot,
+    tieuDe: 'Gọi món · Bàn ' + luot.CacBan, quayLai: urlBan, anThanhDuoi: true, luot, choThanhToan,
     dsDanhMuc: layDanhMuc.all(), dsMon: layThucDon.all(),
   });
 });
@@ -137,15 +143,39 @@ const themDong = db.prepare(`
 const ghiLichSu = db.prepare(`
   INSERT INTO LichSuTrangThaiMon (MaOrder, STT, TrangThaiCu, TrangThaiMoi, MaNV, LyDo) VALUES (?, ?, ?, ?, ?, ?)`);
 const layTrangThaiLuot = db.prepare('SELECT TrangThai FROM LuotPhucVu WHERE MaLuot = ?');
+const demBanKhacTrangThai = db.prepare(`
+  SELECT COUNT(*) AS So FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
+  WHERE lb.MaLuot = ? AND lb.DenLuc IS NULL AND b.TrangThai <> ?`);
+const doiTrangThaiLuot = db.prepare('UPDATE LuotPhucVu SET TrangThai = ? WHERE MaLuot = ? AND TrangThai = ?');
+// Các bàn gộp trong một lượt đổi trạng thái cùng nhau (D11)
+const doiTrangThaiBanCuaLuot = db.prepare(`
+  UPDATE Ban SET TrangThai = ?
+  WHERE TrangThai = ? AND MaBan IN (SELECT MaBan FROM LuotPhucVu_Ban WHERE MaLuot = ? AND DenLuc IS NULL)`);
+const huyHoaDonTam = db.prepare(`UPDATE HoaDon SET TrangThai = 'DaHuy' WHERE MaLuot = ? AND TrangThai = 'ChuaThanhToan'`);
 
-// Kiểm tra hết rồi mới ghi; immediate để khóa ghi từ đầu (món vừa hết không lọt vào phiếu)
+// Kiểm tra hết rồi mới ghi; immediate để khóa ghi từ đầu (món vừa hết không lọt vào phiếu).
+// Lượt đang chờ thanh toán thì gửi phiếu cũng là mở lại bàn (R11), trong cùng transaction
 const giaoDichGuiPhieu = db.transaction((maLuot, maNV, dsDong) => {
-  if (layTrangThaiLuot.get(maLuot)?.TrangThai !== 'DangPhucVu') return { loi: 'luot' };
+  const trangThai = layTrangThaiLuot.get(maLuot)?.TrangThai;
+  if (trangThai !== 'DangPhucVu' && trangThai !== 'ChoThanhToan') return { loi: 'luot' };
+  const moLai = trangThai === 'ChoThanhToan';
+  if (moLai) {
+    // P2: hóa đơn đã có khoản thu thì không mở lại; khách gọi thêm thì thanh toán xong, mở lượt mới
+    if (demKhoanThuCuaLuot.get(maLuot).So) return { loi: 'daThu' };
+    if (demBanKhacTrangThai.get(maLuot, 'ChoThanhToan').So) return { loi: 'luot' };
+  }
   const dsMon = dsDong.map((d) => layMon.get(d.maMon));
   if (dsMon.some((m) => !m)) return { loi: 'khongThay' };
   // R8: món vừa hết thì không lưu gì, chỉ rõ món nào
   const dsHet = dsMon.filter((m) => !m.ConPhucVu).map((m) => m.TenMon);
   if (dsHet.length) return { loi: 'het', dsHet: [...new Set(dsHet)] };
+
+  let huyHD = 0;
+  if (moLai) {
+    huyHD = huyHoaDonTam.run(maLuot).changes;
+    if (!doiTrangThaiLuot.run('DangPhucVu', maLuot, 'ChoThanhToan').changes) return { loi: 'luot' };
+    doiTrangThaiBanCuaLuot.run('CoKhach', 'ChoThanhToan', maLuot);
+  }
 
   const maOrder = themPhieu.run(maLuot, maNV).lastInsertRowid;
   const phong = new Set();
@@ -156,7 +186,7 @@ const giaoDichGuiPhieu = db.transaction((maLuot, maNV, dsDong) => {
     ghiLichSu.run(maOrder, i + 1, null, 'DaDat', maNV, null);
     phong.add(PHONG_NOI_CHE_BIEN[mon.NoiCheBien]);
   });
-  return { maOrder, phong: [...phong], soMon: dsDong.length };
+  return { maOrder, phong: [...phong], soMon: dsDong.length, moLai, huyHD };
 });
 
 const soNguyenDuong = (v, toiDa) => (Number.isInteger(v) && v > 0 && v <= toiDa ? v : null);
@@ -185,10 +215,20 @@ function guiPhieu(req, res, dsDong, thongBaoThanhCong) {
   if (kq.loi === 'luot') return traLoi(res, 409, 'warning', 'Bàn không còn ở trạng thái đang phục vụ, vui lòng tải lại');
   if (kq.loi === 'khongThay') return traLoi(res, 404, 'danger', 'Không tìm thấy món');
   if (kq.loi === 'het') return traLoi(res, 409, 'warning', 'Món vừa hết, chọn lại: ' + kq.dsHet.join(', '));
+  if (kq.loi === 'daThu') {
+    return traLoi(res, 409, 'warning', 'Hóa đơn đã thu tiền nên không gọi thêm được. Thanh toán xong, đóng lượt rồi mở lượt mới.');
+  }
   // Chỉ phát sự kiện sau khi đã ghi CSDL thành công
-  req.app.get('io').to([...kq.phong, 'quan-ly']).emit('order:new', { maLuot, maOrder: kq.maOrder });
-  req.session.thongBao = { loai: 'success', noiDung: thongBaoThanhCong(kq) };
-  res.json({ loai: 'success', thongBao: thongBaoThanhCong(kq), chuyenDen: '/phuc-vu/ban/' + layLuot.get(maLuot).MaBanDau });
+  const luot = layLuot.get(maLuot);
+  const io = req.app.get('io');
+  io.to([...kq.phong, 'quan-ly']).emit('order:new', { maLuot, maOrder: kq.maOrder });
+  // Mở lại bàn: thu ngân bỏ lượt khỏi danh sách chờ, sơ đồ bàn đổi màu
+  if (kq.moLai) io.to(['thu-ngan', 'quan-ly', 'phuc-vu:' + luot.MaNVPhuTrach]).emit('table:status', { maLuot });
+  const thongBao = kq.moLai
+    ? `Đã mở lại bàn${kq.huyHD ? ', hủy hóa đơn tạm' : ''} và gửi ${kq.soMon} món.`
+    : thongBaoThanhCong(kq);
+  req.session.thongBao = { loai: 'success', noiDung: thongBao };
+  res.json({ loai: 'success', thongBao, chuyenDen: '/phuc-vu/ban/' + luot.MaBanDau });
 }
 
 router.post('/luot/:maLuot/goi-mon', ...THEO_LUOT, (req, res) => {
@@ -318,15 +358,6 @@ const layMonChuaPhucVu = db.prepare(`
 const demMonTinhTien = db.prepare(`
   SELECT COUNT(*) AS So FROM PhieuOrder p JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder
   WHERE p.MaLuot = ? AND c.TrangThai NOT IN ('DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy')`);
-const demBanKhacTrangThai = db.prepare(`
-  SELECT COUNT(*) AS So FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
-  WHERE lb.MaLuot = ? AND lb.DenLuc IS NULL AND b.TrangThai <> ?`);
-const doiTrangThaiLuot = db.prepare('UPDATE LuotPhucVu SET TrangThai = ? WHERE MaLuot = ? AND TrangThai = ?');
-// Các bàn gộp trong một lượt đổi trạng thái cùng nhau (D11)
-const doiTrangThaiBanCuaLuot = db.prepare(`
-  UPDATE Ban SET TrangThai = ?
-  WHERE TrangThai = ? AND MaBan IN (SELECT MaBan FROM LuotPhucVu_Ban WHERE MaLuot = ? AND DenLuc IS NULL)`);
-const huyHoaDonTam = db.prepare(`UPDATE HoaDon SET TrangThai = 'DaHuy' WHERE MaLuot = ? AND TrangThai = 'ChuaThanhToan'`);
 
 // Kiểm tra hết rồi mới ghi, nên không có trường hợp ghi dở dang
 const giaoDichYeuCauThanhToan = db.transaction((maLuot) => {
@@ -339,17 +370,6 @@ const giaoDichYeuCauThanhToan = db.transaction((maLuot) => {
   if (!doiTrangThaiLuot.run('ChoThanhToan', maLuot, 'DangPhucVu').changes) return { loi: 'doi' };
   doiTrangThaiBanCuaLuot.run('ChoThanhToan', 'CoKhach', maLuot);
   return {};
-});
-
-// R11: lượt về DangPhucVu, bàn về CoKhach, hóa đơn tạm (nếu có) bị hủy. P2: đã thu tiền thì không mở lại
-const giaoDichMoLai = db.transaction((maLuot) => {
-  if (layTrangThaiLuot.get(maLuot)?.TrangThai !== 'ChoThanhToan') return { loi: 'doi' };
-  if (demKhoanThuCuaLuot.get(maLuot).So) return { loi: 'daThu' };
-  if (demBanKhacTrangThai.get(maLuot, 'ChoThanhToan').So) return { loi: 'doi' };
-  const huyHD = huyHoaDonTam.run(maLuot).changes;
-  if (!doiTrangThaiLuot.run('DangPhucVu', maLuot, 'ChoThanhToan').changes) return { loi: 'doi' };
-  doiTrangThaiBanCuaLuot.run('CoKhach', 'ChoThanhToan', maLuot);
-  return { huyHD };
 });
 
 const DA_DOI = 'Dữ liệu đã thay đổi, vui lòng tải lại';
@@ -371,21 +391,6 @@ router.post('/luot/:maLuot/yeu-cau-thanh-toan', ...THEO_LUOT, (req, res) => {
   res.json({ loai: 'success', thongBao: `Đã gửi yêu cầu thanh toán bàn ${luot.CacBan} tới thu ngân.` });
 });
 
-router.post('/luot/:maLuot/mo-lai', ...THEO_LUOT, (req, res) => {
-  const maLuot = Number(req.params.maLuot);
-  const kq = giaoDichMoLai.immediate(maLuot);
-  if (kq.loi === 'doi') return traLoi(res, 409, 'warning', DA_DOI);
-  if (kq.loi === 'daThu') {
-    return traLoi(res, 409, 'warning', 'Hóa đơn đã thu tiền nên không gọi thêm được. Thanh toán xong, đóng lượt rồi mở lượt mới.');
-  }
-  const luot = layLuot.get(maLuot);
-  req.app.get('io').to(['thu-ngan', 'quan-ly', 'phuc-vu:' + luot.MaNVPhuTrach]).emit('table:status', { maLuot });
-  req.session.thongBao = {
-    loai: 'success',
-    noiDung: `Đã mở lại bàn ${luot.CacBan}${kq.huyHD ? ', hóa đơn tạm đã hủy' : ''}. Chọn món gọi thêm.`,
-  };
-  res.json({ loai: 'success', thongBao: 'Đã mở lại bàn.', chuyenDen: `/phuc-vu/luot/${maLuot}/goi-mon` });
-});
 
 // ---------- Thông báo của phục vụ (B11, UC15, BFD 7.1) ----------
 // Không có bảng thông báo: mỗi thông báo là một dòng LichSuTrangThaiMon của lượt chưa đóng:
