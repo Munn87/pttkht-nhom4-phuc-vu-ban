@@ -4,19 +4,17 @@
   <span class="ob-nhan-luot ob-luot-<%= luot.TrangThai %>"><%= tenTrangThaiLuot(luot.TrangThai) %></span>
 </div>
 
-<% if (luot.TrangThai === 'DangPhucVu') { %>
+<%# Bàn chờ thanh toán vẫn gọi được: gửi món thì bàn mở lại, hóa đơn tạm bị hủy (R11), trừ khi đã thu tiền (P2) %>
+<% if (luot.TrangThai === 'DangPhucVu' || (luot.TrangThai === 'ChoThanhToan' && !daCoKhoanThu)) { %>
   <div class="ob-nut-chinh">
     <a class="btn btn-primary ob-nut-lon" href="/phuc-vu/luot/<%= luot.MaLuot %>/goi-mon">Gọi món</a>
     <% dsBiaNhanh.forEach((b) => { %>
       <button type="button" class="btn ob-nut-bia" data-them-bia="<%= b.MaMon %>">+1 <%= b.DonViTinh %><small><%= b.TenMon %></small></button>
     <% }) %>
   </div>
-<% } else if (luot.TrangThai === 'ChoThanhToan' && !daCoKhoanThu) { %>
-  <%# R11: khách gọi thêm thì mở lại bàn, hóa đơn tạm bị hủy %>
-  <div class="ob-nut-chinh ob-nut-mot">
-    <button type="button" class="btn btn-outline-primary ob-nut-lon" id="nut-mo-lai">Khách gọi thêm (mở lại bàn)</button>
-  </div>
-  <p class="ob-ghi-chu-luot">Đã gửi yêu cầu thanh toán, đang chờ thu ngân.</p>
+  <% if (luot.TrangThai === 'ChoThanhToan') { %>
+    <p class="ob-bao-cho-tt"><strong>Đã gửi thu ngân.</strong> Khách gọi thêm thì bấm <strong>Gọi món</strong>: bàn mở lại, hóa đơn tạm bị hủy (nếu chưa có khoản thanh toán nào).</p>
+  <% } %>
 <% } else if (luot.TrangThai === 'ChoThanhToan') { %>
   <p class="ob-ghi-chu-luot">Hóa đơn đã thu tiền nên không gọi thêm được. Thanh toán xong, đóng lượt rồi mở lượt mới.</p>
 <% } else { %>

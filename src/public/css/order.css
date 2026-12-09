@@ -42,7 +42,8 @@
 .ob-ly-do-khac { display: flex; flex-direction: column; gap: .5rem; }
 
 /* Yêu cầu thanh toán (UC18), mở lại bàn (R11) */
-.ob-nut-mot { grid-template-columns: 1fr; }
+.ob-bao-cho-tt { margin: 0 0 .75rem; padding: .625rem .75rem; border-radius: .625rem; background: var(--mau-xanh-duong-nhat); color: var(--mau-xanh-duong-dam); font-size: .8125rem; line-height: 1.45; }
+.gm-bao-cho-tt { margin: 0 0 .75rem; padding: .5rem .625rem; border-radius: .5rem; background: var(--mau-vang-nhat); color: var(--mau-vang-dam); font-size: .75rem; }
 .ob-nut-thanh-toan { width: 100%; margin-top: .75rem; }
 .ob-canh-bao { display: flex; flex-direction: column; gap: .375rem; padding: .75rem; background: var(--mau-vang-nhat); border: 1px solid var(--mau-vang); border-radius: .75rem; color: var(--mau-vang-dam); font-size: .875rem; }
 .ob-canh-bao ul { margin: 0; padding-left: 1.125rem; display: flex; flex-direction: column; gap: .25rem; color: var(--mau-chu); }

@@ -4,6 +4,11 @@
 <%# Thực đơn nhúng vào trang dưới dạng JSON; "<" được thay để không thoát khỏi thẻ script %>
 <script type="application/json" id="du-lieu-thuc-don"><%- JSON.stringify({ maLuot: luot.MaLuot, danhMuc: dsDanhMuc, mon: dsMon }).replace(/</g, '\\u003c') %></script>
 
+<% if (choThanhToan) { %>
+  <%# R11: gửi phiếu khi bàn chờ thanh toán thì mở lại bàn, hủy hóa đơn tạm (xem giaoDichGuiPhieu) %>
+  <p class="gm-bao-cho-tt">Bàn đang chờ thanh toán: gửi món sẽ mở lại bàn và hủy hóa đơn tạm.</p>
+<% } %>
+
 <div id="man-thuc-don">
   <label class="visually-hidden" for="tim-mon">Tìm món</label>
   <input type="search" class="form-control mb-2" id="tim-mon" placeholder="Tìm món…" autocomplete="off">
