@@ -1,0 +1,32 @@
+/* Bàn giao ca: danh sách việc còn dở và chọn người nhận */
+.tieu-de-muc { margin: 0 0 .5rem; font-size: 1rem; font-weight: 700; }
+.khong-con-viec { padding: .75rem 1rem; border-radius: .75rem; background: #e7f3ec; color: #14452f; }
+
+.ds-viec-do { margin: 0; padding: 0; list-style: none; overflow: hidden; background: #fff; border: 1px solid var(--mau-vien); border-radius: .875rem; }
+.viec-do { padding: .75rem; border-bottom: 1px solid #eef1ed; font-size: .875rem; }
+.viec-do:last-child { border-bottom: 0; }
+.viec-do-dong { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem; }
+.viec-do-trang-thai { color: #55635a; }
+.viec-do-phu { color: #55635a; font-size: .8125rem; }
+.viec-do-nhan { margin-top: .5rem; font-weight: 600; }
+.viec-do-mon { margin: .25rem 0 0; padding: 0; list-style: none; }
+.viec-do-mon li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .1875rem 0; }
+.viec-do-hoa-don { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .5rem; padding: .5rem .625rem; border-radius: .5rem; background: #f9faf8; }
+.viec-do-hoa-don small { color: #55635a; }
+
+fieldset legend { float: none; width: auto; }
+.ds-nguoi-nhan { display: flex; flex-direction: column; gap: .5rem; }
+.the-nguoi-nhan {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 52px;
+  padding: 0 .875rem;
+  background: #fff;
+  border: 2px solid var(--mau-vien);
+  border-radius: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-check:checked + .the-nguoi-nhan { border-color: var(--mau-chinh); background: #e7f3ec; }
+.btn-check:focus-visible + .the-nguoi-nhan { outline: 3px solid var(--mau-bia); outline-offset: 2px; }
