@@ -1,11 +1,12 @@
 <%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/ban-giao-ca.css">
 
 <div class="mx-auto" style="max-width: 40rem">
-  <h1 class="h3">Bàn giao ca</h1>
+  <h1 class="h3 d-none d-lg-block">Bàn giao ca</h1>
 
   <% if (dsGiao) { %>
     <form method="get" action="<%= duongDan %>" class="mb-3">
-      <label for="maNVGiao" class="form-label">Người giao</label>
+      <label for="maNVGiao" class="form-label fw-bold">Người giao</label>
       <div class="input-group">
         <select class="form-select" id="maNVGiao" name="maNVGiao" required onchange="this.form.submit()">
           <option value="">— Chọn người giao —</option>
@@ -19,64 +20,75 @@
   <% } %>
 
   <% if (maGiao) { %>
-    <h2 class="h5">Việc còn dở (<%= dsLuot.length %> lượt)</h2>
+    <h2 class="tieu-de-muc">Việc còn dở (<%= dsLuot.length %> lượt)</h2>
     <% if (!dsLuot.length) { %>
-      <div class="alert alert-success">Không còn việc dở. Bạn vẫn có thể ghi chú cho ca sau.</div>
+      <p class="khong-con-viec">Không còn việc dở. Bạn vẫn có thể ghi chú cho ca sau.</p>
     <% } %>
 
-    <% dsLuot.forEach((l) => { %>
-      <div class="card card-body mb-2">
-        <div class="d-flex flex-wrap justify-content-between gap-1">
-          <strong>Bàn <%= l.CacBan ?? '?' %></strong>
-          <span><%= l.tenTrangThai %></span>
-        </div>
-        <div class="text-secondary">Lượt <%= l.MaLuot %> · <%= l.SoKhach %> khách · vào lúc <%= l.GioVao %></div>
-        <% if (l.mon.length) { %>
-          <div class="mt-2">Món chưa phục vụ:</div>
-          <ul class="mb-0">
-            <% l.mon.forEach((m) => { %>
-              <li><%= m.SoLuong %> × <%= m.TenMon %> – <%= tenTrangThaiMon(m.TrangThai) %></li>
-            <% }) %>
-          </ul>
-        <% } %>
-        <% if (l.hoaDon) { %>
-          <div class="mt-2">
-            Hóa đơn chưa thanh toán: <strong><%= dinhDangTien(l.hoaDon.TongTien) %></strong>
-            (đã trả <%= dinhDangTien(l.hoaDon.DaTra) %>)
+    <% if (dsLuot.length) { %>
+    <ul class="ds-viec-do">
+      <% dsLuot.forEach((l) => { %>
+        <li class="viec-do">
+          <div class="viec-do-dong">
+            <strong>Bàn <%= l.CacBan ?? '?' %></strong>
+            <span class="viec-do-trang-thai"><%= l.tenTrangThai %></span>
           </div>
-        <% } %>
-      </div>
-    <% }) %>
+          <div class="viec-do-phu">Lượt <%= l.MaLuot %> · <%= l.SoKhach %> khách · vào lúc <%= l.GioVao %></div>
+          <% if (l.mon.length) { %>
+            <div class="viec-do-nhan">Món chưa phục vụ</div>
+            <ul class="viec-do-mon">
+              <% l.mon.forEach((m) => { %>
+                <li>
+                  <span><%= m.SoLuong %> × <%= m.TenMon %></span>
+                  <span class="huy-hieu-mon mon-<%= m.TrangThai %>"><%= tenTrangThaiMon(m.TrangThai) %></span>
+                </li>
+              <% }) %>
+            </ul>
+          <% } %>
+          <% if (l.hoaDon) { %>
+            <div class="viec-do-hoa-don">
+              <span>Hóa đơn chưa thanh toán<br><small>đã trả <%= dinhDangTien(l.hoaDon.DaTra) %></small></span>
+              <strong><%= dinhDangTien(l.hoaDon.TongTien) %></strong>
+            </div>
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+    <% } %>
 
-    <form method="post" action="<%= duongDan %>" id="form-ban-giao" class="mt-3">
+    <form method="post" action="<%= duongDan %>" id="form-ban-giao" class="mt-4">
       <input type="hidden" name="maNVGiao" value="<%= maGiao %>">
       <% dsLuot.forEach((l) => { %><input type="hidden" name="maLuot" value="<%= l.MaLuot %>"><% }) %>
 
-      <div class="mb-3">
-        <label for="maNVNhan" class="form-label">Người nhận</label>
-        <select class="form-select" id="maNVNhan" name="maNVNhan" required>
-          <option value="">— Chọn người nhận —</option>
+      <fieldset class="mb-3">
+        <legend class="tieu-de-muc">Người nhận</legend>
+        <div class="ds-nguoi-nhan">
           <% dsNhan.forEach((n) => { %>
-            <option value="<%= n.MaNV %>" data-khac-khu="<%= n.khacKhu.join(', ') %>"><%= n.HoTen %> (<%= n.moTa %>)</option>
+            <input type="radio" class="btn-check" name="maNVNhan" id="nhan-<%= n.MaNV %>" value="<%= n.MaNV %>"
+                   data-ten="<%= n.HoTen %>" data-khac-khu="<%= n.khacKhu.join(', ') %>" required>
+            <label class="the-nguoi-nhan" for="nhan-<%= n.MaNV %>">
+              <%= n.HoTen %> <span class="text-secondary fw-normal">· <%= n.moTa %></span>
+            </label>
           <% }) %>
-        </select>
+        </div>
         <div class="alert alert-warning mt-2 mb-0" id="canh-bao-khu" role="status" hidden></div>
         <% if (!dsNhan.length) { %>
           <div class="form-text">Không có nhân viên phục vụ nào khác đang làm.</div>
         <% } %>
-      </div>
+      </fieldset>
       <div class="mb-3">
-        <label for="ghiChu" class="form-label">Ghi chú cho ca sau</label>
-        <textarea class="form-control" id="ghiChu" name="ghiChu" rows="3" maxlength="<%= doDaiGhiChu %>"></textarea>
+        <label for="ghiChu" class="form-label fw-bold">Ghi chú cho ca sau</label>
+        <textarea class="form-control" id="ghiChu" name="ghiChu" rows="3" placeholder="vd: Bàn 5 còn mực nướng chưa ra, khách dặn ít cay" maxlength="<%= doDaiGhiChu %>"></textarea>
       </div>
-      <button class="btn btn-primary btn-lg w-100">Bàn giao</button>
+      <button class="btn btn-primary btn-lg w-100">Xác nhận bàn giao ca</button>
     </form>
 
     <script>
       (() => {
-        const chon = document.querySelector('#maNVNhan');
+        const form = document.querySelector('#form-ban-giao');
         const canhBao = document.querySelector('#canh-bao-khu');
-        const khacKhu = () => chon.selectedOptions[0]?.dataset.khacKhu || '';
+        const nguoiChon = () => form.querySelector('input[name="maNVNhan"]:checked');
+        const khacKhu = () => nguoiChon()?.dataset.khacKhu || '';
 
         // Chỉ cảnh báo, không chặn: quản lý có thể sửa lịch phân công
         function hienCanhBao() {
@@ -85,11 +97,11 @@
             ? 'Người này không được phân công khu ' + khacKhu() + ' nên sẽ không thao tác được bàn ở đó. Nhờ quản lý sửa lịch nếu cần.'
             : '';
         }
-        chon.addEventListener('change', hienCanhBao);
+        form.addEventListener('change', hienCanhBao);
         hienCanhBao();
 
-        document.querySelector('#form-ban-giao').addEventListener('submit', (e) => {
-          const ten = chon.selectedOptions[0].textContent.trim();
+        form.addEventListener('submit', (e) => {
+          const ten = nguoiChon().dataset.ten;
           const them = khacKhu() ? '\nLưu ý: người nhận khác khu (' + khacKhu() + ').' : '';
           if (!confirm('Bàn giao <%= dsLuot.length %> lượt cho ' + ten + '?' + them)) e.preventDefault();
         });
