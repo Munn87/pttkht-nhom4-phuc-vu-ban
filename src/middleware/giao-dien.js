@@ -5,6 +5,7 @@
 //   tenVaiTro('PhucVu')           → "Phục vụ"
 //   tenTrangThaiBan('ChoDon')     → "Chờ dọn"
 //   tenTrangThaiMon('DangChuanBi')→ "Đang làm"
+//   tenTrangThaiLuot('ChoThanhToan') → "Chờ thanh toán"
 //
 // Biến tùy chọn route truyền vào res.render để dùng khung điện thoại:
 //   quayLai: '/phuc-vu'      → hiện nút ← ở thanh trên
@@ -72,6 +73,14 @@ const TEN_TRANG_THAI_MON = {
   TraLai: 'Trả lại',
 };
 
+const TEN_TRANG_THAI_LUOT = {
+  DangPhucVu: 'Đang phục vụ',
+  ChoThanhToan: 'Chờ thanh toán',
+  DaThanhToan: 'Đã thanh toán',
+  DaDong: 'Đã đóng',
+  BoVe: 'Khách bỏ về',
+};
+
 const LOAI_THONG_BAO = ['success', 'danger', 'warning', 'info'];
 
 // Tiền là số nguyên VNĐ; dấu chấm ngăn cách hàng nghìn
@@ -84,6 +93,7 @@ function dinhDangTien(soTien) {
 const tenVaiTro = (ma) => TEN_VAI_TRO[ma] || ma;
 const tenTrangThaiBan = (ma) => TEN_TRANG_THAI_BAN[ma] || ma;
 const tenTrangThaiMon = (ma) => TEN_TRANG_THAI_MON[ma] || ma;
+const tenTrangThaiLuot = (ma) => TEN_TRANG_THAI_LUOT[ma] || ma;
 
 // Mục menu đang mở: mục có đường dẫn dài nhất khớp với trang hiện tại
 // (ở /phuc-vu/ban-giao-ca thì tô "Bàn giao ca", không tô "Sơ đồ bàn")
@@ -132,4 +142,5 @@ module.exports = {
   tenVaiTro,
   tenTrangThaiBan,
   tenTrangThaiMon,
+  tenTrangThaiLuot,
 };
