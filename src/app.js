@@ -73,6 +73,7 @@ app.use('/phuc-vu/ban-giao-ca', require('./routes/ban-giao-ca'));
 app.use('/phuc-vu', require('./routes/nhan-ca'));
 
 app.use('/thu-ngan', require('./routes/thu-ngan'));
+app.use('/don-ban', require('./routes/don-ban'));
 const taoRouterBepQuay = require('./routes/bep-quay');
 app.use('/bep', taoRouterBepQuay('Bep'));
 app.use('/quay', taoRouterBepQuay('Quay'));

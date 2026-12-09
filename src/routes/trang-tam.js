@@ -7,7 +7,6 @@ const { requireRole } = require('../middleware/auth');
 const router = express.Router();
 
 const TRANG_TAM = [
-  { duongDan: '/don-ban', vaiTro: ['DonBan'], ten: 'Dọn bàn' },
 ];
 
 for (const trang of TRANG_TAM) {
