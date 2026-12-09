@@ -51,7 +51,7 @@ Khai báo trong `src/public/css/style.css`. Trong CSS module **chỉ dùng biế
 Màu ngữ nghĩa dùng class Bootstrap: `danger` cho hủy, xóa, lỗi; `warning` cho cảnh báo, chờ; `success` cho thành công; `secondary` cho trạng thái đã xong, không còn tác dụng.
 
 ## 4. Hiện trạng thái
-Màu theo bản thiết kế UI/UX (canvas). Luôn lấy chữ từ hàm dùng chung, **không tự gõ lại chữ**: `tenTrangThaiBan(...)`, `tenTrangThaiMon(...)`, `tenVaiTro(...)`; tiền dùng `dinhDangTien(...)` → `150.000đ`.
+Màu theo bản thiết kế UI/UX (canvas). Luôn lấy chữ từ hàm dùng chung, **không tự gõ lại chữ**: `tenTrangThaiBan(...)`, `tenTrangThaiMon(...)`, `tenTrangThaiLuot(...)`, `tenVaiTro(...)`; tiền dùng `dinhDangTien(...)` → `150.000đ`.
 
 **Bàn** – class có sẵn `ban-<TrangThai>` (nền + viền + chữ), trong `style.css`:
 
@@ -79,6 +79,16 @@ Màu theo bản thiết kế UI/UX (canvas). Luôn lấy chữ từ hàm dùng c
 | `KhongPhucVu` | **Hết món** | xám |
 | `TraLai` | Trả lại | xám |
 
+**Lượt phục vụ** – chữ lấy từ `tenTrangThaiLuot(...)`; chưa có class màu chung, module tự tô trong CSS riêng bằng biến `--mau-*`:
+
+| Mã trạng thái | Chữ hiển thị |
+|---|---|
+| `DangPhucVu` | Đang phục vụ |
+| `ChoThanhToan` | Chờ thanh toán |
+| `DaThanhToan` | Đã thanh toán |
+| `DaDong` | Đã đóng |
+| `BoVe` | Khách bỏ về |
+
 Món không tính tiền (`DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`): thêm class `mon-khong-tinh-tien` vào tên và số tiền (gạch ngang) và ghi rõ "không tính tiền" ở dòng tổng.
 
 ## 5. Nút và form
@@ -92,7 +102,7 @@ Món không tính tiền (`DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`): thêm cla
 ## 6. Bố cục theo thiết bị
 | Vai trò | Thiết bị | Gợi ý |
 |---|---|---|
-| Phục vụ | Điện thoại | 1 cột; lưới bàn 3 cột (`.luoi-ban`); danh sách món dạng `list-group` |
+| Phục vụ | Điện thoại | 1 cột; lưới bàn 4 cột, 6 cột từ màn lớn (`.luoi-ban`); danh sách món dạng `list-group` |
 | Bếp, Quầy | Máy tính bảng ngang | Thẻ phiếu theo cột, chữ to đọc từ xa, nút đổi trạng thái to ngay trên thẻ |
 | Thu ngân | Máy tính | 2 cột: danh sách bàn chờ thanh toán bên trái, hóa đơn bên phải (`row` + `col-lg-*`) |
 | Dọn bàn | Điện thoại | Danh sách bàn chờ dọn, mỗi bàn một nút "Đã dọn" |

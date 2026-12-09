@@ -18,12 +18,13 @@ const io = new Server(server);
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-// Hàm hiển thị dùng được trong mọi view: dinhDangTien, tenVaiTro, tenTrangThaiBan, tenTrangThaiMon
+// Hàm hiển thị dùng được trong mọi view: dinhDangTien, tenVaiTro, tenTrangThaiBan, tenTrangThaiMon, tenTrangThaiLuot
 Object.assign(app.locals, {
   dinhDangTien: giaoDien.dinhDangTien,
   tenVaiTro: giaoDien.tenVaiTro,
   tenTrangThaiBan: giaoDien.tenTrangThaiBan,
   tenTrangThaiMon: giaoDien.tenTrangThaiMon,
+  tenTrangThaiLuot: giaoDien.tenTrangThaiLuot,
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
