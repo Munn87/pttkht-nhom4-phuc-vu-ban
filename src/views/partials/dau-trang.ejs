@@ -46,7 +46,7 @@
               <li class="nav-item">
                 <a class="nav-link<%= muc.duongDan === locals.mucDangMo ? ' active' : '' %>"
                    <%- muc.duongDan === locals.mucDangMo ? 'aria-current="page"' : '' %>
-                   href="<%= muc.duongDan %>"><%= muc.ten %></a>
+                   href="<%= muc.duongDan %>"><%= muc.ten %><% if (muc.so) { %> <span class="so-menu" aria-label="<%= muc.so %> sự cố mới"><%= muc.so %></span><% } %></a>
               </li>
             <% }) %>
           </ul>
@@ -68,7 +68,7 @@
       <% locals.menu.forEach((muc) => { %>
         <a class="menu-doc-muc<%= muc.duongDan === locals.mucDangMo ? ' active' : '' %>"
            <%- muc.duongDan === locals.mucDangMo ? 'aria-current="page"' : '' %>
-           href="<%= muc.duongDan %>"><%= muc.ten %></a>
+           href="<%= muc.duongDan %>"><%= muc.ten %><% if (muc.so) { %> <span class="so-menu" aria-label="<%= muc.so %> sự cố mới"><%= muc.so %></span><% } %></a>
       <% }) %>
     </nav>
   <main class="noi-dung-quan-ly">

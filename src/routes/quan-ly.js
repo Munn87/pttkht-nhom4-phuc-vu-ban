@@ -4,6 +4,7 @@ const { requireRole } = require('../middleware/auth');
 const { danhDauHetMon } = require('../nghiep-vu/het-mon');
 const { TEN_LOAI_YC, TEN_TRANG_THAI_YC, CACH_XU_LY } = require('../nghiep-vu/su-co');
 const { TEN_KY, layKy, layBaoCao, taoCsv } = require('../nghiep-vu/bao-cao');
+const { layTongQuan } = require('../nghiep-vu/tong-quan');
 const url = '/quan-ly/phan-cong';
 const dangLam = "VaiTro='PhucVu' AND TrangThai='DangLam'";
 const dm = d => d.slice(8) + '/' + d.slice(5, 7);
@@ -11,7 +12,7 @@ const doiNgay = (d, n) => db.prepare("SELECT date(?, ?) d").get(d, n + ' days').
 const loi = (res, thongBao) => res.status(400).render('loi', { tieuDe: 'Lịch không hợp lệ', thongBao });
 
 router.use(requireRole('QuanLy'));
-router.get('/', (req, res) => res.render('quan-ly/index', { tieuDe: 'Quản lý' }));
+router.get('/', (req, res) => res.render('quan-ly/index', { tieuDe: 'Tổng quan', tq: layTongQuan() }));
 
 function layTuan(d, macDinh = false) {
   const nay = db.prepare("SELECT date('now','localtime') d").get().d;
