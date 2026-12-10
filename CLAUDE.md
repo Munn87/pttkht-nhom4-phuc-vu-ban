@@ -24,7 +24,7 @@ Tài liệu nguồn, khi không chắc thì đọc lại các file này:
 - `npm run db:reset`: xóa DB, chạy `database/schema.sql` rồi `database/seed.sql`
 - `npm start`: chạy server ở `http://localhost:3000` (điện thoại trong cùng wifi vào `http://<IP máy>:3000`)
 
-Tài khoản demo trong seed: mỗi vai trò 1 tài khoản, mật khẩu `123456`.
+Tài khoản demo trong seed (mật khẩu `123456`): mỗi vai trò ít nhất 1 tài khoản (`quanly`, `phucvu`, `bep`, `quay`, `thungan`, `donban`), thêm `phucvu2`, `phucvu4`, `phucvu5`, `bep2`, `thungan2`, `donban2`; `phucvu3` đã nghỉ việc nên không đăng nhập được.
 
 ## Cấu trúc
 ```
