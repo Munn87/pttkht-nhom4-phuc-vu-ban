@@ -213,7 +213,7 @@ router.get('/mon', (req, res) => {
   const nhom = layDanhMuc.all()
     .map((d) => ({ ...d, mon: dsMon.filter((m) => m.MaDM === d.MaDM) }))
     .filter((d) => d.mon.length);
-  res.render('quan-ly/mon', { tieuDe: 'Món ăn', urlMon, nhom, tenNoi: TEN_NOI });
+  res.render('quan-ly/mon', { tieuDe: 'Thực đơn', urlMon, nhom, tenNoi: TEN_NOI });
 });
 
 router.get('/mon/them', (req, res) => hienForm(res, { nhap: {} }));

@@ -35,7 +35,7 @@ SELECT TrangThaiCu, TrangThaiMoi, MaNV, LyDo FROM LichSuTrangThaiMon WHERE MaOrd
 
 | Mã | Mục đích | Bước | Kết quả mong đợi | Kết quả |
 |---|---|---|---|---|
-| TC-HUY-04 | Bắt buộc lý do (E3a) | Hộp hủy → **Khác** → để trống ô lý do → **Xác nhận**; hoặc gọi API hủy không có `lyDo` | Không hủy; API trả 400 "Chọn hoặc nhập lý do hủy" | |
+| TC-HUY-04 | Bắt buộc lý do (E3a) | (a) Mở hộp hủy rồi bấm **Thôi, không hủy**. (b) Gọi API hủy không có `lyDo`. (c) Hộp hủy → **Khác** → để trống ô ghi lý do → **Xác nhận** | (a) Không đổi gì. (b) Trả 400 "Chọn hoặc nhập lý do hủy", món không đổi. (c) Được tính là đã chọn lý do: hủy (hoặc gửi yêu cầu hủy) với lý do "Khác" | |
 | TC-HUY-05 | Ghi đè khi hủy (E5a) | Phục vụ mở hộp hủy món `DaDat` (chưa chọn lý do); bếp bấm **Bắt đầu làm**; phục vụ chọn lý do | Báo "Dữ liệu đã thay đổi, vui lòng tải lại (bếp có thể vừa bắt đầu làm món này…)". Món vẫn `DangChuanBi` | |
 | TC-HUY-06 | Phân quyền khu | Đăng nhập phục vụ khác khu, gọi API hủy/sửa món của bàn này | 403, không đổi dữ liệu | |
 | TC-HUY-07 | Bàn chờ thanh toán | Lượt ở `ChoThanhToan`, gọi API hủy/sửa | 409 "Bàn không còn ở trạng thái đang phục vụ…"; trang không hiện nút Hủy/Sửa | |

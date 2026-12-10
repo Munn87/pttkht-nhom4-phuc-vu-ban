@@ -114,3 +114,7 @@ body.khung-dt.khong-thanh-duoi:has(#gm-thanh-gio) { padding-bottom: calc(5rem + 
 .sc-noi-dung { display: flex; flex-direction: column; gap: .375rem; }
 .sc-noi-dung textarea { font-weight: 400; resize: none; }
 .sc-form:has(#loai-ChamSoc:checked) .sc-chon-mon { display: none; }
+
+/* Nút Yêu cầu thanh toán màu xanh dương như bản mẫu (cùng tông trạng thái Chờ thanh toán) */
+.ob-nut-thanh-toan { --bs-btn-bg: var(--mau-xanh-duong-dam); --bs-btn-border-color: var(--mau-xanh-duong-dam); --bs-btn-hover-bg: var(--mau-xanh-duong-dam); --bs-btn-hover-border-color: var(--mau-xanh-duong-dam); --bs-btn-active-bg: var(--mau-xanh-duong-dam); --bs-btn-active-border-color: var(--mau-xanh-duong-dam); }
+.ob-nut-thanh-toan:hover { filter: brightness(.92); }

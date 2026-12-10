@@ -4,6 +4,8 @@ const router = require('express').Router();
 const db = require('../db');
 const { requireRole } = require('../middleware/auth');
 const { layCaHienTai, layPhanCong } = require('../middleware/khu-vuc');
+const { dinhDangTien } = require('../middleware/giao-dien');
+const { TEN_LOAI_YC } = require('../nghiep-vu/su-co');
 
 const duocXem = requireRole('PhucVu', 'QuanLy');
 
@@ -64,11 +66,11 @@ function duLieuSoDo(nguoiDung, phanCong) {
 }
 
 // B18: mỗi lượt đang phụ trách một dòng, xếp theo luật cố định:
-// 1 có món sẵn sàng > 2 có yêu cầu/sự cố chưa xong > 3 món chờ quá 15 phút > 4 còn lại.
+// 1 có món sẵn sàng > 2 có yêu cầu/sự cố chưa xong > 3 món chờ quá 15 phút > 4 còn lại > 5 chỉ chờ thanh toán.
 // Cùng mức thì việc chờ lâu hơn đứng trên. Tham số: MaNV hai lần, NULL = tất cả (quản lý).
 const layUuTien = db.prepare(`
   WITH luot AS (
-    SELECT MaLuot, TrangThai, GioVao FROM LuotPhucVu
+    SELECT MaLuot, TrangThai, GioVao, SoKhach FROM LuotPhucVu
     WHERE TrangThai IN ('DangPhucVu','ChoThanhToan') AND (? IS NULL OR MaNV = ?)
   ),
   mon AS (
@@ -94,20 +96,27 @@ const layUuTien = db.prepare(`
     GROUP BY y.MaLuot
   ),
   xep AS (
-    SELECT l.MaLuot, l.TrangThai, l.GioVao,
+    SELECT l.MaLuot, l.TrangThai, l.GioVao, l.SoKhach,
            coalesce(m.SoSanSang, 0) AS SoSanSang,
            coalesce(s.SoSuCo, 0) AS SoSuCo,
            coalesce(m.SoChoLau, 0) AS SoChoLau,
            CASE WHEN m.SoSanSang > 0 THEN 1
                 WHEN s.SoSuCo > 0 THEN 2
                 WHEN m.SoChoLau > 0 THEN 3
+                WHEN l.TrangThai = 'ChoThanhToan' THEN 5
                 ELSE 4 END AS Muc,
            m.SanSangTu, s.SuCoTu, m.ChoTu
     FROM luot l
     LEFT JOIN mon m ON m.MaLuot = l.MaLuot
     LEFT JOIN suCo s ON s.MaLuot = l.MaLuot
   )
-  SELECT MaLuot, TrangThai, Muc, SoSanSang, SoSuCo, SoChoLau,
+  SELECT MaLuot, TrangThai, Muc, SoSanSang, SoSuCo, SoChoLau, SoKhach,
+         CAST((julianday('now','localtime') - julianday(GioVao)) * 1440 AS INTEGER) AS SoPhutNgoi,
+         CAST((julianday('now','localtime') - julianday(ChoTu)) * 1440 AS INTEGER) AS SoPhutChoLauNhat,
+         (SELECT COALESCE(SUM(c.SoLuong * c.DonGiaBan), 0)
+            FROM PhieuOrder p JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder
+           WHERE p.MaLuot = xep.MaLuot
+             AND c.TrangThai NOT IN ('DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy')) AS TamTinh,
          CAST((julianday('now','localtime') - julianday(
            CASE Muc WHEN 1 THEN SanSangTu WHEN 2 THEN SuCoTu WHEN 3 THEN ChoTu ELSE GioVao END
          )) * 1440 AS INTEGER) AS SoPhut
@@ -123,16 +132,58 @@ const layBanCuaLuot = db.prepare(`
   WHERE lb.DenLuc IS NULL AND l.TrangThai IN ('DangPhucVu','ChoThanhToan') AND (? IS NULL OR l.MaNV = ?)
   ORDER BY b.SoBan`);
 
+// Tên món cần mang ra và nội dung yêu cầu, sự cố chưa xong để ghi lên thẻ ưu tiên
+const layMonSanSang = db.prepare(`
+  SELECT p.MaLuot, m.TenMon
+  FROM LuotPhucVu l
+  JOIN PhieuOrder p ON p.MaLuot = l.MaLuot
+  JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder
+  JOIN MonAn m ON m.MaMon = c.MaMon
+  WHERE l.TrangThai IN ('DangPhucVu','ChoThanhToan') AND (? IS NULL OR l.MaNV = ?)
+    AND c.TrangThai = 'SanSang'
+  ORDER BY p.ThoiGian, c.STT`);
+
+const layYeuCauMo = db.prepare(`
+  SELECT y.MaLuot, y.Loai, y.NoiDung
+  FROM YeuCauSuCo y JOIN LuotPhucVu l ON l.MaLuot = y.MaLuot
+  WHERE l.TrangThai IN ('DangPhucVu','ChoThanhToan') AND (? IS NULL OR l.MaNV = ?)
+    AND y.TrangThai IN ('Moi','DangXuLy')
+  ORDER BY y.TGTao`);
+
+const NHAN_MUC = { 1: 'Có món sẵn sàng', 3: 'Món chờ quá 15 phút', 4: 'Bình thường', 5: 'Chờ thanh toán' };
+
+// Chữ trên thẻ: nhãn mức, việc cần làm, số khách · thời gian ngồi · tạm tính
+function chuTrenThe(l, monSanSang, yeuCau) {
+  const mon = monSanSang.filter((m) => m.MaLuot === l.MaLuot).map((m) => m.TenMon);
+  const dsYC = yeuCau.filter((y) => y.MaLuot === l.MaLuot);
+  const coSuCo = dsYC.some((y) => y.Loai !== 'ChamSoc');
+  // Sự cố đứng trước chăm sóc khi chọn nội dung hiện trên thẻ
+  const yc = dsYC.find((y) => y.Loai !== 'ChamSoc') || dsYC[0];
+  const chiTiet = [
+    mon.length && 'Mang ra: ' + mon.join(', '),
+    yc && (yc.Loai === 'ChamSoc' ? 'Chăm sóc' : TEN_LOAI_YC[yc.Loai]) + ': ' + yc.NoiDung,
+    l.SoChoLau && `${l.SoChoLau} món chờ lâu nhất ${l.SoPhutChoLauNhat} phút`,
+  ].filter(Boolean);
+  return {
+    nhan: l.Muc === 2 ? (coSuCo ? 'Có sự cố' : 'Có yêu cầu') : NHAN_MUC[l.Muc],
+    chiTiet: chiTiet.join(' · ') || (l.TrangThai === 'ChoThanhToan' ? 'Đã gửi thu ngân' : 'Chưa có việc cần làm'),
+    phu: `${l.SoKhach} khách · ngồi ${l.SoPhutNgoi} phút · ${dinhDangTien(l.TamTinh)}`,
+  };
+}
+
 function duLieuUuTien(nguoiDung, phanCong) {
   const laQuanLy = nguoiDung.VaiTro === 'QuanLy';
   const maNV = laQuanLy ? null : nguoiDung.MaNV;
   const dsBan = layBanCuaLuot.all(maNV, maNV);
+  const monSanSang = layMonSanSang.all(maNV, maNV);
+  const yeuCau = layYeuCauMo.all(maNV, maNV);
   const dsUuTien = layUuTien.all(maNV, maNV).map((l) => {
     const ban = dsBan.filter((b) => b.MaLuot === l.MaLuot);
     // R6 như ở sơ đồ bàn: chỉ gắn liên kết tới bàn thuộc khu được phân công
     const banMoDuoc = ban.find((b) => laQuanLy || phanCong?.MaKV === b.MaKV);
     return {
       ...l,
+      ...chuTrenThe(l, monSanSang, yeuCau),
       cacBan: ban.map((b) => b.SoBan).join(' + '),
       lienKet: banMoDuoc ? duongDanBan(banMoDuoc.MaBan) : null,
     };

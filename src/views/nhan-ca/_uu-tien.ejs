@@ -6,7 +6,6 @@
   <% if (!dsUuTien.length) { %>
     <p class="trang-thai-rong"><%= laQuanLy ? 'Chưa có bàn nào đang phục vụ.' : 'Bạn chưa phụ trách bàn nào.' %> Mở bàn ở tab Sơ đồ bàn.</p>
   <% } else { %>
-    <% const NHAN = { 1: 'Món sẵn sàng', 2: 'Có yêu cầu, sự cố', 3: 'Món chờ lâu', 4: 'Đang ngồi' }; %>
     <ol class="ds-uu-tien">
       <% dsUuTien.forEach((l) => { %>
         <% const the = l.lienKet ? 'a' : 'div'; %>
@@ -15,17 +14,9 @@
              <% if (l.lienKet) { %>href="<%= l.lienKet %>"<% } %>>
             <span class="the-uu-tien-ban"><small>BÀN</small><strong><%= l.cacBan.replace(/ \+ /g, '+') %></strong></span>
             <span class="the-uu-tien-noi-dung">
-              <span class="the-uu-tien-ly-do"><%= NHAN[l.Muc] %></span>
-              <span class="the-uu-tien-chi-tiet">
-                <% const chiTiet = [
-                  l.SoSanSang && l.SoSanSang + ' món sẵn sàng',
-                  l.SoSuCo && l.SoSuCo + ' yêu cầu, sự cố',
-                  l.SoChoLau && l.SoChoLau + ' món chờ quá 15 phút',
-                  l.TrangThai === 'ChoThanhToan' && tenTrangThaiBan('ChoThanhToan'),
-                ].filter(Boolean); %>
-                <%= chiTiet.join(' · ') || 'Không có việc cần làm' %>
-              </span>
-              <span class="the-uu-tien-phu"><%= l.SoPhut %> phút</span>
+              <span class="the-uu-tien-ly-do"><%= l.nhan %></span>
+              <span class="the-uu-tien-chi-tiet"><%= l.chiTiet %></span>
+              <span class="the-uu-tien-phu"><%= l.phu %></span>
             </span>
             <% if (l.lienKet) { %>
               <svg class="the-uu-tien-mui-ten" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
