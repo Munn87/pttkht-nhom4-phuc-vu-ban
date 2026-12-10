@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let htmlCu = null;
   let dangTai = false;
   let monDangHuy = null;
+  let trangThaiLucMo = null;
   const hopSua = document.getElementById('hop-sua');
   const offcanvasSua = bootstrap.Offcanvas.getOrCreateInstance(hopSua);
   const oSoLuong = document.getElementById('sua-so-luong');
@@ -81,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
       offcanvasSua.show();
     } else if (nut.dataset.huy) {
       monDangHuy = nut.dataset.huy;
+      trangThaiLucMo = nut.dataset.trangThai;
       const ngay = nut.dataset.trangThai === 'DaDat';
       document.getElementById('hop-huy-tieu-de').textContent = (ngay ? 'Hủy món: ' : 'Yêu cầu hủy: ') + nut.dataset.ten;
       document.getElementById('hop-huy-ghi-chu').textContent = ngay
@@ -95,7 +97,8 @@ document.addEventListener('DOMContentLoaded', () => {
   async function huy(lyDo) {
     const [maOrder, stt] = monDangHuy.split('-');
     offcanvas.hide();
-    await gui('/mon/' + maOrder + '/' + stt + '/huy', { lyDo });
+    // Gửi kèm trạng thái lúc mở hộp để server phát hiện bếp/quầy vừa đổi trạng thái món (UC12 – E5a)
+    await gui('/mon/' + maOrder + '/' + stt + '/huy', { lyDo, trangThai: trangThaiLucMo });
   }
   hopHuy.addEventListener('click', (e) => {
     const nut = e.target.closest('button');

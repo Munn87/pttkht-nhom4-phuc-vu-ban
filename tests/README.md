@@ -1,6 +1,6 @@
 # Kiểm thử tự động
 
-`chay-test-luat.js` chạy 31 case trong [`docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md`](../docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md) bằng Microsoft Edge ẩn.
+`chay-test-luat.js` chạy 43 case bằng Microsoft Edge ẩn: 31 case trong [`TEST_LUAT_NGHIEP_VU.md`](../docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md) và 12 case trong [`TEST_DOI_HUY_MON.md`](../docs/04-kiem-thu/TEST_DOI_HUY_MON.md).
 
 ```
 npm install
