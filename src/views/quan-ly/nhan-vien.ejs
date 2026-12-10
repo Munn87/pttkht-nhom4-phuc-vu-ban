@@ -1,0 +1,99 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/nhan-vien.css">
+
+<%# Nhân viên và tài khoản (UC22) theo bản thiết kế: form thêm/sửa hiện trên bảng, xác nhận ngay tại dòng %>
+<div class="nv-dau">
+  <h1 class="h3 mb-0">Nhân viên và tài khoản</h1>
+  <a class="btn btn-primary d-inline-flex align-items-center" href="<%= url %>?them=1">+ Thêm nhân viên</a>
+</div>
+
+<% if (form) { const f = form.nhap; %>
+  <form class="nv-form" method="post" action="<%= form.maNV ? url + '/' + form.maNV + '/sua' : url + '/them' %>" novalidate>
+    <strong class="nv-form-ten"><%= form.maNV ? 'Sửa thông tin' : 'Thêm nhân viên mới' %></strong>
+    <% if (form.loi) { %><div class="alert alert-danger mb-0" role="alert"><%= form.loi %></div><% } %>
+    <% if (form.maNV) { %><input type="hidden" name="vaiTroCu" value="<%= form.vaiTroCu %>"><% } %>
+    <div class="nv-o-nhap">
+      <label>Họ tên<input class="form-control" name="HoTen" value="<%= f.HoTen ?? '' %>" maxlength="100" required></label>
+      <label>Số điện thoại<input class="form-control" name="SDT" inputmode="tel" value="<%= f.SDT ?? '' %>"></label>
+      <label>Ngày vào làm<input class="form-control" type="date" name="NgayVaoLam" value="<%= f.NgayVaoLam ?? '' %>"></label>
+      <% if (!form.maNV) { %>
+        <label>Tên đăng nhập<input class="form-control" name="TenDangNhap" id="nv-tai-khoan" autocomplete="off" autocapitalize="none"
+               value="<%= f.TenDangNhap ?? goiY[f.VaiTro] %>" <%= f.TenDangNhap ? 'data-da-go' : '' %> required></label>
+      <% } %>
+    </div>
+    <fieldset>
+      <legend class="nv-nhan">Vai trò</legend>
+      <div class="nv-vai-tro">
+        <% VAI_TRO.forEach((v) => { %>
+          <input type="radio" class="btn-check" name="VaiTro" id="vt-<%= v %>" value="<%= v %>" data-goi-y="<%= goiY[v] %>" <%= f.VaiTro === v ? 'checked' : '' %>>
+          <label class="nv-chip" for="vt-<%= v %>"><%= tenVaiTro(v) %></label>
+        <% }) %>
+      </div>
+    </fieldset>
+    <% if (form.maNV) { %><p class="form-text mb-0">Đổi vai trò sẽ bỏ các ca đã phân từ hôm nay.</p><% } else { %><p class="form-text mb-0">Mật khẩu ban đầu là 123456.</p><% } %>
+    <div class="nv-form-nut">
+      <a class="btn btn-outline-secondary d-inline-flex align-items-center" href="<%= url %>">Hủy</a>
+      <button type="submit" class="btn btn-primary"><%= form.maNV ? 'Lưu' : 'Thêm nhân viên' %></button>
+    </div>
+  </form>
+<% } %>
+
+<div class="nv-bang table-responsive">
+  <table class="table mb-0 align-middle">
+    <thead><tr><th>Họ tên</th><th>Vai trò</th><th>SĐT</th><th>Tài khoản</th><th>Trạng thái</th><th><span class="visually-hidden">Thao tác</span></th></tr></thead>
+    <tbody>
+      <% ds.forEach((n) => { const dangLam = n.TrangThai === 'DangLam'; const dangHoi = hoi && hoi.maNV === n.MaNV ? hoi.loai : null; %>
+        <tr class="<%= dangLam ? '' : 'nv-nghi' %>">
+          <td><strong><%= n.HoTen %></strong></td>
+          <td><%= tenVaiTro(n.VaiTro) %></td>
+          <td><%= n.SDT || '—' %></td>
+          <td><%= n.TenDangNhap || '—' %></td>
+          <td><span class="nv-trang-thai <%= dangLam ? 'lam' : 'nghi' %>"><%= dangLam ? 'Đang làm' : 'Nghỉ việc' %></span></td>
+          <td>
+            <div class="nv-thao-tac">
+              <% if (dangHoi === 'mat-khau' && dangLam) { %>
+                <strong>Đặt mật khẩu của <%= n.TenDangNhap %> về 123456?</strong>
+                <a class="btn btn-sm btn-outline-secondary" href="<%= url %>">Hủy</a>
+                <form method="post" action="<%= url %>/<%= n.MaNV %>/mat-khau"><button class="btn btn-sm btn-primary">Đồng ý</button></form>
+              <% } else if (dangHoi === 'nghi' && dangLam) { %>
+                <% if (hoi.banGiu) { %>
+                  <strong class="text-danger">Đang phụ trách bàn <%= hoi.banGiu %>. Bàn giao ca trước.</strong>
+                  <a class="btn btn-sm btn-outline-secondary" href="<%= url %>">Đóng</a>
+                <% } else { %>
+                  <strong>Cho nghỉ việc? Khóa đăng nhập và bỏ ca từ hôm nay.</strong>
+                  <a class="btn btn-sm btn-outline-secondary" href="<%= url %>">Hủy</a>
+                  <form method="post" action="<%= url %>/<%= n.MaNV %>/nghi-viec"><button class="btn btn-sm btn-danger">Cho nghỉ việc</button></form>
+                <% } %>
+              <% } else { %>
+                <a class="btn btn-sm btn-outline-secondary" href="<%= url %>?sua=<%= n.MaNV %>">Sửa</a>
+                <% if (dangLam) { %>
+                  <a class="btn btn-sm btn-outline-secondary" href="<%= url %>?hoi=mat-khau&ma=<%= n.MaNV %>">Đặt lại mật khẩu</a>
+                  <% if (n.MaNV === maToi) { %>
+                    <button type="button" class="btn btn-sm btn-outline-danger" disabled>Cho nghỉ việc</button>
+                  <% } else { %>
+                    <a class="btn btn-sm btn-outline-danger" href="<%= url %>?hoi=nghi&ma=<%= n.MaNV %>">Cho nghỉ việc</a>
+                  <% } %>
+                <% } else { %>
+                  <form method="post" action="<%= url %>/<%= n.MaNV %>/di-lam-lai"><button class="btn btn-sm btn-outline-primary">Cho đi làm lại</button></form>
+                <% } %>
+              <% } %>
+            </div>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  // Đổi vai trò khi thêm mới thì đổi theo tên đăng nhập gợi ý, trừ khi quản lý đã tự gõ
+  (() => {
+    const o = document.getElementById('nv-tai-khoan');
+    if (!o) return;
+    o.addEventListener('input', () => o.setAttribute('data-da-go', ''));
+    document.querySelectorAll('input[name="VaiTro"]').forEach((r) => r.addEventListener('change', () => {
+      if (!o.hasAttribute('data-da-go')) o.value = r.dataset.goiY;
+    }));
+  })();
+</script>
+<%- include('../partials/cuoi-trang') %>

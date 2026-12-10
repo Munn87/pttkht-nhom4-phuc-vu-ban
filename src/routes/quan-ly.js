@@ -14,6 +14,7 @@ const doiNgay = (d, n) => db.prepare("SELECT date(?, ?) d").get(d, n + ' days').
 const loi = (res, thongBao) => res.status(400).render('loi', { tieuDe: 'Lịch không hợp lệ', thongBao });
 
 router.use(requireRole('QuanLy'));
+router.use('/nhan-vien', require('./nhan-vien'));
 router.get('/', (req, res) => res.render('quan-ly/index', { tieuDe: 'Tổng quan', tq: layTongQuan() }));
 
 function layTuan(d, macDinh = false) {
