@@ -16,7 +16,7 @@ Task M7.1. Luật ở `docs/00-ke-hoach/KE_HOACH_BTL.md` mục 1.5. Riêng R2 (�
 | 2 | Chờ thanh toán (lượt 4, `phucvu`) | 228.000đ, 3 khách |
 | 7 | Chờ dọn | |
 | 1–12 | Khu Trong nhà | `phucvu` được phân công |
-| 13–22 | Tầng 2 | Không ai được phân công |
+| 13–22 | Tầng 2 | `phucvu4` được phân công |
 | 23–30 | Vỉa hè | `phucvu2` được phân công |
 
 - Cột **Kết quả**: ghi `Đạt` / `Lỗi: …` kèm ngày và người test.

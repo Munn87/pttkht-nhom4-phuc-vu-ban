@@ -1,0 +1,73 @@
+/* Phân công ca (theo bản thiết kế). Thuộc tính hidden phải thắng display của các khối dưới */
+[data-khi][hidden], [data-bang][hidden] { display: none !important; }
+
+.pc-dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.pc-che-do { display: flex; gap: 2px; padding: 3px; background: var(--mau-ke); border-radius: .625rem; }
+.pc-che-do button { min-height: 44px; padding: 0 .875rem; border: 0; border-radius: .5rem; background: transparent; color: var(--mau-chai); font-weight: 700; font-size: .875rem; }
+.pc-che-do button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 3px #14452f22; }
+.pc-cong-cu { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+
+.pc-chu-thich { display: flex; flex-wrap: wrap; gap: .375rem 1rem; margin: 0 0 .75rem; padding: 0; list-style: none; font-size: .8125rem; color: var(--mau-chu-vua); }
+.pc-chu-thich li { display: flex; align-items: center; gap: .375rem; }
+.pc-chu-thich span { width: .875rem; height: .875rem; border: 1px solid; border-radius: .25rem; }
+
+/* Bốn màu ca: ca đầu vàng, ca sau xanh dương, cả ngày xanh lá, nghỉ xám */
+.pc-ca-0 { background: var(--mau-vang-nhat); border-color: var(--mau-vang); color: var(--mau-vang-dam); }
+.pc-ca-1 { background: var(--mau-xanh-duong-nhat); border-color: var(--mau-xanh-duong-dam); color: var(--mau-xanh-duong-dam); }
+.pc-ca-ngay { background: var(--mau-chinh-nhat); border-color: var(--mau-chinh); color: var(--mau-chai); }
+.pc-nghi { background: var(--mau-nen); border-color: var(--mau-vien-dam); color: var(--mau-chu-phu); }
+
+.pc-ngay { display: grid; grid-template-columns: repeat(7, minmax(5.5rem, 1fr)); gap: .375rem; margin-bottom: .75rem; overflow-x: auto; }
+.pc-ngay button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 3.5rem; padding: .375rem .25rem; background: #fff; border: 2px solid var(--mau-vien); border-radius: .625rem; color: var(--mau-chu); font-size: .875rem; }
+.pc-ngay button.qua { color: var(--mau-chu-phu); }
+.pc-ngay button[aria-pressed="true"] { background: var(--mau-chinh-nhat); border-color: var(--mau-chai); }
+.pc-ngay small { font-size: .6875rem; font-weight: 700; }
+.pc-ngay small.thieu { color: var(--mau-do); }
+.pc-ngay small.du { color: var(--mau-chinh); }
+
+.pc-bang { overflow-x: auto; background: #fff; border: 1px solid var(--mau-vien); border-radius: .875rem; }
+.pc-bang table { width: 100%; min-width: 40rem; border-collapse: collapse; table-layout: fixed; }
+.pc-bang thead th { padding: .625rem .875rem; background: var(--mau-nen); color: var(--mau-chu-vua); font-size: .875rem; font-weight: 500; text-align: left; }
+.pc-bang thead th:first-child { width: 11rem; font-weight: 700; }
+.pc-bang tbody th, .pc-bang td { border-top: 1px solid var(--mau-ke); vertical-align: middle; }
+.pc-bang tbody th { padding: .5rem .875rem; text-align: left; }
+.pc-bang tbody th small { display: block; font-weight: 400; color: var(--mau-chu-phu); }
+.pc-bang td { padding: .5rem .625rem; border-left: 1px solid var(--mau-ke); }
+.pc-bang td.trong { background: var(--mau-do-nhat); }
+.pc-ten-ca { font-weight: 800; }
+.pc-chu-ca-0 { color: var(--mau-vang-dam); }
+.pc-chu-ca-1 { color: var(--mau-xanh-duong-dam); }
+.pc-o { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
+.pc-vien, .pc-them { min-height: 44px; padding: 0 .875rem; border: 1px solid; border-radius: 99px; font-weight: 700; font-size: .8125rem; }
+.pc-them { border-style: dashed; border-color: var(--mau-chu-mo); background: #fff; color: var(--mau-chai); }
+.pc-chua-co { color: var(--mau-do); font-weight: 700; font-size: .8125rem; }
+
+.pc-bang-tuan table { min-width: 56rem; }
+.pc-bang-tuan thead th { text-align: center; }
+.pc-bang-tuan thead th:first-child { text-align: left; }
+.pc-bang-tuan thead th small { display: block; font-size: .6875rem; font-weight: 800; color: var(--mau-chinh); }
+.pc-bang-tuan th.hom-nay { color: var(--mau-chinh); font-weight: 800; }
+.pc-bang-tuan td { padding: .3125rem; }
+.pc-o-tuan, .pc-o-trong { width: 100%; min-height: 44px; padding: .25rem; border: 1px solid; border-radius: .5rem; font-size: .75rem; line-height: 1.25; }
+.pc-o-tuan b, .pc-o-tuan span { display: block; }
+.pc-o-tuan span { font-weight: 400; }
+.pc-o-trong { border: 0; font-weight: 700; }
+.pc-o-trong.thieu { background: var(--mau-do-nhat); color: var(--mau-do); }
+.pc-o-trong.du { background: var(--mau-chinh-nhat); color: var(--mau-chai); }
+.pc-vien:disabled, .pc-o-tuan:disabled { opacity: .65; }
+
+.pc-hop { width: min(28rem, calc(100% - 2rem)); padding: 1.25rem; border: 0; border-radius: 1rem; color: var(--mau-chu); box-shadow: 0 16px 40px #0005; }
+.pc-hop::backdrop { background: #0d1a1266; }
+.pc-hop h2 { margin: 0 0 .25rem; font-size: 1.125rem; font-weight: 800; }
+.pc-hop p { margin: 0 0 .625rem; font-size: .8125rem; color: var(--mau-chu-phu); }
+.pc-nut-ca { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .375rem; margin-bottom: .75rem; }
+.pc-nut-khu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .375rem; margin-bottom: .75rem; }
+.pc-chon { min-height: 48px; border: 2px solid var(--mau-vien); border-radius: .625rem; background: #fff; color: var(--mau-chu); font-weight: 700; font-size: .875rem; }
+.pc-chon[aria-pressed="true"] { background: var(--mau-chinh-nhat); border-color: var(--mau-chinh); }
+.pc-hop .pc-nhan-khu { margin-bottom: .375rem; font-weight: 700; }
+.pc-nhan-khu.thieu { color: var(--mau-do) !important; }
+.pc-ung-vien { display: flex; flex-direction: column; gap: .5rem; margin: .625rem 0 .75rem; max-height: 50vh; overflow-y: auto; }
+.pc-nguoi { display: flex; flex-direction: column; min-height: 52px; padding: .375rem .875rem; justify-content: center; text-align: left; background: #fff; border: 1px solid var(--mau-vien); border-radius: .625rem; }
+.pc-nguoi small { color: var(--mau-chu-phu); }
+.pc-dong { width: 100%; min-height: 46px; border: 1px solid var(--mau-vien-dam); border-radius: .625rem; background: #fff; font-weight: 700; }
+.pc-nhom td { padding: .375rem .875rem; background: var(--mau-nen-nhat); color: var(--mau-chu-vua); font-size: .75rem; font-weight: 800; }

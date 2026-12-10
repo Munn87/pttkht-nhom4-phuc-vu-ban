@@ -5,8 +5,10 @@ const { danhDauHetMon } = require('../nghiep-vu/het-mon');
 const { TEN_LOAI_YC, TEN_TRANG_THAI_YC, CACH_XU_LY } = require('../nghiep-vu/su-co');
 const { TEN_KY, layKy, layBaoCao, taoCsv } = require('../nghiep-vu/bao-cao');
 const { layTongQuan } = require('../nghiep-vu/tong-quan');
+const { duLieuLich } = require('../nghiep-vu/lich');
 const url = '/quan-ly/phan-cong';
-const dangLam = "VaiTro='PhucVu' AND TrangThai='DangLam'";
+// Các vai trò được phân ca; chỉ phục vụ gắn với khu
+const dangLam = "VaiTro IN ('PhucVu','ThuNgan','DonBan') AND TrangThai='DangLam'";
 const dm = d => d.slice(8) + '/' + d.slice(5, 7);
 const doiNgay = (d, n) => db.prepare("SELECT date(?, ?) d").get(d, n + ' days').d;
 const loi = (res, thongBao) => res.status(400).render('loi', { tieuDe: 'Lịch không hợp lệ', thongBao });
@@ -25,7 +27,7 @@ function layTuan(d, macDinh = false) {
 }
 
 function danhMuc() {
-  const nv = db.prepare('SELECT MaNV, HoTen FROM NhanVien WHERE ' + dangLam + ' ORDER BY HoTen').all();
+  const nv = db.prepare('SELECT MaNV, HoTen, VaiTro FROM NhanVien WHERE ' + dangLam + ' ORDER BY HoTen').all();
   const ca = db.prepare('SELECT * FROM CaLamViec ORDER BY GioBatDau').all();
   for (const c of ca) {
     const ten = c.TenCa.replace(/^ca\s+/i, '');
@@ -42,6 +44,10 @@ function danhMuc() {
       });
     }
   });
+  // "MaCa:0" là ca không thuộc khu nào (thu ngân, dọn bàn)
+  for (const c of [...ca, { MaCa: 'tat-ca', ten: 'Cả ngày' }]) {
+    chon.set(c.MaCa + ':0', { ten: c.ten, khu: null, ca: c.MaCa === 'tat-ca' ? ca.map(x => x.MaCa) : [c.MaCa] });
+  }
   return { nv, ca, khu, chon };
 }
 
@@ -55,11 +61,11 @@ function docO(t, chon) {
   const o = new Map();
   for (const [key, rows] of nhom) {
     const k = rows[0].MaKV;
-    const ma = (rows.length === 1 ? rows[0].MaCa : 'tat-ca') + ':' + k;
+    const ma = (rows.length === 1 ? rows[0].MaCa : 'tat-ca') + ':' + (k ?? 0);
     if (rows.every(p => p.MaKV === k) && chon.get(ma).ca.length === rows.length) {
       o.set(key, { ma });
     } else {
-      o.set(key, { ma: 'giu', ten: 'Giữ nguyên: ' + rows.map(p => chon.get(p.MaCa + ':' + p.MaKV).ten).join(', ') });
+      o.set(key, { ma: 'giu', ten: 'Giữ nguyên: ' + rows.map(p => chon.get(p.MaCa + ':' + (p.MaKV ?? 0)).ten).join(', ') });
     }
   }
   return o;
@@ -69,15 +75,7 @@ router.get('/phan-cong', (req,res) => {
   const t = layTuan(req.query.tuan, true);
   if (!t) return loi(res,'Ngày xem lịch không hợp lệ.');
   const m = danhMuc();
-  const dem = db.prepare(`SELECT NgayLam, MaCa, MaKV, count(*) n FROM PhanCong
-    JOIN NhanVien USING(MaNV) WHERE ${dangLam} AND NgayLam BETWEEN ? AND ?
-    GROUP BY NgayLam, MaCa, MaKV`).all(t.dau,t.cuoi);
-  const tong = t.ngay.map(d => m.ca.map(c => {
-    const ds = dem.filter(x => x.NgayLam === d && x.MaCa === c.MaCa);
-    return { ten: c.ten, n: ds.reduce((s,x) => s+x.n,0),
-      thieu: m.khu.filter(k => !ds.some(x => x.MaKV === k.MaKV)).map(k => k.TenKV) };
-  }));
-  res.render('quan-ly/phan-cong', { tieuDe: 'Phân công ca', t, dm, url, ...m, tong, o: docO(t,m.chon) });
+  res.render('quan-ly/phan-cong', { tieuDe: 'Phân công ca', t, url, ...m, lich: duLieuLich(t, m) });
 });
 
 const xoa = db.prepare('DELETE FROM PhanCong WHERE MaNV=? AND NgayLam=?');
@@ -93,10 +91,13 @@ function luu(t, body) {
     if (!match || !t.ngay.includes(match[2])) return null;
     const [,id,d] = match;
     if (d < t.nay) continue;
-    if (!nv.some(n => String(n.MaNV) === id)) return null;
+    const nguoi = nv.find(n => String(n.MaNV) === id);
+    if (!nguoi) return null;
     const truoc = cu.get(id+'/'+d)?.ma ?? '';
     if (ma === truoc) continue;
     if (!chon.has(ma)) return null;
+    // Phục vụ phải có khu, thu ngân và dọn bàn thì không
+    if (ma !== '' && (nguoi.VaiTro === 'PhucVu') !== (chon.get(ma).khu != null)) return null;
     sua.push({ id,d,v:chon.get(ma) });
   }
   // Thay trọn ngày để bỏ cả ca cũ khi chuyển từ cả ngày sang một ca hoặc nghỉ.

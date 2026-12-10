@@ -119,7 +119,7 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 |---|---|---|---|
 | B1 | Đăng nhập, phân quyền 6 vai trò, tự chuyển tới màn hình theo vai trò | NV01 | Nền cho mọi chức năng |
 | B2 | Quản lý món: thêm/sửa giá, bật/tắt *còn phục vụ* | NV03 | Gọn: không xóa món, ngừng bán bằng *còn phục vụ*; bếp, quầy được bật/tắt món của mình |
-| B3 | Phân công ca theo khu bằng **lịch tuần** (thứ Hai – Chủ nhật); phục vụ thấy khu được giao | NV01 | Gọn: chỉ phân công phục vụ; mỗi ô chọn ca + khu; chép lịch tuần trước; quản lý nhập thẳng, không có đăng ký hay chờ duyệt (D14) |
+| B3 | Phân công ca bằng **lịch tuần** (thứ Hai – Chủ nhật) cho phục vụ, thu ngân, dọn bàn; phục vụ thấy khu được giao | NV01 | Gọn: phục vụ chọn ca + khu, thu ngân và dọn bàn chỉ chọn ca; chép lịch tuần trước; quản lý nhập thẳng, không có đăng ký hay chờ duyệt (D14) |
 | B4 | Sơ đồ bàn theo khu, màu theo trạng thái, thời gian khách đã ngồi | NV01, NV12 | Màn hình trung tâm của demo |
 | B5 | Mở bàn: chọn bàn trống đủ ghế, **chọn được nhiều bàn (gộp khi mở)** | NV02 | Có bảng `LuotPhucVu_Ban` nên gộp ở bước mở bàn gần như không tốn thêm công |
 | B6 | Menu gọi món: lọc danh mục, tìm, ẩn món hết, ghi chú, màn hình xác nhận | NV03, NV04 | Luồng chính |
@@ -373,7 +373,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | NhanVien | **MaNV**, HoTen, SDT, VaiTro, NgayVaoLam, TrangThai | VaiTro: `PhucVu`, `Bep`, `Quay`, `ThuNgan`, `DonBan`, `QuanLy` |
 | TaiKhoan | **TenDangNhap**, MatKhauHash, MaNV→NhanVien | |
 | CaLamViec | **MaCa**, TenCa, GioBatDau, GioKetThuc | |
-| PhanCong | **MaNV, MaCa, NgayLam**, MaKV→KhuVuc | Phân công theo khu (NV01) |
+| PhanCong | **MaNV, MaCa, NgayLam**, MaKV?→KhuVuc | Phân công ca (NV01). Phục vụ có khu; thu ngân, dọn bàn để trống |
 | BanGiaoCa | **MaBG**, MaNVGiao→NhanVien, MaNVNhan→NhanVien, MaCa→CaLamViec, NgayLam, ThoiGian, GhiChu | NV17 |
 | DanhMuc | **MaDM**, TenDM, ThuTu, NoiCheBien | NoiCheBien: `Bep`, `Quay` → tự tách order |
 | MonAn | **MaMon**, TenMon, MaDM→DanhMuc, DonGia, DonViTinh, ConPhucVu, LaMonDacBiet, ThoiGianCheBien | Cốc/ca/tháp bia là các món riêng |
@@ -411,7 +411,7 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 | D11 | Khi gộp bàn, trạng thái các bàn đổi thế nào? | Mọi bàn của lượt đổi trạng thái cùng nhau | UC07, UC09 |Mọi bàn của lượt đổi trạng thái cùng nhau |
 | D12 | Có đi khảo sát thực tế 1 quán bia (khảo sát hệ thống mục 7) không? | Có, nửa buổi, nếu kịp trước 05/12; nếu không thì ghi là hạn chế | Ch.1 báo cáo |Đi khảo sát nửa buổi nếu kịp; nếu không thì ghi là hạn chế trong báo cáo |
 | D13 | `NhanVien.TrangThai` dùng những giá trị nào? (CLAUDE.md chưa có, N9 cần để khóa tài khoản) | `DangLam`, `NghiViec`; chỉ `DangLam` được đăng nhập | schema, CLAUDE.md, UC22 |`DangLam`, `NghiViec`; chỉ `DangLam` được đăng nhập |
-| D14 | Phân công ca nhập từng ngày (1 form) hay lập lịch cả tuần? Nhân viên có tự đăng ký ca rồi chờ duyệt không? | Lịch tuần do quản lý nhập trước đầu tuần, không có đăng ký/chờ duyệt; chỉ cho phục vụ (vai trò khác không gắn với khu); mỗi ô chọn ca + khu; không làm full-time/part-time, chấm công | B3, 3.1, UC03, M2.4 | Lịch tuần, chỉ phục vụ, quản lý nhập thẳng; không đổi CSDL (`PhanCong` vẫn lưu theo ngày) |
+| D14 | Phân công ca nhập từng ngày (1 form) hay lập lịch cả tuần? Nhân viên có tự đăng ký ca rồi chờ duyệt không? | Lịch tuần do quản lý nhập trước đầu tuần, không có đăng ký/chờ duyệt; chỉ cho phục vụ (vai trò khác không gắn với khu); mỗi ô chọn ca + khu; không làm full-time/part-time, chấm công | B3, 3.1, UC03, M2.4 | Lịch tuần, quản lý nhập thẳng, lưu theo ngày. **Sửa ngày 10/12:** phân ca cả thu ngân và dọn bàn; `PhanCong.MaKV` cho phép để trống |
 | P1 | Món chưa phục vụ có tính tiền khi yêu cầu thanh toán không? (D6 mâu thuẫn với luật tính tiền) | Giữ luật tính tiền; bắt buộc xử lý hết món chưa phục vụ | UC18, R4 | Theo đề xuất |
 | P2 | Khách gọi thêm khi hóa đơn tạm đã trả một phần? | Không cho mở lại | UC18, R11 | Không cho mở lại khi hóa đơn đã có dòng `ThanhToan` |
 | P3 | Món làm lại do sự cố có tính tiền không? | Món lỗi không tính, món làm lại tính một lần | UC17 | Món lỗi chuyển `TraLai`; món làm lại gọi phiếu mới và tính tiền |

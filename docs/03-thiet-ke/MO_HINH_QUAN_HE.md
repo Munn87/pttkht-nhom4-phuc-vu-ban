@@ -11,7 +11,7 @@ Ký hiệu: **in đậm** = khóa chính; *in nghiêng* = khóa ngoại; `?` = �
 - **TaiKhoan** (**TenDangNhap**, MatKhauHash, *MaNV*)
   - (MaNV) → NhanVien (MaNV)
 - **CaLamViec** (**MaCa**, TenCa, GioBatDau, GioKetThuc)
-- **PhanCong** (***MaNV***, ***MaCa***, **NgayLam**, *MaKV*)
+- **PhanCong** (***MaNV***, ***MaCa***, **NgayLam**, *MaKV*?)
   - (MaKV) → KhuVuc (MaKV)
   - (MaCa) → CaLamViec (MaCa)
   - (MaNV) → NhanVien (MaNV)
