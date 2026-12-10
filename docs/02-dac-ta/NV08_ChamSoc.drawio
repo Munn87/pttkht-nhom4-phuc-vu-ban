@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+ <diagram id="NV08_ChamSoc" name="NV08 – Chăm sóc bàn">
+  <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="980" pageHeight="898">
+   <root><mxCell id="0"/><mxCell id="1" parent="0"/>
+    <mxCell id="lan0" value="Khách" style="swimlane;html=1;startSize=30;fontStyle=1;fillColor=#FFFFFF;swimlaneFillColor=none;collapsible=0;pointerEvents=0;" vertex="1" parent="1"><mxGeometry x="20" y="10" width="300" height="838" as="geometry"/></mxCell>
+    <mxCell id="lan1" value="Phục vụ" style="swimlane;html=1;startSize=30;fontStyle=1;fillColor=#FFFFFF;swimlaneFillColor=none;collapsible=0;pointerEvents=0;" vertex="1" parent="1"><mxGeometry x="320" y="10" width="300" height="838" as="geometry"/></mxCell>
+    <mxCell id="lan2" value="Hệ thống" style="swimlane;html=1;startSize=30;fontStyle=1;fillColor=#FFFFFF;swimlaneFillColor=none;collapsible=0;pointerEvents=0;" vertex="1" parent="1"><mxGeometry x="620" y="10" width="300" height="838" as="geometry"/></mxCell>
+    <mxCell id="e0" value="" style="html=1;rounded=0;endArrow=open;endSize=8;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="i" target="yc"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+    <mxCell id="e1" value="" style="html=1;rounded=0;endArrow=open;endSize=8;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="yc" target="lap"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="170" y="244"/><mxPoint x="470" y="244"/></Array></mxGeometry></mxCell>
+    <mxCell id="e2" value="" style="html=1;rounded=0;endArrow=open;endSize=8;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="lap" target="luu"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="470" y="340"/><mxPoint x="770" y="340"/></Array></mxGeometry></mxCell>
+    <mxCell id="e3" value="" style="html=1;rounded=0;endArrow=open;endSize=8;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="luu" target="lam"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="770" y="436"/><mxPoint x="470" y="436"/></Array></mxGeometry></mxCell>
+    <mxCell id="e4" value="" style="html=1;rounded=0;endArrow=open;endSize=8;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="lam" target="xong"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+    <mxCell id="e5" value="" style="html=1;rounded=0;endArrow=open;endSize=8;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="xong" target="cap"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="470" y="628"/><mxPoint x="770" y="628"/></Array></mxGeometry></mxCell>
+    <mxCell id="e6" value="" style="html=1;rounded=0;endArrow=open;endSize=8;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="cap" target="f"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+    <mxCell id="i" value="" style="ellipse;html=1;shape=startState;fillColor=#000000;" vertex="1" parent="1"><mxGeometry x="156" y="86" width="28" height="28" as="geometry"/></mxCell>
+    <mxCell id="yc" value="Xin thêm đá, cốc, khăn…" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="60" y="168" width="220" height="56" as="geometry"/></mxCell>
+    <mxCell id="lap" value="Chọn Chăm sóc / sự cố, nhập nội dung" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="360" y="264" width="220" height="56" as="geometry"/></mxCell>
+    <mxCell id="luu" value="Lưu yêu cầu: Mới" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="660" y="360" width="220" height="56" as="geometry"/></mxCell>
+    <mxCell id="lam" value="Mang đồ ra cho khách" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="360" y="456" width="220" height="56" as="geometry"/></mxCell>
+    <mxCell id="xong" value="Bấm Đã xong" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="360" y="552" width="220" height="56" as="geometry"/></mxCell>
+    <mxCell id="cap" value="Chuyển yêu cầu: Đã xử lý" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="660" y="648" width="220" height="56" as="geometry"/></mxCell>
+    <mxCell id="f" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;" vertex="1" parent="1"><mxGeometry x="754" y="756" width="32" height="32" as="geometry"/></mxCell>
+   </root>
+  </mxGraphModel>
+ </diagram>
+</mxfile>
