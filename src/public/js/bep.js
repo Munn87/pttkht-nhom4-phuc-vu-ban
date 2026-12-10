@@ -36,6 +36,19 @@ document.addEventListener('DOMContentLoaded', () => {
     taiVung();
   }
 
+  // Hộp xác nhận hết món; bấm Quay lại hoặc phím Esc thì không gửi gì
+  const hop = document.getElementById('hop-het-mon');
+  let monCho = null;
+  function hoiHetMon(maMon, ten) {
+    monCho = maMon;
+    hop.returnValue = '';
+    hop.querySelector('h2').textContent = 'Báo hết ' + ten + '?';
+    hop.showModal();
+  }
+  hop.addEventListener('close', () => {
+    if (hop.returnValue === 'het-mon') gui('/het-mon', new URLSearchParams({ maMon: monCho }));
+  });
+
   vung.addEventListener('click', (e) => {
     const nut = e.target.closest('button');
     if (!nut) return;
@@ -63,8 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       gui('/mon/' + nut.dataset.hanhDong, thamSo, nut);
     } else if (nut.dataset.hetMon) {
-      if (!confirm('Báo hết ' + nut.dataset.ten + '? Các phiếu đang chờ làm sẽ chuyển Hết món và báo phục vụ.')) return;
-      gui('/het-mon', new URLSearchParams({ maMon: nut.dataset.hetMon }), nut);
+      hoiHetMon(nut.dataset.hetMon, nut.dataset.ten);
     } else if (nut.dataset.banLai) {
       gui('/ban-lai', new URLSearchParams({ maMon: nut.dataset.banLai }), nut);
     }

@@ -22,6 +22,15 @@
 </div>
 
 
+<%# Xác nhận hết món (UC14): đặt ngoài #vung-bep để không mất khi hàng đợi tải lại %>
+<dialog class="bep-hop" id="hop-het-mon" aria-labelledby="hop-het-mon-tieu-de">
+  <h2 id="hop-het-mon-tieu-de"></h2>
+  <form method="dialog" class="bep-hop-nut">
+    <button type="submit" class="btn bep-hop-quay-lai" value="quay-lai">Quay lại</button>
+    <button type="submit" class="btn bep-hop-xac-nhan" value="het-mon">Xác nhận hết món</button>
+  </form>
+</dialog>
+
 <script src="/js/bep.js"></script>
 
 <%- include('../partials/cuoi-trang') %>
