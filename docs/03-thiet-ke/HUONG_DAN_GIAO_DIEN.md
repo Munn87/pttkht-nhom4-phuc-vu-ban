@@ -161,7 +161,7 @@ Kiểm tra mọi trang ở bề rộng **375px** (DevTools, chế độ điện 
 | `quan-ly.css` | `luoi-chuc-nang`, `the-chuc-nang` | Lưới thẻ chức năng bấm được |
 | | `huy-hieu-dac-biet`, `huy-hieu-dang-ban`, `dong-mon het-mon` | Huy hiệu món đặc biệt, đang bán; dòng món hết |
 | | `the-form` | Form trong thẻ trắng, hai cột từ màn vừa |
-| `lich.css` | `#lich`, `lich-*` | Lịch phân công tuần |
+| `phan-cong.css` | `pc-*`: `pc-ngay`, `pc-bang`, `pc-vien`, `pc-them`, `pc-hop` | Phân công ca: thẻ ngày, bảng theo ngày và cả tuần, viên tên theo màu ca, hộp đổi ca |
 
 Ví dụ nút chọn một trong nhiều bằng thẻ:
 ```ejs
