@@ -3,6 +3,7 @@ const db = require('../db');
 const { requireRole } = require('../middleware/auth');
 const { danhDauHetMon } = require('../nghiep-vu/het-mon');
 const { TEN_LOAI_YC, TEN_TRANG_THAI_YC, CACH_XU_LY } = require('../nghiep-vu/su-co');
+const { TEN_KY, layKy, layBaoCao, taoCsv } = require('../nghiep-vu/bao-cao');
 const url = '/quan-ly/phan-cong';
 const dangLam = "VaiTro='PhucVu' AND TrangThai='DangLam'";
 const dm = d => d.slice(8) + '/' + d.slice(5, 7);
@@ -383,6 +384,25 @@ router.post('/su-co/:maYC/dong', (req, res) => {
   }
   if (maOrderMoi) io.to([phongNoi, 'quan-ly']).emit('order:new', { maLuot: y.MaLuot, maOrder: maOrderMoi });
   baoVe(req, res, 'success', 'Đã đóng phiếu: ' + cach.ten + (maOrderMoi ? `. Đã gửi làm lại ${y.TenMon} ×${y.SoLuong}.` : '.'));
+});
+
+// Báo cáo thống kê (B19, N8, N11, N14)
+function docKy(req, res) {
+  const ky = layKy(req.query.ky === undefined ? 'ngay' : req.query.ky, req.query.ngay);
+  if (!ky) res.status(400).render('loi', { tieuDe: 'Kỳ báo cáo không hợp lệ', thongBao: 'Chọn lại kỳ ở trang Báo cáo.' });
+  return ky;
+}
+
+router.get('/bao-cao', (req, res) => {
+  const ky = docKy(req, res);
+  if (ky) res.render('quan-ly/bao-cao', { tieuDe: 'Báo cáo', ky, bc: layBaoCao(ky), TEN_KY, urlBaoCao: '/quan-ly/bao-cao' });
+});
+
+router.get('/bao-cao/xuat.csv', (req, res) => {
+  const ky = docKy(req, res);
+  if (!ky) return;
+  res.attachment(`bao-cao-${ky.loai}-${ky.tu}.csv`);
+  res.type('text/csv; charset=utf-8').send(taoCsv(ky, layBaoCao(ky)));
 });
 
 module.exports = router;

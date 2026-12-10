@@ -70,3 +70,20 @@
 .the-su-co .btn { min-height: 44px; }
 .nut-nhan-xu-ly { background: var(--mau-vang); border-color: var(--mau-vang); color: var(--mau-chu); font-weight: 700; }
 .nut-nhan-xu-ly:hover, .nut-nhan-xu-ly:focus-visible { background: var(--mau-bia); border-color: var(--mau-bia); color: var(--mau-chu); }
+
+/* Báo cáo (B19): thanh chọn kỳ, 4 ô số, các bảng trong khung trắng */
+.bc-dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.bc-cong-cu { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.bc-chon-ky { display: flex; gap: 2px; padding: 3px; background: var(--mau-ke); border-radius: .625rem; }
+.bc-chon-ky a { display: flex; align-items: center; min-height: 44px; padding: 0 .75rem; border-radius: .5rem; color: var(--mau-chu); font-size: .875rem; font-weight: 700; text-decoration: none; }
+.bc-chon-ky a.active { background: #fff; color: var(--mau-chai); box-shadow: 0 1px 3px #14452f22; }
+.bc-ky { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .75rem; font-size: .875rem; color: var(--mau-chu-phu); }
+.bc-mui-ten { min-width: 44px; }
+.bc-o-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .75rem; margin-bottom: .75rem; }
+.bc-o { display: flex; flex-direction: column; padding: .875rem; background: #fff; border: 1px solid var(--mau-vien); border-radius: .875rem; color: var(--mau-chu-phu); }
+.bc-o b { font-size: 1.375rem; color: var(--mau-chai); }
+.bc-hai-cot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .75rem; margin-bottom: .75rem; }
+.bc-khung { min-width: 0; padding: .75rem .875rem .25rem; background: #fff; border: 1px solid var(--mau-vien); border-radius: .875rem; }
+.bc-bang { margin-bottom: 0; font-size: .875rem; }
+.bc-bang th { color: var(--mau-chu-vua); white-space: nowrap; }
+.bc-bang-huy { min-width: 40rem; }
