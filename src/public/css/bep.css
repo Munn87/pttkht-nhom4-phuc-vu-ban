@@ -62,3 +62,13 @@ main.container:has(#vung-bep) { max-width: 90rem; }
 .bep-the-mon-ten { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .bep-the-mon-ten small { color: var(--mau-chu-phu); }
 
+
+/* Hộp xác nhận hết món */
+.bep-hop { width: min(30rem, calc(100% - 2rem)); padding: 1.375rem; border: 0; border-radius: 1rem; color: var(--mau-chu); box-shadow: 0 16px 40px #0005; }
+.bep-hop::backdrop { background: #0d1a1280; }
+.bep-hop h2 { margin: 0 0 .75rem; font-size: 1.25rem; font-weight: 800; }
+.bep-hop-nut { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.bep-hop-nut .btn { min-height: 48px; font-weight: 700; }
+.bep-hop-quay-lai { background: #fff; border-color: var(--mau-vien-dam); color: var(--mau-chu); }
+.bep-hop-xac-nhan { background: var(--mau-do); border-color: var(--mau-do); color: #fff; }
+.bep-hop-xac-nhan:hover, .bep-hop-xac-nhan:focus-visible { background: var(--mau-do); border-color: var(--mau-do); color: #fff; filter: brightness(.9); }
