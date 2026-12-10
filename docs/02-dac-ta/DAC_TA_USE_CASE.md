@@ -32,7 +32,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | D10 | Không hủy hóa đơn đã thanh toán, kể cả quản lý | UC19 |
 | D11 | Các bàn gộp trong một lượt đổi trạng thái cùng nhau | UC07, UC09, UC20 |
 | D13 | `NhanVien.TrangThai` là `DangLam` hoặc `NghiViec` | UC01, UC22 |
-| D14 | Phân công ca bằng lịch tuần do quản lý nhập thẳng, chỉ cho phục vụ | UC03 |
+| D14 | Phân công ca bằng lịch tuần do quản lý nhập thẳng, cho phục vụ, thu ngân, dọn bàn | UC03 |
 | P2 | Không mở lại bàn khi hóa đơn đã có khoản thanh toán | UC18 |
 | P3 | Món lỗi chuyển `TraLai`, món làm lại gọi phiếu mới và tính tiền | UC17 |
 | P4 | Món `SanSang` khách không muốn nữa: xử lý qua phiếu sự cố | UC12, UC17 |
@@ -363,7 +363,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 |---|---|---|---|---|
 | **UC01** Đăng nhập | Có tài khoản | Nhập tên, mật khẩu → hệ thống kiểm tra → chuyển tới màn hình theo vai trò | Có phiên đăng nhập | Sai thông tin hoặc nhân viên `NghiViec`: từ chối. Đăng xuất: hủy phiên |
 | **UC02** Quản lý món | – | Xem danh sách → thêm hoặc sửa món → kiểm tra → lưu | Thực đơn cập nhật | Giá phải là số nguyên dương. Không xóa món, ngừng bán bằng cách tắt còn phục vụ. Sửa giá không đổi món đã gọi (R9). Cập nhật tình trạng bán (hết món / bán lại): hết món thì món `DaDat` chuyển `KhongPhucVu` (R8) |
-| **UC03** Phân công ca | Có ca, khu, nhân viên phục vụ đang làm | Chọn tuần → hệ thống hiện lịch thứ Hai – Chủ nhật (mỗi dòng một phục vụ) kèm số người đi làm từng ngày, từng ca → với mỗi ngày chọn nghỉ hoặc ca (chiều / tối / cả ngày) và khu → lưu | Mỗi ca đi làm là một dòng `PhanCong`; phục vụ thấy khu được giao khi nhận ca (UC04) | Trùng nhân viên, ca, ngày: sửa dòng cũ. Ngày đã qua chỉ xem. Khu chưa có người trong ca: cảnh báo. Chép lịch tuần trước: chỉ khi tuần đang xem chưa có phân công. Không có bước nhân viên đăng ký hay chờ duyệt (D14) |
+| **UC03** Phân công ca | Có ca, khu, nhân viên phục vụ, thu ngân, dọn bàn đang làm | Chọn tuần → hệ thống hiện lịch thứ Hai – Chủ nhật, xem theo ngày hoặc cả tuần, kèm số chỗ còn trống → chọn một người trong một ngày → chọn nghỉ hoặc ca (chiều / tối / cả ngày), phục vụ chọn thêm khu → lưu ngay | Mỗi ca đi làm là một dòng `PhanCong`; phục vụ thấy khu được giao khi nhận ca (UC04) | Trùng nhân viên, ca, ngày: sửa dòng cũ. Ngày đã qua chỉ xem. Khu hoặc vai trò chưa có người trong ca: báo ô trống. Thu ngân, dọn bàn không gắn khu. Chép lịch tuần trước: chỉ khi tuần đang xem chưa có phân công. Không có bước nhân viên đăng ký hay chờ duyệt (D14) |
 | **UC04** Nhận ca | Đã được phân công | Đăng nhập → xem khu được giao, sơ đồ bàn, ghi chú bàn giao | Không đổi dữ liệu | Chưa được phân công: báo liên hệ quản lý |
 | **UC06** Xem sơ đồ / dashboard bàn | – | Chọn khu → xem trạng thái, thời gian đã ngồi; dashboard xếp bàn theo mức ưu tiên | Không đổi dữ liệu | Thứ tự: có món sẵn sàng > có sự cố > món chờ quá 15 phút > còn lại |
 | **UC08** Chuyển bàn 🟨 | Lượt đang mở; bàn đích `Trong`, đủ ghế | Chọn lượt → chọn bàn đích → đóng dòng bàn cũ, thêm dòng mới | Món đi theo lượt; bàn đích mang trạng thái của lượt; bàn cũ `ChoDon` | Bàn đích vừa có người: lỗi ghi đè |

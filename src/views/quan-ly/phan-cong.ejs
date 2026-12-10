@@ -1,90 +1,145 @@
 <%- include('../partials/dau-trang') %>
-<link rel="stylesheet" href="/css/lich.css">
+<link rel="stylesheet" href="/css/phan-cong.css">
+
+<%# Phân công ca (B3, UC03) theo bản thiết kế: xem theo ngày hoặc cả tuần, chạm tên hoặc + Thêm để đổi ca, lưu ngay %>
 <% const sua = t.cuoi >= t.nay; %>
-<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
-  <div>
-    <h1 class="h3 mb-1">Phân công ca</h1>
-    <strong>Tuần <%= dm(t.dau) %> – <%= dm(t.cuoi) %>/<%= t.cuoi.slice(0,4) %></strong>
-  </div>
-  <div class="lich-cong-cu">
-    <nav class="btn-group" aria-label="Chọn tuần">
-      <a class="btn btn-outline-primary bg-white text-primary" href="?tuan=<%= t.truoc %>">‹ Tuần trước</a>
-      <a class="btn btn-outline-primary bg-white text-primary" href="<%= url %>">Tuần này</a>
-      <a class="btn btn-outline-primary bg-white text-primary" href="?tuan=<%= t.sau %>">Tuần sau ›</a>
-    </nav>
-    <% if (sua) { %>
-    <form method="post" action="<%= url %>/chep-tuan-truoc"
-          onsubmit="return confirm('Chép lịch tuần trước vào tuần này? Thay đổi chưa lưu trên màn hình sẽ mất.')">
-      <input type="hidden" name="tuan" value="<%= t.dau %>">
-      <button class="btn btn-outline-primary w-100">Chép lịch tuần trước</button>
-    </form>
-    <% } %>
+<div class="pc-dau">
+  <h1 class="h3 mb-0">Phân công ca · tuần <%= lich.tuan %></h1>
+  <div class="pc-che-do" role="group" aria-label="Cách xem lịch">
+    <button type="button" data-xem="ngay" aria-pressed="true">Theo ngày</button>
+    <button type="button" data-xem="tuan" aria-pressed="false">Cả tuần</button>
   </div>
 </div>
-<p class="small text-secondary">Chỉ phân công nhân viên phục vụ. Ngày đã qua chỉ xem được. Thay đổi lịch hôm nay có hiệu lực ngay khi lưu.</p>
-<% const thu = ['T2','T3','T4','T5','T6','T7','CN'];
-   const soCaThieu = tong.flat().filter(c => c.thieu.length).length; %>
-<% if (soCaThieu) { %>
-<details class="lich-canh-bao mb-3">
-  <summary><%= tong.flat().every(c => c.n === 0) ? 'Tuần này chưa có phân công' : soCaThieu + ' ca còn khu thiếu người' %></summary>
-  <ul class="small mb-0 mt-2">
-    <% tong.forEach((ds, i) => ds.filter(c => c.thieu.length).forEach(c => { %>
-      <li><%= thu[i] %> <%= dm(t.ngay[i]) %> · <%= c.ten %> · <%= c.thieu.join(', ') %></li>
-    <% })); %>
-  </ul>
-</details>
-<% } %>
-<form method="post" action="<%= url %>" id="lich">
-  <input type="hidden" name="tuan" value="<%= t.dau %>">
-  <div class="lich-bang border rounded">
-  <table class="table mb-0">
-    <thead>
-      <tr><th scope="col">Nhân viên</th>
-      <% t.ngay.forEach((d,i) => { %>
-        <th scope="col" class="<%= d===t.nay?'hom-nay':'' %>" <%- d===t.nay?'aria-current="date"':'' %>>
-          <span><%= thu[i] %> <%= dm(d) %></span>
-          <% tong[i].forEach(c => { %>
-            <small class="d-block fw-normal"><%= c.ten %> <%= c.n %></small>
-          <% }) %>
-        </th>
-      <% }) %></tr>
-    </thead>
-    <tbody>
-    <% nv.forEach(n=>{ %>
-      <tr><th scope="row"><%= n.HoTen %></th>
-      <% t.ngay.forEach(d=>{ const v=o.get(n.MaNV+'/'+d)||{ma:''}; %>
-        <td class="<%= d===t.nay?'hom-nay':'' %>">
-          <% const nhan = (chon.get(v.ma)?.ten || v.ten).split(' · '); %>
-          <div class="lich-o" style="background-color:<%= chon.get(v.ma)?.mau || '#fff1c2' %>">
-          <span class="lich-ca" aria-hidden="true"><%= v.ma==='giu' ? 'Khác khu' : nhan[0] %></span>
-          <small class="lich-khu" aria-hidden="true"><%= v.ma==='giu' ? '' : nhan[1] %></small>
-          <select name="o[<%= n.MaNV %>][<%= d %>]" aria-label="<%= n.HoTen %> ngày <%= dm(d) %>"
-                  title="<%= chon.get(v.ma)?.ten || v.ten %>" <%= d<t.nay?'disabled':'' %>>
-            <% if(v.ma==='giu'){ %><option selected value="giu" data-mau="#fff1c2"><%= v.ten %></option><% } %>
-            <% chon.forEach((x,ma)=>{ %>
-              <option value="<%= ma %>" data-mau="<%= x.mau %>" <%= v.ma===ma?'selected':'' %>><%= x.ten %></option>
-            <% }) %>
-          </select>
-          </div>
-        </td>
-      <% }) %></tr>
+
+<div class="pc-cong-cu">
+  <nav class="btn-group" aria-label="Chọn tuần">
+    <a class="btn btn-outline-primary bg-white text-primary" href="?tuan=<%= t.truoc %>">‹ Tuần trước</a>
+    <a class="btn btn-outline-primary bg-white text-primary" href="<%= url %>">Tuần này</a>
+    <a class="btn btn-outline-primary bg-white text-primary" href="?tuan=<%= t.sau %>">Tuần sau ›</a>
+  </nav>
+  <% if (sua) { %>
+    <form method="post" action="<%= url %>/chep-tuan-truoc" data-khi="tuan" hidden
+          onsubmit="return confirm('Chép lịch tuần trước vào tuần này?')">
+      <input type="hidden" name="tuan" value="<%= t.dau %>">
+      <button class="btn btn-outline-primary">Chép lịch tuần trước</button>
+    </form>
+  <% } %>
+</div>
+
+<ul class="pc-chu-thich" aria-label="Chú thích màu">
+  <% ca.forEach((c, i) => { %><li><span class="pc-ca-<%= i %>"></span><%= c.ten %> <%= c.GioBatDau %>–<%= c.GioKetThuc %></li><% }) %>
+  <li><span class="pc-ca-ngay"></span>Cả ngày</li>
+  <li><span class="pc-nghi"></span>Nghỉ</li>
+</ul>
+
+<% if (!nv.length) { %><div class="alert alert-warning">Chưa có nhân viên nào để phân ca.</div><% } %>
+
+<div data-khi="ngay">
+  <div class="pc-ngay" role="group" aria-label="Chọn ngày">
+    <% lich.dsNgay.forEach((n) => { %>
+      <button type="button" class="<%= n.qua ? 'qua' : '' %>" data-ngay="<%= n.d %>" aria-pressed="<%= n.d === lich.ngayChon %>">
+        <b><%= n.nhan %></b>
+        <small class="<%= n.soTrong ? 'thieu' : 'du' %>"><%= n.homNay ? 'Hôm nay · ' : '' %><%= n.soTrong ? n.soTrong + ' trống' : 'Đủ người' %></small>
+      </button>
     <% }) %>
+  </div>
+
+  <% lich.dsNgay.forEach((n) => { %>
+    <div class="pc-bang" data-bang="<%= n.d %>"<%= n.d === lich.ngayChon ? '' : ' hidden' %>>
+      <table>
+        <thead><tr>
+          <th scope="col"><%= n.nhan %><%= n.homNay ? ' · hôm nay' : n.qua ? ' · chỉ xem' : '' %></th>
+          <% ca.forEach((c, i) => { %>
+            <th scope="col"><span class="pc-ten-ca pc-chu-ca-<%= i %>"><%= c.ten %></span> <%= c.GioBatDau %>–<%= c.GioKetThuc %></th>
+          <% }) %>
+        </tr></thead>
+        <tbody>
+          <% n.dsHang.forEach((o) => { %>
+            <tr>
+              <th scope="row"><%= o.ten %><% if (o.phu) { %><small><%= o.phu %></small><% } %></th>
+              <% o.ca.forEach((x, i) => { %>
+                <td class="<%= x.nguoi.length ? '' : 'trong' %>">
+                  <div class="pc-o">
+                    <% x.nguoi.forEach((p) => { %>
+                      <button type="button" class="pc-vien pc-<%= p.mau %>" data-sua="<%= p.MaNV %>" data-d="<%= n.d %>"<%= n.qua ? ' disabled' : '' %>><%= p.HoTen %></button>
+                    <% }) %>
+                    <% if (!x.nguoi.length) { %><span class="pc-chua-co">Chưa có người</span><% } %>
+                    <% if (!n.qua) { %>
+                      <button type="button" class="pc-them" data-them="<%= x.maCa %>" data-kv="<%= o.maKV %>" data-vai="<%= o.vaiTro %>" data-d="<%= n.d %>"
+                              aria-label="Thêm người: <%= ca[i].ten %>, <%= o.ten %> <%= o.phu %>">+ Thêm</button>
+                    <% } %>
+                  </div>
+                </td>
+              <% }) %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% }) %>
+</div>
+
+<div data-khi="tuan" class="pc-bang pc-bang-tuan" hidden>
+  <table>
+    <thead><tr>
+      <th scope="col">Nhân viên</th>
+      <% lich.dsNgay.forEach((n) => { %>
+        <th scope="col" class="<%= n.homNay ? 'hom-nay' : '' %>"><%= n.nhan %><% if (n.homNay) { %><small>Hôm nay</small><% } %></th>
+      <% }) %>
+    </tr></thead>
+    <tbody>
+      <% lich.nhomVaiTro.forEach((g) => { %>
+        <tr class="pc-nhom"><td colspan="<%= lich.dsNgay.length + 1 %>"><%= g.ten %></td></tr>
+        <% g.ds.forEach((p) => { %>
+        <tr>
+          <th scope="row"><%= p.HoTen %></th>
+          <% lich.dsNgay.forEach((n) => { const v = p.ngay[n.d]; %>
+            <td><button type="button" class="pc-o-tuan pc-<%= v.mau %>" data-sua="<%= p.MaNV %>" data-d="<%= n.d %>"
+                        aria-label="<%= p.HoTen %>, <%= n.nhan %>: <%= v.ten %> <%= v.tenKhu %>"<%= n.qua ? ' disabled' : '' %>><b><%= v.ten %></b><% if (v.tenKhu) { %><span><%= v.tenKhu %></span><% } %></button></td>
+          <% }) %>
+        </tr>
+        <% }) %>
+      <% }) %>
+      <tr>
+        <th scope="row" class="pc-chua-co">Chỗ trống</th>
+        <% lich.dsNgay.forEach((n) => { %>
+          <td><button type="button" class="pc-o-trong <%= n.soTrong ? 'thieu' : 'du' %>" data-mo-ngay="<%= n.d %>"><%= n.soTrong ? n.soTrong + ' chỗ ›' : 'Đủ người' %></button></td>
+        <% }) %>
+      </tr>
     </tbody>
   </table>
-  </div>
-  <% if(!nv.length){ %><p>Chưa có nhân viên phục vụ đang làm.</p><% } %>
-  <% if(sua && nv.length){ %><div class="luu py-3 text-end"><button class="btn btn-primary btn-lg">Lưu lịch tuần</button></div><% } %>
+</div>
+
+<%# Một form chung cho cả hai hộp: gửi đúng một ô o[MaNV][Ngay] tới route lưu lịch đang có %>
+<form method="post" action="<%= url %>" id="pc-form" hidden>
+  <input type="hidden" name="tuan" value="<%= t.dau %>">
+  <input type="hidden" id="pc-o">
 </form>
-<script>
-  document.querySelector('#lich').addEventListener('change', ({target}) => {
-    if (!target.matches('select')) return;
-    const muc = target.selectedOptions[0];
-    const [ca, khu] = muc.textContent.trim().split(' · ');
-    const o = target.closest('.lich-o');
-    o.style.backgroundColor = muc.dataset.mau;
-    o.querySelector('.lich-ca').textContent = muc.value === 'giu' ? 'Khác khu' : ca;
-    o.querySelector('.lich-khu').textContent = muc.value === 'giu' ? '' : (khu || '');
-    target.title = muc.textContent.trim();
-  });
-</script>
+
+<dialog class="pc-hop" id="pc-hop-sua" aria-labelledby="pc-sua-ten">
+  <h2 id="pc-sua-ten"></h2>
+  <p id="pc-sua-ngay"></p>
+  <div class="pc-nut-ca" id="pc-sua-ca"></div>
+  <div id="pc-sua-khu">
+    <p class="pc-nhan-khu" id="pc-nhan-khu"></p>
+    <div class="pc-nut-khu" id="pc-sua-ds-khu"></div>
+  </div>
+  <form method="dialog"><button class="pc-dong">Xong</button></form>
+</dialog>
+
+<dialog class="pc-hop" id="pc-hop-them" aria-labelledby="pc-them-tieu-de">
+  <h2 id="pc-them-tieu-de"></h2>
+  <div class="pc-ung-vien" id="pc-ung-vien"></div>
+  <form method="dialog"><button class="pc-dong">Đóng</button></form>
+</dialog>
+
+<%# Dữ liệu cho hộp chọn; "<" được thay để không thoát khỏi thẻ script %>
+<script type="application/json" id="pc-du-lieu"><%- JSON.stringify({
+  ca: ca.map((c) => ({ ma: c.MaCa, ten: c.ten })),
+  khu: khu.map((k) => ({ ma: k.MaKV, ten: k.TenKV })),
+  nguoi: lich.nguoi.map((p) => ({ ma: p.MaNV, ten: p.HoTen, vaiTro: p.VaiTro, tenVaiTro: tenVaiTro(p.VaiTro), ngay: p.ngay })),
+  nhanNgay: Object.fromEntries(lich.dsNgay.map((n) => [n.d, n.nhan])),
+  tuan: t.dau,
+}).replace(/</g, '\\u003c') %></script>
+<script src="/js/phan-cong.js"></script>
 <%- include('../partials/cuoi-trang') %>

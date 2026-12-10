@@ -50,7 +50,13 @@ INSERT INTO NhanVien (MaNV, HoTen, SDT, VaiTro, NgayVaoLam, TrangThai) VALUES
   (4, 'Phạm Thị Mai', '0900000004', 'Quay', '2026-01-05', 'DangLam'),
   (5, 'Hoàng Thị Thu', '0900000005', 'ThuNgan', '2026-01-05', 'DangLam'),
   (6, 'Đỗ Văn Bình', '0900000006', 'DonBan', '2026-01-05', 'DangLam'),
-  (7, 'Vũ Minh Đức', '0900000007', 'PhucVu', '2026-01-05', 'DangLam');
+  (7, 'Vũ Minh Đức', '0900000007', 'PhucVu', '2026-01-05', 'DangLam'),
+  (8, 'Trịnh Văn Sơn', '0900000008', 'PhucVu', '2026-01-05', 'NghiViec'),
+  (9, 'Ngô Thị Hoa', '0900000009', 'PhucVu', '2026-01-05', 'DangLam'),
+  (10, 'Bùi Văn Long', '0900000010', 'PhucVu', '2026-01-05', 'DangLam'),
+  (11, 'Đặng Văn Tú', '0900000011', 'Bep', '2026-01-05', 'DangLam'),
+  (12, 'Lý Thị Ngọc', '0900000012', 'ThuNgan', '2026-01-05', 'DangLam'),
+  (13, 'Mai Văn Hải', '0900000013', 'DonBan', '2026-01-05', 'DangLam');
 INSERT INTO TaiKhoan (TenDangNhap, MatKhauHash, MaNV) VALUES
   ('quanly', '$2b$10$DkG7sn5v8pTQscx22kTvPegNPaskHB8CIKfF6DjrXY6mSyD8BmhKy', 1),
   ('phucvu', '$2b$10$cBYx1tMXt.oTlHpBO3AaC.RN2028monxhJfcGUQ2dRwKL06HGsKpG', 2),
@@ -58,9 +64,15 @@ INSERT INTO TaiKhoan (TenDangNhap, MatKhauHash, MaNV) VALUES
   ('quay', '$2b$10$JCpIH3nLAcM8XgbdxRULX.Vj.ZvRH1t1SHaof9Icmxy6Ue6Pp3G1G', 4),
   ('thungan', '$2b$10$3cEE4guN8rgwhYrmzH2IOenjhSyQS4xgqb2RqxfocL3q8DRkjCozu', 5),
   ('donban', '$2b$10$NXEv./qd5xHKDs801W1J2eHAmLhvJjQQg6yv4Ut/DsdLjHhZGT4aG', 6),
-  ('phucvu2', '$2b$10$95.0AqJ93RI3qARgk39pt.CSJ4crUGCyHinABBxk.drr2n31GQpqe', 7);
+  ('phucvu2', '$2b$10$95.0AqJ93RI3qARgk39pt.CSJ4crUGCyHinABBxk.drr2n31GQpqe', 7),
+  ('phucvu3', '$2b$10$ka8zcWOJtXOnAuTZWDoZuuq1Tx1C3DgMtWuN85uOPg1MtBQcpejmW', 8),
+  ('phucvu4', '$2b$10$pxW7zxLMae/2OOXyYDulee5Hx7cn2AvZWmCayNn2W1LzEyHmQt1VS', 9),
+  ('phucvu5', '$2b$10$B/yEVPIqH2jBimAfXEeoHOTjy9KshHqXkcZ8uW7B2UAy9QDppJasW', 10),
+  ('bep2', '$2b$10$1Hex4TWD5cz/vpC8g9ovvuorteTVf2nbMB8BQBzSu.ZwLYmKGqnXq', 11),
+  ('thungan2', '$2b$10$t8DlpgQUdLo8zHK/ga4xSeNjWUzY1mcjBOS1jczCmaErl2bRTVQRC', 12),
+  ('donban2', '$2b$10$Rh/Z5MXNPTRrg7A.i13QAOaH9SQVKdfikdRVpKJUA0Bj3s4HJyuZW', 13);
 
--- Ca làm việc; phân công cho hôm nay (ngày chạy db:reset). Tầng 2 chưa phân cho ai
+-- Ca làm việc; phân công cho hôm nay (ngày chạy db:reset), mỗi khu một phục vụ
 INSERT INTO CaLamViec (MaCa, TenCa, GioBatDau, GioKetThuc) VALUES
   (1, 'Ca chiều', '15:00', '19:00'),
   (2, 'Ca tối', '19:00', '23:00');
@@ -68,7 +80,14 @@ INSERT INTO PhanCong (MaNV, MaCa, NgayLam, MaKV) VALUES
   (2, 1, date('now', 'localtime'), 1),
   (2, 2, date('now', 'localtime'), 1),
   (7, 1, date('now', 'localtime'), 3),
-  (7, 2, date('now', 'localtime'), 3);
+  (7, 2, date('now', 'localtime'), 3),
+  (9, 1, date('now', 'localtime'), 2),
+  (9, 2, date('now', 'localtime'), 2),
+  -- Thu ngân, dọn bàn không thuộc khu nào
+  (5, 1, date('now', 'localtime'), NULL),
+  (5, 2, date('now', 'localtime'), NULL),
+  (6, 1, date('now', 'localtime'), NULL),
+  (6, 2, date('now', 'localtime'), NULL);
 
 -- Thực đơn: 40 món
 INSERT INTO DanhMuc (MaDM, TenDM, ThuTu, NoiCheBien) VALUES

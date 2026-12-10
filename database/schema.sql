@@ -44,12 +44,12 @@ CREATE TABLE CaLamViec (
   GioKetThuc TEXT NOT NULL
 );
 
--- Phân công theo khu: mỗi nhân viên một khu trong một ca của một ngày
+-- Phân công ca: phục vụ có khu; mỗi nhân viên tối đa một khu trong một ca của một ngày
 CREATE TABLE PhanCong (
   MaNV    INTEGER NOT NULL REFERENCES NhanVien (MaNV),
   MaCa    INTEGER NOT NULL REFERENCES CaLamViec (MaCa),
   NgayLam TEXT    NOT NULL,
-  MaKV    INTEGER NOT NULL REFERENCES KhuVuc (MaKV),
+  MaKV    INTEGER REFERENCES KhuVuc (MaKV),  -- chỉ phục vụ có khu; thu ngân, dọn bàn để trống
   PRIMARY KEY (MaNV, MaCa, NgayLam)
 );
 
