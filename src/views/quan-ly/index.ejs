@@ -1,21 +1,66 @@
 <%- include('../partials/dau-trang') %>
 <link rel="stylesheet" href="/css/quan-ly.css">
-<% const chucNang = [
-  { duongDan: '/quan-ly/phan-cong', ten: 'Phân công ca theo tuần', moTa: 'Xếp nhân viên phục vụ vào ca và khu vực' },
-  { duongDan: '/quan-ly/mon', ten: 'Món ăn', moTa: 'Thêm món, sửa giá, báo hết món và bán lại' },
-  { duongDan: '/phuc-vu', ten: 'Sơ đồ bàn', moTa: 'Xem tình trạng bàn của tất cả các khu' },
-]; %>
-<h1 class="h3 mb-3">Quản lý</h1>
-<div class="luoi-chuc-nang">
-  <% chucNang.forEach((c) => { %>
-    <a class="the-chuc-nang" href="<%= c.duongDan %>">
-      <span>
-        <strong><%= c.ten %></strong>
-        <span><%= c.moTa %></span>
-      </span>
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"
-           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
-    </a>
+
+<%# Tổng quan quán: 5 ô số, sơ đồ theo khu, lượt đang mở %>
+<h1 class="h3 mb-3">Tổng quan quán</h1>
+
+<div class="bc-o-so">
+  <div class="bc-o"><small>Bàn có khách</small><b><%= tq.coKhach %> / <%= tq.tongBan %></b></div>
+  <div class="bc-o"><small>Chờ thanh toán</small><b><%= tq.choThanhToan %></b></div>
+  <div class="bc-o"><small>Chờ dọn</small><b><%= tq.choDon %></b></div>
+  <div class="bc-o"><small>Sự cố mới</small><b><%= tq.suCoMoi %></b></div>
+  <div class="bc-o"><small>Đã thu hôm nay</small><b><%= dinhDangTien(tq.daThu) %></b></div>
+</div>
+
+<div class="tq-luoi-khu">
+  <% tq.dsKhu.forEach((k) => { %>
+    <section class="tq-khu">
+      <h2 class="tieu-de-muc mb-1"><%= k.TenKV %></h2>
+      <% if (k.phucVu) { %>
+        <p class="tq-phuc-vu">Phục vụ <%= tq.tenCa %>: <%= k.phucVu %></p>
+      <% } else { %>
+        <p class="tq-phuc-vu tq-trong">Chưa phân công phục vụ <%= tq.tenCa %></p>
+      <% } %>
+      <div class="tq-ban">
+        <% k.ban.forEach((b) => { %>
+          <span class="ban-<%= b.TrangThai %>" title="Bàn <%= b.SoBan %>: <%= tenTrangThaiBan(b.TrangThai) %>"
+                aria-label="Bàn <%= b.SoBan %>: <%= tenTrangThaiBan(b.TrangThai) %>" role="img"><%= b.SoBan %></span>
+        <% }) %>
+      </div>
+    </section>
   <% }) %>
 </div>
+
+<ul class="tq-chu-thich" aria-label="Chú thích màu">
+  <% ['Trong', 'CoKhach', 'ChoThanhToan', 'ChoDon'].forEach((ma) => { %>
+    <li><span class="ban-<%= ma %>"></span><%= tenTrangThaiBan(ma) %></li>
+  <% }) %>
+</ul>
+
+<section class="bc-khung">
+  <h2 class="tieu-de-muc">Lượt đang mở</h2>
+  <div class="table-responsive">
+    <table class="table bc-bang tq-bang">
+      <thead><tr><th>Bàn</th><th>Phục vụ</th><th>Khách</th><th>Vào lúc</th><th>Trạng thái</th><th class="text-end">Tạm tính</th></tr></thead>
+      <tbody>
+        <% tq.dsLuot.forEach((l) => { %>
+          <tr>
+            <td><strong><%= l.CacBan %></strong></td><td><%= l.TenPhucVu %></td><td><%= l.SoKhach %></td>
+            <td><%= l.GioVao %></td><td><%= tenTrangThaiLuot(l.TrangThai) %></td>
+            <td class="text-end"><%= dinhDangTien(l.TamTinh) %></td>
+          </tr>
+        <% }) %>
+        <% if (!tq.dsLuot.length) { %><tr><td colspan="6" class="text-secondary">Chưa có bàn nào đang mở.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  // Có thay đổi thì tải lại; thêm 30 giây một lần vì khoản thu một phần không phát sự kiện (theoDoi nạp ở cuối trang)
+  document.addEventListener('DOMContentLoaded', () => {
+    theoDoi(['table:status', 'order:new', 'item:status', 'bill:requested', 'issue:new'], () => location.reload());
+    setInterval(() => location.reload(), 30000);
+  });
+</script>
 <%- include('../partials/cuoi-trang') %>

@@ -85,6 +85,7 @@ const TEN_TRANG_THAI_LUOT = {
 const LOAI_THONG_BAO = ['success', 'danger', 'warning', 'info'];
 
 const db = require('../db');
+const { demSuCoMoi } = require('../nghiep-vu/tong-quan');
 // Thông báo chưa xem của phục vụ: cùng điều kiện với layThongBao trong routes/order.js, chỉ lấy MaLS > mốc đã xem
 const demThongBaoChuaXem = db.prepare(`
   SELECT COUNT(*) AS So FROM LichSuTrangThaiMon h
@@ -122,7 +123,10 @@ function timMucDangMo(menu, duongDan) {
 function ganGiaoDien(req, res, next) {
   const nguoiDung = req.session.nguoiDung;
   const menu = nguoiDung ? MENU[nguoiDung.VaiTro] || [] : [];
-  res.locals.menu = menu;
+  // Số đỏ trên mục Sự cố của quản lý: số sự cố chưa ai nhận
+  res.locals.menu = nguoiDung?.VaiTro === 'QuanLy'
+    ? menu.map((muc) => (muc.duongDan === '/quan-ly/su-co' ? { ...muc, so: demSuCoMoi() } : muc))
+    : menu;
   res.locals.mucDangMo = timMucDangMo(menu, req.path);
   // Quản lý trên máy tính: menu dọc bên trái thay cho menu ngang (xem partials/dau-trang, cuoi-trang)
   res.locals.menuDoc = nguoiDung?.VaiTro === 'QuanLy';

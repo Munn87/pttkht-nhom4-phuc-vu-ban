@@ -87,3 +87,16 @@
 .bc-bang { margin-bottom: 0; font-size: .875rem; }
 .bc-bang th { color: var(--mau-chu-vua); white-space: nowrap; }
 .bc-bang-huy { min-width: 40rem; }
+
+/* Tổng quan quán: sơ đồ thu nhỏ theo khu (màu bàn dùng lớp .ban-<TrangThai> của style.css) */
+.tq-luoi-khu { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; }
+.tq-khu { padding: .875rem; background: #fff; border: 1px solid var(--mau-vien); border-radius: .875rem; }
+.tq-phuc-vu { margin: 0 0 .625rem; font-size: .75rem; color: var(--mau-chu-phu); }
+.tq-trong { color: var(--mau-do); font-weight: 700; }
+.tq-ban { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .375rem; }
+.tq-ban span { display: flex; align-items: center; justify-content: center; height: 2.25rem; border-width: 2px; border-style: solid; border-radius: .5rem; font-size: .8125rem; font-weight: 700; }
+.tq-chu-thich { display: flex; flex-wrap: wrap; gap: .375rem 1rem; margin: .5rem 0 .75rem; padding: 0; list-style: none; font-size: .8125rem; }
+.tq-chu-thich li { display: flex; align-items: center; gap: .3rem; }
+.tq-chu-thich span { width: .75rem; height: .75rem; border: 2px solid; border-radius: .1875rem; }
+.tq-bang { min-width: 36rem; }
+.tq-ban .ban-ChoDon, .tq-chu-thich .ban-ChoDon { border-style: dashed; }
