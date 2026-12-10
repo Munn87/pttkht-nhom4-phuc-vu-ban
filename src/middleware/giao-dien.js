@@ -30,6 +30,7 @@ const MENU = {
     { duongDan: '/phuc-vu', ten: 'Sơ đồ bàn' },
     { duongDan: '/quan-ly/phan-cong', ten: 'Phân công ca' },
     { duongDan: '/quan-ly/mon', ten: 'Thực đơn' },
+    { duongDan: '/quan-ly/nhan-vien', ten: 'Nhân viên' },
     { duongDan: '/phuc-vu/ban-giao-ca', ten: 'Bàn giao ca' },
     { duongDan: '/quan-ly/su-co', ten: 'Sự cố' },
     { duongDan: '/quan-ly/bao-cao', ten: 'Báo cáo' },

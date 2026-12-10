@@ -1,0 +1,20 @@
+/* Nhân viên và tài khoản */
+.nv-dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.nv-form { display: flex; flex-direction: column; gap: .875rem; margin-bottom: .875rem; padding: 1rem; background: #fff; border: 2px solid var(--mau-chinh); border-radius: .875rem; }
+.nv-o-nhap { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }
+.nv-o-nhap label { display: flex; flex-direction: column; gap: .25rem; font-weight: 600; }
+.nv-nhan { margin: 0 0 .375rem; font-size: 1rem; font-weight: 600; }
+.nv-vai-tro { display: flex; flex-wrap: wrap; gap: .375rem; }
+.nv-chip { display: flex; align-items: center; min-height: 44px; padding: 0 .875rem; border: 2px solid var(--mau-vien); border-radius: 99px; background: #fff; font-weight: 600; font-size: .875rem; cursor: pointer; }
+.btn-check:checked + .nv-chip { background: var(--mau-chinh-nhat); border-color: var(--mau-chinh); }
+.btn-check:focus-visible + .nv-chip { outline: 3px solid var(--mau-bia); outline-offset: 2px; }
+.nv-form-nut { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.nv-bang { background: #fff; border: 1px solid var(--mau-vien); border-radius: .875rem; }
+.nv-bang table { min-width: 52rem; font-size: .875rem; }
+.nv-bang th { color: var(--mau-chu-vua); background: var(--mau-nen); white-space: nowrap; }
+.nv-bang .nv-nghi td { color: var(--mau-chu-phu); }
+.nv-trang-thai { padding: .1875rem .5rem; border-radius: 99px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.nv-trang-thai.lam { background: var(--mau-chinh-nhat); color: var(--mau-chai); }
+.nv-trang-thai.nghi { background: var(--mau-ke); color: var(--mau-chu-phu); }
+.nv-thao-tac { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .375rem; }
+.nv-thao-tac .btn { display: inline-flex; align-items: center; }

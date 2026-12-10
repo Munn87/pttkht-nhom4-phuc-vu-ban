@@ -8,6 +8,8 @@
 // Người đang đăng nhập: req.session.nguoiDung = { MaNV, HoTen, VaiTro, TenDangNhap }
 // (trong view EJS dùng biến nguoiDung).
 
+const db = require('../db');
+
 const TRANG_CHINH = {
   PhucVu: '/phuc-vu',
   Bep: '/bep',
@@ -44,8 +46,19 @@ function requireRole(...vaiTro) {
   };
 }
 
+const layNhanVien = db.prepare('SELECT HoTen, VaiTro, TrangThai FROM NhanVien WHERE MaNV = ?');
+
 // Gán người đang đăng nhập cho mọi view
 function ganNguoiDung(req, res, next) {
+  // Bị cho nghỉ việc hoặc đổi vai trò khi đang đăng nhập thì hết phiên ngay
+  const phien = req.session.nguoiDung;
+  if (phien) {
+    const nv = layNhanVien.get(phien.MaNV);
+    if (!nv || nv.TrangThai !== 'DangLam' || nv.VaiTro !== phien.VaiTro) {
+      return req.session.destroy((loi) => (loi ? next(loi) : res.redirect('/login')));
+    }
+    phien.HoTen = nv.HoTen;
+  }
   res.locals.nguoiDung = req.session.nguoiDung || null;
   if (req.session.nguoiDung) {
     // Không cho trình duyệt lưu trang cần đăng nhập: đăng xuất rồi bấm Back sẽ không thấy lại dữ liệu
