@@ -25,8 +25,8 @@ Task M7.1. Luật ở `docs/00-ke-hoach/KE_HOACH_BTL.md` mục 1.5. Riêng R2 (�
 
 | Mã | Mục đích | Bước | Kết quả mong đợi | Kết quả |
 |---|---|---|---|---|
-| TC-R01-01 | Mở bàn thường | `phucvu` chạm bàn 4 (Trống), 3 khách, **Mở bàn** | "Đã mở bàn 4 cho 3 khách.", vào màn gọi món; sơ đồ: bàn 4 *Có khách* | |
-| TC-R01-02 | Ghép bàn | Chọn bàn 3 và 6, 10 khách, **Mở bàn** | Tạo **một** lượt cho "3 + 6"; cả hai bàn *Có khách* | |
+| TC-R01-01 | Mở bàn thường | `phucvu` chạm bàn 4 (Trống), 3 khách, **Mở bàn và gọi món** | "Đã mở bàn 4 cho 3 khách.", vào màn gọi món; sơ đồ: bàn 4 *Có khách* | |
+| TC-R01-02 | Ghép bàn | Chọn bàn 3 và 6, 10 khách, **Mở bàn và gọi món** | Tạo **một** lượt cho "3 + 6"; cả hai bàn *Có khách* | |
 | TC-R01-03 | Không đủ ghế | Chọn bàn 4 (4 ghế), 6 khách | "Tổng số ghế (4) nhỏ hơn số khách (6), chọn thêm bàn"; bàn vẫn *Trống* | |
 | TC-R01-04 | Hai người cùng mở một bàn | `phucvu` và `quanly` cùng mở màn Mở bàn, chọn bàn 8; `quanly` bấm trước, `phucvu` bấm sau | Người sau nhận "Bàn vừa được người khác mở, vui lòng chọn lại"; bàn 8 chỉ thuộc một lượt | |
 
@@ -78,7 +78,7 @@ Xem `TEST_DOI_HUY_MON.md`: TC-HUY-01 (`DaDat`), 02a/02b (`DangChuanBi`, đồng 
 |---|---|---|---|---|
 | TC-R08-01 | Bếp báo hết | `bep` → tab "Món của bếp · hết món" → **Báo hết món** ở Đậu rán tẩm hành → **Xác nhận hết món** | "Hết Đậu rán tẩm hành. 1 phiếu chuyển Hết món, đã báo phục vụ."; bàn 5: món thành *Hết món*, tạm tính giảm 30.000đ còn **287.000đ**; `phucvu` có thông báo; thực đơn gọi món không còn món này | |
 | TC-R08-02 | Hủy hộp xác nhận | Như trên nhưng bấm **Quay lại** hoặc phím Esc | Không có gì thay đổi | |
-| TC-R08-03 | Món đang làm không bị chuyển | `quanly` → **Món ăn** → **Hết món** ở Mực nướng sa tế (đang làm ở bàn 5) | Món ở bàn 5 vẫn *Đang làm*, vẫn tính tiền; thực đơn không còn món này | |
+| TC-R08-03 | Món đang làm không bị chuyển | `quanly` → **Thực đơn** → **Hết món** ở Mực nướng sa tế (đang làm ở bàn 5) | Món ở bàn 5 vẫn *Đang làm*, vẫn tính tiền; thực đơn không còn món này | |
 | TC-R08-04 | Bán lại | Bấm **Bán lại** món vừa hết | Món hiện lại trong thực đơn; phiếu đã chuyển *Hết món* giữ nguyên | |
 
 ## 9. R9 – Giữ giá, không sửa hóa đơn đã trả

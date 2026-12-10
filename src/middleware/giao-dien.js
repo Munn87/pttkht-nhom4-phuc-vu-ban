@@ -26,10 +26,10 @@ const MENU = {
   ThuNgan: [{ duongDan: '/thu-ngan', ten: 'Thu ngân' }],
   DonBan: [{ duongDan: '/don-ban', ten: 'Bàn chờ dọn' }],
   QuanLy: [
-    { duongDan: '/quan-ly', ten: 'Trang chính' },
+    { duongDan: '/quan-ly', ten: 'Tổng quan' },
     { duongDan: '/phuc-vu', ten: 'Sơ đồ bàn' },
     { duongDan: '/quan-ly/phan-cong', ten: 'Phân công ca' },
-    { duongDan: '/quan-ly/mon', ten: 'Món ăn' },
+    { duongDan: '/quan-ly/mon', ten: 'Thực đơn' },
     { duongDan: '/phuc-vu/ban-giao-ca', ten: 'Bàn giao ca' },
     { duongDan: '/quan-ly/su-co', ten: 'Sự cố' },
     { duongDan: '/quan-ly/bao-cao', ten: 'Báo cáo' },

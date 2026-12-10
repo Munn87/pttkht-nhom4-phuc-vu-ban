@@ -98,3 +98,5 @@ a.the-uu-tien:hover { box-shadow: 0 4px 12px #14452f33; }
 .the-uu-tien-phu { font-size: .75rem; color: var(--mau-chu-phu); }
 .the-uu-tien-mui-ten { flex: none; color: var(--mau-chu-mo); }
 .chu-thich-thu-tu { margin: .75rem 0 0; font-size: .75rem; color: var(--mau-chu-phu); }
+/* Mức 5: bàn chỉ còn chờ thanh toán */
+.the-uu-tien.muc-5 { --uu-tien-nen: var(--mau-xanh-duong-nhat); --uu-tien-chu: var(--mau-xanh-duong-dam); }
