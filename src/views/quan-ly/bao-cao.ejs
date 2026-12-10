@@ -1,0 +1,84 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/quan-ly.css">
+
+<%# Báo cáo thống kê (B19, N8, N11, N14, UC21) %>
+<% const q = 'ky=' + ky.loai + '&ngay='; %>
+<div class="bc-dau">
+  <h1 class="h3 mb-0">Báo cáo thống kê</h1>
+  <div class="bc-cong-cu">
+    <nav class="bc-chon-ky" aria-label="Loại kỳ">
+      <% Object.entries(TEN_KY).forEach(([ma, ten]) => { %>
+        <a href="<%= urlBaoCao %>?ky=<%= ma %>&ngay=<%= ky.tu %>"
+           class="<%= ma === ky.loai ? 'active' : '' %>" <%- ma === ky.loai ? 'aria-current="true"' : '' %>><%= ten %></a>
+      <% }) %>
+    </nav>
+    <a class="btn btn-outline-primary" href="<%= urlBaoCao %>/xuat.csv?<%= q + ky.tu %>">Xuất Excel (CSV)</a>
+  </div>
+</div>
+
+<div class="bc-ky">
+  <a class="btn btn-outline-primary bc-mui-ten" href="<%= urlBaoCao %>?<%= q + ky.truoc %>" aria-label="Kỳ trước">◀</a>
+  <% if (ky.sau) { %>
+    <a class="btn btn-outline-primary bc-mui-ten" href="<%= urlBaoCao %>?<%= q + ky.sau %>" aria-label="Kỳ sau">▶</a>
+  <% } else { %>
+    <button type="button" class="btn btn-outline-primary bc-mui-ten" disabled aria-label="Kỳ sau">▶</button>
+  <% } %>
+  <span><%= ky.nhan %> · doanh thu chỉ tính hóa đơn đã thanh toán</span>
+</div>
+
+<div class="bc-o-so">
+  <div class="bc-o"><small>Doanh thu</small><b><%= dinhDangTien(bc.doanhThu) %></b><small><%= bc.soHD %> hóa đơn</small></div>
+  <div class="bc-o"><small>Tiền mặt</small><b><%= dinhDangTien(bc.tienMat) %></b><small><%= bc.phanTramTienMat %>%</small></div>
+  <div class="bc-o"><small>Chuyển khoản</small><b><%= dinhDangTien(bc.chuyenKhoan) %></b><small><%= bc.phanTramChuyenKhoan %>%</small></div>
+  <div class="bc-o"><small>Trung bình / hóa đơn</small><b><%= dinhDangTien(bc.trungBinh) %></b><small>sau giảm giá</small></div>
+</div>
+
+<div class="bc-hai-cot">
+  <section class="bc-khung">
+    <h2 class="tieu-de-muc">Top 5 món bán chạy</h2>
+    <div class="table-responsive">
+      <table class="table bc-bang">
+        <thead><tr><th>#</th><th>Món</th><th class="text-end">Số lượng</th><th class="text-end">Doanh thu</th></tr></thead>
+        <tbody>
+          <% bc.dsTop.forEach((m, i) => { %>
+            <tr><td><%= i + 1 %></td><td><%= m.TenMon %></td><td class="text-end"><%= m.SoLuong %></td><td class="text-end"><%= dinhDangTien(m.Tien) %></td></tr>
+          <% }) %>
+          <% if (!bc.dsTop.length) { %><tr><td colspan="4" class="text-secondary">Chưa có số liệu trong kỳ này.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="bc-khung">
+    <h2 class="tieu-de-muc">Sản lượng bia đã phục vụ</h2>
+    <table class="table bc-bang">
+      <thead><tr><th>Loại</th><th class="text-end">Số lượng</th></tr></thead>
+      <tbody>
+        <% bc.dsBia.forEach((b) => { %>
+          <tr><td><%= b.Ten %></td><td class="text-end"><%= b.SoLuong %></td></tr>
+        <% }) %>
+        <% if (!bc.dsBia.length) { %><tr><td colspan="2" class="text-secondary">Chưa có số liệu trong kỳ này.</td></tr><% } %>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section class="bc-khung">
+  <h2 class="tieu-de-muc">Món hủy / trả lại</h2>
+  <div class="table-responsive">
+    <table class="table bc-bang bc-bang-huy">
+      <thead><tr><th>Thời điểm</th><th>Bàn</th><th>Món</th><th>Kết quả</th><th>Lý do</th><th>Người thao tác</th></tr></thead>
+      <tbody>
+        <% bc.dsHuy.forEach((h) => { %>
+          <%# Kỳ một ngày chỉ cần giờ; kỳ dài hơn thêm ngày/tháng %>
+          <tr>
+            <td><%= (ky.loai === 'ngay' ? '' : h.ThoiDiem.slice(8, 10) + '/' + h.ThoiDiem.slice(5, 7) + ' ') + h.ThoiDiem.slice(11, 16) %></td>
+            <td><%= h.CacBan %></td><td><%= h.TenMon %> ×<%= h.SoLuong %></td>
+            <td><%= tenTrangThaiMon(h.TrangThai) %></td><td><%= h.LyDo %></td><td><%= h.HoTen %></td>
+          </tr>
+        <% }) %>
+        <% if (!bc.dsHuy.length) { %><tr><td colspan="6" class="text-secondary">Không có món hủy hay trả lại trong kỳ này.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('../partials/cuoi-trang') %>
