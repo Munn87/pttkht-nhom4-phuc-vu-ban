@@ -43,7 +43,11 @@ const q = (sql, ...a) => db.prepare(sql).get(...a);
 function gui(method, params = {}, sessionId) {
   const id = ++so;
   ws.send(JSON.stringify({ id, method, params, sessionId }));
-  return new Promise((ok, loi) => cho.set(id, { ok, loi, method }));
+  // Edge không trả lời (ví dụ trang đang chuyển) thì báo lỗi sau 15 giây, không treo cả bộ test
+  return new Promise((ok, loi) => {
+    const hen = setTimeout(() => { cho.delete(id); loi(new Error(method + ': Edge không trả lời sau 15 giây')); }, 15000);
+    cho.set(id, { ok: (v) => { clearTimeout(hen); ok(v); }, loi: (e) => { clearTimeout(hen); loi(e); }, method });
+  });
 }
 async function moEdge() {
   const exe = [process.env.EDGE, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -58,7 +62,13 @@ async function moEdge() {
   await new Promise((r) => { ws.onopen = r; });
   ws.onmessage = (ev) => {
     const m = JSON.parse(ev.data);
-    if (m.id) { const c = cho.get(m.id); cho.delete(m.id); if (m.error) c.loi(new Error(c.method + ': ' + m.error.message)); else c.ok(m.result); return; }
+    if (m.id) {
+      const c = cho.get(m.id);
+      if (!c) return; // lệnh đã báo hết giờ, bỏ câu trả lời đến muộn
+      cho.delete(m.id);
+      if (m.error) c.loi(new Error(c.method + ': ' + m.error.message)); else c.ok(m.result);
+      return;
+    }
     nghe.get(m.sessionId)?.(m);
   };
 }
@@ -84,7 +94,8 @@ class Trang {
   }
   async taiXong(hanhDong) {
     const p = new Promise((ok, loi) => { const h = setTimeout(() => loi(new Error('trang không tải lại')), 8000); this.daTai = () => { clearTimeout(h); ok(); }; });
-    await hanhDong(); await p; await ngu(150);
+    // Chờ cả hai cùng lúc: nếu hết 8 giây trong khi hanhDong còn chạy thì lỗi vẫn được bắt, không thành unhandled rejection
+    await Promise.all([hanhDong(), p]); await ngu(150);
   }
   async den(duong) { await this.taiXong(() => gui('Page.navigate', { url: B + duong }, this.s)); }
   // Bấm phần tử đang hiện trên màn hình; khung: { sel, chu } để giới hạn trong một thẻ có chữ đó
@@ -98,7 +109,8 @@ class Trang {
         && (!${JSON.stringify(chu || null)} || e.innerText.includes(${JSON.stringify(chu || '')})));
       if (!ds.length) return 'khong-thay';
       if (ds[0].disabled) return 'bi-mo';
-      ds[0].scrollIntoView({ block: 'center' }); ds[0].click(); return 'ok';
+      // Bấm sau khi lệnh đã trả kết quả: bấm link làm trang chuyển ngay thì Edge có thể không trả lời lệnh này
+      ds[0].scrollIntoView({ block: 'center' }); const e = ds[0]; setTimeout(() => e.click(), 0); return 'ok';
     })()`;
     let kq;
     for (let i = 0; i < 25; i++) { kq = await this.js(tim); if (kq === 'ok') return; await ngu(150); }
