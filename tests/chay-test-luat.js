@@ -1,4 +1,4 @@
-// Chạy tự động 31 case của docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md bằng Edge ẩn (giao thức CDP, không cần thư viện thêm).
+// Chạy tự động 43 case của docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md và TEST_DOI_HUY_MON.md bằng Edge ẩn (giao thức CDP, không cần thư viện thêm).
 //
 //   node tests/chay-test-luat.js        (cần Node 26, đã npm install, máy có Microsoft Edge hoặc đặt biến EDGE)
 //
@@ -168,6 +168,35 @@ async function xongLuot3() {
 async function themCoc(t) {
   await t.bam('button[aria-label="Thêm Bia hơi cốc 0,5L"]');
   await t.bam('#gm-xem-lai');
+}
+
+// ---------- Chuẩn bị cho nhóm đổi / hủy món ----------
+let luotDangThu;
+// phucvu mở bàn 4, gọi Nộm bò khô ×1 (bếp, dòng 1) và Bia hơi cốc ×2 (quầy, dòng 2)
+async function chuanBi() {
+  await lamMoi();
+  const pv = await vai('phucvu');
+  await chonBan(pv, [4], 2); await pv.bamTai('#nut-mo-ban');
+  await pv.bam('button[aria-label="Thêm Nộm bò khô"]');
+  for (let i = 0; i < 2; i++) await pv.bam('button[aria-label="Thêm Bia hơi cốc 0,5L"]');
+  await pv.bam('#gm-xem-lai'); await pv.bamTai('#gm-gui');
+  const x = q('SELECT MaOrder o, MaLuot l FROM PhieuOrder ORDER BY MaOrder DESC LIMIT 1');
+  luotDangThu = x.l;
+  return { pv, o: x.o, luot: x.l };
+}
+const moPhucVu = (t) => t.den('/phuc-vu/ban/4');
+const tong = (t) => t.js(`document.querySelector('.ob-tong strong').innerText`);
+const duongMon = (o, s) => `/phuc-vu/luot/${luotDangThu}/mon/${o}/${s}`;
+const lichSu = (o, s) => db.prepare('SELECT TrangThaiCu c, TrangThaiMoi m FROM LichSuTrangThaiMon WHERE MaOrder = ? AND STT = ? ORDER BY MaLS')
+  .all(o, s).map((x) => x.c + '>' + x.m).join(',');
+async function huyMon(t, o, s, lyDo) {
+  await t.bam(`[data-huy="${o}-${s}"]`);
+  await t.bam(`#hop-huy [data-ly-do="${lyDo}"]`);
+}
+async function batDauLam(o, s) {
+  const bep = await vai('bep');
+  await bep.den('/bep'); await bep.bam(`[data-hanh-dong="bat-dau"][data-dong="${o}-${s}"]`); await bep.thay('Đã nhận làm');
+  return bep;
 }
 
 // ---------- Các case ----------
@@ -439,6 +468,124 @@ const MUC = {
       await pv.thay('Hóa đơn đã thu tiền nên không gọi thêm được. Thanh toán xong, đóng lượt rồi mở lượt mới.');
       bang(q('SELECT COUNT(*) n FROM PhieuOrder').n, truoc, 'số phiếu');
       await pv.den('/phuc-vu/ban/2'); await pv.thay('Hóa đơn đã thu tiền nên không gọi thêm được');
+    },
+  },
+  // ---------- Đổi / hủy món (TEST_DOI_HUY_MON.md). Mỗi case chuẩn bị lại từ đầu ----------
+  HUY: {
+    'TC-HUY-01': async () => {
+      const { pv, o } = await chuanBi();
+      const bep = await vai('bep'); await bep.den('/bep'); await bep.thay('Nộm bò khô');
+      await huyMon(pv, o, 1, 'Khách đổi ý');
+      await pv.thay('Đã hủy Nộm bò khô');
+      bang(mon(o, 1).TrangThai + '|' + mon(o, 1).LyDo, 'DaHuy|Khách đổi ý', 'món');
+      bang(lichSu(o, 1), 'null>DaDat,DaDat>DaHuy', 'lịch sử');
+      await pv.den('/phuc-vu/ban/4'); await pv.thay('Đã hủy');
+      bang(await tong(pv), '24.000đ', 'tạm tính');
+      await bep.den('/bep'); dung(!(await bep.chu()).includes('Nộm bò khô'), 'bếp vẫn còn thẻ món');
+    },
+    'TC-HUY-02a': async () => {
+      const { pv, o } = await chuanBi();
+      const bep = await batDauLam(o, 1);
+      await moPhucVu(pv); await huyMon(pv, o, 1, 'Chờ lâu quá'); await pv.thay('Đã gửi yêu cầu hủy');
+      await moPhucVu(pv); await pv.thay('Chờ hủy'); bang(await tong(pv), '24.000đ', 'tạm tính khi chờ hủy');
+      await bep.den('/bep'); await bep.bam(`[data-hanh-dong="dong-y-huy"][data-dong="${o}-1"]`); await bep.thay('Đã hủy Nộm bò khô');
+      bang(mon(o, 1).TrangThai, 'DaHuy', 'món');
+      bang(lichSu(o, 1), 'null>DaDat,DaDat>DangChuanBi,DangChuanBi>ChoHuy,ChoHuy>DaHuy', 'lịch sử');
+    },
+    'TC-HUY-02b': async () => {
+      const { pv, o } = await chuanBi();
+      const bep = await batDauLam(o, 1);
+      await moPhucVu(pv); await huyMon(pv, o, 1, 'Chờ lâu quá'); await pv.thay('Đã gửi yêu cầu hủy');
+      await bep.den('/bep');
+      const the = { khung: { sel: '.bep-the', chu: 'Nộm bò khô' } };
+      await bep.bam('[data-mo-ly-do]', the); await bep.bam('[data-ly-do="Đã làm gần xong"]', the);
+      await bep.thay('Từ chối hủy');
+      bang(mon(o, 1).TrangThai, 'DangChuanBi', 'món');
+      dung(lichSu(o, 1).endsWith('ChoHuy>DangChuanBi'), 'lịch sử: ' + lichSu(o, 1));
+      await moPhucVu(pv); bang(await tong(pv), '84.000đ', 'tạm tính cộng lại');
+    },
+    'TC-HUY-03': async () => {
+      const { pv, o } = await chuanBi();
+      const quay = await vai('quay'); await quay.den('/quay'); await quay.bam(`[data-hanh-dong="san-sang"][data-dong="${o}-2"]`); await quay.thay('sẵn sàng');
+      await moPhucVu(pv);
+      bang(await pv.mo_(`[data-huy="${o}-2"]`), null, 'không có nút Hủy');
+      dung(await pv.mo_(`[data-da-phuc-vu="${o}-2"]`) === false, 'không có nút Đã phục vụ');
+      const truoc = lichSu(o, 2);
+      const r = await pv.api(`${duongMon(o, 2)}/huy`, { lyDo: 'thử' });
+      bang(r.ma, 409, 'mã'); dung(r.chu.includes('Món đã làm xong, không hủy được'), r.chu);
+      bang(mon(o, 2).TrangThai, 'SanSang', 'món'); bang(lichSu(o, 2), truoc, 'lịch sử không đổi');
+    },
+    'TC-HUY-04': async () => {
+      const { pv, o } = await chuanBi();
+      await pv.bam(`[data-huy="${o}-1"]`); await pv.bam('#hop-huy [data-bs-dismiss="offcanvas"]'); await ngu(500);
+      bang(mon(o, 1).TrangThai, 'DaDat', '(a) Thôi: món không đổi');
+      const r = await pv.api(`${duongMon(o, 1)}/huy`, {});
+      bang(r.ma, 400, '(b) mã'); dung(r.chu.includes('Chọn hoặc nhập lý do hủy'), r.chu);
+      bang(mon(o, 1).TrangThai, 'DaDat', '(b) món không đổi');
+      await pv.bam(`[data-huy="${o}-1"]`); await pv.bam('#chon-ly-do-khac'); await pv.bam('#gui-ly-do-khac');
+      await pv.thay('Đã hủy Nộm bò khô');
+      bang(mon(o, 1).TrangThai + '|' + mon(o, 1).LyDo, 'DaHuy|Khác', '(c)');
+    },
+    'TC-HUY-05': async () => {
+      const { pv, o } = await chuanBi();
+      await pv.bam(`[data-huy="${o}-1"]`); await pv.thay('Chạm một lý do là hủy ngay');
+      await batDauLam(o, 1);
+      await pv.bam('#hop-huy [data-ly-do="Khách đổi ý"]');
+      await ngu(1200);
+      const toast = await pv.js(`document.getElementById('toast-chung').textContent`);
+      dung(mon(o, 1).TrangThai === 'DangChuanBi' && toast.includes('Dữ liệu đã thay đổi'),
+        `món thành ${mon(o, 1).TrangThai}, thông báo: "${toast}"`);
+    },
+    'TC-HUY-06': async () => {
+      const { o, luot } = await chuanBi();
+      const pv2 = await vai('phucvu2'); await pv2.den('/phuc-vu');
+      bang((await pv2.api(`/phuc-vu/luot/${luot}/mon/${o}/1/huy`, { lyDo: 'thử' })).ma, 403, 'API hủy');
+      bang((await pv2.api(`/phuc-vu/luot/${luot}/mon/${o}/1/sua`, { soLuong: 3 })).ma, 403, 'API sửa');
+      bang(mon(o, 1).TrangThai + '|' + mon(o, 1).SoLuong, 'DaDat|1', 'dữ liệu không đổi');
+    },
+    'TC-HUY-07': async () => {
+      await lamMoi();
+      const pv = await vai('phucvu'); await pv.den('/phuc-vu/ban/2');
+      bang(await pv.mo_('[data-huy]'), null, 'không có nút Hủy'); bang(await pv.mo_('[data-sua]'), null, 'không có nút Sửa');
+      for (const [viec, body] of [['huy', { lyDo: 'thử' }], ['sua', { soLuong: 2 }]]) {
+        const r = await pv.api(`/phuc-vu/luot/4/mon/2/1/${viec}`, body);
+        bang(r.ma, 409, 'API ' + viec); dung(r.chu.includes('Bàn không còn ở trạng thái đang phục vụ'), r.chu);
+      }
+    },
+    'TC-SUA-01': async () => {
+      const { pv, o } = await chuanBi();
+      const quay = await vai('quay'); await quay.den('/quay'); await quay.thay('×2');
+      const truoc = lichSu(o, 2);
+      await pv.bam(`[data-sua="${o}-2"]`); await pv.bam('#sua-them'); await pv.bam('#sua-them');
+      await pv.dien('#o-sua-ghi-chu', 'ít đá'); await pv.bam('#luu-sua');
+      await pv.thay('Đã sửa Bia hơi cốc 0,5L');
+      await quay.thay('×4', 'ít đá'); // trang quầy không tải lại, phải tự cập nhật
+      const d = mon(o, 2);
+      bang([d.SoLuong, d.GhiChu, d.DonGiaBan, d.TrangThai].join('|'), '4|ít đá|12000|DaDat', 'món');
+      bang(lichSu(o, 2), truoc, 'không thêm lịch sử');
+      await moPhucVu(pv); bang(await tong(pv), '108.000đ', 'tạm tính');
+    },
+    'TC-SUA-02': async () => {
+      const { pv, o } = await chuanBi();
+      await batDauLam(o, 1); await moPhucVu(pv);
+      bang(await pv.mo_(`[data-sua="${o}-1"]`), null, 'không có nút Sửa');
+      await pv.thay('Yêu cầu hủy');
+    },
+    'TC-SUA-03': async () => {
+      const { pv, o } = await chuanBi();
+      await pv.bam(`[data-sua="${o}-1"]`); await pv.bam('#sua-them');
+      await batDauLam(o, 1);
+      await pv.bam('#luu-sua');
+      await pv.thay('Dữ liệu đã thay đổi, vui lòng tải lại');
+      bang(mon(o, 1).SoLuong + '|' + mon(o, 1).GhiChu, '1|null', 'giữ giá trị cũ');
+    },
+    'TC-SUA-04': async () => {
+      const { pv, o } = await chuanBi();
+      for (const sl of ['0', '-1', '100', 'abc']) {
+        const r = await pv.api(`${duongMon(o, 1)}/sua`, { soLuong: sl, ghiChu: '' });
+        bang(r.ma, 400, 'soLuong ' + sl); dung(r.chu.includes('Số lượng từ 1 đến 99'), r.chu);
+      }
+      bang(mon(o, 1).SoLuong, 1, 'không đổi');
     },
   },
 };
