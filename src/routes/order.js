@@ -618,8 +618,8 @@ router.post('/luot/:maLuot/chuyen-ban', ...THEO_LUOT, (req, res) => {
     req.session.thongBao = { loai, noiDung };
     res.redirect(303, '/phuc-vu/luot/' + maLuot + '/chuyen-ban');
   };
-  const maBanCu = soNguyenDuong(Number(req.body.banCu), Number.MAX_SAFE_INTEGER);
-  const maBanMoi = soNguyenDuong(Number(req.body.banMoi), Number.MAX_SAFE_INTEGER);
+  const maBanCu = soNguyenDuong(Number(req.body?.banCu), Number.MAX_SAFE_INTEGER);
+  const maBanMoi = soNguyenDuong(Number(req.body?.banMoi), Number.MAX_SAFE_INTEGER);
   if (!maBanCu || !maBanMoi) return veLai('danger', 'Chưa chọn bàn muốn chuyển sang.');
 
   const kq = giaoDichChuyenBan.immediate(req.session.nguoiDung, maLuot, maBanCu, maBanMoi);
