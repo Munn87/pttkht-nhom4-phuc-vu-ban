@@ -37,6 +37,8 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | P3 | Món lỗi chuyển `TraLai`, món làm lại gọi phiếu mới và tính tiền | UC17 |
 | P4 | Món `SanSang` khách không muốn nữa: xử lý qua phiếu sự cố | UC12, UC17 |
 | P5 | Chuyển bàn: bàn cũ `ChoDon` | UC08 |
+| P6 | Chuyển bàn chỉ khi lượt đang phục vụ, từng bàn một, đủ ghế; phục vụ chỉ sang bàn cùng khu được phân công | UC08 |
+| P7 | Khách bỏ về: lý do và tiền thất thoát ghi phiếu sự cố `Khac` đã xử lý; hủy món chưa xong và hóa đơn tạm; hóa đơn đã có khoản thu thì không cho | UC20 |
 
 ---
 

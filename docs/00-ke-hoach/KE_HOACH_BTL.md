@@ -267,9 +267,9 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | 4.1 | Xem sơ đồ bàn theo khu | Bàn theo khu, màu theo trạng thái (Trống, Có khách, Chờ thanh toán, Chờ dọn), thời gian khách đã ngồi | Phục vụ, Quản lý | B4 | NV01, NV12 |
 | 4.2 | Theo dõi bàn cần ưu tiên | Xếp bàn phụ trách: có món sẵn sàng > có sự cố > món chờ quá 15 phút > còn lại | Phục vụ | B18 | NV12 |
 | 4.3 | Mở bàn | Nhập số khách, chọn một hoặc nhiều bàn trống đủ tổng số ghế, tạo một lượt phục vụ (R1) | Phục vụ | B5 | NV02 |
-| 4.4 | Chuyển bàn | Chuyển lượt đang mở sang bàn trống đủ ghế, giữ nguyên món; bàn cũ chuyển Chờ dọn | Phục vụ | N3 🟨 | – |
+| 4.4 | Chuyển bàn | Chuyển một bàn của lượt đang phục vụ sang bàn trống cùng khu, tổng ghế đủ, giữ nguyên món; bàn cũ chuyển Chờ dọn (P5, P6) | Phục vụ | N3 🟨 | – |
 | 4.5 | Đóng lượt phục vụ | Khi hóa đơn đã thanh toán: đóng lượt, ghi giờ ra, các bàn của lượt chuyển Chờ dọn (R5) | Phục vụ | B16 | NV15 |
-| 4.6 | Đóng lượt khi khách bỏ về | Nhập lý do, đóng lượt với trạng thái Bỏ về; bàn chuyển Chờ dọn | Quản lý | N7 🟨 | NV15 |
+| 4.6 | Đóng lượt khi khách bỏ về | Nhập lý do, đóng lượt với trạng thái Bỏ về; món chưa xong và hóa đơn tạm bị hủy; ghi lý do và tiền thất thoát; bàn chuyển Chờ dọn (P7) | Quản lý | N7 🟨 | NV15 |
 | 4.7 | Xác nhận dọn bàn | Xem bàn chờ dọn, xác nhận đã dọn để bàn về Trống; bàn gộp xác nhận từng bàn | Dọn bàn | B16 | NV16 |
 
 **5. Gọi món**
@@ -417,6 +417,8 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 | P3 | Món làm lại do sự cố có tính tiền không? | Món lỗi không tính, món làm lại tính một lần | UC17 | Món lỗi chuyển `TraLai`; món làm lại gọi phiếu mới và tính tiền |
 | P4 | Món `SanSang` nhưng khách không muốn nữa? | Xử lý qua phiếu sự cố | UC12, UC17 | Lập phiếu sự cố, quản lý quyết định trả món (`TraLai`) |
 | P5 | Chuyển bàn thì bàn cũ về trạng thái nào? | `ChoDon` | UC08, UC09 | Bàn cũ chuyển `ChoDon` |
+| P6 | Chuyển bàn khi nào, được sang khu khác không? | Chỉ khi đang phục vụ; phục vụ chỉ trong khu được phân công | UC08 | **Chốt 11/12:** chỉ khi lượt `DangPhucVu`; chuyển từng bàn một, tổng ghế sau khi chuyển phải đủ số khách; phục vụ chỉ sang bàn cùng khu được phân công (sang khu khác thì họ mất quyền với chính lượt đó, vì R6 yêu cầu mọi bàn của lượt thuộc khu của họ), quản lý chuyển được mọi khu |
+| P7 | Khách bỏ về: lý do lưu ở đâu, món đang làm và hóa đơn tạm xử lý thế nào? | Ghi phiếu sự cố; hủy món chưa xong và hóa đơn tạm | UC20 | **Chốt 11/12:** `LuotPhucVu` không có cột lý do và không đổi schema, nên lý do và tiền thất thoát (tổng món `DaPhucVu`) ghi thành một phiếu `YeuCauSuCo` loại `Khac`, `DaXuLy`, `CachXuLy` = "Khách bỏ về". Món `DaDat`, `DangChuanBi`, `ChoHuy`, `SanSang` → `DaHuy` kèm lịch sử (ngoại lệ do quản lý quyết, không theo R2); hóa đơn tạm → `DaHuy`. Hóa đơn đã có khoản thu thì không cho, thu ngân xử lý tiếp |
 
 ---
 
