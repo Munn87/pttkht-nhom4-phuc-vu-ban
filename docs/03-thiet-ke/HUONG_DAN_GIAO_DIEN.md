@@ -31,8 +31,7 @@ Mọi trang có dạng:
 - **Khung điện thoại** (vai trò Phục vụ, Dọn bàn): dưới màn hình lớn (< 992px) thanh menu được thay bằng thanh trên gọn (tiêu đề, dòng phụ, Đăng xuất) và thanh dưới **Bàn · Thông báo · Bàn giao ca**; từ màn lớn vẫn là thanh menu thường. Tự bật theo vai trò, view không cần làm gì thêm. Route có thể truyền thêm vào `res.render`:
   - `quayLai: '/phuc-vu'` → hiện nút ← ở thanh trên (dùng ở màn con: bàn, thực đơn, xác nhận);
   - `phuDe: 'Ca tối · Khu A'` → dòng nhỏ dưới tiêu đề (mặc định: tên người dùng · vai trò);
-  - `soChuaDoc: 2` → số đỏ trên mục Thông báo.
-- Mục **Thông báo** đang hiện mờ "Sắp có" vì chưa có route `/phuc-vu/thong-bao`. Module phục vụ (TV2) làm xong route thì xóa `sapCo: true` ở `THANH_DUOI` trong `middleware/giao-dien.js` (báo TV1 sửa).
+  - `soChuaDoc: 2` → số đỏ trên mục Thông báo. Với Phục vụ, số này tự cập nhật khi có sự kiện món (`js/chuong-thong-bao.js` hỏi `/phuc-vu/thong-bao/chua-xem`) và hiện thông báo nổi khi có thông báo mới; view không cần làm gì thêm.
 - **Quản lý trên máy tính** (từ 992px): menu dọc bên trái thay cho menu ngang, tự bật theo vai trò; nội dung nằm trong `<main class="noi-dung-quan-ly">`, view không cần làm gì thêm. Thêm mục menu: báo TV1 sửa `MENU.QuanLy` trong `middleware/giao-dien.js`.
 - Thanh dưới cố định nên không đặt nút quan trọng sát đáy trang; `body` đã chừa chỗ.
 
@@ -153,7 +152,7 @@ Kiểm tra mọi trang ở bề rộng **375px** (DevTools, chế độ điện 
 | | `luoi-ban`, `o-ban`, `o-ban-so`, `o-ban-trang-thai`, `o-ban-phu`, `o-ban-gop` | Lưới bàn 4 cột (điện thoại) / 6 cột (máy tính) và ô bàn; thêm `khac-khu` cho bàn không được thao tác |
 | | `chu-thich`, `chu-thich-mau` | Chú thích màu trạng thái bàn |
 | | `canh-bao-khu` | Dòng cảnh báo vàng nhạt trên một khu |
-| | `ds-uu-tien`, `the-uu-tien muc-1..3`, `the-uu-tien-ban`, `-noi-dung`, `-ly-do`, `-chi-tiet`, `-phu`, `-mui-ten` | Thẻ ưu tiên: ô "BÀN + số" tô theo mức, lý do, chi tiết, mũi tên |
+| | `ds-uu-tien`, `the-uu-tien muc-1..3`, `the-uu-tien-ban`, `-noi-dung`, `-ly-do`, `-chi-tiet`, `-phu`, `-mui-ten` | Thẻ ưu tiên: ô "BÀN + số" tô theo mức, lý do, chi tiết, mũi tên. Chi tiết mỗi việc một dòng: `viec-mang-ra` (xanh, đậm), `viec-su-co` (đỏ), `viec-cho-lau` (vàng đậm) |
 | | `ghi-chu-ban-giao`, `trang-thai-rong` | Hộp ghi chú; câu trạng thái rỗng căn giữa |
 | `ban-giao-ca.css` | `ds-viec-do`, `viec-do`, `viec-do-dong`, `-phu`, `-nhan`, `-mon`, `-hoa-don`, `-trang-thai` | Danh sách việc còn dở |
 | | `ds-nguoi-nhan` + `<input type="radio" class="btn-check">` + `the-nguoi-nhan` | Chọn một trong nhiều bằng thẻ bấm to (thay cho ô chọn sổ xuống) |

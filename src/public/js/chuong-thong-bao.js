@@ -1,13 +1,15 @@
 // Chuông Thông báo của phục vụ (B11): khi bếp/quầy báo món sẵn sàng, hết món, đồng ý/từ chối hủy
 // thì cập nhật số đỏ trên thanh dưới và hiện thông báo nổi, không cần tải lại trang.
 // Nạp ở partials/cuoi-trang sau realtime.js, chỉ với vai trò Phục vụ.
+// Số ban đầu lấy từ server (data-so-chua-doc), vì trang ẩn thanh dưới (gọi món, sự cố) không có số đỏ để đọc.
+const soBanDau = Number(document.currentScript?.dataset.soChuaDoc) || 0;
 document.addEventListener('DOMContentLoaded', () => {
   // Trang Thông báo tự tải danh sách và đánh dấu đã xem (ds-thong-bao.js), không cần chuông
   if (location.pathname === '/phuc-vu/thong-bao') return;
 
   const chuong = document.querySelector('[data-chuong]');
   const soDo = () => chuong?.querySelector('.dt-so-do');
-  let soCu = Number(soDo()?.textContent) || 0;
+  let soCu = soBanDau;
   let dangTai = false;
 
   function veSo(so) {

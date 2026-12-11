@@ -21,6 +21,7 @@ Task M7.1. Luật ở `docs/00-ke-hoach/KE_HOACH_BTL.md` mục 1.5. Riêng R2 (�
 
 - Cột **Kết quả**: ghi `Đạt` / `Lỗi: …` kèm ngày và người test.
 - Lượt chạy 10/12/2026 (bản `main` 3236023): 31/31 đạt. Claude chạy bằng [`tests/chay-test-luat.js`](../../tests/chay-test-luat.js) trên một bản chép riêng; bấm nút qua script, chưa kiểm tra bố cục bằng mắt và chưa kiểm tra cập nhật thời gian thực giữa các máy.
+- Lượt chạy 11/12/2026 (nhánh `feature/sua-theo-nhan-xet`, sau khi sửa theo nhận xét nhóm): 32/32 đạt, thêm TC-R07-03.
 
 ## 1. R1 – Mở bàn
 
@@ -72,6 +73,7 @@ Xem `TEST_DOI_HUY_MON.md`: TC-HUY-01 (`DaDat`), 02a/02b (`DangChuanBi`, đồng 
 |---|---|---|---|---|
 | TC-R07-01 | Giao đủ lượt dở | `phucvu` → **Bàn giao ca**, chọn Vũ Minh Đức, **Xác nhận bàn giao ca** | Liệt kê lượt bàn 2 và bàn 5 cùng món dở; cảnh báo khác khu; "Đã bàn giao 2 lượt cho Vũ Minh Đức"; sơ đồ hiện người phụ trách mới. Vũ Minh Đức khác khu nên theo R6 không thao tác được bàn 2, 5 cho tới khi quản lý sửa lịch | Đạt – 10/12, chạy tự động |
 | TC-R07-02 | Danh sách đã cũ (reset lại trước case này) | `phucvu` mở trang Bàn giao ca (chưa bấm); ở cửa sổ khác `phucvu` mở thêm bàn 4; quay lại bấm xác nhận | "Dữ liệu đã thay đổi, vui lòng tải lại"; không lượt nào đổi người | Đạt – 10/12, chạy tự động |
+| TC-R07-03 | Người nhận chưa được phân công | `phucvu` → **Bàn giao ca**: xem danh sách người nhận; sửa tay form để gửi `phucvu5` (không có phân công hôm nay) rồi xác nhận | `phucvu5` không có trong danh sách; gửi thì báo "…chưa được phân công ca này / ca sau"; không lượt nào đổi người | Đạt – 11/12, chạy tự động |
 
 ## 8. R8 – Hết món
 

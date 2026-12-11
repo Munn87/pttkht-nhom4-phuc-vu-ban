@@ -28,7 +28,7 @@
   <% if (locals.nguoiDung) { %>
     <script src="/socket.io/socket.io.js"></script>
     <script src="/js/realtime.js"></script>
-    <% if (locals.laPhucVu) { %><script src="/js/chuong-thong-bao.js"></script><% } %>
+    <% if (locals.laPhucVu) { %><script src="/js/chuong-thong-bao.js" data-so-chua-doc="<%= locals.soChuaDoc || 0 %>"></script><% } %>
   <% } %>
 </body>
 </html>

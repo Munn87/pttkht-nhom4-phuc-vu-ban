@@ -80,7 +80,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | **Tác nhân** | Phục vụ (chính); Quản lý (làm thay) |
 | **Nghiệp vụ / chức năng** | NV17 · 3.3 |
 | **Mô tả** | Chuyển các lượt còn dở sang người của ca sau |
-| **Tiền điều kiện** | Người giao đang trong ca; có người nhận là phục vụ đang làm việc |
+| **Tiền điều kiện** | Người giao đang trong ca; có người nhận là phục vụ đang làm việc, được phân công ca này hoặc ca sau của hôm nay |
 | **Hậu điều kiện** | Mọi lượt chưa đóng của người giao đổi người phụ trách sang người nhận; có một dòng `BanGiaoCa` |
 
 **Luồng chính**
@@ -97,7 +97,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 - **A2a – Không còn việc dở:** phục vụ chỉ ghi chú cho ca sau.
 
 **Ngoại lệ**
-- **E3a:** chọn chính người giao, hoặc người không làm việc → không cho xác nhận.
+- **E3a:** chọn chính người giao, người không làm việc, hoặc người chưa được phân công ca này / ca sau (nhận cũng không thao tác được bàn, R6) → không cho xác nhận. Người nhận khác khu với bàn được giao thì chỉ cảnh báo.
 - **E5a:** danh sách lượt đã thay đổi sau bước 2 → lỗi ghi đè, xem lại danh sách.
 
 **Dữ liệu:** `LuotPhucVu`, `BanGiaoCa`; đọc `ChiTietOrder`, `HoaDon` · **Luật:** R7
