@@ -95,6 +95,10 @@ a.the-uu-tien:hover { box-shadow: 0 4px 12px #14452f33; }
 .the-uu-tien-noi-dung { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1875rem; }
 .the-uu-tien-ly-do { font-size: .75rem; font-weight: 700; color: var(--uu-tien-chu); }
 .the-uu-tien-chi-tiet { font-size: .8125rem; color: var(--mau-chu-vua); line-height: 1.35; }
+/* Mỗi việc một dòng: mang món ra nổi nhất, sự cố đỏ, chờ lâu vàng */
+.the-uu-tien-chi-tiet.viec-mang-ra { font-size: .9375rem; font-weight: 700; color: var(--mau-chinh); }
+.the-uu-tien-chi-tiet.viec-su-co { font-weight: 600; color: var(--mau-do); }
+.the-uu-tien-chi-tiet.viec-cho-lau { font-weight: 600; color: var(--mau-vang-dam); }
 .the-uu-tien-phu { font-size: .75rem; color: var(--mau-chu-phu); }
 .the-uu-tien-mui-ten { flex: none; color: var(--mau-chu-mo); }
 .chu-thich-thu-tu { margin: .75rem 0 0; font-size: .75rem; color: var(--mau-chu-phu); }

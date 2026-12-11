@@ -68,9 +68,12 @@ const layNguoiGiao = db.prepare(`
      OR MaNV IN (SELECT MaNV FROM LuotPhucVu WHERE TrangThai IN ${CHUA_DONG})
   ORDER BY HoTen`);
 
+// Người nhận phải được phân công khu trong ca này hoặc ca sau của hôm nay (R6):
+// không có phân công thì nhận lượt cũng không thao tác được bàn nào
 const kiemNguoiNhan = db.prepare(`
-  SELECT HoTen FROM NhanVien
-  WHERE MaNV = ? AND VaiTro = 'PhucVu' AND TrangThai = 'DangLam' AND MaNV <> ?`);
+  SELECT HoTen FROM NhanVien nv
+  WHERE nv.MaNV = ? AND nv.VaiTro = 'PhucVu' AND nv.TrangThai = 'DangLam' AND nv.MaNV <> ?
+    AND EXISTS (SELECT 1 FROM PhanCong p WHERE p.MaNV = nv.MaNV AND p.NgayLam = ? AND p.MaCa IN (?, ?))`);
 const docLaiLuot = db.prepare(`SELECT MaLuot FROM LuotPhucVu WHERE MaNV = ? AND TrangThai IN ${CHUA_DONG}`);
 const chuyenLuot = db.prepare(`
   UPDATE LuotPhucVu SET MaNV = ?
@@ -90,19 +93,20 @@ function chonNguoiGiao(nguoiDung, maGui) {
   return nguoi ? { maGiao: nguoi.MaNV, dsGiao } : null;
 }
 
-// Người của ca sau đứng trước. Cảnh báo (không chặn) khi khu của họ không bao hết các bàn được giao (R6)
+// Chỉ người có phân công ca này hoặc ca sau; người của ca sau đứng trước.
+// Cảnh báo (không chặn) khi khu của họ không bao hết các bàn được giao (R6)
 function danhSachNhan(ca, maGiao, dsLuot) {
   const caSau = layCaSau.get(ca.MaCa);
   const caNay = new Map(layNguoiNhan.all(ca.MaCa, ca.NgayLam, maGiao).map((n) => [n.MaNV, n.TenKV]));
   const khuCanCo = [...new Set(dsLuot.flatMap((l) => (l.CacKhu ? l.CacKhu.split('|') : [])))];
 
-  return layNguoiNhan.all(caSau?.MaCa ?? null, ca.NgayLam, maGiao).map((n) => {
-    const khu = n.TenKV || caNay.get(n.MaNV) || null;
-    let moTa = 'chưa được phân công';
-    if (n.TenKV) moTa = 'ca sau, khu ' + n.TenKV;
-    else if (khu) moTa = 'ca này, khu ' + khu;
-    return { ...n, moTa, khacKhu: khuCanCo.filter((k) => k !== khu) };
-  });
+  return layNguoiNhan.all(caSau?.MaCa ?? null, ca.NgayLam, maGiao)
+    .filter((n) => n.TenKV || caNay.get(n.MaNV))
+    .map((n) => {
+      const khu = n.TenKV || caNay.get(n.MaNV);
+      const moTa = n.TenKV ? 'ca sau, khu ' + n.TenKV : 'ca này, khu ' + khu;
+      return { ...n, moTa, khacKhu: khuCanCo.filter((k) => k !== khu) };
+    });
 }
 
 router.get('/', (req, res) => {
@@ -138,8 +142,9 @@ class KhongBanGiaoDuoc extends Error {}
 const DA_THAY_DOI = 'Dữ liệu đã thay đổi, vui lòng tải lại';
 
 const banGiao = db.transaction(({ maGiao, maNhan, maLuotDaXem, ghiChu, ca }) => {
-  const nguoiNhan = kiemNguoiNhan.get(maNhan, maGiao);
-  if (!nguoiNhan) throw new KhongBanGiaoDuoc('Người nhận không hợp lệ.');
+  const caSau = layCaSau.get(ca.MaCa)?.MaCa ?? null;
+  const nguoiNhan = kiemNguoiNhan.get(maNhan, maGiao, ca.NgayLam, ca.MaCa, caSau);
+  if (!nguoiNhan) throw new KhongBanGiaoDuoc('Người nhận không hợp lệ hoặc chưa được phân công ca này / ca sau.');
 
   // E5a: danh sách lượt phải đúng như lúc người dùng đã xem
   const dsLuot = layLuot.all(maGiao);

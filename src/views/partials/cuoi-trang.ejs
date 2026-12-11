@@ -14,7 +14,7 @@
         <% const the = muc.sapCo ? 'span' : 'a'; %>
         <<%= the %> class="dt-muc<%= dang ? ' active' : '' %><%= muc.sapCo ? ' dt-muc-tat' : '' %>"
            <% if (muc.sapCo) { %>aria-disabled="true" title="Sắp có"<% } else { %>href="<%= muc.duongDan %>"<% } %>
-           <%- dang ? 'aria-current="page"' : '' %>>
+           <%- dang ? 'aria-current="page"' : '' %><%- muc.bieuTuong === 'chuong' ? ' data-chuong' : '' %>>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><%- BIEU_TUONG[muc.bieuTuong] %></svg>
           <%= muc.ten %>
           <% if (muc.bieuTuong === 'chuong' && locals.soChuaDoc > 0) { %><span class="dt-so-do"><%= soChuaDoc %></span><% } %>
@@ -28,6 +28,7 @@
   <% if (locals.nguoiDung) { %>
     <script src="/socket.io/socket.io.js"></script>
     <script src="/js/realtime.js"></script>
+    <% if (locals.laPhucVu) { %><script src="/js/chuong-thong-bao.js"></script><% } %>
   <% } %>
 </body>
 </html>

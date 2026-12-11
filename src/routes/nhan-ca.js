@@ -4,7 +4,7 @@ const router = require('express').Router();
 const db = require('../db');
 const { requireRole } = require('../middleware/auth');
 const { layCaHienTai, layPhanCong } = require('../middleware/khu-vuc');
-const { dinhDangTien } = require('../middleware/giao-dien');
+const { dinhDangTien, thongBaoChuaXem } = require('../middleware/giao-dien');
 const { TEN_LOAI_YC } = require('../nghiep-vu/su-co');
 
 const duocXem = requireRole('PhucVu', 'QuanLy');
@@ -159,14 +159,19 @@ function chuTrenThe(l, monSanSang, yeuCau) {
   const coSuCo = dsYC.some((y) => y.Loai !== 'ChamSoc');
   // Sự cố đứng trước chăm sóc khi chọn nội dung hiện trên thẻ
   const yc = dsYC.find((y) => y.Loai !== 'ChamSoc') || dsYC[0];
+  // Mỗi việc một dòng (loai quyết định màu chữ ở so-do-ban.css), thứ tự như luật ưu tiên
   const chiTiet = [
-    mon.length && 'Mang ra: ' + mon.join(', '),
-    yc && (yc.Loai === 'ChamSoc' ? 'Chăm sóc' : TEN_LOAI_YC[yc.Loai]) + ': ' + yc.NoiDung,
-    l.SoChoLau && `${l.SoChoLau} món chờ lâu nhất ${l.SoPhutChoLauNhat} phút`,
+    mon.length && { loai: 'mang-ra', chu: 'Mang ra: ' + mon.join(', ') },
+    yc && { loai: yc.Loai === 'ChamSoc' ? 'cham-soc' : 'su-co',
+            chu: (yc.Loai === 'ChamSoc' ? 'Chăm sóc' : TEN_LOAI_YC[yc.Loai]) + ': ' + yc.NoiDung },
+    l.SoChoLau && { loai: 'cho-lau', chu: `${l.SoChoLau} món chờ lâu nhất ${l.SoPhutChoLauNhat} phút` },
   ].filter(Boolean);
+  if (!chiTiet.length) {
+    chiTiet.push({ loai: '', chu: l.TrangThai === 'ChoThanhToan' ? 'Đã gửi thu ngân' : 'Chưa có việc cần làm' });
+  }
   return {
     nhan: l.Muc === 2 ? (coSuCo ? 'Có sự cố' : 'Có yêu cầu') : NHAN_MUC[l.Muc],
-    chiTiet: chiTiet.join(' · ') || (l.TrangThai === 'ChoThanhToan' ? 'Đã gửi thu ngân' : 'Chưa có việc cần làm'),
+    chiTiet,
     phu: `${l.SoKhach} khách · ngồi ${l.SoPhutNgoi} phút · ${dinhDangTien(l.TamTinh)}`,
   };
 }
@@ -218,6 +223,12 @@ router.get('/so-do-ban', duocXem, (req, res) => {
 router.get('/uu-tien', duocXem, (req, res) => {
   const nguoiDung = req.session.nguoiDung;
   res.render('nhan-ca/_uu-tien', duLieuUuTien(nguoiDung, phanCongCua(nguoiDung)));
+});
+
+// Số đỏ trên chuông Thông báo của phục vụ: trình duyệt hỏi lại khi có sự kiện món (js/chuong-thong-bao.js).
+// Chỉ đọc, không đánh dấu đã xem (mở trang Thông báo mới đánh dấu).
+router.get('/thong-bao/chua-xem', requireRole('PhucVu'), (req, res) => {
+  res.json(thongBaoChuaXem(req));
 });
 
 module.exports = router;

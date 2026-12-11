@@ -15,7 +15,9 @@
             <span class="the-uu-tien-ban"><small>BÀN</small><strong><%= l.cacBan.replace(/ \+ /g, '+') %></strong></span>
             <span class="the-uu-tien-noi-dung">
               <span class="the-uu-tien-ly-do"><%= l.nhan %></span>
-              <span class="the-uu-tien-chi-tiet"><%= l.chiTiet %></span>
+              <% l.chiTiet.forEach((v) => { %>
+                <span class="the-uu-tien-chi-tiet<%= v.loai ? ' viec-' + v.loai : '' %>"><%= v.chu %></span>
+              <% }) %>
               <span class="the-uu-tien-phu"><%= l.phu %></span>
             </span>
             <% if (l.lienKet) { %>
