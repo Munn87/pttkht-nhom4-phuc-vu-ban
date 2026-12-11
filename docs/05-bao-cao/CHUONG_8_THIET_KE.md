@@ -113,15 +113,15 @@ Menu sinh ở máy chủ theo vai trò (`MENU` trong `middleware/giao-dien.js`);
 
 | Vai trò | Thiết bị | Dạng menu | Các mục (theo thứ tự) |
 |---|---|---|---|
-| Phục vụ | Điện thoại | Thanh dưới 3 nút lớn | Bàn · Thông báo (đang làm, hiện mờ "Sắp có") · Bàn giao ca |
+| Phục vụ | Điện thoại | Thanh dưới 3 nút lớn | Bàn · Thông báo · Bàn giao ca |
 | Dọn bàn | Điện thoại | Thanh trên gọn | Bàn chờ dọn |
 | Bếp / Quầy | Máy tính bảng | Thanh ngang | Hàng đợi bếp / Hàng đợi quầy |
 | Thu ngân | Máy tính | Thanh ngang + 2 tab | Chờ thanh toán · Tổng kết ca |
-| Quản lý | Máy tính | Menu dọc bên trái | Trang chính · Sơ đồ bàn · Phân công ca · Món ăn · Bàn giao ca · Báo cáo |
+| Quản lý | Máy tính | Menu dọc bên trái | Tổng quan · Sơ đồ bàn · Phân công ca · Thực đơn · Nhân viên · Bàn giao ca · Sự cố · Báo cáo |
 
 *Bảng 8.5. Menu theo vai trò*
 
-Thứ tự mục đặt theo tần suất dùng: với phục vụ, "Bàn" là việc làm liên tục nên ở đầu; với quản lý, "Trang chính" là tổng quan, sau đó đến các chức năng theo trình tự một ca làm việc (sơ đồ bàn → phân công → món → bàn giao → báo cáo). Trên điện thoại, thanh dưới cố định để bấm bằng ngón cái; màn con (chi tiết bàn, gọi món) có nút ← quay lại ở thanh trên.
+Thứ tự mục đặt theo tần suất dùng: với phục vụ, "Bàn" là việc làm liên tục nên ở đầu; với quản lý, "Tổng quan" đứng đầu, tiếp theo là các chức năng theo trình tự một ca làm việc (sơ đồ bàn → phân công → thực đơn, nhân viên → bàn giao → sự cố → báo cáo). Trên điện thoại, thanh dưới cố định để bấm bằng ngón cái; màn con (chi tiết bàn, gọi món) có nút ← quay lại ở thanh trên.
 
 [Hình 8.2. Menu dọc của quản lý trên máy tính] [Hình 8.3. Thanh dưới của phục vụ trên điện thoại]
 
@@ -129,7 +129,7 @@ Thứ tự mục đặt theo tần suất dùng: với phục vụ, "Bàn" là v
 
 **a) Đăng nhập** – một form gồm tên đăng nhập, mật khẩu; đăng nhập xong tự chuyển tới trang chính của vai trò. Sai tên hoặc mật khẩu đều báo **một câu chung** để người ngoài không dò được tài khoản. [Hình 8.4]
 
-**b) Sơ đồ bàn (phục vụ)** – hai tab lớn *Cần ưu tiên* và *Sơ đồ bàn*. Sơ đồ bàn là lưới 4 cột (6 cột trên máy tính) chia theo khu; mỗi ô bàn hiện số bàn, chữ trạng thái, số khách và số phút đã ngồi; bàn khác khu hiện mờ. Tab *Cần ưu tiên* xếp các bàn cần làm ngay theo ba mức: có món sẵn sàng chờ mang ra, có sự cố chưa xử lý, có món chờ quá lâu. [Hình 8.5, 8.6]
+**b) Sơ đồ bàn (phục vụ)** – hai tab lớn *Cần ưu tiên* và *Sơ đồ bàn*. Sơ đồ bàn là lưới 4 cột (6 cột trên máy tính) chia theo khu; mỗi ô bàn hiện số bàn, chữ trạng thái, số khách và số phút đã ngồi; bàn khác khu hiện mờ; các bàn gộp cùng một lượt có huy hiệu "Gộp 3+4" để biết chúng tính chung một hóa đơn. Dòng đầu ghi ca và khu: phục vụ thấy "Ca của bạn", quản lý (không được phân ca) thấy "Ca hiện tại · xem tất cả khu". Tab *Cần ưu tiên* xếp các bàn cần làm ngay theo ba mức: có món sẵn sàng chờ mang ra, có sự cố chưa xử lý, có món chờ quá lâu. [Hình 8.5, 8.6]
 
 **c) Mở bàn** – nhập số khách, chọn một hoặc nhiều bàn trống (ghép bàn) bằng ô bấm lớn; dòng gợi ý cho biết tổng số ghế đã đủ cho số khách chưa. [Hình 8.7]
 
@@ -149,8 +149,8 @@ Thứ tự mục đặt theo tần suất dùng: với phục vụ, "Bàn" là v
 
 ### 8.2.5. Thiết kế báo cáo
 - **Tổng kết thu theo ca** (thu ngân): số hóa đơn đã thu, tiền mặt, chuyển khoản, tổng thu, kèm bảng từng khoản thu (giờ, hóa đơn, bàn, phương thức, số tiền); dùng để đối chiếu tiền trong két khi giao ca. [Hình 8.18]
-- **Hóa đơn**: nút *In hóa đơn* ở màn thu ngân, in bằng chức năng in của trình duyệt; gồm số bàn, giờ vào, danh sách món còn tính tiền (số lượng × đơn giá đã chốt), tạm tính, giảm giá và lý do, tổng tiền, các khoản đã trả.
-- **Thống kê doanh thu** (quản lý, B19): lọc theo ngày / tuần / tháng / quý / năm; hiện tổng doanh thu, số lượt khách và bảng chi tiết. *(Đang làm ở task M6.16, cập nhật ảnh khi xong.)*
+- **Hóa đơn**: nút *In hóa đơn* ở màn thu ngân, in bằng chức năng in của trình duyệt, khổ giấy in nhiệt 80mm. Phần đầu chỉ có khi in: tên quán, tiêu đề "HÓA ĐƠN THANH TOÁN", số hóa đơn, bàn, số khách, giờ vào, giờ lập hóa đơn, thu ngân, phục vụ. Thân: danh sách món còn tính tiền (số lượng × đơn giá đã chốt; món hủy, hết món, trả lại không in), tạm tính, giảm giá và lý do, tổng tiền, các khoản đã trả; cuối là lời cảm ơn. Không có dòng thuế hay "bớt tiền lẻ" vì hệ thống không tính thuế và giảm giá chỉ theo lý do cố định (R10). [Hình 8.19]
+- **Báo cáo thống kê** (quản lý, B19, N8, N11, N14): chọn kỳ ngày / tuần / tháng / quý / năm (tuần tính từ thứ Hai), chuyển kỳ bằng ◀ ▶ (nút ▶ khóa khi đã tới kỳ hiện tại) hoặc chọn thẳng ngày, tháng, quý, năm. Bốn ô số: doanh thu (kèm số hóa đơn), tiền mặt, chuyển khoản (kèm tỷ lệ %), trung bình mỗi hóa đơn sau giảm giá; ba bảng: top 5 món bán chạy, sản lượng bia đã phục vụ theo loại, món hủy / trả lại kèm lý do và người thao tác. Doanh thu chỉ tính hóa đơn đã thanh toán, theo lúc thu đủ tiền. Nút *Xuất Excel (CSV)* xuất đúng kỳ đang xem. [Hình 8.20]
 
 ## 8.3. Thiết kế kiểm soát
 
@@ -273,3 +273,5 @@ Chụp sau `npm run db:reset`, đăng nhập bằng tài khoản demo tương �
 | 8.16 | Quản lý – món ăn | quanly | 1366 |
 | 8.17 | Quản lý – phân công ca | quanly | 1366 |
 | 8.18 | Tổng kết thu theo ca | thungan | 1366 |
+| 8.19 | Hóa đơn in (bản xem trước khi in, sau khi thu đủ tiền) | thungan | 1366 |
+| 8.20 | Báo cáo thống kê (kỳ tháng, có ô chọn kỳ) | quanly | 1366 |
