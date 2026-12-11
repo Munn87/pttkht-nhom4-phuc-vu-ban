@@ -2,6 +2,7 @@ const router = require('express').Router();
 const db = require('../db');
 const { requireRole } = require('../middleware/auth');
 const { danhDauHetMon } = require('../nghiep-vu/het-mon');
+const { dinhDangTien } = require('../middleware/giao-dien');
 const { TEN_LOAI_YC, TEN_TRANG_THAI_YC, CACH_XU_LY } = require('../nghiep-vu/su-co');
 const { TEN_KY, layKy, layBaoCao, taoCsv } = require('../nghiep-vu/bao-cao');
 const { layTongQuan } = require('../nghiep-vu/tong-quan');
@@ -387,6 +388,91 @@ router.post('/su-co/:maYC/dong', (req, res) => {
   }
   if (maOrderMoi) io.to([phongNoi, 'quan-ly']).emit('order:new', { maLuot: y.MaLuot, maOrder: maOrderMoi });
   baoVe(req, res, 'success', 'Đã đóng phiếu: ' + cach.ten + (maOrderMoi ? `. Đã gửi làm lại ${y.TenMon} ×${y.SoLuong}.` : '.'));
+});
+
+// ---------- Khách bỏ về (N7, UC20 extend): chỉ quản lý ----------
+// Lượt đóng BoVe, bàn ChoDon. Món chưa xong bị hủy (ngoại lệ do quản lý quyết, không theo luồng hủy R2) để bếp/quầy
+// không làm tiếp; hóa đơn tạm bị hủy. Hóa đơn đã có khoản thu thì không cho (thu ngân xử lý tiếp).
+// LuotPhucVu không có cột lý do nên lý do và tiền thất thoát ghi thành một phiếu YeuCauSuCo đã xử lý.
+const LY_DO_BO_VE_TOI_DA = 200;
+const MON_CHUA_XONG = ['DaDat', 'DangChuanBi', 'ChoHuy', 'SanSang'];
+const layLuotBoVe = db.prepare(`
+  SELECT l.MaLuot, l.MaNV, l.TrangThai,
+         (SELECT group_concat(b.SoBan, '+') FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
+           WHERE lb.MaLuot = l.MaLuot AND lb.DenLuc IS NULL) AS CacBan
+  FROM LuotPhucVu l WHERE l.MaLuot = ?`);
+const demKhoanThuHoaDonMo = db.prepare(`
+  SELECT COUNT(*) AS So FROM ThanhToan t JOIN HoaDon h ON h.MaHD = t.MaHD
+  WHERE h.MaLuot = ? AND h.TrangThai = 'ChuaThanhToan'`);
+const tinhThatThoat = db.prepare(`
+  SELECT COALESCE(SUM(c.SoLuong * c.DonGiaBan), 0) AS Tien
+  FROM PhieuOrder p JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder
+  WHERE p.MaLuot = ? AND c.TrangThai = 'DaPhucVu'`);
+const layMonChuaXong = db.prepare(`
+  SELECT c.MaOrder, c.STT, c.TrangThai FROM PhieuOrder p JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder
+  WHERE p.MaLuot = ? AND c.TrangThai IN (${MON_CHUA_XONG.map(() => '?').join(',')})`);
+const huyMonBoVe = db.prepare(`
+  UPDATE ChiTietOrder SET TrangThai = 'DaHuy', LyDo = ? WHERE MaOrder = ? AND STT = ? AND TrangThai = ?`);
+const ghiLichSuBoVe = db.prepare(`
+  INSERT INTO LichSuTrangThaiMon (MaOrder, STT, TrangThaiCu, TrangThaiMoi, MaNV, LyDo) VALUES (?, ?, ?, 'DaHuy', ?, ?)`);
+const huyHoaDonTam = db.prepare("UPDATE HoaDon SET TrangThai = 'DaHuy' WHERE MaLuot = ? AND TrangThai = 'ChuaThanhToan'");
+const dongLuotBoVe = db.prepare(`
+  UPDATE LuotPhucVu SET TrangThai = 'BoVe', GioRa = datetime('now','localtime') WHERE MaLuot = ? AND TrangThai = ?`);
+const doiBanBoVeSangChoDon = db.prepare(`
+  UPDATE Ban SET TrangThai = 'ChoDon'
+  WHERE MaBan IN (SELECT MaBan FROM LuotPhucVu_Ban WHERE MaLuot = ? AND DenLuc IS NULL)`);
+const dongBanCuaLuot = db.prepare(`
+  UPDATE LuotPhucVu_Ban SET DenLuc = datetime('now','localtime') WHERE MaLuot = ? AND DenLuc IS NULL`);
+const ghiPhieuBoVe = db.prepare(`
+  INSERT INTO YeuCauSuCo (MaLuot, Loai, NoiDung, TrangThai, MaNVTao, MaNVXuLy, TGXuLy, CachXuLy)
+  VALUES (?, 'Khac', ?, 'DaXuLy', ?, ?, datetime('now','localtime'), 'Khách bỏ về')`);
+
+// immediate: khóa ghi từ đầu để thu ngân hay bếp không chen vào giữa lúc kiểm tra và lúc ghi (T24)
+const giaoDichBoVe = db.transaction((maLuot, maNV, lyDo) => {
+  const luot = layLuotBoVe.get(maLuot);
+  if (!luot) return { loi: 'khongThay' };
+  if (!['DangPhucVu', 'ChoThanhToan'].includes(luot.TrangThai)) return { loi: 'doi' };
+  if (demKhoanThuHoaDonMo.get(maLuot).So) return { loi: 'daThu' };
+  const thatThoat = tinhThatThoat.get(maLuot).Tien;
+
+  const lyDoMon = 'Khách bỏ về: ' + lyDo;
+  const dsMon = layMonChuaXong.all(maLuot, ...MON_CHUA_XONG);
+  for (const m of dsMon) {
+    if (!huyMonBoVe.run(lyDoMon, m.MaOrder, m.STT, m.TrangThai).changes) throw new Error('Trạng thái món đã thay đổi');
+    ghiLichSuBoVe.run(m.MaOrder, m.STT, m.TrangThai, maNV, lyDoMon);
+  }
+  huyHoaDonTam.run(maLuot);
+  if (!dongLuotBoVe.run(maLuot, luot.TrangThai).changes) throw new Error('Trạng thái lượt đã thay đổi');
+  doiBanBoVeSangChoDon.run(maLuot);
+  dongBanCuaLuot.run(maLuot);
+  ghiPhieuBoVe.run(maLuot, `${lyDoMon} · thất thoát ${dinhDangTien(thatThoat)}`, maNV, maNV);
+  return { luot, thatThoat, soMonHuy: dsMon.length };
+});
+
+router.post('/luot/:maLuot/bo-ve', (req, res) => {
+  const traLoi = (ma, loai, thongBao) => res.status(ma).json({ loai, thongBao });
+  const maLuot = Number(req.params.maLuot);
+  const lyDo = String(req.body?.lyDo ?? '').trim();
+  if (!Number.isSafeInteger(maLuot)) return traLoi(400, 'danger', 'Yêu cầu không hợp lệ');
+  if (!lyDo) return traLoi(422, 'warning', 'Nhập lý do khách bỏ về.');
+  if (lyDo.length > LY_DO_BO_VE_TOI_DA) return traLoi(422, 'warning', `Lý do tối đa ${LY_DO_BO_VE_TOI_DA} ký tự.`);
+
+  const nguoiDung = req.session.nguoiDung;
+  const kq = giaoDichBoVe.immediate(maLuot, nguoiDung.MaNV, lyDo);
+  if (kq.loi === 'khongThay') return traLoi(404, 'danger', 'Không tìm thấy lượt phục vụ.');
+  if (kq.loi === 'doi') return traLoi(409, 'warning', 'Dữ liệu đã thay đổi, vui lòng tải lại');
+  if (kq.loi === 'daThu') return traLoi(409, 'warning', 'Hóa đơn đã có khoản thu nên không đóng "khách bỏ về" được. Thu ngân xử lý tiếp.');
+
+  // Chỉ phát sự kiện sau khi đã ghi CSDL thành công
+  const io = req.app.get('io');
+  io.to(['bep', 'quay', 'quan-ly', 'phuc-vu:' + kq.luot.MaNV]).emit('item:status', { maLuot });
+  io.to(['quan-ly', 'thu-ngan', 'don-ban', 'phuc-vu:' + kq.luot.MaNV]).emit('table:status', { maLuot });
+  req.session.thongBao = {
+    loai: 'success',
+    noiDung: `Đã đóng bàn ${kq.luot.CacBan}: khách bỏ về, thất thoát ${dinhDangTien(kq.thatThoat)}`
+      + (kq.soMonHuy ? `, hủy ${kq.soMonHuy} món chưa phục vụ.` : '.') + ' Bàn chờ dọn.',
+  };
+  res.json({ loai: 'success', chuyenDen: '/phuc-vu' });
 });
 
 // Báo cáo thống kê (B19, N8, N11, N14)

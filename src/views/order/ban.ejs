@@ -45,5 +45,20 @@
   <div class="offcanvas-body ob-hop-huy-noi-dung" id="hop-thanh-toan-noi-dung"></div>
 </div>
 
+<%# Hộp xác nhận khách bỏ về (N7, chỉ quản lý): lý do bắt buộc %>
+<% if (nguoiDung.VaiTro === 'QuanLy') { %>
+  <div class="offcanvas offcanvas-bottom ob-hop-huy" tabindex="-1" id="hop-bo-ve" aria-labelledby="hop-bo-ve-tieu-de">
+    <div class="offcanvas-body ob-hop-huy-noi-dung">
+      <strong class="ob-hop-huy-tieu-de" id="hop-bo-ve-tieu-de">Khách bỏ về</strong>
+      <span class="ob-hop-huy-ghi-chu">Lượt đóng với trạng thái <strong>Khách bỏ về</strong>, bàn chuyển Chờ dọn. Món chưa phục vụ bị hủy; hóa đơn tạm (nếu có) bị hủy.</span>
+      <span class="ob-hop-huy-ghi-chu" id="hop-bo-ve-that-thoat"></span>
+      <label class="fw-bold" for="o-ly-do-bo-ve">Lý do</label>
+      <input type="text" class="form-control" id="o-ly-do-bo-ve" maxlength="200" placeholder="vd: khách đi lúc đông, không ai thấy">
+      <button type="button" class="btn btn-danger ob-nut-lon" id="xac-nhan-bo-ve">Xác nhận khách bỏ về</button>
+      <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Thôi</button>
+    </div>
+  </div>
+<% } %>
+
 <script src="/js/chi-tiet-ban.js"></script>
 <%- include('../partials/cuoi-trang') %>

@@ -60,6 +60,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nut.id === 'nut-yeu-cau-thanh-toan') {
       capNhatRaSoat();
       offcanvasThanhToan.show();
+    } else if (nut.id === 'nut-bo-ve') {
+      // Khách bỏ về (N7): chỉ quản lý thấy nút và hộp này
+      document.getElementById('hop-bo-ve-tieu-de').textContent = 'Khách bỏ về · Bàn ' + nut.dataset.ban;
+      document.getElementById('hop-bo-ve-that-thoat').textContent = 'Tiền thất thoát (món đã phục vụ): ' + nut.dataset.thatThoat;
+      document.getElementById('o-ly-do-bo-ve').value = '';
+      bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('hop-bo-ve')).show();
     } else if (nut.dataset.themBia) {
       // Bàn chờ thanh toán: +1 cũng là gửi món nên server mở lại bàn (R11)
       nut.disabled = true;
@@ -133,6 +139,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (kq) offcanvasThanhToan.hide();
     else nut.disabled = false;
   });
+
+  // Xác nhận khách bỏ về: lý do bắt buộc; xong thì lượt đã đóng nên về sơ đồ bàn
+  const nutXacNhanBoVe = document.getElementById('xac-nhan-bo-ve');
+  if (nutXacNhanBoVe) {
+    nutXacNhanBoVe.addEventListener('click', async () => {
+      const lyDo = document.getElementById('o-ly-do-bo-ve').value.trim();
+      if (!lyDo) return hienThongBao('warning', 'Nhập lý do khách bỏ về.');
+      nutXacNhanBoVe.disabled = true;
+      const phanHoi = await fetch('/quan-ly/luot/' + maLuot + '/bo-ve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ lyDo }),
+      });
+      if (phanHoi.redirected) return location.reload();
+      const kq = await phanHoi.json();
+      if (phanHoi.ok) { location.href = kq.chuyenDen; return; }
+      nutXacNhanBoVe.disabled = false;
+      hienThongBao(kq.loai, kq.thongBao);
+      htmlCu = null;
+      taiLai();
+    });
+  }
 
   // theoDoi nạp ở cuối trang; 15 giây một lần để số phút chờ tăng
   theoDoi(['item:status', 'item:unavailable', 'order:new', 'table:status', 'issue:new'], taiLai);

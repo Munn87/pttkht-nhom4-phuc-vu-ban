@@ -1,0 +1,45 @@
+<%- include('../partials/dau-trang') %>
+<link rel="stylesheet" href="/css/mo-ban.css">
+
+<%# Chuyển bàn (N3, UC08): chọn bàn đang ngồi (khi ghép nhiều bàn) và một bàn trống; dùng lại ô bàn của trang mở bàn %>
+<h1 class="h3 mb-3 d-none d-lg-block">Chuyển bàn <%= luot.CacBan %></h1>
+
+<% if (!dsKhu.length) { %>
+  <div class="alert alert-warning">Không còn bàn trống <%= laQuanLy ? '' : 'trong khu của bạn ' %>để chuyển sang.</div>
+  <a class="btn btn-outline-primary" href="/phuc-vu/ban/<%= luot.MaBanDau %>">Về chi tiết bàn</a>
+<% } else { %>
+  <form method="post" action="/phuc-vu/luot/<%= luot.MaLuot %>/chuyen-ban" class="mb-form">
+    <p class="mb-tieu-de"><%= luot.SoKhach %> khách · món và hóa đơn đi theo sang bàn mới · bàn cũ chuyển <strong>Chờ dọn</strong></p>
+
+    <% if (dsBanCuaLuot.length > 1) { %>
+      <fieldset class="mb-hop">
+        <legend class="mb-tieu-de">Chuyển bàn nào?</legend>
+        <div class="mb-luoi">
+          <% dsBanCuaLuot.forEach((b, i) => { %>
+            <input type="radio" class="btn-check" name="banCu" id="ban-cu-<%= b.MaBan %>" value="<%= b.MaBan %>"<%= i === 0 ? ' checked' : '' %>>
+            <label class="mb-o-ban" for="ban-cu-<%= b.MaBan %>"><strong><%= b.SoBan %></strong><small><%= b.SoGhe %> ghế</small></label>
+          <% }) %>
+        </div>
+      </fieldset>
+    <% } else { %>
+      <input type="hidden" name="banCu" value="<%= dsBanCuaLuot[0].MaBan %>">
+    <% } %>
+
+    <fieldset>
+      <legend class="mb-tieu-de">Chọn bàn trống muốn chuyển sang</legend>
+      <% dsKhu.forEach((khu) => { %>
+        <% if (laQuanLy) { %><h2 class="mb-ten-khu"><%= khu.TenKV %></h2><% } %>
+        <div class="mb-luoi">
+          <% khu.ban.forEach((b) => { %>
+            <input type="radio" class="btn-check" name="banMoi" id="ban-moi-<%= b.MaBan %>" value="<%= b.MaBan %>" required>
+            <label class="mb-o-ban" for="ban-moi-<%= b.MaBan %>"><strong><%= b.SoBan %></strong><small><%= b.SoGhe %> ghế</small></label>
+          <% }) %>
+        </div>
+      <% }) %>
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">Chuyển bàn</button>
+  </form>
+<% } %>
+
+<%- include('../partials/cuoi-trang') %>
