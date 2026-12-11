@@ -34,8 +34,9 @@ router.get('/login', (req, res) => {
 });
 
 router.post('/login', async (req, res, next) => {
-  const tenDangNhap = (req.body.tenDangNhap || '').trim();
-  const matKhau = req.body.matKhau || '';
+  // Express 5: không có body thì req.body là undefined; gửi một trường nhiều lần thì thành mảng
+  const tenDangNhap = typeof req.body?.tenDangNhap === 'string' ? req.body.tenDangNhap.trim() : '';
+  const matKhau = typeof req.body?.matKhau === 'string' ? req.body.matKhau : '';
 
   if (!tenDangNhap || !matKhau) {
     return hienFormDangNhap(res, tenDangNhap, 'Vui lòng nhập tên đăng nhập và mật khẩu', 400);

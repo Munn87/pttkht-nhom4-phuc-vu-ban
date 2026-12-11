@@ -167,8 +167,8 @@ const capNhatGiamGia = db.prepare(`
 router.post('/hoa-don/:maHD/giam-gia', (req, res) => {
   const hd = layHoaDon.get(Number(req.params.maHD));
   if (!hd) return traLoi(res, 404, 'danger', 'Không tìm thấy hóa đơn');
-  const lyDo = req.body.lyDo;
-  const pct = Number(req.body.pct);
+  const lyDo = req.body?.lyDo;
+  const pct = Number(req.body?.pct);
   const cau = LY_DO_GIAM[lyDo];
   if (!cau || !cau.mucGiam.includes(pct)) return traLoi(res, 400, 'danger', 'Yêu cầu không hợp lệ');
   const luot = layLuot.get(hd.MaLuot);
@@ -212,8 +212,8 @@ const giaoDichThu = db.transaction((maHD, phuongThuc, soNhan, maNV) => {
 const dinhDangTien = require('../middleware/giao-dien').dinhDangTien;
 
 router.post('/hoa-don/:maHD/thanh-toan', (req, res) => {
-  const phuongThuc = req.body.phuongThuc;
-  const soNhan = /^\d+$/.test(req.body.soTien || '') ? Number(req.body.soTien) : 0;
+  const phuongThuc = req.body?.phuongThuc;
+  const soNhan = /^\d+$/.test(req.body?.soTien || '') ? Number(req.body.soTien) : 0;
   if (!['TienMat', 'ChuyenKhoan'].includes(phuongThuc) || !Number.isSafeInteger(soNhan) || soNhan <= 0) {
     return traLoi(res, 400, 'danger', 'Nhập số tiền lớn hơn 0');
   }
