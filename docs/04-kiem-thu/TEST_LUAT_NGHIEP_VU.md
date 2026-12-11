@@ -21,6 +21,7 @@ Task M7.1. Luật ở `docs/00-ke-hoach/KE_HOACH_BTL.md` mục 1.5. Riêng R2 (�
 
 - Cột **Kết quả**: ghi `Đạt` / `Lỗi: …` kèm ngày và người test.
 - Lượt chạy 10/12/2026 (bản `main` 3236023): 31/31 đạt. Claude chạy bằng [`tests/chay-test-luat.js`](../../tests/chay-test-luat.js) trên một bản chép riêng; bấm nút qua script, chưa kiểm tra bố cục bằng mắt và chưa kiểm tra cập nhật thời gian thực giữa các máy.
+- Mục 14–15 (chuyển bàn, khách bỏ về) chạy ngày 11/12/2026 trên bản đã gộp nhánh `feature/chuyen-ban-bo-ve`: 11/11 đạt, bằng một script riêng làm đúng từng bước (chưa đưa vào `tests/chay-test-luat.js`).
 
 ## 1. R1 – Mở bàn
 
@@ -132,6 +133,20 @@ fetch('/thu-ngan/hoa-don/MA_HD/thanh-toan', { method: 'POST', body: new URLSearc
   .then((r) => r.json()).then(console.log);
 ```
 
+12.4. Chuyển bàn (`phucvu`, lượt 2 đang ở bàn 5; mã bàn trùng số bàn trong dữ liệu mẫu). Trả về chuyển trang, xem kết quả ở thông báo và mã trạng thái:
+
+```js
+fetch('/phuc-vu/luot/2/chuyen-ban', { method: 'POST', body: new URLSearchParams({ banCu: 5, banMoi: 13 }) })
+  .then((r) => console.log(r.status, r.url));
+```
+
+12.5. Khách bỏ về (`quanly` hoặc thử bằng `phucvu`):
+
+```js
+fetch('/quan-ly/luot/2/bo-ve', { method: 'POST', body: new URLSearchParams({ lyDo: '' }) })
+  .then(async (r) => console.log(r.status, await r.text()));
+```
+
 ## 13. Bảng phủ luật
 
 | Luật | Test case |
@@ -147,3 +162,26 @@ fetch('/thu-ngan/hoa-don/MA_HD/thanh-toan', { method: 'POST', body: new URLSearc
 | R9 | TC-R09-01, 02 |
 | R10 | TC-R10-01 … 05 |
 | R11 | TC-R11-01 … 03 |
+| N3 Chuyển bàn | TC-N3-01 … 06 |
+| N7 Khách bỏ về | TC-N7-01 … 05 |
+
+## 14. N3 – Chuyển bàn (UC08, P5, P6)
+
+| Mã | Mục đích | Bước | Kết quả mong đợi | Kết quả |
+|---|---|---|---|---|
+| TC-N3-01 | Chuyển bàn thường | `phucvu` mở bàn 5 → **Chuyển bàn** → chọn bàn 1 → **Chuyển bàn** | Trang chọn chỉ có bàn trống khu Trong nhà. "Đã chuyển bàn 5 sang bàn 1. Bàn 5 chờ dọn.", về chi tiết bàn 1: món giữ nguyên, tạm tính **317.000đ**. Sơ đồ: bàn 1 *Có khách*, bàn 5 *Chờ dọn*; màn bếp hiện bàn 1 ở thẻ Mực nướng sa tế. CSDL: dòng `LuotPhucVu_Ban` (2, 5) có `DenLuc`, thêm dòng (2, 1) `DenLuc` rỗng | Đạt – 11/12, script riêng |
+| TC-N3-02 | Chuyển một bàn của lượt ghép | `quanly` mở bàn 23+24 → **Chuyển bàn** → "Chuyển bàn nào?" chọn 23 → chọn bàn 25 | Lượt 3 thành bàn 24+25, tạm tính vẫn **438.000đ**; bàn 23 *Chờ dọn*, bàn 24 vẫn *Có khách* | Đạt – 11/12, script riêng |
+| TC-N3-03 | Không đủ ghế | `phucvu` mở bàn 3 (6 ghế) cho 6 khách → **Chuyển bàn** → chọn bàn 4 (4 ghế) | "Bàn mới không đủ ghế: 4 ghế cho 6 khách."; không đổi gì | Đạt – 11/12, script riêng |
+| TC-N3-04 | Bàn đích vừa có người (T24) | `phucvu` mở trang **Chuyển bàn** của bàn 5 (chưa bấm); ở cửa sổ khác `quanly` mở bàn 4; `phucvu` chọn bàn 4 → **Chuyển bàn** | "Dữ liệu đã thay đổi, vui lòng tải lại"; bàn 4 chỉ thuộc lượt của `quanly`, lượt 2 vẫn ở bàn 5 | Đạt – 11/12, script riêng |
+| TC-N3-05 | Bàn khác khu, thiếu dữ liệu | `phucvu` gọi API ở mục 12.4 với `banMoi: 13` (Tầng 2); rồi gửi không có body | Bàn khác khu: 403, không đổi dữ liệu. Không có body: về trang chọn, "Chưa chọn bàn muốn chuyển sang.", không lỗi 500 | Đạt – 11/12, script riêng |
+| TC-N3-06 | Chỉ khi đang phục vụ | `phucvu` mở bàn 2 (chờ thanh toán); gõ địa chỉ `/phuc-vu/luot/4/chuyen-ban` | Bàn 2 không có nút **Chuyển bàn**; gõ địa chỉ thì về chi tiết bàn với "Chỉ chuyển bàn khi bàn đang phục vụ." | Đạt – 11/12, script riêng |
+
+## 15. N7 – Khách bỏ về (UC20, P7)
+
+| Mã | Mục đích | Bước | Kết quả mong đợi | Kết quả |
+|---|---|---|---|---|
+| TC-N7-01 | Đóng lượt khách bỏ về | `quanly` mở bàn 5 → **Khách bỏ về** → hộp hiện "Tiền thất thoát (món đã phục vụ): 92.000đ" → lý do "Đi lúc đông khách" → **Xác nhận khách bỏ về** | Về sơ đồ bàn: "Đã đóng bàn 5: khách bỏ về, thất thoát 92.000đ, hủy 4 món chưa phục vụ. Bàn chờ dọn."; bàn 5 *Chờ dọn*; màn bếp, quầy không còn món của bàn 5; trang **Sự cố** có phiếu "Khách bỏ về: Đi lúc đông khách · thất thoát 92.000đ"; màn dọn bàn ghi "Khách bỏ về (quản lý đóng lượt)". CSDL: lượt 2 `BoVe`, có `GioRa`; 4 món (Mực nướng sa tế, Bia hơi ca 2L, Đậu rán tẩm hành, Nem chua rán) `DaHuy` với `LyDo` "Khách bỏ về: …", mỗi món 1 dòng lịch sử | Đạt – 11/12, script riêng |
+| TC-N7-02 | Bắt buộc lý do | Mở hộp, để trống lý do, bấm xác nhận; rồi gọi API ở mục 12.5 (`lyDo: ''`) | Hộp nhắc "Nhập lý do khách bỏ về."; API trả 422; không đổi dữ liệu | Đạt – 11/12, script riêng (hộp nhắc ở trình duyệt chưa kiểm tra tự động) |
+| TC-N7-03 | Chỉ quản lý | `phucvu` mở bàn 5; gọi API ở mục 12.5 với `lyDo: 'thử'` | Không có nút **Khách bỏ về**; API trả 403 | Đạt – 11/12, script riêng |
+| TC-N7-04 | Bỏ về lúc chờ thanh toán | `thungan` chọn bàn 2 (mở hóa đơn, chưa thu); `quanly` mở bàn 2 → **Khách bỏ về** → nhập lý do → xác nhận | Lượt 4 `BoVe`, bàn 2 *Chờ dọn*; hóa đơn tạm `DaHuy`, bàn 2 biến khỏi danh sách thu ngân; báo cáo doanh thu không tính | Đạt – 11/12, script riêng |
+| TC-N7-05 | Đã có khoản thu (reset lại trước case này) | `thungan` chọn bàn 2, thu tiền mặt 100.000đ; `quanly` mở bàn 2; gọi API ở mục 12.5 cho lượt 4 với `lyDo: 'thử'` | Không có nút **Khách bỏ về**; API trả 409 "Hóa đơn đã có khoản thu nên không đóng "khách bỏ về" được. Thu ngân xử lý tiếp."; lượt vẫn chờ thanh toán | Đạt – 11/12, script riêng |

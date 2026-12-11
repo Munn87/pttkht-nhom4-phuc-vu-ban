@@ -117,9 +117,11 @@ Test case chi tiết: [`docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md`](../04-kiem-thu
 | R9 Giữ giá, khóa hóa đơn | 2 | TC-R09-01, 02 | Đổi giá không ảnh hưởng món đã gọi; hóa đơn đã trả không sửa được |
 | R10 Giảm giá | 5 | TC-R10-01 … 05 | Không đủ điều kiện, bù sự cố, khách đoàn, vượt mức / giả mạo yêu cầu, khóa sau khi đã thu |
 | R11 Gọi thêm khi chờ thanh toán | 3 | TC-R11-01 … 03 | Mở lại bàn và hủy hóa đơn tạm; chỉ xem thực đơn thì chưa mở lại; đã có khoản thu thì không cho |
-| **Tổng** | **43** | | |
+| N3 Chuyển bàn | 6 | TC-N3-01 … 06 | Chuyển thường, chuyển một bàn của lượt ghép, không đủ ghế, bàn đích vừa có người, khác khu / thiếu dữ liệu, chỉ khi đang phục vụ |
+| N7 Khách bỏ về | 5 | TC-N7-01 … 05 | Đóng lượt (hủy món chưa xong, ghi lý do và thất thoát), bắt buộc lý do, chỉ quản lý, bỏ về lúc chờ thanh toán, đã có khoản thu thì không cho |
+| **Tổng** | **54** | | 43 case chạy bằng `tests/chay-test-luat.js`, 11 case N3/N7 chạy bằng script riêng |
 
-*Bảng 9.4. Tổng hợp test case theo luật nghiệp vụ*
+*Bảng 9.4. Tổng hợp test case theo luật nghiệp vụ và chức năng*
 
 Một số case tiêu biểu:
 
@@ -135,11 +137,7 @@ Một số case tiêu biểu:
 
 *Bảng 9.5. Một số test case tiêu biểu*
 
-**Kiểm tra bổ sung cho hai chức năng làm sau cùng** (chuyển bàn N3, khách bỏ về N7), chạy bằng script riêng trên bản chép, 30 điểm kiểm tra:
-- *Chuyển bàn:* chỉ hiện bàn trống trong khu; chặn bàn khác khu (403), bàn đang có khách, bàn không đủ ghế, gửi lại lần hai, gửi thiếu dữ liệu; chuyển thành công thì bàn mới *Có khách*, bàn cũ *Chờ dọn*, dòng bàn cũ có giờ kết thúc.
-- *Khách bỏ về:* phục vụ không gọi được (403); bắt buộc lý do; hóa đơn đã có khoản thu thì chặn; thành công thì lượt *Khách bỏ về*, bàn *Chờ dọn*, món chưa xong thành *Đã hủy* kèm lịch sử, hóa đơn tạm bị hủy, lý do và tiền thất thoát ghi vào phiếu sự cố.
-
-Các kiểm tra này chưa được viết thành test case trong `docs/04-kiem-thu/`; nếu kịp thì bổ sung ở task M7.1.
+Hai chức năng làm sau cùng, chuyển bàn (N3) và khách bỏ về (N7), có 11 case ở mục 14–15 của `TEST_LUAT_NGHIEP_VU.md`. Các case này chạy bằng một script riêng làm đúng từng bước của test case, chưa gộp vào `tests/chay-test-luat.js`.
 
 ### 9.5.3. Kết quả
 
@@ -147,7 +145,7 @@ Các kiểm tra này chưa được viết thành test case trong `docs/04-kiem-
 |---|---|---|
 | 10/12/2026 | `main` trước khi thêm bộ case đổi/hủy món | 31/31 đạt |
 | 11/12/2026 | Bản cuối (gộp thử tất cả nhánh), chạy 2 lần liên tiếp | **43/43 đạt** cả hai lần |
-| 11/12/2026 | Kiểm tra bổ sung chuyển bàn, khách bỏ về | 30/30 đạt |
+| 11/12/2026 | Bản cuối, 11 case chuyển bàn và khách bỏ về (TC-N3, TC-N7) | 11/11 đạt |
 | 11/12/2026 | Cài từ đầu theo README trên thư mục mới | Thành công |
 
 *Bảng 9.6. Kết quả kiểm thử*
