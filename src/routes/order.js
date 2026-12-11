@@ -265,13 +265,15 @@ const layDongCuaLuot = db.prepare(`
   WHERE c.MaOrder = ? AND c.STT = ? AND p.MaLuot = ?`);
 const doiTrangThai = db.prepare('UPDATE ChiTietOrder SET TrangThai = ?, LyDo = COALESCE(?, LyDo) WHERE MaOrder = ? AND STT = ? AND TrangThai = ?');
 
-const giaoDichHuy = db.transaction((maLuot, maOrder, stt, maNV, lyDo) => {
+const giaoDichHuy = db.transaction((maLuot, maOrder, stt, maNV, lyDo, trangThaiCu) => {
   if (layTrangThaiLuot.get(maLuot)?.TrangThai !== 'DangPhucVu') return { loi: 'luot' };
   const dong = layDongCuaLuot.get(maOrder, stt, maLuot);
   if (!dong) return { loi: 'khongThay' };
   // R2: DaDat hủy ngay; DangChuanBi phải chờ bếp/quầy xác nhận; còn lại không hủy được
   const moi = { DaDat: 'DaHuy', DangChuanBi: 'ChoHuy' }[dong.TrangThai];
   if (!moi) return { loi: ['SanSang', 'DaPhucVu'].includes(dong.TrangThai) ? 'khongHuyDuoc' : 'doi' };
+  // E5a: người dùng chọn lý do khi món còn ở trạng thái khác (bếp vừa bắt đầu làm) thì không tự đổi sang yêu cầu hủy
+  if (trangThaiCu && trangThaiCu !== dong.TrangThai) return { loi: 'doi' };
   if (!doiTrangThai.run(moi, lyDo, maOrder, stt, dong.TrangThai).changes) return { loi: 'doi' };
   ghiLichSu.run(maOrder, stt, dong.TrangThai, moi, maNV, lyDo);
   return { dong, moi };
@@ -286,7 +288,8 @@ router.post('/luot/:maLuot/mon/:maOrder/:stt/huy', ...THEO_LUOT, (req, res) => {
   if (!lyDo) return traLoi(res, 400, 'danger', 'Chọn hoặc nhập lý do hủy');
   if (!Number.isSafeInteger(maOrder) || !Number.isSafeInteger(stt)) return traLoi(res, 400, 'danger', 'Yêu cầu không hợp lệ');
 
-  const kq = giaoDichHuy.immediate(maLuot, maOrder, stt, req.session.nguoiDung.MaNV, lyDo);
+  const trangThaiCu = typeof req.body?.trangThai === 'string' ? req.body.trangThai : '';
+  const kq = giaoDichHuy.immediate(maLuot, maOrder, stt, req.session.nguoiDung.MaNV, lyDo, trangThaiCu);
   if (kq.loi === 'luot') return traLoi(res, 409, 'warning', 'Bàn không còn ở trạng thái đang phục vụ, vui lòng tải lại');
   if (kq.loi === 'khongThay') return traLoi(res, 404, 'danger', 'Không tìm thấy món');
   if (kq.loi === 'khongHuyDuoc') {
