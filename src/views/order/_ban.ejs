@@ -121,3 +121,19 @@
     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Thôi</button>
   </template>
 <% } %>
+
+<%# Chuyển bàn (N3) khi đang phục vụ; khách bỏ về (N7) chỉ quản lý, khi hóa đơn chưa có khoản thu %>
+<% const boVeDuoc = nguoiDung.VaiTro === 'QuanLy' && lapYeuCau && !daCoKhoanThu; %>
+<% if (luot.TrangThai === 'DangPhucVu' || boVeDuoc) { %>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <% if (luot.TrangThai === 'DangPhucVu') { %>
+      <a class="btn btn-outline-secondary ob-nut-lon flex-fill" href="/phuc-vu/luot/<%= luot.MaLuot %>/chuyen-ban">Chuyển bàn</a>
+    <% } %>
+    <% if (boVeDuoc) { %>
+      <%# Tiền thất thoát = món đã mang ra cho khách (DaPhucVu); món chưa xong sẽ bị hủy %>
+      <% const thatThoat = dsPhieu.flatMap((p) => p.dsMon).filter((m) => m.TrangThai === 'DaPhucVu').reduce((t, m) => t + m.SoLuong * m.DonGiaBan, 0); %>
+      <button type="button" class="btn btn-outline-danger ob-nut-lon flex-fill" id="nut-bo-ve"
+              data-ban="<%= luot.CacBan %>" data-that-thoat="<%= dinhDangTien(thatThoat) %>">Khách bỏ về</button>
+    <% } %>
+  </div>
+<% } %>
