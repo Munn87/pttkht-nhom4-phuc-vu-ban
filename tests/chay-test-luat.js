@@ -1,4 +1,4 @@
-// Chạy tự động 32 case của docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md bằng Edge ẩn (giao thức CDP, không cần thư viện thêm).
+// Chạy tự động 31 case của docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md bằng Edge ẩn (giao thức CDP, không cần thư viện thêm).
 //
 //   node tests/chay-test-luat.js        (cần Node 26, đã npm install, máy có Microsoft Edge hoặc đặt biến EDGE)
 //

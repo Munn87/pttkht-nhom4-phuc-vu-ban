@@ -73,6 +73,4 @@ main.container:has(.tn-bo-cuc), main.container:has(.tn-tieu-de-lon) { max-width:
   body * { visibility: hidden; }
   #hoa-don-in, #hoa-don-in * { visibility: visible; }
   #hoa-don-in { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
-  /* Bill khách cầm về không có món hủy / hết / trả lại (màn hình thu ngân vẫn hiện để đối chiếu) */
-  .tn-dong-tat { display: none; }
 }

@@ -21,7 +21,6 @@ Task M7.1. Luật ở `docs/00-ke-hoach/KE_HOACH_BTL.md` mục 1.5. Riêng R2 (�
 
 - Cột **Kết quả**: ghi `Đạt` / `Lỗi: …` kèm ngày và người test.
 - Lượt chạy 10/12/2026 (bản `main` 3236023): 31/31 đạt. Claude chạy bằng [`tests/chay-test-luat.js`](../../tests/chay-test-luat.js) trên một bản chép riêng; bấm nút qua script, chưa kiểm tra bố cục bằng mắt và chưa kiểm tra cập nhật thời gian thực giữa các máy.
-- Lượt chạy 11/12/2026 (nhánh `feature/sua-theo-nhan-xet`, sau khi sửa theo nhận xét nhóm): 32/32 đạt, thêm TC-R07-03.
 
 ## 1. R1 – Mở bàn
 
