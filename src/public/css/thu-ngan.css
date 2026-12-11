@@ -68,9 +68,18 @@ main.container:has(.tn-bo-cuc), main.container:has(.tn-tieu-de-lon) { max-width:
 .tn-bang { background: #fff; border: 1px solid var(--mau-vien); border-radius: .875rem; }
 
 
-/* In hóa đơn: chỉ in khung hóa đơn */
+/* Phần đầu/cuối hóa đơn in: ẩn trên màn hình */
+.tn-dau-in, .tn-cuoi-in { display: none; }
+
+/* In hóa đơn: chỉ in khung hóa đơn, khổ hẹp như giấy in nhiệt */
 @media print {
   body * { visibility: hidden; }
   #hoa-don-in, #hoa-don-in * { visibility: visible; }
-  #hoa-don-in { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+  #hoa-don-in { position: absolute; left: 0; top: 0; width: 100%; max-width: 80mm; border: 0; padding: 0; font-size: 12px; }
+  .tn-dau-in { display: block; margin-bottom: .5rem; padding-bottom: .5rem; border-bottom: 1px dashed #000; }
+  .tn-ten-quan, .tn-tieu-de-in { display: block; text-align: center; }
+  .tn-tieu-de-in { margin-bottom: .25rem; font-size: 14px; }
+  .tn-cuoi-in { display: block; margin-top: .75rem; text-align: center; font-style: italic; }
+  /* Hóa đơn đưa khách: bỏ trạng thái và các món không tính tiền (đã hủy, hết món, trả lại) */
+  #hoa-don-in .tn-the-dau, #hoa-don-in .tn-dong-tat { display: none; }
 }

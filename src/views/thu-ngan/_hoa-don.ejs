@@ -5,6 +5,17 @@
 
 <div class="tn-hai-cot" data-ma-hd="<%= hd.MaHD %>" data-ma-luot="<%= hd.MaLuot %>" data-con-lai="<%= conLai %>">
   <div class="tn-the" id="hoa-don-in">
+    <%# Phần đầu chỉ hiện khi in (theo mẫu hóa đơn giấy); thời gian dạng YYYY-MM-DD HH:MM:SS %>
+    <% const ngayGio = (t) => t ? t.slice(11, 16) + ' ' + t.slice(8, 10) + '/' + t.slice(5, 7) + '/' + t.slice(0, 4) : ''; %>
+    <div class="tn-dau-in">
+      <strong class="tn-ten-quan">Bia Hơi</strong>
+      <strong class="tn-tieu-de-in">HÓA ĐƠN THANH TOÁN</strong>
+      <div>Số: <%= maHienThi %></div>
+      <div class="tn-dong"><span>Bàn: <%= luot.CacBan %></span><span>Số khách: <%= luot.SoKhach %></span></div>
+      <div>Giờ vào: <%= ngayGio(luot.GioVao) %></div>
+      <div>Lập hóa đơn: <%= ngayGio(hd.ThoiGianLap) %></div>
+      <div>Thu ngân: <%= hd.TenThuNgan %> · Phục vụ: <%= luot.TenPhucVu %></div>
+    </div>
     <div class="tn-the-dau">
       <strong class="tn-ma-hd">Hóa đơn <%= maHienThi %> · Bàn <%= luot.CacBan %></strong>
       <span class="tn-nhan <%= daHuy ? 'tn-huy' : xong ? 'tn-xong' : 'tn-chua' %>"><%= daHuy ? 'Đã hủy' : xong ? 'Đã thanh toán' : 'Chưa thanh toán' %></span>
@@ -42,6 +53,7 @@
         <% }) %>
       </div>
     <% } %>
+    <div class="tn-cuoi-in">Cảm ơn quý khách, hẹn gặp lại!</div>
   </div>
 
   <div class="tn-cot-phai">
