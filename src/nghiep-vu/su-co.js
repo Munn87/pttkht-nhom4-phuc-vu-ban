@@ -20,7 +20,7 @@ const CACH_XU_LY = [
   { ten: 'Làm lại món', doiMon: true, lamLai: true },
   { ten: 'Trả món – không tính tiền', doiMon: true, lamLai: false },
   { ten: 'Giảm giá cho bàn', doiMon: false, lamLai: false },
-  { ten: 'Đã giải thích khách', doiMon: false, lamLai: false },
+  { ten: 'Đã xử lý tại chỗ (không bù trừ)', doiMon: false, lamLai: false },
 ];
 
 module.exports = { TEN_LOAI_YC, TEN_TRANG_THAI_YC, CACH_XU_LY };
