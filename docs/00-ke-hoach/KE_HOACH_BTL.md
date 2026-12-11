@@ -299,7 +299,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | 7.2 | Xác nhận đã phục vụ món | Mang món ra bàn rồi chuyển trạng thái Đã phục vụ | Phục vụ | B11 | NV07 |
 | 7.3 | Ghi nhận yêu cầu chăm sóc | Ghi yêu cầu đá, cốc, khăn…; đánh dấu đã xong. Thứ có tính tiền thì gọi món | Phục vụ | B13 | NV08 |
 | 7.4 | Lập phiếu sự cố | Ghi loại (sai món, thiếu món, chậm, chất lượng, khác), nội dung, món liên quan nếu có | Phục vụ | B13 | NV11 |
-| 7.5 | Xử lý và đóng phiếu sự cố | Nhận xử lý, ghi cách xử lý, đóng phiếu. Trả món thì món không tính tiền; làm lại thì gọi phiếu mới và tính tiền | Bếp, Quầy, Quản lý | B13 | NV11 |
+| 7.5 | Xử lý và đóng phiếu sự cố | Nhận xử lý, chọn cách xử lý (làm lại món, trả món – không tính tiền, giảm giá cho bàn, đã xử lý tại chỗ), đóng phiếu. Trả món thì món không tính tiền; làm lại thì gọi phiếu mới và tính tiền | Bếp, Quầy, Quản lý | B13 | NV11 |
 
 **8. Thanh toán**
 
@@ -314,7 +314,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 
 **9. Lập báo cáo thống kê**
 
-9.1–9.4 xem được theo ngày / tuần / tháng / quý / năm.
+9.1–9.4 xem được theo ngày / tuần / tháng / quý / năm; chuyển kỳ bằng ◀ ▶ hoặc chọn thẳng ngày, tháng, quý, năm.
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
