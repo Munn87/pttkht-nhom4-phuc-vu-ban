@@ -72,9 +72,9 @@ router.post('/', (req, res) => {
     res.redirect(303, '/phuc-vu/mo-ban');
   };
 
-  const soKhach = soNguyen(String(req.body.soKhach || '').trim());
+  const soKhach = soNguyen(String(req.body?.soKhach || '').trim());
   if (!soKhach || soKhach > 99) return baoLoi('Số khách phải là số nguyên dương');
-  const dsMaBan = [...new Set([].concat(req.body.ban || []).map((m) => soNguyen(String(m))))];
+  const dsMaBan = [...new Set([].concat(req.body?.ban || []).map((m) => soNguyen(String(m))))];
   if (!dsMaBan.length || dsMaBan.includes(null)) return baoLoi('Chưa chọn bàn');
 
   const phanCong = nguoiDung.VaiTro === 'PhucVu' ? layPhanCong(nguoiDung.MaNV) : null;

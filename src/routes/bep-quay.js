@@ -170,12 +170,12 @@ function taoRouter(noi) {
 
   router.post('/mon/:hanhDong', (req, res) => {
     const buoc = BUOC[req.params.hanhDong];
-    const dsDong = docDsDong(req.body.dong);
+    const dsDong = docDsDong(req.body?.dong);
     if (!buoc || !dsDong) return traLoi(res, 400, 'danger', 'Yêu cầu không hợp lệ');
 
     let lyDo = null;
     if (req.params.hanhDong === 'tu-choi') {
-      lyDo = (req.body.lyDo || '').trim().slice(0, 200) || 'Khác';
+      lyDo = (typeof req.body?.lyDo === 'string' ? req.body.lyDo.trim().slice(0, 200) : '') || 'Khác';
       lyDo = 'Từ chối hủy: ' + lyDo;
     }
 
@@ -201,7 +201,7 @@ function taoRouter(noi) {
 
   // Hết món, bán lại: chỉ món của nơi mình (R8)
   function laMonCuaNoi(req, res) {
-    const maMon = soNguyen(String(req.body.maMon || ''));
+    const maMon = soNguyen(String(req.body?.maMon || ''));
     const mon = maMon && layNoiCheBienMon.get(maMon);
     if (!mon || mon.NoiCheBien !== noi) {
       traLoi(res, 404, 'danger', 'Không tìm thấy món');

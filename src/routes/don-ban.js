@@ -76,7 +76,7 @@ const giaoDichDon = db.transaction((dsMaBan) => {
 });
 
 router.post('/xong', (req, res) => {
-  const ds = [].concat(req.body.ban || []);
+  const ds = [].concat(req.body?.ban || []);
   if (!ds.length || !ds.every((x) => /^\d+$/.test(x))) {
     return res.status(400).json({ loai: 'danger', thongBao: 'Yêu cầu không hợp lệ' });
   }
