@@ -42,7 +42,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | 11 | Xử lý sự cố | Phục vụ, Bếp, Quản lý | Món sai, thiếu, chậm, bia nhạt/không lạnh | Phiếu sự cố → người xử lý → làm lại / bỏ món / giảm giá | NV06, NV11 |
 | 12 | Theo dõi nhiều bàn | Phục vụ | Một người trông 6–8 bàn cùng lúc | Dashboard xếp bàn theo mức cần ưu tiên | NV12 |
 | 13 | Yêu cầu thanh toán | Phục vụ | Khách gọi "tính tiền" → phục vụ hỏi còn gọi thêm không, rà lại món | Danh sách món đã gọi/hủy/trả → gửi yêu cầu cho thu ngân; bàn sang **Chờ thanh toán** | NV13 |
-| 14 | Thanh toán | Thu ngân, Phục vụ | Thu ngân in hóa đơn → phục vụ mang ra → khách trả tiền mặt/QR → trả tiền thừa | Hóa đơn tự tính; QR theo số tiền; tính tiền thừa; chia tiền nhiều người | NV14 |
+| 14 | Thanh toán | Thu ngân, Phục vụ | Thu ngân in hóa đơn → phục vụ mang ra → khách trả tiền mặt/QR → trả tiền thừa | Hóa đơn tự tính; QR theo số tiền; tính tiền thừa; ghi nhiều khoản thu khi khách chia tiền | NV14 |
 | 15 | Tiễn khách, đóng bàn | Phục vụ | Cảm ơn, kiểm tra đồ bỏ quên | Đóng lượt; bàn sang **Chờ dọn** | NV15 |
 | 16 | Dọn bàn | Dọn bàn | Thu cốc, vỏ, lau bàn, xếp lại ghế | Danh sách bàn chờ dọn → bấm **Đã dọn** → bàn **Trống** | NV16 |
 | 17 | Bàn giao ca | Phục vụ, Quản lý | Hết ca nhưng còn bàn đang ngồi | Hệ thống liệt kê bàn/order/hóa đơn còn dở → chọn người nhận → người nhận xác nhận | NV17 |
@@ -100,7 +100,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | T10 | **Chuyển bàn** (khách muốn ra chỗ mát, vào trong) | Chuyển cả lượt phục vụ sang bàn trống khác; order và món đang làm đi theo | Bàn đích phải *Trống* | – | Nên có |
 | T11 | **Gộp bàn** (ghép 2–3 bàn cho nhóm đông, hoặc 2 nhóm quen nhau ngồi chung) | Một lượt phục vụ gắn nhiều bàn; nếu 2 bàn đều đã có order thì gộp order về một lượt | Hóa đơn tính chung | – | Nên có |
 | T12 | **Tách bàn** (một nhóm về trước, nhóm còn lại ngồi tiếp) | Chuyển một số món sang lượt mới để tính riêng | | – | Nếu còn thời gian |
-| T13 | **Chia tiền nhiều người** | (a) **Chia đều** cho N người, nhiều lần thanh toán trên một hóa đơn; (b) **Chia theo món**, tách thành nhiều hóa đơn | (a) đơn giản, nên làm trước | NV14 | (a) Nên có · (b) Nếu còn thời gian |
+| T13 | **Chia tiền nhiều người** | (a) **Chia đều** cho N người, nhiều lần thanh toán trên một hóa đơn; (b) **Chia theo món**, tách thành nhiều hóa đơn | Không làm chức năng chia đều (quyết định 10/12, D15): khách tự chia, thu ngân ghi từng khoản thu trên một hóa đơn | NV14 | (a) Không làm · (b) Nếu còn thời gian |
 | T14 | **Trả kết hợp** tiền mặt + chuyển khoản | Một hóa đơn có nhiều khoản thanh toán | Tổng các khoản ≥ tổng tiền | NV14 | Nên có |
 | T15 | **Combo** (ví dụ "Combo nhậu 4 người": 1 tháp + 3 món) | Combo là món có giá riêng; khi gửi bếp/quầy thì **tách thành các món con** | Món con không tính tiền riêng | NV04, NV05 | Nếu còn thời gian |
 | T16 | **Đồng giá / giờ vàng** (ví dụ bia giảm 20% từ 15h–17h, nhóm món đồng giá 39k) | Bảng khuyến mãi theo khung giờ/danh mục; giá chốt khi gọi | `DonGiaBan` lưu tại thời điểm gọi | NV04, NV14 | Nếu còn thời gian |
@@ -157,7 +157,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | **LichSuTrangThaiMon** | Chi tiết order, trạng thái cũ, trạng thái mới, thời điểm, người thao tác | Đo thời gian, truy vết sự cố, chống gian lận |
 | **YeuCauSuCo** | Mã, lượt, món liên quan (nếu có), loại (chăm sóc / sai món / thiếu / chậm / chất lượng / khác), nội dung, trạng thái, người tạo, người xử lý, thời gian tạo, thời gian xử lý, cách xử lý | Gộp yêu cầu chăm sóc (NV08) và sự cố (NV11) |
 | **HoaDon** | Mã, lượt, thu ngân, thời gian lập, tạm tính, giảm giá, lý do giảm, người duyệt giảm, phụ thu, tổng tiền, trạng thái | Trạng thái: Chưa thanh toán, Đã thanh toán, Đã hủy |
-| **ThanhToan** | Mã, hóa đơn, phương thức (tiền mặt / chuyển khoản), số tiền, tiền khách đưa, tiền thừa, thời gian | Nhiều khoản trên một hóa đơn → chia tiền, trả kết hợp |
+| **ThanhToan** | Mã, hóa đơn, phương thức (tiền mặt / chuyển khoản), số tiền, tiền khách đưa, tiền thừa, thời gian | Nhiều khoản trên một hóa đơn → trả nhiều lần, trả kết hợp |
 | **KhachHang** *(mở rộng)* | Mã, họ tên, SĐT | Đặt bàn, khách quen |
 | **DatBan** *(mở rộng)* | Mã, khách, bàn, giờ đến, số khách, trạng thái | |
 | **KhuyenMai** *(mở rộng)* | Mã, tên, áp dụng cho món/danh mục, % hoặc giá đồng giá, khung giờ, ngày hiệu lực | Giờ vàng, đồng giá |
@@ -215,7 +215,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | N1 | Bia theo biến thể cốc/ca/tháp | |
 | N2 | Màn hình quầy gom đồ uống theo loại để rót một loạt | |
 | N3 | Chuyển bàn, gộp bàn | T10, T11 |
-| N4 | Chia tiền đều, trả kết hợp nhiều phương thức | T13a, T14 |
+| N4 | Trả kết hợp nhiều khoản, nhiều phương thức (không làm chia đều, D15) | T13, T14 |
 | N5 | Giảm giá có giới hạn theo quyền, quản lý duyệt | T17 |
 | N6 | Chuyển món mang nhầm sang bàn khác | T9 |
 | N7 | Đóng lượt "khách bỏ về" | T19 |

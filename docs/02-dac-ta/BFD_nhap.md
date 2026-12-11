@@ -70,7 +70,7 @@ Số chức năng lá: 44 → **42**.
 │   ├── 8.2 Lập hóa đơn
 │   ├── 8.3 Giảm giá theo quyền                     🟨
 │   ├── 8.4 Ghi nhận thanh toán
-│   ├── 8.5 Chia tiền, trả kết hợp                  🟨
+│   ├── 8.5 Trả kết hợp nhiều khoản                 🟨
 │   └── 8.6 In hóa đơn
 │
 └── 9. Lập báo cáo thống kê
