@@ -7,6 +7,9 @@
 - [Kế hoạch BTL](docs/00-ke-hoach/KE_HOACH_BTL.md): phân tích bài toán, phạm vi, sơ đồ phân rã chức năng, use case, CSDL, các việc cần làm, lịch trình
 - [Khảo sát hệ thống hiện có](docs/01-khao-sat/KHAO_SAT_HE_THONG.md): Sapo, CukCuk, iPOS, Toast, Square, Odoo… và những gì nhóm học hỏi
 - [Khảo sát nghiệp vụ](docs/01-khao-sat/KHAO_SAT_NGHIEP_VU.md): quy trình phục vụ, tác nhân, tình huống ngoại lệ, dữ liệu, đề xuất chức năng
+- [Đặc tả use case](docs/02-dac-ta/DAC_TA_USE_CASE.md): luồng chính, luồng thay thế, ngoại lệ của từng use case
+- [Mô hình quan hệ](docs/03-thiet-ke/MO_HINH_QUAN_HE.md) và [hướng dẫn giao diện](docs/03-thiet-ke/HUONG_DAN_GIAO_DIEN.md)
+- [Test case luật nghiệp vụ](docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md) và [test case đổi/hủy món](docs/04-kiem-thu/TEST_DOI_HUY_MON.md)
 
 ## Cách chạy
 Cần **Node.js 26 LTS** (cả nhóm cùng phiên bản; đã thử với v26.14.0).
@@ -18,6 +21,10 @@ npm start          # mở http://localhost:3000
 ```
 
 Điện thoại cùng wifi vào `http://<IP máy>:3000` (địa chỉ được in ra khi `npm start`). Nếu PowerShell không cho chạy `npm`, dùng `npm.cmd`.
+
+Cổng 3000 đang bận thì chạy cổng khác: PowerShell `$env:PORT=3001; npm start`, Git Bash `PORT=3001 npm start`.
+
+Kiểm thử tự động: `node tests/chay-test-luat.js` chạy 31 test case luật nghiệp vụ bằng Microsoft Edge ẩn, khoảng 1 phút, không đụng `database/app.db` (xem [tests/README.md](tests/README.md)).
 
 File `.npmrc` giúp `npm install` không cần Visual Studio, **không xóa**.
 
@@ -47,14 +54,14 @@ Tài khoản demo (mật khẩu `123456`): `quanly`, `phucvu`, `phucvu2`, `phucv
 |---|---|
 | `docs/00-ke-hoach/` | Kế hoạch BTL: phạm vi, lịch trình, phân công |
 | `docs/01-khao-sat/` | Khảo sát hệ thống hiện có và khảo sát nghiệp vụ |
-| `docs/02-dac-ta/` | Đặc tả yêu cầu (SPEC), biểu đồ và đặc tả use case |
-| `docs/03-thiet-ke/` | Sơ đồ `.drawio`: hoạt động, ERD, tuần tự, lớp, kiến trúc; wireframe giao diện |
-| `docs/04-kiem-thu/` | Kế hoạch kiểm thử, bảng test case, kết quả kiểm thử |
+| `docs/02-dac-ta/` | Sơ đồ phân rã chức năng (BFD), đặc tả use case; sơ đồ `.drawio`: nghiệp vụ (`NVxx_`), use case (`UC_`), tuần tự (`SD_`), lớp (`CD_`), trạng thái (`ST_`) |
+| `docs/03-thiet-ke/` | ERD, mô hình quan hệ, sơ đồ kiến trúc và triển khai, hướng dẫn giao diện |
+| `docs/04-kiem-thu/` | Bảng test case và kết quả: luật nghiệp vụ R1–R11, đổi/hủy món |
 | `docs/05-bao-cao/` | Báo cáo cuối kỳ, slide thuyết trình; `tai-lieu-tham-khao/` chứa đề bài 17 nghiệp vụ (BT01) và tài liệu ERM |
 | `docs/tai-lieu-mon-hoc/` | Slide bài giảng của môn (Lesson 1–9, Use Case, Activity Diagram) |
 | `src/` | Mã nguồn ứng dụng web |
-| `database/` | Script tạo CSDL, migration, dữ liệu mẫu |
-| `tests/` | Mã kiểm thử tự động |
+| `database/` | `schema.sql` (tạo bảng), `seed.sql` (dữ liệu mẫu), `reset.js` (tạo lại `app.db`, chạy bằng `npm run db:reset`) |
+| `tests/` | Script chạy tự động các test case luật nghiệp vụ |
 
 ## Quy ước làm việc
 - Tạo nhánh riêng cho mỗi việc: `feature/<ten-viec>` hoặc `docs/<ten-viec>`, rồi mở Pull Request vào `main`, nhờ một bạn khác review.
