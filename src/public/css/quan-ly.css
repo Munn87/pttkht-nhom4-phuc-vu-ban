@@ -78,6 +78,8 @@
 .bc-chon-ky a { display: flex; align-items: center; min-height: 44px; padding: 0 .75rem; border-radius: .5rem; color: var(--mau-chu); font-size: .875rem; font-weight: 700; text-decoration: none; }
 .bc-chon-ky a.active { background: #fff; color: var(--mau-chai); box-shadow: 0 1px 3px #14452f22; }
 .bc-ky { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .75rem; font-size: .875rem; color: var(--mau-chu-phu); }
+.bc-nhay-ky { display: flex; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
+.bc-nhay-ky .form-control, .bc-nhay-ky .form-select { width: auto; min-height: 44px; }
 .bc-mui-ten { min-width: 44px; }
 .bc-o-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .75rem; margin-bottom: .75rem; }
 .bc-o { display: flex; flex-direction: column; padding: .875rem; background: #fff; border: 1px solid var(--mau-vien); border-radius: .875rem; color: var(--mau-chu-phu); }

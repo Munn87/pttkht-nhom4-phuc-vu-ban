@@ -68,9 +68,26 @@ main.container:has(.tn-bo-cuc), main.container:has(.tn-tieu-de-lon) { max-width:
 .tn-bang { background: #fff; border: 1px solid var(--mau-vien); border-radius: .875rem; }
 
 
-/* In hóa đơn: chỉ in khung hóa đơn */
+/* Bản in hóa đơn (mẫu giấy in nhiệt 80mm): ẩn trên màn hình */
+.tn-ban-in { display: none; }
+
 @media print {
+  @page { margin: 0; } /* bỏ ngày giờ, tiêu đề trang, đường dẫn trình duyệt tự in ở lề */
   body * { visibility: hidden; }
   #hoa-don-in, #hoa-don-in * { visibility: visible; }
-  #hoa-don-in { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+  #hoa-don-in { position: absolute; left: 0; top: 0; width: 80mm; padding: 4mm; border: 0; border-radius: 0; color: #000; font-size: 12px; }
+  #hoa-don-in .tn-man-hinh { display: none; }
+  .tn-ban-in { display: block; }
+  .tn-in-giua { text-align: center; }
+  .tn-in-tieu-de { font-size: 15px; }
+  .tn-in-dau { margin: .375rem 0; line-height: 1.5; }
+  .tn-bang-in { width: 100%; border-collapse: collapse; border: 1px solid #000; }
+  .tn-bang-in th, .tn-bang-in td { padding: 2px 3px; border-left: 1px dashed #000; border-bottom: 1px dashed #000; vertical-align: top; }
+  .tn-bang-in th { text-align: center; border-bottom: 1px solid #000; }
+  .tn-in-tong { display: flex; flex-direction: column; gap: 2px; margin-top: .5rem; padding-bottom: .375rem; border-bottom: 1px solid #000; }
+  .tn-in-tong-tt { font-size: 15px; }
+  .tn-in-thu { display: flex; flex-direction: column; gap: 2px; margin-top: .375rem; }
+  .tn-in-km { margin-top: .25rem; }
+  .tn-in-km div { padding-left: 1rem; }
+  .tn-in-cam-on { margin-top: .75rem; font-style: italic; }
 }

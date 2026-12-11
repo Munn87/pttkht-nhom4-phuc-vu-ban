@@ -7,7 +7,7 @@
   <div class="alert alert-warning">Bạn chưa được phân công ca này, vui lòng liên hệ quản lý.</div>
 <% } else { %>
   <p class="ca-cua-ban d-none d-lg-block">
-    <strong>Ca của bạn:</strong>
+    <strong><%= nguoiDung.VaiTro === 'QuanLy' ? 'Ca hiện tại' : 'Ca của bạn' %>:</strong>
     <% if (ca) { %><%= ca.TenCa %> (<%= ca.GioBatDau %> – <%= ca.GioKetThuc %>) ·<% } %>
     <%= nguoiDung.VaiTro === 'QuanLy' ? 'Quản lý – xem tất cả khu' : 'Khu ' + phanCong.TenKV %>
   </p>

@@ -60,13 +60,15 @@ const layDaHuy = db.prepare(`
 
 // ---------- Một hóa đơn ----------
 const layLuot = db.prepare(`
-  SELECT l.MaLuot, l.SoKhach, l.TrangThai, l.MaNV AS MaNVPhuTrach, nv.HoTen AS TenPhucVu, ${SQL_CAC_BAN} AS CacBan,
+  SELECT l.MaLuot, l.SoKhach, l.TrangThai, l.GioVao, l.MaNV AS MaNVPhuTrach, nv.HoTen AS TenPhucVu, ${SQL_CAC_BAN} AS CacBan,
          ${SQL_TAM_TINH} AS TamTinh,
          EXISTS (SELECT 1 FROM YeuCauSuCo y WHERE y.MaLuot = l.MaLuot AND y.Loai <> 'ChamSoc') AS CoSuCo
   FROM LuotPhucVu l JOIN NhanVien nv ON nv.MaNV = l.MaNV WHERE l.MaLuot = ?`);
 const layHoaDonCuaLuot = db.prepare(`SELECT * FROM HoaDon WHERE MaLuot = ? AND TrangThai = 'ChuaThanhToan'`);
 const layHoaDonMoiNhat = db.prepare('SELECT * FROM HoaDon WHERE MaLuot = ? ORDER BY MaHD DESC LIMIT 1');
-const layHoaDon = db.prepare('SELECT * FROM HoaDon WHERE MaHD = ?');
+// Kèm tên thu ngân lập hóa đơn để in ở phần đầu hóa đơn
+const layHoaDon = db.prepare(`
+  SELECT hd.*, nv.HoTen AS TenThuNgan FROM HoaDon hd LEFT JOIN NhanVien nv ON nv.MaNV = hd.MaNVThuNgan WHERE hd.MaHD = ?`);
 const themHoaDon = db.prepare(`
   INSERT INTO HoaDon (MaLuot, MaNVThuNgan, TamTinh, GiamGia, TongTien) VALUES (?, ?, ?, 0, ?)`);
 const layDongMon = db.prepare(`

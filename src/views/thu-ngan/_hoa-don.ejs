@@ -5,6 +5,7 @@
 
 <div class="tn-hai-cot" data-ma-hd="<%= hd.MaHD %>" data-ma-luot="<%= hd.MaLuot %>" data-con-lai="<%= conLai %>">
   <div class="tn-the" id="hoa-don-in">
+    <div class="tn-man-hinh">
     <div class="tn-the-dau">
       <strong class="tn-ma-hd">Hóa đơn <%= maHienThi %> · Bàn <%= luot.CacBan %></strong>
       <span class="tn-nhan <%= daHuy ? 'tn-huy' : xong ? 'tn-xong' : 'tn-chua' %>"><%= daHuy ? 'Đã hủy' : xong ? 'Đã thanh toán' : 'Chưa thanh toán' %></span>
@@ -42,6 +43,46 @@
         <% }) %>
       </div>
     <% } %>
+    </div>
+
+    <%# Bản in đưa khách, theo mẫu hóa đơn giấy khổ 80mm: chỉ hiện khi in (thu-ngan.css @media print).
+        Chỉ in các món được tính tiền; thời gian trong DB dạng YYYY-MM-DD HH:MM:SS %>
+    <% const dongTinh = dsDong.filter((d) => !khongTinh.includes(d.TrangThai));
+       const so = (n) => n.toLocaleString('vi-VN');
+       const ngay = (t) => t.slice(8, 10) + '/' + t.slice(5, 7) + '/' + t.slice(0, 4);
+       const gioRa = khoanThu.length ? khoanThu[khoanThu.length - 1].Gio : hd.ThoiGianLap.slice(11, 16);
+       const tongTheoPt = { TienMat: 0, ChuyenKhoan: 0 };
+       khoanThu.forEach((k) => { tongTheoPt[k.PhuongThuc] += k.SoTien; }); %>
+    <div class="tn-ban-in">
+      <div class="tn-in-giua"><strong class="tn-in-tieu-de">HÓA ĐƠN THANH TOÁN</strong><div>Số: <%= maHienThi %></div></div>
+      <div class="tn-in-dau">
+        <div><b>Ngày:</b> <%= ngay(luot.GioVao) %> (<%= luot.GioVao.slice(11, 16) %> - <%= gioRa %>)</div>
+        <div><b>Bàn:</b> <%= luot.CacBan %></div>
+        <div><b>SL khách:</b> <%= luot.SoKhach %></div>
+        <div><b>Thu ngân:</b> <%= hd.TenThuNgan %></div>
+      </div>
+      <table class="tn-bang-in">
+        <thead><tr><th>#</th><th>Tên món</th><th>SL</th><th>ĐG</th><th>TT</th></tr></thead>
+        <tbody>
+          <% dongTinh.forEach((d, i) => { %>
+            <tr><td class="text-center"><%= i + 1 %></td><td><%= d.TenMon %></td><td class="text-end"><%= d.SoLuong %></td>
+                <td class="text-end"><%= so(d.DonGiaBan) %></td><td class="text-end"><%= so(d.SoLuong * d.DonGiaBan) %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <div class="tn-in-tong">
+        <div class="tn-dong"><i>Tiền hàng</i><i><%= so(hd.TamTinh) %></i></div>
+        <div class="tn-dong"><i>Khuyến mại</i><i><%= so(hd.GiamGia) %></i></div>
+        <div class="tn-dong tn-in-tong-tt"><strong>Tổng thanh toán</strong><strong><%= so(hd.TongTien) %></strong></div>
+      </div>
+      <div class="tn-in-thu">
+        <% if (tongTheoPt.TienMat) { %><div class="tn-dong"><span>Tiền mặt</span><span><%= so(tongTheoPt.TienMat) %></span></div><% } %>
+        <% if (tongTheoPt.ChuyenKhoan) { %><div class="tn-dong"><span>Chuyển khoản</span><span><%= so(tongTheoPt.ChuyenKhoan) %></span></div><% } %>
+        <% if (tienThua > 0) { %><div class="tn-dong"><span>Tiền thừa trả khách</span><span><%= so(tienThua) %></span></div><% } %>
+        <% if (hd.GiamGia > 0) { %><div class="tn-in-km"><b>HĐ đã được KM:</b><div>Giảm <%= pctHienTai %>% (<%= hd.LyDoGiam %>)</div></div><% } %>
+      </div>
+      <div class="tn-in-giua tn-in-cam-on">Cảm ơn quý khách, hẹn gặp lại!</div>
+    </div>
   </div>
 
   <div class="tn-cot-phai">

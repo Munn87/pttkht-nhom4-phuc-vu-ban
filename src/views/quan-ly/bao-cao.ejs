@@ -24,6 +24,28 @@
     <button type="button" class="btn btn-outline-primary bc-mui-ten" disabled aria-label="Kỳ sau">▶</button>
   <% } %>
   <span><%= ky.nhan %> · doanh thu chỉ tính hóa đơn đã thanh toán</span>
+  <%# Nhảy thẳng tới một kỳ thay vì bấm ◀ nhiều lần; route đổi tháng/quý + năm về ngày đầu kỳ %>
+  <% const thangKy = Number(ky.tu.slice(5, 7)), namKy = Number(ky.tu.slice(0, 4)); %>
+  <form class="bc-nhay-ky" method="get" action="<%= urlBaoCao %>">
+    <input type="hidden" name="ky" value="<%= ky.loai %>">
+    <% if (ky.loai === 'ngay' || ky.loai === 'tuan') { %>
+      <input type="date" name="ngay" class="form-control" value="<%= ky.tu %>" max="<%= ky.homNay %>" required aria-label="Chọn ngày">
+    <% } else { %>
+      <% if (ky.loai === 'thang') { %>
+        <select name="thang" class="form-select" aria-label="Chọn tháng">
+          <% for (let t = 1; t <= 12; t++) { %><option value="<%= t %>" <%= t === thangKy ? 'selected' : '' %>>Tháng <%= t %></option><% } %>
+        </select>
+      <% } else if (ky.loai === 'quy') { %>
+        <select name="quy" class="form-select" aria-label="Chọn quý">
+          <% ['I', 'II', 'III', 'IV'].forEach((q, i) => { %><option value="<%= i + 1 %>" <%= i === Math.floor((thangKy - 1) / 3) ? 'selected' : '' %>>Quý <%= q %></option><% }) %>
+        </select>
+      <% } %>
+      <select name="nam" class="form-select" aria-label="Chọn năm">
+        <% dsNam.forEach((n) => { %><option value="<%= n %>" <%= n === namKy ? 'selected' : '' %>>Năm <%= n %></option><% }) %>
+      </select>
+    <% } %>
+    <button type="submit" class="btn btn-outline-primary">Xem</button>
+  </form>
 </div>
 
 <div class="bc-o-so">

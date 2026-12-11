@@ -39,10 +39,10 @@ function duLieuSoDo(nguoiDung, phanCong) {
   const laQuanLy = nguoiDung.VaiTro === 'QuanLy';
   const dsBan = layBan.all();
 
-  // Lượt gộp nhiều bàn thì các bàn đó hiện chung huy hiệu
-  const soBanCuaLuot = new Map();
+  // Lượt gộp nhiều bàn thì các bàn đó hiện chung huy hiệu "Gộp 3+4": dùng số bàn, không hiện MaLuot nội bộ
+  const banCuaLuot = new Map();
   for (const b of dsBan) {
-    if (b.MaLuot) soBanCuaLuot.set(b.MaLuot, (soBanCuaLuot.get(b.MaLuot) || 0) + 1);
+    if (b.MaLuot) banCuaLuot.set(b.MaLuot, [...(banCuaLuot.get(b.MaLuot) || []), b.SoBan]);
   }
 
   const khu = new Map();
@@ -55,7 +55,7 @@ function duLieuSoDo(nguoiDung, phanCong) {
     const trongKhu = laQuanLy || phanCong?.MaKV === b.MaKV;
     k.ban.push({
       ...b,
-      gop: soBanCuaLuot.get(b.MaLuot) > 1,
+      gop: banCuaLuot.get(b.MaLuot)?.length > 1 ? banCuaLuot.get(b.MaLuot).join('+') : null,
       mo: !laQuanLy && Boolean(phanCong) && !trongKhu,
       lienKet: !trongKhu ? null : b.TrangThai === 'Trong' ? duongDanMoBan(b.MaBan) : duongDanBan(b.MaBan),
     });
