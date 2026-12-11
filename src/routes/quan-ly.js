@@ -3,7 +3,7 @@ const db = require('../db');
 const { requireRole } = require('../middleware/auth');
 const { danhDauHetMon } = require('../nghiep-vu/het-mon');
 const { TEN_LOAI_YC, TEN_TRANG_THAI_YC, CACH_XU_LY } = require('../nghiep-vu/su-co');
-const { TEN_KY, layKy, layBaoCao, taoCsv } = require('../nghiep-vu/bao-cao');
+const { TEN_KY, layKy, layBaoCao, taoCsv, ngayMocTuChon, layDsNam } = require('../nghiep-vu/bao-cao');
 const { layTongQuan } = require('../nghiep-vu/tong-quan');
 const { duLieuLich } = require('../nghiep-vu/lich');
 const url = '/quan-ly/phan-cong';
@@ -391,14 +391,14 @@ router.post('/su-co/:maYC/dong', (req, res) => {
 
 // Báo cáo thống kê (B19, N8, N11, N14)
 function docKy(req, res) {
-  const ky = layKy(req.query.ky === undefined ? 'ngay' : req.query.ky, req.query.ngay);
+  const ky = layKy(req.query.ky === undefined ? 'ngay' : req.query.ky, ngayMocTuChon(req.query));
   if (!ky) res.status(400).render('loi', { tieuDe: 'Kỳ báo cáo không hợp lệ', thongBao: 'Chọn lại kỳ ở trang Báo cáo.' });
   return ky;
 }
 
 router.get('/bao-cao', (req, res) => {
   const ky = docKy(req, res);
-  if (ky) res.render('quan-ly/bao-cao', { tieuDe: 'Báo cáo', ky, bc: layBaoCao(ky), TEN_KY, urlBaoCao: '/quan-ly/bao-cao' });
+  if (ky) res.render('quan-ly/bao-cao', { tieuDe: 'Báo cáo', ky, bc: layBaoCao(ky), TEN_KY, dsNam: layDsNam(), urlBaoCao: '/quan-ly/bao-cao' });
 });
 
 router.get('/bao-cao/xuat.csv', (req, res) => {

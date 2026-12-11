@@ -48,6 +48,7 @@ function layKy(loai, ngayMoc) {
     loai, tu, den, truoc,
     // Không cho xem kỳ chưa tới
     sau: den <= homNay ? den : null,
+    homNay,
     nhan: nhanKy(loai, tu, congNgay.get(den, '-1 day').d, homNay),
   };
 }
@@ -164,4 +165,22 @@ function taoCsv(ky, bc) {
   return '﻿' + dong.map((d) => d.map(oCsv).join(',')).join('\r\n') + '\r\n';
 }
 
-module.exports = { TEN_KY, layKy, layBaoCao, taoCsv };
+// Ô "Chọn kỳ" gửi tháng/quý + năm thay cho ngày mốc: đổi về ngày đầu kỳ. Sai định dạng thì trả null để layKy báo lỗi.
+function ngayMocTuChon({ ngay, thang, quy, nam }) {
+  if (nam === undefined) return ngay;
+  const thangDau = thang !== undefined ? Number(thang) : quy !== undefined ? (Number(quy) - 1) * 3 + 1 : 1;
+  if (!/^\d{4}$/.test(String(nam)) || !Number.isInteger(thangDau) || thangDau < 1 || thangDau > 12) return null;
+  return `${nam}-${String(thangDau).padStart(2, '0')}-01`;
+}
+
+// Các năm cho ô chọn: từ năm có hóa đơn đầu tiên đến năm nay
+const layNamDau = db.prepare(`
+  SELECT CAST(COALESCE(MIN(strftime('%Y', ThoiGianLap)), strftime('%Y', 'now', 'localtime')) AS INTEGER) AS n FROM HoaDon`);
+function layDsNam() {
+  const namNay = Number(layHomNay.get().d.slice(0, 4));
+  const ds = [];
+  for (let n = namNay; n >= Math.min(layNamDau.get().n, namNay); n--) ds.push(n);
+  return ds;
+}
+
+module.exports = { TEN_KY, layKy, layBaoCao, taoCsv, ngayMocTuChon, layDsNam };
