@@ -317,7 +317,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | **Tiền điều kiện** | Lượt đang `ChoThanhToan` |
 | **Hậu điều kiện** | Hóa đơn `DaThanhToan`, có một hoặc nhiều dòng `ThanhToan`; lượt `DaThanhToan` |
 | **include** | Lập hóa đơn (tự tính tiền) · Ghi nhận thanh toán |
-| **extend** | Giảm giá (N5) · Chia tiền, trả kết hợp (N4) · In hóa đơn |
+| **extend** | Giảm giá (N5) · Trả kết hợp (N4) · In hóa đơn |
 
 **Luồng chính**
 1. Thu ngân chọn một lượt trong danh sách chờ thanh toán.
@@ -341,11 +341,11 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 
   Tổng mức giảm tối đa 10% tạm tính; không có mức cao hơn và không có bước quản lý duyệt (R10, D7).
 - **A5a – Chuyển khoản:** hệ thống hiện ảnh QR tĩnh và số tiền; thu ngân tự kiểm tra đã nhận tiền rồi xác nhận.
-- **A5b – Chia đều N người 🟨:** hệ thống gợi ý số tiền mỗi phần (phần cuối nhận số lẻ); lặp bước 5–8 cho từng phần.
+- **A5b – Khách tự chia tiền:** hệ thống không có chức năng chia đều (D15); thu ngân ghi từng khoản khách đưa, lặp bước 5–8 đến khi đủ tổng tiền.
 - **A5c – Trả kết hợp 🟨:** ghi một khoản tiền mặt và một khoản chuyển khoản.
 
 **Ngoại lệ**
-- **E3a:** quản lý nhập sai mật khẩu → không áp dụng mức giảm.
+- **E3a:** hóa đơn đã có khoản thu → không đổi giảm giá được (giảm giá chốt trước khi thu tiền), báo "Dữ liệu đã thay đổi, vui lòng tải lại".
 - **E3b:** lượt không đủ điều kiện của lý do đã chọn → không áp dụng, báo điều kiện còn thiếu.
 - **E6a:** tiền khách đưa nhỏ hơn số tiền của khoản đang trả → không cho xác nhận.
 - **E7a:** hóa đơn vừa bị hủy do khách gọi thêm (R11) → lỗi ghi đè, không ghi khoản thu.
