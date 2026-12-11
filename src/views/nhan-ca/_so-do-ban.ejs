@@ -29,7 +29,7 @@
             <% if (b.MaLuot) { %>
               <span class="o-ban-phu"><%= b.SoKhach %> khách · <%= b.SoPhutNgoi %> phút</span>
               <span class="o-ban-phu d-none d-lg-block"><%= b.TenPhucVu %></span>
-              <% if (b.gop) { %><span class="o-ban-gop d-none d-lg-inline-block">Lượt #<%= b.MaLuot %></span><% } %>
+              <% if (b.gop) { %><span class="o-ban-gop d-none d-lg-inline-block">Gộp <%= b.gop %></span><% } %>
             <% } else { %>
               <span class="o-ban-phu"><%= b.SoGhe %> ghế</span>
             <% } %>
