@@ -157,6 +157,7 @@ Hai chức năng làm sau cùng, chuyển bàn (N3) và khách bỏ về (N7), c
 | Lỗi | Phát hiện nhờ | Cách sửa |
 |---|---|---|
 | Gửi yêu cầu gọi món, hủy món không kèm dữ liệu làm máy chủ báo lỗi 500 (Express 5 để `req.body` rỗng là `undefined`) | Gửi thẳng yêu cầu thiếu dữ liệu | Đọc bằng `req.body?.…`, thiếu dữ liệu thì trả 400/422 có thông báo. Cùng lỗi này lặp lại ở route chuyển bàn mới viết và được sửa ngày 11/12 |
+| Rà soát lại ngày 11/12: thêm 9 route vẫn lỗi 500 khi POST không có body hoặc một trường gửi hai lần (đăng nhập; bếp/quầy đổi trạng thái, hết món, bán lại; dọn bàn; mở bàn; thu ngân giảm giá, thu tiền) | Gửi POST rỗng tới mọi route có đọc dữ liệu gửi lên | Đọc bằng `req.body?.…`; trường dạng chữ kiểm tra `typeof … === 'string'`. Sau khi sửa, cả 14 route thử đều trả 303/400/404 có thông báo |
 | Phục vụ mở hộp hủy khi món *Đã đặt*, chọn lý do sau khi bếp đã bắt đầu làm: hệ thống tự đổi thành *yêu cầu hủy* mà người dùng không biết | TC-HUY-05 | Gửi kèm trạng thái món lúc mở hộp; khác trạng thái hiện tại thì báo "Dữ liệu đã thay đổi, vui lòng tải lại" |
 | Script kiểm thử thỉnh thoảng treo (lỗi của công cụ, không phải của hệ thống): lệnh bấm link chờ trình duyệt trả lời trong lúc trang đang chuyển | Chạy lặp lại nhiều lần | Bấm sau khi lệnh đã trả kết quả; mỗi lệnh gửi trình duyệt có giới hạn 15 giây; lỗi hết giờ được báo rõ ở đúng case |
 
