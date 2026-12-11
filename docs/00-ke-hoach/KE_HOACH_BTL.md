@@ -143,7 +143,7 @@ Chi tiết ở [Khảo sát nghiệp vụ](../01-khao-sat/KHAO_SAT_NGHIEP_VU.md)
 | N1 | Bia theo cốc / ca 1L / ca 2L / tháp | Chỉ là dữ liệu mẫu (món riêng), **gần như không tốn công** → làm luôn ở M1 |
 | N2 | Màn hình quầy gom đồ uống theo loại | 1,5 giờ; demo giờ cao điểm rất ấn tượng |
 | N3 | Chuyển bàn | Đóng dòng `LuotPhucVu_Ban` cũ, thêm dòng mới; bàn cũ chuyển `ChoDon` |
-| N4 | Chia tiền đều, trả kết hợp tiền mặt + chuyển khoản | Bảng `ThanhToan` đã thiết kế sẵn |
+| N4 | Trả kết hợp: nhiều khoản thu, tiền mặt + chuyển khoản trên một hóa đơn | Bảng `ThanhToan` đã thiết kế sẵn. Không làm chia đều N người (D15) |
 | N5 | Giảm giá theo lý do cố định, thu ngân tối đa 10%, không cần quản lý duyệt | Danh sách lý do cố định trong code, ghi vào `HoaDon.LyDoGiam`; không sửa CSDL |
 | N7 | Đóng lượt "khách bỏ về" (chỉ quản lý) | 1 giờ |
 | N8 | Thống kê món bán chạy (top 5), xem theo ngày / tuần / tháng / quý / năm | Dùng chung bộ lọc thời gian với B19 |
@@ -220,7 +220,7 @@ File vẽ: [`docs/02-dac-ta/BFD.drawio`](../02-dac-ta/BFD.drawio) (task M1.1). C
 │   ├── 8.2 Lập hóa đơn
 │   ├── 8.3 Giảm giá theo quyền                     🟨
 │   ├── 8.4 Ghi nhận thanh toán
-│   ├── 8.5 Chia tiền, trả kết hợp                  🟨
+│   ├── 8.5 Trả kết hợp nhiều khoản                 🟨
 │   └── 8.6 In hóa đơn
 │
 └── 9. Lập báo cáo thống kê
@@ -309,7 +309,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | 8.2 | Lập hóa đơn | Tự tính tổng số lượng × giá bán, loại món không tính tiền (R3) | Thu ngân | B15 | NV14 |
 | 8.3 | Giảm giá theo quyền | Chọn một lý do cố định, hệ thống kiểm tra điều kiện và mức giảm, tối đa 10% tạm tính; không có bước quản lý duyệt (R10, D7) | Thu ngân | N5 🟨 | NV14 |
 | 8.4 | Ghi nhận thanh toán | Tiền mặt (tính tiền thừa) hoặc chuyển khoản (QR tĩnh); trả đủ thì hóa đơn thành Đã thanh toán và không sửa được nữa (R9) | Thu ngân | B15 | NV14 |
-| 8.5 | Chia tiền, trả kết hợp | Chia đều N người; nhiều khoản, nhiều phương thức trên một hóa đơn | Thu ngân | N4 🟨 | NV14 |
+| 8.5 | Trả kết hợp nhiều khoản | Nhiều khoản, nhiều phương thức trên một hóa đơn; khách tự chia tiền thì thu ngân ghi từng khoản (không có chức năng chia đều, D15) | Thu ngân | N4 🟨 | NV14 |
 | 8.6 | In hóa đơn | In qua trình duyệt | Thu ngân | B15 | NV14 |
 
 **9. Lập báo cáo thống kê**
@@ -351,7 +351,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | UC16 | Ghi nhận yêu cầu chăm sóc | 7.3 | NV08 | Phục vụ |
 | UC17 | Xử lý sự cố | 7.4, 7.5 | NV11 | Phục vụ, Bếp, Quầy, Quản lý |
 | UC18 | Yêu cầu thanh toán | 8.1 | NV13 | Phục vụ |
-| UC19 | Thanh toán hóa đơn – *extend*: giảm giá, chia tiền | 8.2–8.6 | NV14 | Thu ngân |
+| UC19 | Thanh toán hóa đơn – *extend*: giảm giá, trả kết hợp | 8.2–8.6 | NV14 | Thu ngân |
 | UC20 | Đóng lượt (*extend*: khách bỏ về) | 4.5, 4.6 | NV15 | Phục vụ, Quản lý |
 | UC21 | Xem báo cáo thống kê – *extend* 🟨: xuất file Excel | 9.1–9.4, 9.6 | – | Quản lý |
 | UC22 | Quản lý nhân viên và tài khoản 🟨 | 1.2, 1.3 | – | Quản lý |
@@ -384,7 +384,7 @@ Quản lý làm được mọi chức năng của Phục vụ, nên cột Tác n
 | LichSuTrangThaiMon | **MaLS**, (MaOrder, STT)→ChiTietOrder, TrangThaiCu, TrangThaiMoi, ThoiDiem, MaNV→NhanVien, LyDo | Mỗi lần món đổi trạng thái |
 | YeuCauSuCo | **MaYC**, MaLuot→LuotPhucVu, (MaOrder, STT)?→ChiTietOrder, Loai, NoiDung, TrangThai, MaNVTao, MaNVXuLy?, TGTao, TGXuLy?, CachXuLy | Gộp chăm sóc (NV08) và sự cố (NV11) |
 | HoaDon | **MaHD**, MaLuot→LuotPhucVu, MaNVThuNgan, ThoiGianLap, TamTinh, GiamGia, LyDoGiam, MaNVDuyetGiam?, PhuThu, TongTien, TrangThai | Hóa đơn bị hủy (R11) được giữ lại, nên MaLuot chỉ duy nhất trong các hóa đơn chưa hủy (D8). `MaNVDuyetGiam` giữ trong schema nhưng luôn để trống, vì không có bước duyệt giảm giá (D7) |
-| ThanhToan | **MaTT**, MaHD→HoaDon, PhuongThuc, SoTien, TienKhachDua, TienThua, ThoiGian, MaNV→NhanVien | Nhiều khoản / hóa đơn → chia đều, trả kết hợp |
+| ThanhToan | **MaTT**, MaHD→HoaDon, PhuongThuc, SoTien, TienKhachDua, TienThua, ThoiGian, MaNV→NhanVien | Nhiều khoản / hóa đơn → trả nhiều lần, trả kết hợp |
 
 **Quan hệ chính:** KhuVuc 1–n Ban · LuotPhucVu n–n Ban (qua LuotPhucVu_Ban) · LuotPhucVu 1–n PhieuOrder · PhieuOrder 1–n ChiTietOrder · MonAn 1–n ChiTietOrder · DanhMuc 1–n MonAn · ChiTietOrder 1–n LichSuTrangThaiMon · LuotPhucVu 1–n YeuCauSuCo · LuotPhucVu 1–n HoaDon (tối đa 1 hóa đơn có hiệu lực) · HoaDon 1–n ThanhToan · NhanVien n–n CaLamViec (qua PhanCong, kèm khu vực) · NhanVien 1–1 TaiKhoan.
 
@@ -412,6 +412,7 @@ Giá trị trạng thái: dùng đúng bảng trong [`CLAUDE.md`](../../CLAUDE.m
 | D12 | Có đi khảo sát thực tế 1 quán bia (khảo sát hệ thống mục 7) không? | Có, nửa buổi, nếu kịp trước 05/12; nếu không thì ghi là hạn chế | Ch.1 báo cáo |Đi khảo sát nửa buổi nếu kịp; nếu không thì ghi là hạn chế trong báo cáo |
 | D13 | `NhanVien.TrangThai` dùng những giá trị nào? (CLAUDE.md chưa có, N9 cần để khóa tài khoản) | `DangLam`, `NghiViec`; chỉ `DangLam` được đăng nhập | schema, CLAUDE.md, UC22 |`DangLam`, `NghiViec`; chỉ `DangLam` được đăng nhập |
 | D14 | Phân công ca nhập từng ngày (1 form) hay lập lịch cả tuần? Nhân viên có tự đăng ký ca rồi chờ duyệt không? | Lịch tuần do quản lý nhập trước đầu tuần, không có đăng ký/chờ duyệt; chỉ cho phục vụ (vai trò khác không gắn với khu); mỗi ô chọn ca + khu; không làm full-time/part-time, chấm công | B3, 3.1, UC03, M2.4 | Lịch tuần, quản lý nhập thẳng, lưu theo ngày. **Sửa ngày 10/12:** phân ca cả thu ngân và dọn bàn; `PhanCong.MaKV` cho phép để trống |
+| D15 | Có làm "chia đều N người" ở màn thu ngân không? (N4, 8.5, UC19 A5b) | Thu ngân nhập N, hệ thống gợi ý số tiền mỗi phần | N4, 8.5, UC19, M5.3 | **Chốt ngày 10/12:** không làm, vì bản mẫu màn thu ngân không có nút này. Giữ trả kết hợp: một hóa đơn nhiều khoản thu, nhiều phương thức; khách tự chia thì thu ngân ghi từng khoản |
 | P1 | Món chưa phục vụ có tính tiền khi yêu cầu thanh toán không? (D6 mâu thuẫn với luật tính tiền) | Giữ luật tính tiền; bắt buộc xử lý hết món chưa phục vụ | UC18, R4 | Theo đề xuất |
 | P2 | Khách gọi thêm khi hóa đơn tạm đã trả một phần? | Không cho mở lại | UC18, R11 | Không cho mở lại khi hóa đơn đã có dòng `ThanhToan` |
 | P3 | Món làm lại do sự cố có tính tiền không? | Món lỗi không tính, món làm lại tính một lần | UC17 | Món lỗi chuyển `TraLai`; món làm lại gọi phiếu mới và tính tiền |
@@ -546,19 +547,19 @@ TV2–TV4 tự viết view EJS của module mình theo hướng dẫn giao diệ
 |---|---|---|
 | M5.1 Yêu cầu thanh toán: rà soát món, cảnh báo món chưa xong, bàn → *Chờ thanh toán*; mở lại (R11) | 2,5 | 8.1 |
 | M5.2 Màn hình thu ngân: danh sách bàn chờ thanh toán, lập hóa đơn tự tính (R3) ⚠ | 3 | 8.2 |
-| M5.3 Ghi nhận `ThanhToan`: tiền mặt (tiền thừa) / chuyển khoản (ảnh QR tĩnh + số tiền); nhiều khoản; "chia đều N người" | 3 | 8.4, 8.5 |
+| M5.3 Ghi nhận `ThanhToan`: tiền mặt (tiền thừa) / chuyển khoản (ảnh QR tĩnh + số tiền); nhiều khoản, trả kết hợp | 3 | 8.4, 8.5 |
 | M5.4 Trang in hóa đơn (CSS cho in + `window.print()`) | 1,5 | 8.6 |
 | M5.5 Đóng bàn → *Chờ dọn*; màn hình dọn bàn → *Trống* | 2 | 4.5, 4.7 |
 | N5 Giảm giá: thu ngân chọn lý do, tối đa 10%, không cần quản lý duyệt 🟨 | 1,5 | 8.3 |
 
-**DoD:** test case "bàn có 1 món hủy, 1 món trả lại, chia đều 3 người, trả 2 lần" ra tổng tiền đúng; bàn quay về *Trống*.
+**DoD:** test case "bàn có 1 món hủy, 1 món trả lại, trả 2 lần (tiền mặt + chuyển khoản)" ra tổng tiền đúng; bàn quay về *Trống*.
 ⚠ **M5.2:** AI hay cộng nhầm cả món đã hủy. Tính tổng bằng **1 câu SQL có điều kiện trạng thái**, rồi kiểm tra bằng tay với test case.
 ⚠ **QR:** **không** tích hợp cổng thanh toán thật, chỉ hiện ảnh QR của tài khoản mẫu và số tiền.
 **Prompt gợi ý (M5.2):**
 > Đọc CLAUDE.md và docs/01-khao-sat/KHAO_SAT_NGHIEP_VU.md (mục 1.2 bước 13–16, mục 3 T13–T14, T18). Làm màn hình /thu-ngan: danh sách LuotPhucVu có TrangThai 'ChoThanhToan'; trang lập hóa đơn tính TamTinh = tổng SoLuong*DonGiaBan của ChiTietOrder có TrangThai KHÔNG thuộc ('DaHuy','KhongPhucVu','TraLai','ChoHuy'), cho nhập GiamGia, tạo HoaDon. Viết hàm tính tiền riêng và cho tôi 3 ví dụ số để tự kiểm tra. Không sửa schema, chỉ sửa file module thanh-toan.
 
 **🏁 Mốc 2 – tối 09/12: demo nội bộ luồng chính**, cả nhóm ngồi cùng nhau, 1 giờ:
-Mở bàn → gọi bia và món → bếp/quầy làm → phục vụ mang ra → gọi thêm → hủy 1 món → thanh toán chia đều → dọn bàn.
+Mở bàn → gọi bia và món → bếp/quầy làm → phục vụ mang ra → gọi thêm → hủy 1 món → thanh toán kết hợp tiền mặt + chuyển khoản → dọn bàn.
 
 ### M6 – Nghiệp vụ phụ và quản lý (10–11/12)
 **Đóng băng tính năng tối 11/12.**
