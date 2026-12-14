@@ -335,6 +335,17 @@ const MUC = {
       await pv.thay('Dữ liệu đã thay đổi, vui lòng tải lại');
       bang(q('SELECT COUNT(*) n FROM LuotPhucVu WHERE MaNV = 7 AND MaLuot IN (2,4)').n, 0, 'không lượt nào đổi người');
     },
+    'TC-R07-03': async () => {
+      const pv = await vai('phucvu');
+      await pv.den('/phuc-vu/ban-giao-ca'); await pv.thay('Người nhận');
+      bang(await pv.js(`Boolean(document.getElementById('nhan-10'))`), false, 'phucvu5 không có trong danh sách');
+      // Sửa tay form để gửi phucvu5 (chưa được phân công): server phải chặn
+      await pv.js(`document.getElementById('nhan-7').value = '10'`);
+      await pv.bam('label[for="nhan-7"]');
+      await pv.bamTai('#form-ban-giao button');
+      await pv.thay('chưa được phân công ca này / ca sau');
+      bang(q('SELECT COUNT(*) n FROM LuotPhucVu WHERE MaNV = 10').n, 0, 'không lượt nào sang phucvu5');
+    },
   },
   R08: {
     'TC-R08-01': async () => {

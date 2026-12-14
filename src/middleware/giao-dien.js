@@ -10,7 +10,8 @@
 // Biến tùy chọn route truyền vào res.render để dùng khung điện thoại:
 //   quayLai: '/phuc-vu'      → hiện nút ← ở thanh trên
 //   phuDe: 'Ca tối · Khu A'  → dòng chữ nhỏ dưới tiêu đề (mặc định là tên vai trò)
-//   soChuaDoc: 2             → số đỏ trên mục Thông báo (với Phục vụ, ganGiaoDien tự đếm số thông báo chưa xem)
+//   soChuaDoc: 2             → số đỏ trên mục Thông báo (với Phục vụ, ganGiaoDien tự đếm số thông báo chưa xem;
+//                              trình duyệt tự cập nhật số này qua /phuc-vu/thong-bao/chua-xem, xem js/chuong-thong-bao.js)
 //
 // Thông báo một lần (hiện ở đầu trang tiếp theo rồi tự mất):
 //   req.session.thongBao = { loai: 'success', noiDung: 'Đã lưu' };   // loai: success | danger | warning | info
@@ -94,6 +95,33 @@ const demThongBaoChuaXem = db.prepare(`
   WHERE h.MaLS > ?
     AND (h.TrangThaiMoi IN ('SanSang', 'KhongPhucVu') OR (h.TrangThaiCu = 'ChoHuy' AND h.TrangThaiMoi IN ('DaHuy', 'DangChuanBi')))
     AND l.TrangThai NOT IN ('DaDong', 'BoVe') AND l.MaNV = ?`);
+// Thông báo chưa xem mới nhất, để hiện thông báo nổi khi số đỏ tăng (cùng điều kiện như trên)
+const layThongBaoMoiNhat = db.prepare(`
+  SELECT h.TrangThaiCu, h.TrangThaiMoi, m.TenMon,
+         (SELECT group_concat(b.SoBan, '+') FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
+           WHERE lb.MaLuot = l.MaLuot AND lb.DenLuc IS NULL) AS CacBan
+  FROM LichSuTrangThaiMon h
+       JOIN ChiTietOrder c ON c.MaOrder = h.MaOrder AND c.STT = h.STT
+       JOIN PhieuOrder p ON p.MaOrder = c.MaOrder JOIN LuotPhucVu l ON l.MaLuot = p.MaLuot
+       JOIN MonAn m ON m.MaMon = c.MaMon
+  WHERE h.MaLS > ?
+    AND (h.TrangThaiMoi IN ('SanSang', 'KhongPhucVu') OR (h.TrangThaiCu = 'ChoHuy' AND h.TrangThaiMoi IN ('DaHuy', 'DangChuanBi')))
+    AND l.TrangThai NOT IN ('DaDong', 'BoVe') AND l.MaNV = ?
+  ORDER BY h.MaLS DESC LIMIT 1`);
+const TIEU_DE_THONG_BAO = { SanSang: 'Món sẵn sàng', KhongPhucVu: 'Hết món', DaHuy: 'Đồng ý hủy', DangChuanBi: 'Từ chối hủy' };
+
+// Số thông báo chưa xem của phục vụ và tiêu đề cái mới nhất (null nếu không có)
+function thongBaoChuaXem(req) {
+  const nguoiDung = req.session.nguoiDung;
+  if (nguoiDung?.VaiTro !== 'PhucVu') return { so: 0, tieuDe: null };
+  const daXem = req.session.thongBaoDaXem || 0;
+  const so = demThongBaoChuaXem.get(daXem, nguoiDung.MaNV).So;
+  const t = so ? layThongBaoMoiNhat.get(daXem, nguoiDung.MaNV) : null;
+  return {
+    so,
+    tieuDe: t && `${TIEU_DE_THONG_BAO[t.TrangThaiMoi]} · Bàn ${t.CacBan || '?'}: ${t.TenMon}`,
+  };
+}
 
 // Tiền là số nguyên VNĐ; dấu chấm ngăn cách hàng nghìn
 function dinhDangTien(soTien) {
@@ -140,6 +168,7 @@ function ganGiaoDien(req, res, next) {
   // Số đỏ trên mục Thông báo: số thông báo chưa xem của lượt mình phụ trách (B11); mở trang Thông báo thì về 0
   res.locals.soChuaDoc = nguoiDung?.VaiTro === 'PhucVu'
     ? demThongBaoChuaXem.get(req.session.thongBaoDaXem || 0, nguoiDung.MaNV).So : 0;
+  res.locals.laPhucVu = nguoiDung?.VaiTro === 'PhucVu';
 
   // Thông báo một lần: đọc ra rồi xóa khỏi session
   const thongBao = req.session.thongBao;
@@ -156,6 +185,7 @@ function ganGiaoDien(req, res, next) {
 
 module.exports = {
   ganGiaoDien,
+  thongBaoChuaXem,
   dinhDangTien,
   tenVaiTro,
   tenTrangThaiBan,
