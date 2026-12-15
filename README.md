@@ -38,7 +38,7 @@ Kiểm thử tự động: `node tests/chay-test-luat.js` chạy **62 test case*
 
 File `.npmrc` giúp `npm install` không cần Visual Studio, **không xóa**.
 
-Tài khoản demo (mật khẩu `123456`): `quanly`, `phucvu`, `phucvu2`, `phucvu4`, `phucvu5`, `bep`, `bep2`, `quay`, `thungan`, `thungan2`, `donban`, `donban2` (`phucvu3` đã nghỉ việc nên không đăng nhập được). Đăng nhập tại `http://localhost:3000/login`; xong sẽ tự chuyển tới màn hình theo vai trò.
+Tài khoản demo (mật khẩu `123456`): `quanly`, `phucvu`, `phucvu2`, `phucvu4`, `phucvu5`, `phucvu6`, `phucvu7`, `bep`, `bep2`, `quay`, `quay2`, `thungan`, `thungan2`, `donban`, `donban2` (`phucvu3` đã nghỉ việc nên không đăng nhập được; `phucvu5` hôm nay không có ca để thử phân quyền). Đăng nhập tại `http://localhost:3000/login`; xong sẽ tự chuyển tới màn hình theo vai trò.
 
 ## Cấu trúc thư mục
 

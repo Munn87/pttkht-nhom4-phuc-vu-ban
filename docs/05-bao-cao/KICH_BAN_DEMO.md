@@ -63,10 +63,10 @@ Số tiền dưới đây tính theo dữ liệu mẫu: Bia hơi cốc 0,5L 12.0
 
 | Câu hỏi | Trả lời ngắn | Xem thêm |
 | --- | --- | --- |
-| Hai phục vụ cùng sửa một món thì sao? | `UPDATE ... WHERE ... AND TrangThai = <cũ>`; người sau nhận "Dữ liệu đã thay đổi, vui lòng tải lại" | Chương 8.3.2, TC-HUY-05 |
+| Hai phục vụ cùng sửa một món thì sao? | `UPDATE ... WHERE ... AND TrangThai = <cũ>`; người sau nhận "Dữ liệu đã thay đổi, vui lòng tải lại" | Chương 4.5.2, TC-HUY-05 |
 | Đổi giá món thì hóa đơn cũ có đổi không? | Không: `ChiTietOrder.DonGiaBan` chốt lúc gọi | R9, TC-R09-01 |
 | Vì sao món đang làm không hủy ngay? | Bếp đã tốn nguyên liệu; phải bếp xác nhận | R2 |
-| Mất mạng thì sao? | Mọi thao tác ghi qua HTTP; Socket.IO chỉ báo tin, mất kết nối thì trình duyệt tự tải lại 5 giây một lần | Chương 8.1.4 |
+| Mất mạng thì sao? | Mọi thao tác ghi qua HTTP; Socket.IO chỉ báo tin, mất kết nối thì trình duyệt tự tải lại 5 giây một lần | Chương 4.3.4 |
 | Quản lý làm được việc của phục vụ, có hợp lý không? | Quán đông thì quản lý đứng bàn thay; mọi thao tác vẫn ghi `MaNV` nên truy được | Kế hoạch mục 1.3 |
 | Khách chia tiền thì sao? | Một hóa đơn nhiều khoản thu, nhiều phương thức; không làm chia đều tự động | D15 |
-| Vì sao không dùng React, ORM? | Phạm vi vừa với render ở máy chủ; viết SQL thuần để giải thích được và đúng nội dung môn | Chương 9.1 |
+| Vì sao không dùng React, ORM? | Phạm vi vừa với render ở máy chủ; viết SQL thuần để giải thích được và đúng nội dung môn | Chương 5.1 |
