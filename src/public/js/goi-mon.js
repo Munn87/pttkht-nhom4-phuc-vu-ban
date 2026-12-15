@@ -5,6 +5,11 @@
   const khoa = 'gio-' + du.maLuot;
   const tien = (n) => n.toLocaleString('vi-VN') + 'đ';
   const mon = new Map(du.mon.map((m) => [m.MaMon, m]));
+  // Ghi chú hiển thị khẩu phần tham khảo cho danh mục Lẩu để phục vụ tư vấn khách (không đổi logic order/giá)
+  const danhMucLau = new Set(
+    du.danhMuc.filter((d) => d.TenDM.trim().toLocaleLowerCase('vi') === 'lẩu').map((d) => d.MaDM)
+  );
+  const ghiChuKhauPhan = (m) => (danhMucLau.has(m.MaDM) ? 'Phù hợp 3–4 người' : '');
   // N12: nút ghi chú nhanh theo nơi chế biến (chỉ điền nhanh, vẫn gõ tự do được)
   const GOI_Y = { Quay: ['không đá', 'nhiều đá', 'mang sau'], Bep: ['ít cay', 'không cay', 'ra sau', 'không hành'] };
   const GOI_Y_MAU = { Quay: 'vd: không đá, mang cùng lẩu', Bep: 'vd: ít cay, không hành' };
@@ -69,6 +74,8 @@
       const tieuDe = tao('strong', '', m.TenMon);
       if (m.LaMonDacBiet) tieuDe.append(' ', tao('span', 'gm-dac-biet', 'ĐẶC BIỆT'));
       ten.append(tieuDe, tao('small', '', tien(m.DonGia) + ' / ' + m.DonViTinh + ' · ' + (m.NoiCheBien === 'Quay' ? 'Quầy' : 'Bếp')));
+      const khauPhan = ghiChuKhauPhan(m);
+      if (khauPhan) ten.append(tao('span', 'gm-khau-phan', khauPhan));
       dong.append(nutAnh, ten);
       if (d) dong.append(nutSo('−', 'Bớt ' + m.TenMon, 'bot', () => doiSoLuong(m.MaMon, -1)), tao('strong', 'gm-sl', String(d.soLuong)));
       dong.append(nutSo('+', 'Thêm ' + m.TenMon, 'them', () => doiSoLuong(m.MaMon, 1)));
@@ -92,6 +99,12 @@
     const noi = m.NoiCheBien === 'Quay' ? 'Quầy bia' : 'Bếp';
     const tg = m.ThoiGianCheBien ? ' · dự kiến ~' + m.ThoiGianCheBien + ' phút' : '';
     document.getElementById('xm-phu').textContent = noi + tg;
+    const oGhiChu = document.getElementById('xm-ghi-chu');
+    if (oGhiChu) {
+      const khauPhan = ghiChuKhauPhan(m);
+      oGhiChu.textContent = khauPhan ? `Khẩu phần tham khảo: ${khauPhan.toLowerCase()} / ${m.DonViTinh}` : '';
+      oGhiChu.hidden = !khauPhan;
+    }
     hopXem.showModal();
   }
   if (hopXem) {

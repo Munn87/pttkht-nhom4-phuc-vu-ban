@@ -86,10 +86,12 @@
 .gm-hop-anh-dau { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: 1.125rem; }
 .gm-hop-anh-gia { font-size: 1.0625rem; font-weight: 800; color: var(--mau-chai); }
 .gm-hop-anh-phu { font-size: .8125rem; color: var(--mau-chu-phu); }
+.gm-hop-anh-ghi-chu { margin-top: .125rem; padding: .45rem .625rem; border-radius: .5rem; background: var(--mau-chinh-nhat); color: var(--mau-chai); font-size: .8125rem; font-weight: 600; }
 .gm-hop-anh-nut { display: grid; grid-template-columns: auto 1fr; gap: .5rem; margin-top: .5rem; }
 .gm-hop-anh-nut .btn { min-height: 46px; font-weight: 700; }
 .gm-mon-ten { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .gm-mon-ten small { color: var(--mau-chu-phu); }
+.gm-khau-phan { align-self: flex-start; margin-top: .2rem; padding: .125rem .45rem; border-radius: .375rem; background: var(--mau-chinh-nhat); color: var(--mau-chai); font-size: .75rem; font-weight: 600; }
 .gm-dac-biet { padding: .125rem .375rem; border-radius: 99px; background: var(--mau-bia); color: #3d2a00; font-size: .625rem; font-weight: 700; vertical-align: .125rem; }
 .gm-nut-so { flex: none; width: 44px; height: 44px; border-radius: .625rem; border: 1px solid var(--mau-vien-dam); background: #fff; font-size: 1.25rem; font-weight: 700; }
 .gm-nut-so.them { border: 0; background: var(--mau-chinh); color: #fff; font-size: 1.375rem; }

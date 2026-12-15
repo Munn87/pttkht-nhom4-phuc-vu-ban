@@ -33,6 +33,8 @@
 .dong-mon.het-mon .ql-anh-mon { filter: grayscale(.75); opacity: .7; }
 .huy-hieu-dac-biet { background: var(--mau-bia); color: #3d2a00; }
 .huy-hieu-dang-ban { background: var(--mau-chinh-nhat); color: var(--mau-chai); }
+.ql-khau-phan { display: inline-block; padding: .1rem .45rem; border-radius: .375rem; background: var(--mau-chinh-nhat); color: var(--mau-chai); font-size: .75rem; font-weight: 600; }
+.dong-mon.het-mon .ql-khau-phan { background: var(--mau-ke); color: var(--mau-chu-phu); }
 .dong-mon.het-mon strong,
 .dong-mon.het-mon .text-secondary { color: #6b6b6b !important; }
 
