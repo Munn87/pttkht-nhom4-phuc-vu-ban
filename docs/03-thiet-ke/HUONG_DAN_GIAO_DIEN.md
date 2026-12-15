@@ -3,6 +3,7 @@
 Người thiết kế giao diện: **TV1**. Mọi view EJS phải làm theo file này. Cần thứ gì chưa có ở đây thì đề xuất với TV1, không tự thêm vào file chung (xem `CLAUDE.md`, mục Phân công giao diện).
 
 ## 1. Nguyên tắc
+
 1. **Điện thoại trước.** Phục vụ dùng điện thoại một tay; bếp, quầy dùng máy tính bảng; thu ngân, quản lý dùng máy tính. Thiết kế màn hẹp trước rồi mới nới ra.
 2. **Bấm ít.** Gọi 1 món tối đa khoảng 3 thao tác. Việc hay làm nhất phải nằm ngay trên màn hình, không giấu trong menu.
 3. **Không dựa vào màu.** Trạng thái luôn có **chữ** đi kèm màu (người mù màu, màn hình chói vẫn đọc được).
@@ -10,7 +11,9 @@ Người thiết kế giao diện: **TV1**. Mọi view EJS phải làm theo file
 5. **Dùng Bootstrap 5 trước**, chỉ viết CSS riêng khi Bootstrap không làm được.
 
 ## 2. Khung trang
+
 Mọi trang có dạng:
+
 ```ejs
 <%- include('../partials/dau-trang') %>
 <link rel="stylesheet" href="/css/<module>.css">   <%# chỉ khi module có CSS riêng %>
@@ -19,6 +22,7 @@ Mọi trang có dạng:
 ...
 <%- include('../partials/cuoi-trang') %>
 ```
+
 - `dau-trang` đã có thanh trên cùng, menu theo vai trò, tên người dùng, nút đăng xuất và **thông báo một lần** (`req.session.thongBao`). Không tự làm lại các phần này.
 - Route phải truyền `tieuDe` khi `res.render(...)`.
 - Thêm mục menu cho vai trò: báo TV1 sửa `MENU` trong `src/middleware/giao-dien.js`.
@@ -27,6 +31,7 @@ Mọi trang có dạng:
   `<div class="d-flex justify-content-between align-items-center gap-2 mb-3">`.
 
 ### Font và khung điện thoại
+
 - **Font:** Be Vietnam Pro, file nằm trong `src/public/fonts/`, khai báo ở `css/fonts.css` (chạy được khi không có Internet). Đã gán sẵn cho `body`, không khai báo lại.
 - **Khung điện thoại** (vai trò Phục vụ, Dọn bàn): dưới màn hình lớn (< 992px) thanh menu được thay bằng thanh trên gọn (tiêu đề, dòng phụ, Đăng xuất) và thanh dưới **Bàn · Thông báo · Bàn giao ca**; từ màn lớn vẫn là thanh menu ngang với đủ 3 mục (kèm số đỏ ở mục Thông báo). Tự bật theo vai trò, view không cần làm gì thêm. Route có thể truyền thêm vào `res.render`:
   - `quayLai: '/phuc-vu'` → hiện nút ← ở thanh trên (dùng ở màn con: bàn, thực đơn, xác nhận);
@@ -36,10 +41,11 @@ Mọi trang có dạng:
 - Thanh dưới cố định nên không đặt nút quan trọng sát đáy trang; `body` đã chừa chỗ.
 
 ## 3. Màu
+
 Khai báo trong `src/public/css/style.css`. Trong CSS module **chỉ dùng biến**, không viết mã màu mới cho những thứ đã có biến.
 
 | Biến | Mã | Dùng cho |
-|---|---|---|
+| --- | --- | --- |
 | `--mau-chai` | `#14452f` | Thanh trên cùng, nhãn đậm |
 | `--mau-chinh` | `#1b6b45` | Nút chính, liên kết, viền khi chọn (đã gán vào `btn-primary`) |
 | `--mau-chinh-dam` | `#135234` | Nút khi rê chuột |
@@ -50,7 +56,7 @@ Khai báo trong `src/public/css/style.css`. Trong CSS module **chỉ dùng biế
 **Màu phụ** (giá trị lấy đúng từ các màu các module đã dùng; gặp mã màu nào có trong bảng thì thay bằng biến):
 
 | Biến | Mã | Dùng cho |
-|---|---|---|
+| --- | --- | --- |
 | `--mau-chu` | `#1d2721` | Chữ chính (`body`), nền thông báo nổi |
 | `--mau-chu-vua` | `#3c4a41` | Chữ phụ đậm |
 | `--mau-chu-phu` | `#55635a` | Chữ phụ, chú thích, số phút |
@@ -69,12 +75,13 @@ Khai báo trong `src/public/css/style.css`. Trong CSS module **chỉ dùng biế
 Màu ngữ nghĩa dùng class Bootstrap: `danger` cho hủy, xóa, lỗi; `warning` cho cảnh báo, chờ; `success` cho thành công; `secondary` cho trạng thái đã xong, không còn tác dụng.
 
 ## 4. Hiện trạng thái
+
 Màu theo bản thiết kế UI/UX (canvas). Luôn lấy chữ từ hàm dùng chung, **không tự gõ lại chữ**: `tenTrangThaiBan(...)`, `tenTrangThaiMon(...)`, `tenTrangThaiLuot(...)`, `tenVaiTro(...)`; tiền dùng `dinhDangTien(...)` → `150.000đ`.
 
 **Bàn** – class có sẵn `ban-<TrangThai>` (nền + viền + chữ), trong `style.css`:
 
 | Trạng thái | Class | Nền / viền | Ghi chú |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Trống | `ban-Trong` | trắng / xám nhạt | |
 | Có khách | `ban-CoKhach` | vàng nhạt / vàng | |
 | Chờ thanh toán | `ban-ChoThanhToan` | xanh dương nhạt / xanh dương | |
@@ -87,7 +94,7 @@ Màu theo bản thiết kế UI/UX (canvas). Luôn lấy chữ từ hàm dùng c
 ```
 
 | Mã trạng thái | Chữ hiển thị | Màu |
-|---|---|---|
+| --- | --- | --- |
 | `DaDat` | Đã đặt | xanh xám nhạt |
 | `DangChuanBi` | **Đang làm** | vàng nhạt |
 | `SanSang` | Sẵn sàng | **xanh chai đậm, chữ trắng** (nổi nhất: phục vụ cần mang ra) |
@@ -100,7 +107,7 @@ Màu theo bản thiết kế UI/UX (canvas). Luôn lấy chữ từ hàm dùng c
 **Lượt phục vụ** – chữ lấy từ `tenTrangThaiLuot(...)`; chưa có class màu chung, module tự tô trong CSS riêng bằng biến `--mau-*`:
 
 | Mã trạng thái | Chữ hiển thị |
-|---|---|
+| --- | --- |
 | `DangPhucVu` | Đang phục vụ |
 | `ChoThanhToan` | Chờ thanh toán |
 | `DaThanhToan` | Đã thanh toán |
@@ -110,6 +117,7 @@ Màu theo bản thiết kế UI/UX (canvas). Luôn lấy chữ từ hàm dùng c
 Món không tính tiền (`DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`): thêm class `mon-khong-tinh-tien` vào tên và số tiền (gạch ngang) và ghi rõ "không tính tiền" ở dòng tổng.
 
 ## 5. Nút và form
+
 - Nút đã cao tối thiểu 44px (48px trên điện thoại) nhờ `style.css`; **không** dùng `btn-sm` cho thao tác chính.
 - Mỗi màn hình **một** nút chính `btn-primary`; nút phụ dùng `btn-outline-primary`; thao tác nguy hiểm dùng `btn-outline-danger`.
 - Thao tác không quay lại được (hủy món, hết món, xác nhận thanh toán, bàn giao ca) phải hỏi lại trước: thêm `data-xac-nhan="Câu hỏi?"` vào `<form>` và đoạn script như `views/quan-ly/mon.ejs`. Câu hỏi nói rõ hậu quả.
@@ -118,8 +126,9 @@ Món không tính tiền (`DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`): thêm cla
 - Nút trên điện thoại hay bấm (Gửi bếp, Yêu cầu thanh toán) đặt ở cuối màn hình, rộng hết hàng (`w-100`).
 
 ## 6. Bố cục theo thiết bị
+
 | Vai trò | Thiết bị | Gợi ý |
-|---|---|---|
+| --- | --- | --- |
 | Phục vụ | Điện thoại | 1 cột; lưới bàn 4 cột, 6 cột từ màn lớn (`.luoi-ban`); danh sách món dạng `list-group` |
 | Bếp, Quầy | Máy tính bảng ngang | Thẻ phiếu theo cột, chữ to đọc từ xa, nút đổi trạng thái to ngay trên thẻ |
 | Thu ngân | Máy tính | 2 cột: danh sách bàn chờ thanh toán bên trái, hóa đơn bên phải (`row` + `col-lg-*`) |
@@ -129,10 +138,11 @@ Món không tính tiền (`DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`): thêm cla
 Kiểm tra mọi trang ở bề rộng **375px** (DevTools, chế độ điện thoại): không có thanh cuộn ngang, trừ bảng nằm trong `table-responsive`.
 
 ## 7. Thành phần dùng chung đã có
+
 **Dùng được ở mọi trang**: nằm trong `css/style.css`, `dau-trang` đã nạp sẵn.
 
 | Class | Dùng cho | Ghi chú |
-|---|---|---|
+| --- | --- | --- |
 | `ban-<TrangThai>` | Màu nền, viền, chữ theo trạng thái bàn | Xem mục 4 |
 | `huy-hieu-mon mon-<TrangThai>` | Huy hiệu trạng thái món | Xem mục 4 |
 | `mon-khong-tinh-tien` | Gạch ngang tên, số tiền của món không tính tiền | |
@@ -146,7 +156,7 @@ Kiểm tra mọi trang ở bề rộng **375px** (DevTools, chế độ điện 
 **Theo từng module**: chỉ có khi view nạp file CSS đó bằng `<link rel="stylesheet" href="/css/<tên>.css">` ngay sau `dau-trang`. Muốn dùng ở module khác thì **đề xuất với TV1 chuyển vào `style.css`**, không tự sao chép.
 
 | File | Class | Dùng cho |
-|---|---|---|
+| --- | --- | --- |
 | `so-do-ban.css` | `hai-tab` (+ `nav-pills`) | Hai tab lớn kiểu nút chuyển, vd. Cần ưu tiên / Sơ đồ bàn |
 | | `so-do-khu` (+ `nav-pills`) | Hàng nút chọn khu |
 | | `luoi-ban`, `o-ban`, `o-ban-so`, `o-ban-trang-thai`, `o-ban-phu`, `o-ban-gop` | Lưới bàn 4 cột (điện thoại) / 6 cột (máy tính) và ô bàn; thêm `khac-khu` cho bàn không được thao tác |
@@ -163,13 +173,16 @@ Kiểm tra mọi trang ở bề rộng **375px** (DevTools, chế độ điện 
 | `phan-cong.css` | `pc-*`: `pc-ngay`, `pc-bang`, `pc-vien`, `pc-them`, `pc-hop` | Phân công ca: thẻ ngày, bảng theo ngày và cả tuần, viên tên theo màu ca, hộp đổi ca |
 
 Ví dụ nút chọn một trong nhiều bằng thẻ:
+
 ```ejs
 <input type="radio" class="btn-check" name="maNVNhan" id="nhan-<%= n.MaNV %>" value="<%= n.MaNV %>" required>
 <label class="the-nguoi-nhan" for="nhan-<%= n.MaNV %>"><%= n.HoTen %></label>
 ```
+
 Phần việc bếp, quầy, thu ngân, dọn bàn: nếu cần kiểu thẻ mới (thẻ phiếu món, thẻ hóa đơn…), tự đặt trong `css/<module>.css` của mình, dùng biến `--mau-*` và màu trạng thái ở mục 4; cái nào thấy dùng chung được thì báo TV1.
 
 ## 8. Trạng thái rỗng, lỗi, cập nhật thời gian thực
+
 - Danh sách rỗng: một câu `p.text-secondary` nói rõ tình huống ("Chưa có món nào chờ làm."), không để trang trắng.
 - Báo kết quả sau khi gửi form: đặt `req.session.thongBao = { loai, noiDung }` rồi `redirect`; không tự làm alert riêng.
 - Thao tác gửi bằng `fetch` (không chuyển trang): server trả JSON `{ loai, thongBao }`, trình duyệt gọi `hienThongBao(kq.loai, kq.thongBao)` (nạp sẵn từ `js/thong-bao.js`, tự ẩn sau 3,5 giây, nằm trên thanh dưới ở điện thoại). Không tự làm khung thông báo riêng trong module.
@@ -177,6 +190,7 @@ Phần việc bếp, quầy, thu ngân, dọn bàn: nếu cần kiểu thẻ m�
 - Trang cần cập nhật ngay: dùng `theoDoi([...sựKiện], hamTaiLai)` trong `public/js/realtime.js` (tự tải lại mỗi 5 giây khi mất kết nối). Phần được tải lại nên là một partial `_ten.ejs` riêng, giống `views/nhan-ca/_so-do-ban.ejs`.
 
 ## 9. Kiểm tra trước khi tạo PR
+
 - [ ] Trang có `tieuDe`, include `dau-trang`/`cuoi-trang`
 - [ ] Trạng thái dùng đúng class ở mục 4 và có chữ
 - [ ] Tiền hiện bằng `dinhDangTien`

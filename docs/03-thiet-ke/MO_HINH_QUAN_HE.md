@@ -54,7 +54,7 @@ Ký hiệu: **in đậm** = khóa chính; *in nghiêng* = khóa ngoại; `?` = �
 Nhóm chốt ngày 08/12: **giữ nguyên các cột dưới đây, không đổi `schema.sql`**.
 
 | Cột | Vì sao lưu | Cách giữ đúng |
-|---|---|---|
+| --- | --- | --- |
 | `ChiTietOrder.NoiCheBien` | Chốt nơi chế biến tại thời điểm gọi, giống `DonGiaBan` chốt giá. Sửa danh mục hoặc chuyển món sang danh mục khác không làm món đã gửi đổi nơi làm | Lấy từ `DanhMuc` khi gửi món, sau đó không sửa |
 | `ChiTietOrder.TrangThai` | Trạng thái hiện tại để bếp, quầy lọc nhanh và chống ghi đè (`UPDATE ... WHERE TrangThai = <cũ>`); `LichSuTrangThaiMon` là nhật ký | Cập nhật món và ghi lịch sử trong cùng một transaction |
 | `ChiTietOrder.LyDo` | Dư thừa: bản sao lý do mới nhất trong lịch sử, giữ để hiển thị cho tiện | Ghi cùng lúc với dòng lịch sử |

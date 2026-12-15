@@ -5,7 +5,7 @@ Mục 10.2 của kế hoạch: theo luồng chính, cộng một tình huống n
 ## 1. Chuẩn bị (trước giờ demo 15 phút)
 
 | Việc | Ghi chú |
-|---|---|
+| --- | --- |
 | `npm run db:reset` rồi `npm start` trên laptop | Dữ liệu mẫu phân ca theo **ngày chạy lệnh**, nên reset trong ngày demo. Tắt server trước khi reset |
 | Laptop, điện thoại, máy tính bảng cùng một wifi | Mở địa chỉ `npm start` in ra (`http://<IP laptop>:3000`). Wifi trường chặn kết nối giữa máy thì phát wifi từ điện thoại |
 | Ảnh QR chuyển khoản `src/public/images/qr-thanh-toan.png` | Đã có sẵn ảnh QR mẫu trong repo; nếu muốn quét tài khoản thật thì ghi đè ảnh QR ngân hàng vào đúng đường dẫn này |
@@ -14,7 +14,7 @@ Mục 10.2 của kế hoạch: theo luồng chính, cộng một tình huống n
 | Mở sẵn video demo dự phòng | Quay ngày 13/12 (mục 10.2) |
 
 | Người | Thiết bị | Tài khoản | Màn hình mở sẵn |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | A (dẫn chuyện) | Điện thoại, chiếu màn hình lên máy chiếu | `phucvu` | Sơ đồ bàn |
 | B | Máy tính bảng (hoặc cửa sổ thứ 2 trên laptop) | `bep` và `quay` ở hai tab | Hàng đợi bếp, hàng đợi quầy |
 | C | Laptop | `thungan` | Chờ thanh toán |
@@ -25,7 +25,7 @@ Số tiền dưới đây tính theo dữ liệu mẫu: Bia hơi cốc 0,5L 12.0
 ## 2. Kịch bản
 
 | Phút | Ai / máy | Thao tác | Nói gì (luật, điểm thiết kế) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 0:00 | A | Giới thiệu: quán bia hơi 30 bàn, 3 khu, 6 vai trò. Mở **Sơ đồ bàn** trên điện thoại | "Phục vụ dùng điện thoại, chỉ thấy khu được phân công (Trong nhà, ca hiện tại). Màu ô bàn là trạng thái: trống, có khách, chờ thanh toán, chờ dọn." Chỉ tab **Cần ưu tiên** |
 | 0:40 | A | Chạm bàn **4** (trống) → 3 khách → **Mở bàn và gọi món** | R1: chỉ mở bàn trống, đủ ghế; hai người cùng mở một bàn thì người sau bị báo |
 | 1:00 | A | Chạm ảnh **Mực nướng sa tế** để phóng to giới thiệu khách rồi chọn **Bia hơi cốc 0,5L** ×3, **Mực nướng sa tế** ×1, **Nộm bò khô** ×1 → **5 món · xem lại** → chạm ghi chú nhanh "ít cay" cho Mực → **Gửi bếp/quầy** | "Thực đơn có ảnh thực tế đúng định lượng/giá quán bia hơi; gọi một món tối đa 3 chạm. Bia tự sang quầy, món ăn sang bếp; giá chốt lúc gọi." |
@@ -44,7 +44,7 @@ Số tiền dưới đây tính theo dữ liệu mẫu: Bia hơi cốc 0,5L 12.0
 ## 3. Nếu còn thời gian (chọn 1)
 
 | Tình huống | Thao tác | Luật |
-|---|---|---|
+| --- | --- | --- |
 | Hết món | Bếp → tab **Món của bếp · hết món** → **Báo hết món** ở Đậu rán tẩm hành → **Xác nhận hết món**. Điện thoại: món biến mất khỏi thực đơn; phiếu đang chờ của món đó thành *Hết món*, phục vụ nhận thông báo | R8 |
 | Phân quyền | Điện thoại `phucvu` gõ địa chỉ `/phuc-vu/ban/23` (khu Vỉa hè) | R6: bị từ chối 403, kiểm tra ở máy chủ chứ không chỉ ẩn nút |
 | Chuyển bàn | Bàn 5 → **Chuyển bàn** → chọn bàn trống → bàn cũ thành Chờ dọn, món đi theo | N3 |
@@ -53,7 +53,7 @@ Số tiền dưới đây tính theo dữ liệu mẫu: Bia hơi cốc 0,5L 12.0
 ## 4. Sự cố khi demo
 
 | Sự cố | Xử lý |
-|---|---|
+| --- | --- |
 | Màn bếp hoặc thu ngân không tự hiện | Chờ 5 giây (tự tải lại khi mất kết nối) hoặc bấm F5; nói rõ đây là phương án dự phòng đã thiết kế |
 | Điện thoại không vào được máy chủ | Kiểm tra cùng wifi, đúng IP; không được thì demo phục vụ bằng cửa sổ thu nhỏ trên laptop (DevTools, bề rộng 375px) |
 | Lỡ tay làm sai dữ liệu | Tiếp tục với bàn khác (8, 9 trống); không reset giữa buổi |
@@ -62,7 +62,7 @@ Số tiền dưới đây tính theo dữ liệu mẫu: Bia hơi cốc 0,5L 12.0
 ## 5. Câu hỏi có thể gặp
 
 | Câu hỏi | Trả lời ngắn | Xem thêm |
-|---|---|---|
+| --- | --- | --- |
 | Hai phục vụ cùng sửa một món thì sao? | `UPDATE ... WHERE ... AND TrangThai = <cũ>`; người sau nhận "Dữ liệu đã thay đổi, vui lòng tải lại" | Chương 8.3.2, TC-HUY-05 |
 | Đổi giá món thì hóa đơn cũ có đổi không? | Không: `ChiTietOrder.DonGiaBan` chốt lúc gọi | R9, TC-R09-01 |
 | Vì sao món đang làm không hủy ngay? | Bếp đã tốn nguyên liệu; phải bếp xác nhận | R2 |

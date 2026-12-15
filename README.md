@@ -4,6 +4,7 @@
 **Hạn nộp:** 18/12/2026
 
 ## Tài liệu chính
+
 - [Kế hoạch BTL](docs/00-ke-hoach/KE_HOACH_BTL.md): phân tích bài toán, phạm vi, sơ đồ phân rã chức năng, use case, CSDL, các việc cần làm, lịch trình
 - [Khảo sát hệ thống hiện có](docs/01-khao-sat/KHAO_SAT_HE_THONG.md): Sapo, CukCuk, iPOS, Toast, Square, Odoo… và những gì nhóm học hỏi
 - [Khảo sát nghiệp vụ](docs/01-khao-sat/KHAO_SAT_NGHIEP_VU.md): quy trình phục vụ, tác nhân, tình huống ngoại lệ, dữ liệu, đề xuất chức năng
@@ -12,9 +13,10 @@
 - [Test case luật nghiệp vụ](docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md) và [test case đổi/hủy món](docs/04-kiem-thu/TEST_DOI_HUY_MON.md)
 
 ## Cách chạy
+
 Cần **Node.js 26 LTS** (cả nhóm cùng phiên bản; đã thử với v26.14.0).
 
-```
+```text
 npm install        # cài thư viện
 npm run db:reset   # tạo lại database/app.db kèm dữ liệu mẫu (tắt server trước khi chạy)
 npm start          # mở http://localhost:3000
@@ -25,7 +27,9 @@ npm start          # mở http://localhost:3000
 Cổng 3000 đang bận thì chạy cổng khác: PowerShell `$env:PORT=3001; npm start`, Git Bash `PORT=3001 npm start`.
 
 ### Triển khai Online (Render.com Free — chạy song song với bản local)
+
 Repo đã có sẵn [`render.yaml`](render.yaml) và [`.node-version`](.node-version) (Node 26, múi giờ `Asia/Ho_Chi_Minh`, tự khởi tạo CSDL mẫu khi chưa có file `app.db`, hỗ trợ HTTPS + Socket.IO):
+
 1. Đẩy nhánh đã hoàn thiện lên GitHub (`main`).
 2. Đăng nhập [render.com](https://render.com) bằng tài khoản GitHub → **New +** → **Blueprint** → chọn repo `pttkht-nhom4-phuc-vu-ban` → **Apply**.
 3. Sau 2–3 phút khi trạng thái chuyển **Live**, mở link `https://<ten-service>.onrender.com/login` bằng tài khoản demo bên dưới (mật khẩu `123456`). Kiểm tra máy chủ tại `/health`.
@@ -37,7 +41,8 @@ File `.npmrc` giúp `npm install` không cần Visual Studio, **không xóa**.
 Tài khoản demo (mật khẩu `123456`): `quanly`, `phucvu`, `phucvu2`, `phucvu4`, `phucvu5`, `bep`, `bep2`, `quay`, `thungan`, `thungan2`, `donban`, `donban2` (`phucvu3` đã nghỉ việc nên không đăng nhập được). Đăng nhập tại `http://localhost:3000/login`; xong sẽ tự chuyển tới màn hình theo vai trò.
 
 ## Cấu trúc thư mục
-```
+
+```text
 .
 ├── README.md
 ├── CLAUDE.md
@@ -57,7 +62,7 @@ Tài khoản demo (mật khẩu `123456`): `quanly`, `phucvu`, `phucvu2`, `phucv
 ```
 
 | Thư mục | Mục đích |
-|---|---|
+| --- | --- |
 | `docs/00-ke-hoach/` | Kế hoạch BTL: phạm vi, lịch trình, phân công |
 | `docs/01-khao-sat/` | Khảo sát hệ thống hiện có và khảo sát nghiệp vụ |
 | `docs/02-dac-ta/` | Sơ đồ phân rã chức năng (BFD), đặc tả use case; sơ đồ `.drawio`: nghiệp vụ (`NVxx_`), use case (`UC_`), tuần tự (`SD_`), lớp (`CD_`), trạng thái (`ST_`) |
@@ -70,6 +75,7 @@ Tài khoản demo (mật khẩu `123456`): `quanly`, `phucvu`, `phucvu2`, `phucv
 | `tests/` | Script chạy tự động các test case luật nghiệp vụ |
 
 ## Quy ước làm việc
+
 - Tạo nhánh riêng cho mỗi việc: `feature/<ten-viec>` hoặc `docs/<ten-viec>`, rồi mở Pull Request vào `main`, nhờ một bạn khác review.
 - Kéo code mới về trước khi làm: `git pull origin main`.
 - Đặt tên sơ đồ: `NVxx_TenNghiepVu.drawio`, `UCxx_...`, `SD_...`.

@@ -9,7 +9,7 @@ Chương 8 đã đặc tả vật lý giao thức, giao diện, kiểm soát và
 ### 9.1.1. Công nghệ sử dụng
 
 | Thành phần | Công nghệ | Phiên bản | Lý do chọn |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Môi trường chạy | Node.js | 26 LTS (thử với v26.14.0) | Một ngôn ngữ (JavaScript) cho cả máy chủ và trình duyệt; cả nhóm dùng cùng phiên bản |
 | Máy chủ web | Express | 5.3 | Nhỏ gọn, phổ biến; mỗi phân hệ là một file route |
 | Giao diện | EJS (render ở máy chủ) + JavaScript thuần + Bootstrap | EJS 7.0, Bootstrap 5.3 | Trang HTML hoàn chỉnh tạo ở máy chủ, không cần bước build; Bootstrap có sẵn bố cục co giãn cho điện thoại |
@@ -17,18 +17,19 @@ Chương 8 đã đặc tả vật lý giao thức, giao diện, kiểm soát và
 | Cơ sở dữ liệu | SQLite qua better-sqlite3, SQL viết tay | better-sqlite3 13.2 | CSDL là một file, tạo lại bằng một lệnh; viết SQL thuần đúng với nội dung môn học |
 | Đăng nhập | express-session + bcrypt | 1.19 / 6.0 | Phiên lưu ở máy chủ, hợp với kiểu render ở máy chủ; mật khẩu lưu dạng băm |
 
-*Bảng 9.1. Công nghệ sử dụng*
+### Bảng 9.1. Công nghệ sử dụng
 
 Nhóm **không dùng** framework giao diện (React, Vue), TypeScript, ORM, công cụ đóng gói (bundler), Docker và thư viện biểu đồ. Lý do: phạm vi đề tài vừa với một ứng dụng render ở máy chủ, thời gian làm khoảng hai tuần, và mỗi thành viên phải giải thích được từng dòng mã khi vấn đáp. Ít tầng trung gian thì dễ đọc, dễ sửa và ít lỗi khó tìm.
 
 ### 9.1.2. Môi trường triển khai
+
 - **Máy chủ:** một laptop trong quán chạy `npm start`; CSDL là file `database/app.db` cạnh mã nguồn.
 - **Máy trạm:** trình duyệt trên điện thoại (phục vụ, dọn bàn), máy tính bảng (bếp, quầy bia), máy tính (thu ngân, quản lý), cùng mạng wifi với máy chủ, truy cập `http://<IP máy chủ>:3000`. Không cài thêm ứng dụng nào trên máy trạm.
 - Sơ đồ triển khai: xem chương 6 (`docs/03-thiet-ke/KIEN_TRUC.drawio`, trang *Sơ đồ triển khai*).
 
 ## 9.2. Cấu trúc mã nguồn
 
-```
+```text
 src/
   app.js            khởi tạo Express, phiên đăng nhập, Socket.IO, gắn các route
   db.js             kết nối SQLite dùng chung
@@ -47,7 +48,7 @@ tests/
 ```
 
 | File route | Đường dẫn | Chức năng (BFD) |
-|---|---|---|
+| --- | --- | --- |
 | `auth.js` | `/login`, `/logout` | Đăng nhập và đăng xuất hệ thống (1.1) |
 | `nhan-ca.js` | `/phuc-vu` | Nhận ca làm việc, sơ đồ bàn, bàn cần ưu tiên, đếm thông báo (3.2, 4.1, 4.2, 7.1) |
 | `mo-ban.js` | `/phuc-vu/mo-ban` | Mở và ghép bàn (4.3) |
@@ -58,13 +59,13 @@ tests/
 | `ban-giao-ca.js` | `/phuc-vu/ban-giao-ca` | Bàn giao ca làm việc (3.3) |
 | `quan-ly.js`, `nhan-vien.js` | `/quan-ly` | Thông tin nhân viên và tài khoản, thực đơn và ảnh món, phân công ca, đóng lượt khách bỏ về, xử lý và đóng phiếu sự cố, theo dõi tổng quan quán, báo cáo thống kê và xuất CSV (1.2, 1.3, 2.1, 2.2, 3.1, 4.5, 7.5, 9.1–9.5) |
 
-*Bảng 9.2. Các phân hệ và route*
+### Bảng 9.2. Các phân hệ và route
 
 Quy mô bản cuối: khoảng 3.300 dòng JavaScript ở máy chủ, 860 dòng JavaScript ở trình duyệt, 1.860 dòng EJS (32 trang và phần trang), 1.140 dòng CSS, 450 dòng SQL.
 
 ## 9.3. Cài đặt và chạy
 
-```
+```text
 npm install        # cài thư viện (file .npmrc giúp không cần Visual Studio)
 npm run db:reset   # tạo database/app.db từ schema.sql và seed.sql
 npm start          # chạy ở http://localhost:3000
@@ -79,7 +80,7 @@ npm start          # chạy ở http://localhost:3000
 Các cơ chế kiểm soát ở mục 8.3 được cài đặt như sau (mỗi điểm đều có test case ở 9.5):
 
 | Yêu cầu | Cách cài đặt |
-|---|---|
+| --- | --- |
 | Không bị chèn SQL | Mọi câu SQL dùng tham số `?` (prepared statement), không nối chuỗi |
 | Thao tác ghi nhiều bảng không ghi dở dang | Gói trong `db.transaction(...)`; gọi `.immediate()` để khóa ghi ngay từ đầu, kiểm tra xong mới ghi; có lỗi thì hoàn tác cả giao dịch |
 | Hai người cùng sửa một món, một bàn (T24) | `UPDATE ... WHERE Ma = ? AND TrangThai = <trạng thái cũ>`; không dòng nào bị đổi thì trả 409 "Dữ liệu đã thay đổi, vui lòng tải lại" |
@@ -89,11 +90,12 @@ Các cơ chế kiểm soát ở mục 8.3 được cài đặt như sau (mỗi �
 | Thời gian thực | Máy chủ chỉ phát sự kiện Socket.IO **sau khi** ghi CSDL thành công; trình duyệt nhận sự kiện thì tải lại phần trang liên quan. Mất kết nối thì tự tải lại 5 giây một lần; các màn có đồng hồ chờ (bếp, chi tiết bàn, thu ngân, dọn bàn) tải lại thêm 15 giây một lần |
 | Dữ liệu gửi lên sai | Kiểm tra lại ở máy chủ (số nguyên dương, giới hạn độ dài, lý do bắt buộc); POST thiếu dữ liệu trả 400/422 kèm thông báo, không gây lỗi 500 |
 
-*Bảng 9.3. Cài đặt các cơ chế kiểm soát*
+### Bảng 9.3. Cài đặt các cơ chế kiểm soát
 
 ## 9.5. Kiểm thử
 
 ### 9.5.1. Phương pháp
+
 - **Kiểm thử hộp đen theo luật nghiệp vụ:** mỗi luật R1–R11 có ít nhất một case luồng bình thường và các case ngoại lệ (sai quyền, thiếu dữ liệu, hai người cùng thao tác). Riêng đổi/hủy món (R2) có bộ case chi tiết theo từng trạng thái món.
 - **Dữ liệu:** chạy `npm run db:reset` trước mỗi nhóm case; kết quả mong đợi (số tiền, trạng thái bàn) tính sẵn theo dữ liệu mẫu.
 - **Kiểm tra cả máy chủ:** ngoài bấm trên giao diện, các case ngoại lệ còn gửi thẳng yêu cầu tới máy chủ (bỏ qua nút đã bị ẩn) để chắc chắn luật được chặn ở máy chủ, rồi đối chiếu CSDL bằng câu SQL ghi trong test case.
@@ -105,7 +107,7 @@ Test case chi tiết: [`docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md`](../04-kiem-thu
 ### 9.5.2. Tổng hợp test case
 
 | Luật / chức năng | Số case | Mã | Nội dung chính |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R1 Mở bàn | 4 | TC-R01-01 … 04 | Mở thường, ghép bàn, không đủ ghế, hai người cùng mở một bàn |
 | R2 Đổi / hủy món | 13 | TC-HUY-01 … 08, TC-SUA-01 … 04 | Hủy theo từng trạng thái (`DaDat`, `DangChuanBi` đồng ý/từ chối, `SanSang`); sửa món chưa làm; bắt buộc lý do; ghi đè; khác khu; bàn chờ thanh toán; đồng hồ kép chờ/nấu không reset khi từ chối hủy |
 | R3 Món không tính tiền | 3 | TC-R03-01 … 03 | Không cộng món chờ hủy, đã hủy, hết món, trả lại |
@@ -123,12 +125,12 @@ Test case chi tiết: [`docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md`](../04-kiem-thu
 | Liên thông xử lý sự cố (NV11 → NV14) | 2 | TC-SC-01, TC-SC-02 | Quản lý tự nhập % giảm giá (`1–100%`) tự động đồng bộ Phục vụ, hiện hộp **Ghi chú từ Quản lý** ở Thu ngân, lưu `MaNVDuyetGiam` và áp dụng sẵn vào Hóa đơn (kể cả hóa đơn đang mở; hỗ trợ xác nhận miễn phí `0đ` khi giảm `100%`); chốt *"không bù trừ"* khóa nút *Bù sự cố* ở Thu ngân và API trả 422 |
 | **Tổng** | **62** | | Toàn bộ 62 case chạy tự động trong một lệnh `node tests/chay-test-luat.js` |
 
-*Bảng 9.4. Tổng hợp test case theo luật nghiệp vụ và chức năng*
+### Bảng 9.4. Tổng hợp test case theo luật nghiệp vụ và chức năng
 
 Một số case tiêu biểu:
 
 | Mã | Mục đích | Kết quả mong đợi |
-|---|---|---|
+| --- | --- | --- |
 | TC-R01-04 | Hai người cùng mở bàn 8 | Người bấm sau nhận "Bàn vừa được người khác mở, vui lòng chọn lại"; bàn chỉ thuộc một lượt |
 | TC-HUY-02a | Hủy món bếp đang làm, bếp đồng ý | Món qua *Chờ hủy* (tạm tính bỏ món ngay), bếp đồng ý thì *Đã hủy*; lịch sử có đủ ba dòng `DaDat → DangChuanBi → ChoHuy → DaHuy` |
 | TC-HUY-05 | Phục vụ đang chọn lý do hủy thì bếp bấm bắt đầu làm | Báo "Dữ liệu đã thay đổi, vui lòng tải lại", không tự đổi sang yêu cầu hủy |
@@ -137,27 +139,27 @@ Một số case tiêu biểu:
 | TC-R10-04 | Gửi mức giảm 15%, hoặc "Khách đoàn" cho bàn 3 khách | Máy chủ từ chối; hóa đơn không đổi |
 | TC-R11-03 | Khách gọi thêm sau khi thu ngân đã thu một phần | "Hóa đơn đã thu tiền nên không gọi thêm được…"; không tạo phiếu order mới |
 
-*Bảng 9.5. Một số test case tiêu biểu*
+### Bảng 9.5. Một số test case tiêu biểu
 
 Toàn bộ 62 case (bao gồm 11 case N3/N7 trước đây chạy bằng script riêng và 8 case bổ sung cho quản lý thu ngân, đồng hồ kép bếp, chuyển bàn ngược/dọn bàn, thông báo phục vụ, 40 ảnh món/QR và liên thông xử lý sự cố) đã được gộp vào một bộ chạy duy nhất [`tests/chay-test-luat.js`](../../tests/chay-test-luat.js).
 
 ### 9.5.3. Kết quả
 
 | Lượt chạy | Bản | Kết quả |
-|---|---|---|
+| --- | --- | --- |
 | 10/12/2026 | `main` trước khi thêm bộ case đổi/hủy món | 31/31 đạt |
 | 11/12/2026 | Bản gộp thử các nhánh (43 case + 11 case N3/N7 riêng) | 43/43 + 11/11 đạt |
 | 15/12/2026 | Bản hoàn thiện `feature/announce` (đủ 8 nhánh + sửa lỗi đồng bộ + ảnh món/QR + liên thông sự cố) | **62/62 đạt** (exit code 0) |
 | 11/12/2026 | Cài từ đầu theo README trên thư mục mới | Thành công |
 
-*Bảng 9.6. Kết quả kiểm thử*
+### Bảng 9.6. Kết quả kiểm thử
 
 [Hình 9.1. Kết quả chạy `node tests/chay-test-luat.js`]
 
 ### 9.5.4. Lỗi phát hiện và đã sửa
 
 | Lỗi | Phát hiện nhờ | Cách sửa |
-|---|---|---|
+| --- | --- | --- |
 | Gửi yêu cầu gọi món, hủy món không kèm dữ liệu làm máy chủ báo lỗi 500 (Express 5 để `req.body` rỗng là `undefined`) | Gửi thẳng yêu cầu thiếu dữ liệu | Đọc bằng `req.body?.…`, thiếu dữ liệu thì trả 400/422 có thông báo. Cùng lỗi này lặp lại ở route chuyển bàn mới viết và được sửa ngày 11/12 |
 | Rà soát lại ngày 11/12: thêm 9 route vẫn lỗi 500 khi POST không có body hoặc một trường gửi hai lần (đăng nhập; bếp/quầy đổi trạng thái, hết món, bán lại; dọn bàn; mở bàn; thu ngân giảm giá, thu tiền) | Gửi POST rỗng tới mọi route có đọc dữ liệu gửi lên | Đọc bằng `req.body?.…`; trường dạng chữ kiểm tra `typeof … === 'string'`. Sau khi sửa, cả 14 route thử đều trả 303/400/404 có thông báo |
 | Phục vụ mở hộp hủy khi món *Đã đặt*, chọn lý do sau khi bếp đã bắt đầu làm: hệ thống tự đổi thành *yêu cầu hủy* mà người dùng không biết | TC-HUY-05 | Gửi kèm trạng thái món lúc mở hộp; khác trạng thái hiện tại thì báo "Dữ liệu đã thay đổi, vui lòng tải lại" |
@@ -167,11 +169,12 @@ Toàn bộ 62 case (bao gồm 11 case N3/N7 trước đây chạy bằng script 
 | Xử lý sự cố chọn *Giảm giá cho bàn* bị đứt liên thông với Phục vụ và Thu ngân (Thu ngân không thấy chỉ đạo giảm giá, còn chọn *"không bù trừ"* nút *Bù sự cố* vẫn mở); chính sự kiện `issue:new` từ thao tác đóng phiếu trên `/quan-ly/su-co` gây tự reload làm mất thông báo kết quả | Kiểm thử thủ công & TC-SC-01, TC-SC-02 | Cho phép Quản lý tự nhập `%` giảm giá (`1–100%`) ngay trên phiếu sự cố, lưu `CachXuLy = 'Giảm giá cho bàn (X%)'` và `HoaDon.MaNVDuyetGiam`, tự áp dụng vào hóa đơn tạm chưa thu và khi lập hóa đơn mới (hỗ trợ nút *Xác nhận miễn phí (0đ)* khi giảm `100%`); hiển thị nổi bật hộp **Ghi chú từ Quản lý** ở Thu ngân và `CachXuLy` ở Phục vụ; khóa nút *Bù sự cố* khi *"không bù trừ"* hoặc chưa xử lý; thêm cờ `dangGui` ở `su-co.ejs` tránh tự reload đè redirect |
 | Script kiểm thử thỉnh thoảng treo hoặc cạn ngữ cảnh trình duyệt sau ~50 case | Chạy lặp lại 62 case liên tiếp | Bấm sau khi lệnh đã trả kết quả, giới hạn 15 giây/lệnh và đóng sạch `Target.disposeBrowserContext` trước mỗi lần `lamMoi()` |
 
-*Bảng 9.7. Lỗi phát hiện qua kiểm thử*
+### Bảng 9.7. Lỗi phát hiện qua kiểm thử
 
 Ngoài kiểm thử theo luật, ngày 11/12 các thành viên rà soát giao diện và gửi 7 nhận xét. Nhóm sửa 5 nhận xét: huy hiệu bàn gộp ghi "Gộp 3+4" thay cho mã lượt nội bộ; quản lý thấy "Ca hiện tại" thay vì "Ca của bạn"; đổi tên cách đóng phiếu sự cố "Đã giải thích khách" thành "Đã xử lý tại chỗ (không bù trừ)"; hóa đơn in có phần đầu theo mẫu hóa đơn giấy; báo cáo chọn thẳng được tháng, quý, năm. Nhận xét về loại sự cố "Khác" thì chức năng đã có sẵn. Nhận xét còn lại, quản lý làm được việc của phục vụ, được giữ nguyên vì là quyết định nghiệp vụ đã chốt.
 
 ### 9.5.5. Hạn chế của kiểm thử
+
 - Script chỉ đọc chữ và CSDL, **không đánh giá bố cục**: hiển thị trên các cỡ màn hình được xem bằng tay, chưa có quy trình ghi lại.
 - Cập nhật thời gian thực giữa **nhiều thiết bị thật** chỉ thử bằng tay; script chạy trên một máy.
 - **Chưa kiểm thử tải** (nhiều người dùng cùng lúc ở giờ cao điểm) và chưa thử có hệ thống trên nhiều trình duyệt; script chỉ dùng Microsoft Edge.
