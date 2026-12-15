@@ -60,16 +60,47 @@
     ds.forEach((m) => {
       const d = gio.get(m.MaMon);
       const dong = tao('div', 'gm-mon');
+      const nutAnh = tao('button', 'gm-anh-nut', undefined, { type: 'button', 'aria-label': 'Xem ảnh ' + m.TenMon });
+      nutAnh.append(tao('img', 'gm-anh', undefined, {
+        src: m.AnhMon || '/images/mon/mac-dinh.svg', alt: '', width: '60', height: '60', loading: 'lazy', decoding: 'async',
+      }));
+      nutAnh.addEventListener('click', () => moXemMon(m));
       const ten = tao('div', 'gm-mon-ten');
       const tieuDe = tao('strong', '', m.TenMon);
       if (m.LaMonDacBiet) tieuDe.append(' ', tao('span', 'gm-dac-biet', 'ĐẶC BIỆT'));
       ten.append(tieuDe, tao('small', '', tien(m.DonGia) + ' / ' + m.DonViTinh + ' · ' + (m.NoiCheBien === 'Quay' ? 'Quầy' : 'Bếp')));
-      dong.append(ten);
+      dong.append(nutAnh, ten);
       if (d) dong.append(nutSo('−', 'Bớt ' + m.TenMon, 'bot', () => doiSoLuong(m.MaMon, -1)), tao('strong', 'gm-sl', String(d.soLuong)));
       dong.append(nutSo('+', 'Thêm ' + m.TenMon, 'them', () => doiSoLuong(m.MaMon, 1)));
       khung.append(dong);
     });
     if (!ds.length) khung.append(tao('p', 'ob-rong', 'Không có món nào khớp.'));
+  }
+
+  // Hộp phóng to xem ảnh món khi phục vụ giới thiệu thực đơn cho khách (UC08)
+  const hopXem = document.getElementById('hop-xem-mon');
+  let maMonDangXem = null;
+  function moXemMon(m) {
+    if (!hopXem) return;
+    maMonDangXem = m.MaMon;
+    const anh = document.getElementById('xm-anh');
+    anh.src = m.AnhMon || '/images/mon/mac-dinh.svg';
+    anh.alt = m.TenMon;
+    document.getElementById('xm-ten').textContent = m.TenMon;
+    document.getElementById('xm-dac-biet').hidden = !m.LaMonDacBiet;
+    document.getElementById('xm-gia').textContent = tien(m.DonGia) + ' / ' + m.DonViTinh;
+    const noi = m.NoiCheBien === 'Quay' ? 'Quầy bia' : 'Bếp';
+    const tg = m.ThoiGianCheBien ? ' · dự kiến ~' + m.ThoiGianCheBien + ' phút' : '';
+    document.getElementById('xm-phu').textContent = noi + tg;
+    hopXem.showModal();
+  }
+  if (hopXem) {
+    document.getElementById('xm-dong').addEventListener('click', () => hopXem.close());
+    document.getElementById('xm-them').addEventListener('click', () => {
+      if (maMonDangXem) doiSoLuong(maMonDangXem, 1);
+      hopXem.close();
+    });
+    hopXem.addEventListener('click', (e) => { if (e.target === hopXem) hopXem.close(); });
   }
 
   function veThanhGio() {

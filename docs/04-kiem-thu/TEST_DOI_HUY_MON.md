@@ -1,12 +1,12 @@
 # Test case – Đổi / hủy món (UC12, R2)
 
-Chức năng: BFD 5.5 (phục vụ đổi/hủy), 6.3 (bếp/quầy xác nhận yêu cầu hủy). Task M3.5.
+Chức năng: BFD 5.3 (phục vụ đổi/hủy món), 6.3 (bếp/quầy xử lý yêu cầu hủy món). Task M3.5.
 
 **Chuẩn bị chung**
 - `npm run db:reset`, `npm start`.
 - Máy 1: đăng nhập `phucvu` / `123456`. Máy 2: `bep` / `123456` (món ăn) hoặc `quay` / `123456` (bia, đồ uống).
 - Mở một bàn trống thuộc khu của `phucvu`, gọi 2 món: **Nộm bò khô ×1** (bếp) và **Bia hơi cốc 0,5L ×2** (quầy).
-- Lượt chạy 10/12/2026: 12/12 đạt. Lượt đầu `TC-HUY-05` lỗi (web tự đổi thành yêu cầu hủy khi bếp vừa bắt đầu làm), đã sửa ở `order.js` và `chi-tiet-ban.js`. Chạy bằng `node tests/chay-test-luat.js` (Edge ẩn, mỗi case chuẩn bị lại từ đầu).
+- Lượt chạy 15/12/2026 (nhánh `feature/announce` đã gộp 8 nhánh và bổ sung đồng hồ kép cho bếp): **13/13 đạt** (thuộc bộ 60/60 của `node tests/chay-test-luat.js`, chạy bằng Edge ẩn, mỗi nhóm chuẩn bị lại từ đầu). Trước đó lượt 10/12 phát hiện `TC-HUY-05` lỗi (web tự đổi thành yêu cầu hủy khi bếp vừa bắt đầu làm), đã sửa ở `order.js` và `chi-tiet-ban.js`.
 - Câu SQL kiểm tra dùng chung (thay `?` bằng `MaOrder`, `STT` của món):
 
 ```sql
@@ -39,7 +39,8 @@ SELECT TrangThaiCu, TrangThaiMoi, MaNV, LyDo FROM LichSuTrangThaiMon WHERE MaOrd
 | TC-HUY-04 | Bắt buộc lý do (E3a) | (a) Mở hộp hủy rồi bấm **Thôi, không hủy**. (b) Gọi API hủy không có `lyDo`. (c) Hộp hủy → **Khác** → để trống ô ghi lý do → **Xác nhận** | (a) Không đổi gì. (b) Trả 400 "Chọn hoặc nhập lý do hủy", món không đổi. (c) Được tính là đã chọn lý do: hủy (hoặc gửi yêu cầu hủy) với lý do "Khác" | Đạt – 10/12, chạy tự động |
 | TC-HUY-05 | Ghi đè khi hủy (E5a) | Phục vụ mở hộp hủy món `DaDat` (chưa chọn lý do); bếp bấm **Bắt đầu làm**; phục vụ chọn lý do | Báo "Dữ liệu đã thay đổi, vui lòng tải lại (bếp có thể vừa bắt đầu làm món này…)". Món vẫn `DangChuanBi` | Đạt – 10/12, chạy tự động (lượt đầu lỗi, đã sửa) |
 | TC-HUY-06 | Phân quyền khu | Đăng nhập phục vụ khác khu, gọi API hủy/sửa món của bàn này | 403, không đổi dữ liệu | Đạt – 10/12, chạy tự động |
-| TC-HUY-07 | Bàn chờ thanh toán | Lượt ở `ChoThanhToan`, gọi API hủy/sửa | 409 "Bàn không còn ở trạng thái đang phục vụ…"; trang không hiện nút Hủy/Sửa | Đạt – 10/12, chạy tự động |
+| TC-HUY-07 | Bàn chờ thanh toán | Lượt ở `ChoThanhToan`, gọi API hủy/sửa | 409 "Bàn không còn ở trạng thái đang phục vụ…"; trang không hiện nút Hủy/Sửa | Đạt – 15/12, chạy tự động |
+| TC-HUY-08 | Đồng hồ chờ/nấu không bị reset khi từ chối hủy | Món đang `DangChuanBi` bị gửi yêu cầu hủy (`ChoHuy`), bếp bấm **Từ chối, làm tiếp** | Màn bếp hiển thị đủ đồng hồ `chờ X phút · nấu Y phút`; mốc bắt đầu nấu lấy từ lần `DangChuanBi` đầu tiên (`MIN(ThoiDiem)`), tổng chờ từ `PhieuOrder.ThoiGian`, không bị reset về 0 | Đạt – 15/12, chạy tự động |
 
 ### 3.1. Gọi API trực tiếp (để thử ngoại lệ)
 Mở DevTools (F12) → Console trên trang chi tiết bàn, thay `MA_LUOT`, `MA_ORDER`, `STT`:

@@ -3,7 +3,7 @@
  <diagram id="NV15_KetThucBan" name="NV15 – Kết thúc, giải phóng bàn">
   <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="980" pageHeight="994">
    <root><mxCell id="0"/><mxCell id="1" parent="0"/>
-    <mxCell id="lan0" value="Thu ngân" style="swimlane;html=1;startSize=30;fontStyle=1;fillColor=#FFFFFF;swimlaneFillColor=none;collapsible=0;pointerEvents=0;" vertex="1" parent="1"><mxGeometry x="20" y="10" width="300" height="934" as="geometry"/></mxCell>
+    <mxCell id="lan0" value="Thu ngân / Quản lý" style="swimlane;html=1;startSize=30;fontStyle=1;fillColor=#FFFFFF;swimlaneFillColor=none;collapsible=0;pointerEvents=0;" vertex="1" parent="1"><mxGeometry x="20" y="10" width="300" height="934" as="geometry"/></mxCell>
     <mxCell id="lan1" value="Hệ thống" style="swimlane;html=1;startSize=30;fontStyle=1;fillColor=#FFFFFF;swimlaneFillColor=none;collapsible=0;pointerEvents=0;" vertex="1" parent="1"><mxGeometry x="320" y="10" width="300" height="934" as="geometry"/></mxCell>
     <mxCell id="lan2" value="Phục vụ" style="swimlane;html=1;startSize=30;fontStyle=1;fillColor=#FFFFFF;swimlaneFillColor=none;collapsible=0;pointerEvents=0;" vertex="1" parent="1"><mxGeometry x="620" y="10" width="300" height="934" as="geometry"/></mxCell>
     <mxCell id="e0" value="" style="html=1;rounded=0;endArrow=open;endSize=8;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="i" target="bam"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>

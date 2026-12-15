@@ -1,7 +1,7 @@
 # BTL Phân tích thiết kế hệ thống (MI3120) – Nhóm 4
 
 **Đề tài:** Hệ thống quản lý phục vụ bàn của nhà hàng bia hơi (ứng dụng web)
-**Hạn nộp:** 15/12/2026
+**Hạn nộp:** 18/12/2026
 
 ## Tài liệu chính
 - [Kế hoạch BTL](docs/00-ke-hoach/KE_HOACH_BTL.md): phân tích bài toán, phạm vi, sơ đồ phân rã chức năng, use case, CSDL, các việc cần làm, lịch trình
@@ -24,7 +24,13 @@ npm start          # mở http://localhost:3000
 
 Cổng 3000 đang bận thì chạy cổng khác: PowerShell `$env:PORT=3001; npm start`, Git Bash `PORT=3001 npm start`.
 
-Kiểm thử tự động: `node tests/chay-test-luat.js` chạy 31 test case luật nghiệp vụ bằng Microsoft Edge ẩn, khoảng 1 phút, không đụng `database/app.db` (xem [tests/README.md](tests/README.md)).
+### Triển khai Online (Render.com Free — chạy song song với bản local)
+Repo đã có sẵn [`render.yaml`](render.yaml) và [`.node-version`](.node-version) (Node 26, múi giờ `Asia/Ho_Chi_Minh`, tự khởi tạo CSDL mẫu khi chưa có file `app.db`, hỗ trợ HTTPS + Socket.IO):
+1. Đẩy nhánh đã hoàn thiện lên GitHub (`main`).
+2. Đăng nhập [render.com](https://render.com) bằng tài khoản GitHub → **New +** → **Blueprint** → chọn repo `pttkht-nhom4-phuc-vu-ban` → **Apply**.
+3. Sau 2–3 phút khi trạng thái chuyển **Live**, mở link `https://<ten-service>.onrender.com/login` bằng tài khoản demo bên dưới (mật khẩu `123456`). Kiểm tra máy chủ tại `/health`.
+
+Kiểm thử tự động: `node tests/chay-test-luat.js` chạy **62 test case** (luật nghiệp vụ R1–R11, đổi/hủy món, chuyển bàn, khách bỏ về, thông báo phục vụ, 40 ảnh món & QR, liên thông xử lý sự cố) bằng Microsoft Edge ẩn, khoảng 3 phút, không đụng `database/app.db` (xem [tests/README.md](tests/README.md)).
 
 File `.npmrc` giúp `npm install` không cần Visual Studio, **không xóa**.
 

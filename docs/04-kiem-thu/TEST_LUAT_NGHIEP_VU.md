@@ -20,8 +20,8 @@ Task M7.1. Luật ở `docs/00-ke-hoach/KE_HOACH_BTL.md` mục 1.5. Riêng R2 (�
 | 23–30 | Vỉa hè | `phucvu2` được phân công |
 
 - Cột **Kết quả**: ghi `Đạt` / `Lỗi: …` kèm ngày và người test.
-- Lượt chạy 10/12/2026 (bản `main` 3236023): 31/31 đạt. Claude chạy bằng [`tests/chay-test-luat.js`](../../tests/chay-test-luat.js) trên một bản chép riêng; bấm nút qua script, chưa kiểm tra bố cục bằng mắt và chưa kiểm tra cập nhật thời gian thực giữa các máy.
-- Mục 14–15 (chuyển bàn, khách bỏ về) chạy ngày 11/12/2026 trên bản đã gộp nhánh `feature/chuyen-ban-bo-ve`: 11/11 đạt, bằng một script riêng làm đúng từng bước (chưa đưa vào `tests/chay-test-luat.js`).
+- Lượt chạy 10/12/2026 (bản `main` 3236023): 31/31 đạt. Lượt chạy 11/12/2026: 43/43 + 11/11 N3/N7 (script riêng).
+- **Lượt chạy 15/12/2026** (nhánh `feature/announce` đã gộp đủ 8 nhánh remote, bổ sung quản lý thao tác thu ngân, đồng hồ kép bếp, sửa chuyển bàn/dọn bàn, thông báo 6 vai trò, 40 ảnh món + QR và liên thông xử lý sự cố sang Phục vụ & Thu ngân): **62/62 đạt** toàn bộ trong một lần chạy [`tests/chay-test-luat.js`](../../tests/chay-test-luat.js) (49 case ở file này + 13 case ở [`TEST_DOI_HUY_MON.md`](TEST_DOI_HUY_MON.md)). Script chạy bằng Edge ẩn trên bản chép tạm ở cổng 3002; bố cục điện thoại và cập nhật realtime giữa nhiều thiết bị thật vẫn kiểm tra bổ sung bằng tay.
 
 ## 1. R1 – Mở bàn
 
@@ -65,7 +65,8 @@ Xem `TEST_DOI_HUY_MON.md`: TC-HUY-01 (`DaDat`), 02a/02b (`DangChuanBi`, đồng 
 |---|---|---|---|---|
 | TC-R06-01 | Phục vụ ngoài khu | `phucvu` xem sơ đồ tab Tầng 2; rồi gõ địa chỉ `/phuc-vu/ban/23` hoặc gọi API sửa/hủy món của lượt 3 | Bàn ngoài khu mờ, không bấm được; truy cập thẳng bị từ chối 403, dữ liệu không đổi | Đạt – 10/12, chạy tự động |
 | TC-R06-02 | Quản lý được tất cả | `quanly` mở bàn 13 | Mở được | Đạt – 10/12, chạy tự động |
-| TC-R06-03 | Sai vai trò | `phucvu` gõ `/thu-ngan`, `/quan-ly/bao-cao` | 403 | Đạt – 10/12, chạy tự động |
+| TC-R06-03 | Sai vai trò | `phucvu` gõ `/thu-ngan`, `/quan-ly/bao-cao` | 403 | Đạt – 15/12, chạy tự động |
+| TC-R06-04 | Quản lý thao tác thu ngân | `quanly` mở `/thu-ngan`, chọn bàn 2, thu đủ tiền, đóng lượt và mở tab *Tổng kết ca* | Quản lý truy cập và thu tiền, đóng lượt được như thu ngân; tab *Tổng kết ca* hiện tiêu đề `(toàn quán)` và có cột *Thu ngân* kèm khoản thu vừa ghi nhận (kể cả khi chạy demo ngoài khung giờ ca) | Đạt – 15/12, chạy tự động |
 
 ## 7. R7 – Bàn giao ca
 
@@ -153,36 +154,53 @@ fetch('/quan-ly/luot/2/bo-ve', { method: 'POST', body: new URLSearchParams({ lyD
 | Luật | Test case |
 |---|---|
 | R1 | TC-R01-01 … 04 |
-| R2 | TC-HUY-01 … 07 (`TEST_DOI_HUY_MON.md`) |
+| R2 | TC-HUY-01 … 08, TC-SUA-01 … 04 (`TEST_DOI_HUY_MON.md`) |
 | R3 | TC-R03-01 … 03 |
 | R4 | TC-R04-01 … 03 |
 | R5 | TC-R05-01, 02 |
-| R6 | TC-R06-01 … 03, TC-HUY-06 |
-| R7 | TC-R07-01, 02 |
+| R6 | TC-R06-01 … 04, TC-HUY-06 |
+| R7 | TC-R07-01 … 03 |
 | R8 | TC-R08-01 … 04 |
 | R9 | TC-R09-01, 02 |
 | R10 | TC-R10-01 … 05 |
 | R11 | TC-R11-01 … 03 |
-| N3 Chuyển bàn | TC-N3-01 … 06 |
+| N3 Chuyển bàn | TC-N3-01 … 07 |
 | N7 Khách bỏ về | TC-N7-01 … 05 |
+| Thông báo (B11) & Ảnh món / QR | TC-TB-01, TC-ANH-01 |
+| Liên thông xử lý sự cố (NV11 → NV14) | TC-SC-01, TC-SC-02 |
 
 ## 14. N3 – Chuyển bàn (UC08, P5, P6)
 
 | Mã | Mục đích | Bước | Kết quả mong đợi | Kết quả |
 |---|---|---|---|---|
-| TC-N3-01 | Chuyển bàn thường | `phucvu` mở bàn 5 → **Chuyển bàn** → chọn bàn 1 → **Chuyển bàn** | Trang chọn chỉ có bàn trống khu Trong nhà. "Đã chuyển bàn 5 sang bàn 1. Bàn 5 chờ dọn.", về chi tiết bàn 1: món giữ nguyên, tạm tính **317.000đ**. Sơ đồ: bàn 1 *Có khách*, bàn 5 *Chờ dọn*; màn bếp hiện bàn 1 ở thẻ Mực nướng sa tế. CSDL: dòng `LuotPhucVu_Ban` (2, 5) có `DenLuc`, thêm dòng (2, 1) `DenLuc` rỗng | Đạt – 11/12, script riêng |
-| TC-N3-02 | Chuyển một bàn của lượt ghép | `quanly` mở bàn 23+24 → **Chuyển bàn** → "Chuyển bàn nào?" chọn 23 → chọn bàn 25 | Lượt 3 thành bàn 24+25, tạm tính vẫn **438.000đ**; bàn 23 *Chờ dọn*, bàn 24 vẫn *Có khách* | Đạt – 11/12, script riêng |
-| TC-N3-03 | Không đủ ghế | `phucvu` mở bàn 3 (6 ghế) cho 6 khách → **Chuyển bàn** → chọn bàn 4 (4 ghế) | "Bàn mới không đủ ghế: 4 ghế cho 6 khách."; không đổi gì | Đạt – 11/12, script riêng |
-| TC-N3-04 | Bàn đích vừa có người (T24) | `phucvu` mở trang **Chuyển bàn** của bàn 5 (chưa bấm); ở cửa sổ khác `quanly` mở bàn 4; `phucvu` chọn bàn 4 → **Chuyển bàn** | "Dữ liệu đã thay đổi, vui lòng tải lại"; bàn 4 chỉ thuộc lượt của `quanly`, lượt 2 vẫn ở bàn 5 | Đạt – 11/12, script riêng |
-| TC-N3-05 | Bàn khác khu, thiếu dữ liệu | `phucvu` gọi API ở mục 12.4 với `banMoi: 13` (Tầng 2); rồi gửi không có body | Bàn khác khu: 403, không đổi dữ liệu. Không có body: về trang chọn, "Chưa chọn bàn muốn chuyển sang.", không lỗi 500 | Đạt – 11/12, script riêng |
-| TC-N3-06 | Chỉ khi đang phục vụ | `phucvu` mở bàn 2 (chờ thanh toán); gõ địa chỉ `/phuc-vu/luot/4/chuyen-ban` | Bàn 2 không có nút **Chuyển bàn**; gõ địa chỉ thì về chi tiết bàn với "Chỉ chuyển bàn khi bàn đang phục vụ." | Đạt – 11/12, script riêng |
+| TC-N3-01 | Chuyển bàn thường | `phucvu` mở bàn 5 → **Chuyển bàn** → chọn bàn 1 → **Chuyển bàn** | Trang chọn chỉ có bàn trống khu Trong nhà. "Đã chuyển bàn 5 sang bàn 1. Bàn 5 chờ dọn.", về chi tiết bàn 1: món giữ nguyên, tạm tính **317.000đ**. Sơ đồ: bàn 1 *Có khách*, bàn 5 *Chờ dọn*; màn bếp hiện bàn 1 ở thẻ Mực nướng sa tế. CSDL: dòng `LuotPhucVu_Ban` (2, 5) có `DenLuc`, thêm dòng (2, 1) `DenLuc` rỗng | Đạt – 15/12, chạy tự động |
+| TC-N3-02 | Chuyển một bàn của lượt ghép | `quanly` mở bàn 23+24 → **Chuyển bàn** → "Chuyển bàn nào?" chọn 23 → chọn bàn 25 | Lượt 3 thành bàn 24+25, tạm tính vẫn **438.000đ**; bàn 23 *Chờ dọn*, bàn 24 vẫn *Có khách* | Đạt – 15/12, chạy tự động |
+| TC-N3-03 | Không đủ ghế | `phucvu` mở bàn 3 (6 ghế) cho 6 khách → **Chuyển bàn** → chọn bàn 4 (4 ghế) | "Bàn mới không đủ ghế: 4 ghế cho 6 khách."; không đổi gì | Đạt – 15/12, chạy tự động |
+| TC-N3-04 | Bàn đích vừa có người (T24) | `phucvu` mở trang **Chuyển bàn** của bàn 5 (chưa bấm); ở cửa sổ khác `quanly` mở bàn 4; `phucvu` chọn bàn 4 → **Chuyển bàn** | "Dữ liệu đã thay đổi, vui lòng tải lại"; bàn 4 chỉ thuộc lượt của `quanly`, lượt 2 vẫn ở bàn 5 | Đạt – 15/12, chạy tự động |
+| TC-N3-05 | Bàn khác khu, thiếu dữ liệu | `phucvu` gọi API ở mục 12.4 với `banMoi: 13` (Tầng 2); rồi gửi không có body | Bàn khác khu: 403, không đổi dữ liệu. Không có body: về trang chọn, "Chưa chọn bàn muốn chuyển sang.", không lỗi 500 | Đạt – 15/12, chạy tự động |
+| TC-N3-06 | Chỉ khi đang phục vụ | `phucvu` mở bàn 2 (chờ thanh toán); gõ địa chỉ `/phuc-vu/luot/4/chuyen-ban` | Bàn 2 không có nút **Chuyển bàn**; gõ địa chỉ thì về chi tiết bàn với "Chỉ chuyển bàn khi bàn đang phục vụ." | Đạt – 15/12, chạy tự động |
+| TC-N3-07 | Dọn bàn, chuyển ngược về bàn cũ, lọc bàn ở thu ngân | Chuyển bàn 5→1, kiểm tra màn dọn bàn, xác nhận dọn bàn 5 rồi chuyển ngược 1→5 trong cùng lượt; mở bàn 4→gọi bia→chuyển sang bàn 10→thanh toán & đóng lượt→xem Tổng kết ca | Màn dọn bàn hiện `Chuyển bàn lúc HH:MM` + `Chờ X phút`; chuyển ngược 1→5 thành công không lỗi 500 `UNIQUE(MaLuot, MaBan)`; danh sách thu ngân và Tổng kết ca chỉ hiện bàn `10` (không gộp `4+10`) | Đạt – 15/12, chạy tự động |
 
 ## 15. N7 – Khách bỏ về (UC20, P7)
 
 | Mã | Mục đích | Bước | Kết quả mong đợi | Kết quả |
 |---|---|---|---|---|
-| TC-N7-01 | Đóng lượt khách bỏ về | `quanly` mở bàn 5 → **Khách bỏ về** → hộp hiện "Tiền thất thoát (món đã phục vụ): 92.000đ" → lý do "Đi lúc đông khách" → **Xác nhận khách bỏ về** | Về sơ đồ bàn: "Đã đóng bàn 5: khách bỏ về, thất thoát 92.000đ, hủy 4 món chưa phục vụ. Bàn chờ dọn."; bàn 5 *Chờ dọn*; màn bếp, quầy không còn món của bàn 5; trang **Sự cố** có phiếu "Khách bỏ về: Đi lúc đông khách · thất thoát 92.000đ"; màn dọn bàn ghi "Khách bỏ về (quản lý đóng lượt)". CSDL: lượt 2 `BoVe`, có `GioRa`; 4 món (Mực nướng sa tế, Bia hơi ca 2L, Đậu rán tẩm hành, Nem chua rán) `DaHuy` với `LyDo` "Khách bỏ về: …", mỗi món 1 dòng lịch sử | Đạt – 11/12, script riêng |
-| TC-N7-02 | Bắt buộc lý do | Mở hộp, để trống lý do, bấm xác nhận; rồi gọi API ở mục 12.5 (`lyDo: ''`) | Hộp nhắc "Nhập lý do khách bỏ về."; API trả 422; không đổi dữ liệu | Đạt – 11/12, script riêng (hộp nhắc ở trình duyệt chưa kiểm tra tự động) |
-| TC-N7-03 | Chỉ quản lý | `phucvu` mở bàn 5; gọi API ở mục 12.5 với `lyDo: 'thử'` | Không có nút **Khách bỏ về**; API trả 403 | Đạt – 11/12, script riêng |
-| TC-N7-04 | Bỏ về lúc chờ thanh toán | `thungan` chọn bàn 2 (mở hóa đơn, chưa thu); `quanly` mở bàn 2 → **Khách bỏ về** → nhập lý do → xác nhận | Lượt 4 `BoVe`, bàn 2 *Chờ dọn*; hóa đơn tạm `DaHuy`, bàn 2 biến khỏi danh sách thu ngân; báo cáo doanh thu không tính | Đạt – 11/12, script riêng |
-| TC-N7-05 | Đã có khoản thu (reset lại trước case này) | `thungan` chọn bàn 2, thu tiền mặt 100.000đ; `quanly` mở bàn 2; gọi API ở mục 12.5 cho lượt 4 với `lyDo: 'thử'` | Không có nút **Khách bỏ về**; API trả 409 "Hóa đơn đã có khoản thu nên không đóng "khách bỏ về" được. Thu ngân xử lý tiếp."; lượt vẫn chờ thanh toán | Đạt – 11/12, script riêng |
+| TC-N7-01 | Đóng lượt khách bỏ về | `quanly` mở bàn 5 → **Khách bỏ về** → hộp hiện "Tiền thất thoát (món đã phục vụ): 92.000đ" → lý do "Đi lúc đông khách" → **Xác nhận khách bỏ về** | Về sơ đồ bàn: "Đã đóng bàn 5: khách bỏ về, thất thoát 92.000đ, hủy 4 món chưa phục vụ. Bàn chờ dọn."; bàn 5 *Chờ dọn*; màn bếp, quầy không còn món của bàn 5; trang **Sự cố** có phiếu "Khách bỏ về: Đi lúc đông khách · thất thoát 92.000đ"; màn dọn bàn ghi "Khách bỏ về (quản lý đóng lượt)". CSDL: lượt 2 `BoVe`, có `GioRa`; 4 món (Mực nướng sa tế, Bia hơi ca 2L, Đậu rán tẩm hành, Nem chua rán) `DaHuy` với `LyDo` "Khách bỏ về: …", mỗi món 1 dòng lịch sử | Đạt – 15/12, chạy tự động |
+| TC-N7-02 | Bắt buộc lý do | Mở hộp, để trống lý do, bấm xác nhận; rồi gọi API ở mục 12.5 (`lyDo: ''`) | Hộp nhắc "Nhập lý do khách bỏ về."; API trả 422; không đổi dữ liệu | Đạt – 15/12, chạy tự động |
+| TC-N7-03 | Chỉ quản lý | `phucvu` mở bàn 5; gọi API ở mục 12.5 với `lyDo: 'thử'` | Không có nút **Khách bỏ về**; API trả 403 | Đạt – 15/12, chạy tự động |
+| TC-N7-04 | Bỏ về lúc chờ thanh toán | `thungan` chọn bàn 2 (mở hóa đơn, chưa thu); `quanly` mở bàn 2 → **Khách bỏ về** → nhập lý do → xác nhận | Lượt 4 `BoVe`, bàn 2 *Chờ dọn*; hóa đơn tạm `DaHuy`, bàn 2 biến khỏi danh sách thu ngân; báo cáo doanh thu không tính | Đạt – 15/12, chạy tự động |
+| TC-N7-05 | Đã có khoản thu (reset lại trước case này) | `thungan` chọn bàn 2, thu tiền mặt 100.000đ; `quanly` mở bàn 2; gọi API ở mục 12.5 cho lượt 4 với `lyDo: 'thử'` | Không có nút **Khách bỏ về**; API trả 409 "Hóa đơn đã có khoản thu nên không đóng "khách bỏ về" được. Thu ngân xử lý tiếp."; lượt vẫn chờ thanh toán | Đạt – 15/12, chạy tự động |
+
+## 16. Thông báo phục vụ (B11) và Ảnh món ăn + QR thanh toán
+
+| Mã | Mục đích | Bước | Kết quả mong đợi | Kết quả |
+|---|---|---|---|---|
+| TC-TB-01 | Lọc và tự gỡ thông báo món đã phục vụ | `phucvu` mở `/phuc-vu`, kiểm tra menu desktop có link *Thông báo* và số chưa xem; vào bàn 5 bấm **Đã phục vụ** cho Bia hơi ca 2L (món đang `SanSang`); mở `/phuc-vu/thong-bao` | Ban đầu chỉ đếm `2` (1 món `SanSang` + 1 báo hết món, không đếm 5 món đã phục vụ từ trước); sau khi bấm *Đã phục vụ* ở chi tiết bàn số chưa đọc tự giảm từ `2` xuống `1`; trang *Thông báo* chỉ còn báo hết món *Ngao hấp sả* và đưa số chưa xem về `0` | Đạt – 15/12, chạy tự động |
+| TC-ANH-01 | 40 ảnh món, hộp phóng to giới thiệu khách (UC08) & ảnh QR | `phucvu` mở màn gọi món lượt 2, kiểm tra 39 ảnh món đang bán, bấm mở hộp phóng to ảnh *Mực nướng sa tế* rồi bấm **+ Thêm vào phiếu**; `quanly` mở `/quan-ly/mon` và kiểm tra HTTP 200 cho `/images/qr-thanh-toan.png` và `/images/mon/mon-40.jpg` | 39/39 món đang bán và 40/40 món ở màn quản lý gắn đúng ảnh riêng `mon-1.jpg`..`mon-40.jpg`; hộp phóng to hiện giá/đơn vị, thời gian chế biến và thêm món vào phiếu thành công; ảnh QR và ảnh món trả HTTP 200 | Đạt – 15/12, chạy tự động |
+
+## 17. Liên thông xử lý sự cố (NV11 → Phục vụ → Thu ngân)
+
+| Mã | Mục đích | Bước | Kết quả mong đợi | Kết quả |
+|---|---|---|---|---|
+| TC-SC-01 | Quản lý tự nhập % giảm giá (1–100%) tự động đồng bộ Phục vụ, Ghi chú Thu ngân và Hóa đơn | (1) Mở hóa đơn tạm bàn 2 (`228.000đ`), `phucvu` lập phiếu sự cố → kiểm tra Thu ngân khi chưa xử lý → `quanly` thử nhập `0%` (bị chặn), sau đó nhập **`15%`** và chốt **Giảm giá cho bàn**. (2) Bàn 4 đang phục vụ gọi 2 cốc bia (`24.000đ`), lập sự cố, `quanly` nhập **`20%`** chốt **Giảm giá cho bàn** rồi mới gửi thu ngân | (1) Khi chưa xử lý: Thu ngân khóa nút *Bù sự cố*; khi Quản lý chốt `15%`: tự động cập nhật ngay hóa đơn đang mở (`GiamGia = 34.200đ`, `TongTien = 193.800đ`, `MaNVDuyetGiam = 1`), Thu ngân hiện hộp **"Ghi chú từ Quản lý (Nguyễn Thị Lan): Giảm giá cho bàn 15% bù sự cố"**, Phục vụ thấy *Cách xử lý* và dòng dự kiến giảm. (2) Danh sách Thu ngân hiện nhãn `Quản lý giảm 20%` (`19.200đ`) và khi lập hóa đơn lần đầu tự điền sẵn giảm `4.800đ` + `MaNVDuyetGiam = 1` | Đạt – 15/12, chạy tự động |
+| TC-SC-02 | Quản lý chốt "không bù trừ" khóa nút giảm bù sự cố ở Thu ngân | `phucvu` lập phiếu sự cố bàn 2, `quanly` chốt **Đã xử lý tại chỗ (không bù trừ)**; `thungan` mở hóa đơn bàn 2 và gọi thẳng API giảm giá `Bù sự cố` | Phục vụ thấy `Cách xử lý: Đã xử lý tại chỗ (không bù trừ)` (không hiện giảm giá); Thu ngân thấy lý do *"không bù trừ"*, nút *Bù sự cố* bị khóa (`disabled`) và API trả 422 | Đạt – 15/12, chạy tự động |

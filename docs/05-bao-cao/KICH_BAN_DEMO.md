@@ -8,7 +8,7 @@ Mục 10.2 của kế hoạch: theo luồng chính, cộng một tình huống n
 |---|---|
 | `npm run db:reset` rồi `npm start` trên laptop | Dữ liệu mẫu phân ca theo **ngày chạy lệnh**, nên reset trong ngày demo. Tắt server trước khi reset |
 | Laptop, điện thoại, máy tính bảng cùng một wifi | Mở địa chỉ `npm start` in ra (`http://<IP laptop>:3000`). Wifi trường chặn kết nối giữa máy thì phát wifi từ điện thoại |
-| Chép ảnh QR vào `src/public/images/qr-thanh-toan.png` | Repo chưa có ảnh này; thiếu thì màn thu ngân hiện ô trống thay cho mã QR |
+| Ảnh QR chuyển khoản `src/public/images/qr-thanh-toan.png` | Đã có sẵn ảnh QR mẫu trong repo; nếu muốn quét tài khoản thật thì ghi đè ảnh QR ngân hàng vào đúng đường dẫn này |
 | Đăng nhập sẵn từng thiết bị (bảng dưới) | Mỗi vai trò một trình duyệt hoặc cửa sổ ẩn danh riêng, tránh dùng chung phiên |
 | Phóng to trình duyệt laptop 125–150% | Người xem ở xa đọc được |
 | Mở sẵn video demo dự phòng | Quay ngày 13/12 (mục 10.2) |
@@ -28,7 +28,7 @@ Số tiền dưới đây tính theo dữ liệu mẫu: Bia hơi cốc 0,5L 12.0
 |---|---|---|---|
 | 0:00 | A | Giới thiệu: quán bia hơi 30 bàn, 3 khu, 6 vai trò. Mở **Sơ đồ bàn** trên điện thoại | "Phục vụ dùng điện thoại, chỉ thấy khu được phân công (Trong nhà, ca hiện tại). Màu ô bàn là trạng thái: trống, có khách, chờ thanh toán, chờ dọn." Chỉ tab **Cần ưu tiên** |
 | 0:40 | A | Chạm bàn **4** (trống) → 3 khách → **Mở bàn và gọi món** | R1: chỉ mở bàn trống, đủ ghế; hai người cùng mở một bàn thì người sau bị báo |
-| 1:00 | A | Chọn **Bia hơi cốc 0,5L** ×3, **Mực nướng sa tế** ×1, **Nộm bò khô** ×1 → **5 món · xem lại** → chạm ghi chú nhanh "ít cay" cho Mực → **Gửi bếp/quầy** | "Gọi một món tối đa 3 chạm. Bia tự sang quầy, món ăn sang bếp; giá chốt lúc gọi." |
+| 1:00 | A | Chạm ảnh **Mực nướng sa tế** để phóng to giới thiệu khách rồi chọn **Bia hơi cốc 0,5L** ×3, **Mực nướng sa tế** ×1, **Nộm bò khô** ×1 → **5 món · xem lại** → chạm ghi chú nhanh "ít cay" cho Mực → **Gửi bếp/quầy** | "Thực đơn có ảnh thực tế đúng định lượng/giá quán bia hơi; gọi một món tối đa 3 chạm. Bia tự sang quầy, món ăn sang bếp; giá chốt lúc gọi." |
 | 1:30 | B | Màn bếp và quầy **tự hiện** thẻ bàn 4, không cần tải lại. Bếp bấm **Bắt đầu làm** ở Nộm bò khô và Mực nướng sa tế | Socket.IO: máy chủ báo ngay sau khi ghi CSDL |
 | 1:50 | A | **Ngoại lệ:** khách đổi ý không lấy Nộm. Mở chi tiết bàn 4 → **Yêu cầu hủy** ở Nộm → chạm lý do "Khách đổi ý" | R2: món bếp đang làm không hủy ngay; phải có lý do; tạm tính bỏ món này ngay (Chờ hủy không tính tiền) |
 | 2:10 | B | Bếp thấy thẻ ở cột **Yêu cầu hủy** → **Đồng ý hủy**. Bếp bấm **Xong · Sẵn sàng** ở Mực; quầy bấm **Rót xong · báo phục vụ** | Mỗi lần đổi trạng thái món ghi một dòng lịch sử (ai, lúc nào, lý do) |
@@ -47,7 +47,7 @@ Số tiền dưới đây tính theo dữ liệu mẫu: Bia hơi cốc 0,5L 12.0
 |---|---|---|
 | Hết món | Bếp → tab **Món của bếp · hết món** → **Báo hết món** ở Đậu rán tẩm hành → **Xác nhận hết món**. Điện thoại: món biến mất khỏi thực đơn; phiếu đang chờ của món đó thành *Hết món*, phục vụ nhận thông báo | R8 |
 | Phân quyền | Điện thoại `phucvu` gõ địa chỉ `/phuc-vu/ban/23` (khu Vỉa hè) | R6: bị từ chối 403, kiểm tra ở máy chủ chứ không chỉ ẩn nút |
-| Chuyển bàn | Bàn 5 → **Chuyển bàn** → chọn bàn trống → bàn cũ thành Chờ dọn, món đi theo | N3 (chỉ khi nhánh `feature/chuyen-ban-bo-ve` đã gộp) |
+| Chuyển bàn | Bàn 5 → **Chuyển bàn** → chọn bàn trống → bàn cũ thành Chờ dọn, món đi theo | N3 |
 | Gọi thêm khi chờ thanh toán | Bàn 2 (đang chờ thanh toán) → **Gọi món** → gửi 1 bia: bàn mở lại, hóa đơn tạm bị hủy | R11 |
 
 ## 4. Sự cố khi demo

@@ -28,10 +28,20 @@
       <% } else if (y.TrangThai === 'DangXuLy') { %>
         <form class="cach-xu-ly" method="post" action="<%= urlSuCo %>/<%= y.MaYC %>/dong">
           <% CACH_XU_LY.forEach((c, i) => { if (c.doiMon && !y.doiMonDuoc) return; %>
-            <button type="submit" class="btn btn-outline-primary" name="cach" value="<%= i %>"><%= c.ten %></button>
+            <% if (c.giamGia) { %>
+              <span class="sc-giam-nhom">
+                <input type="number" class="form-control sc-o-giam" name="phanTramGiam" min="1" max="100" step="1"
+                       inputmode="numeric" placeholder="% giảm" aria-label="Phần trăm giảm giá cho bàn (1 đến 100)">
+                <button type="submit" class="btn btn-outline-primary" name="cach" value="<%= i %>"><%= c.ten %></button>
+              </span>
+            <% } else { %>
+              <button type="submit" class="btn btn-outline-primary" name="cach" value="<%= i %>"><%= c.ten %></button>
+            <% } %>
           <% }) %>
           <% if (y.TenMon && !y.doiMonDuoc && ['SanSang', 'DaPhucVu'].includes(y.TrangThaiMon)) { %>
-            <small class="text-secondary w-100">Bàn đã gửi thu ngân nên không trả hay làm lại món: chọn "Giảm giá cho bàn" để thu ngân giảm bù sự cố.</small>
+            <small class="text-secondary w-100">Bàn đã gửi thu ngân nên không trả hay làm lại món: nhập số % (1–100%) rồi bấm "Giảm giá cho bàn" để hiện ghi chú và áp dụng vào hóa đơn.</small>
+          <% } else { %>
+            <small class="text-secondary w-100">Nếu giảm giá bù sự cố: nhập số % (1–100%) rồi bấm "Giảm giá cho bàn"; hệ thống sẽ tự ghi chú và áp dụng ở màn Thu ngân.</small>
           <% } %>
         </form>
       <% } %>
@@ -40,7 +50,11 @@
 </div>
 
 <script>
-  // Có phiếu mới hoặc phiếu đổi trạng thái thì tải lại trang (theoDoi nạp ở cuối trang)
-  document.addEventListener('DOMContentLoaded', () => theoDoi(['issue:new'], () => location.reload()));
+  // Có phiếu mới hoặc phiếu đổi trạng thái từ người khác thì tải lại trang; tránh tự reload giữa lúc chính quản lý vừa bấm nút form làm mất thông báo kết quả
+  document.addEventListener('DOMContentLoaded', () => {
+    let dangGui = false;
+    document.getElementById('ds-su-co')?.addEventListener('submit', () => { dangGui = true; });
+    theoDoi(['issue:new'], () => { if (!dangGui) location.reload(); });
+  });
 </script>
 <%- include('../partials/cuoi-trang') %>

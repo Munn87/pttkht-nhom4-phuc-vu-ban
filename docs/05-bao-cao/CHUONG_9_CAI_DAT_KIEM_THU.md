@@ -1,6 +1,6 @@
 # CHƯƠNG 9. CÀI ĐẶT VÀ KIỂM THỬ
 
-> Bản nháp chương 9 của báo cáo. Gộp vào file Word ngày 13/12. Số liệu viết theo **bản cuối**: `main` sau khi gộp các PR #48–#51 và các nhánh chuyển bàn / khách bỏ về, sửa test, sửa README (đã gộp thử và chạy test ngày 11/12/2026). Nếu có nhánh không được gộp thì sửa lại số liệu ở 9.2 và 9.5. Chỗ `[Hình 9.x]` cần chèn ảnh (xem 9.6).
+> Bản nháp chương 9 của báo cáo. Số liệu cập nhật theo **bản hoàn thiện ngày 15/12/2026** trên nhánh `feature/announce` (đã gộp toàn bộ 8 nhánh remote, bổ sung quản lý thao tác thu ngân, đồng hồ kép bếp, thông báo thời gian thực đủ 6 vai trò, 40 ảnh món đúng định lượng/giá, ảnh QR thanh toán, liên thông xử lý sự cố sang Phục vụ & Thu ngân và mở rộng bộ kiểm thử tự động lên **62/62 đạt**). Chỗ `[Hình 9.x]` cần chèn ảnh (xem 9.6).
 
 Chương 8 đã đặc tả vật lý giao thức, giao diện, kiểm soát và cơ sở dữ liệu. Chương này trình bày cách các đặc tả đó được cài đặt thành ứng dụng web chạy được, rồi cách nhóm kiểm tra rằng hệ thống làm đúng các luật nghiệp vụ R1–R11 đã phân tích ở chương 1.
 
@@ -35,9 +35,9 @@ src/
   middleware/       auth.js (đăng nhập, requireRole), khu-vuc.js (quyền theo khu R6),
                     giao-dien.js (menu theo vai trò, hàm hiển thị tiền và trạng thái)
   routes/           mỗi phân hệ một file (bảng 9.2)
-  nghiep-vu/        luật dùng chung nhiều route: hết món, sự cố, báo cáo, lịch phân công, tổng quan
+  nghiep-vu/        luật dùng chung nhiều route: hết món, sự cố, báo cáo, lịch phân công, tổng quan, ảnh món (anh-mon.js)
   views/<phân hệ>/  trang EJS; views/partials/ là khung trang chung
-  public/           css/ (style.css chung + CSS riêng từng phân hệ), js/ (mã trình duyệt), ảnh QR
+  public/           css/ (style.css chung + CSS riêng từng phân hệ), js/ (mã trình duyệt), images/ (40 ảnh món mon-1..40.jpg + qr-thanh-toan.png)
 database/
   schema.sql        17 bảng, khóa chính, khóa ngoại, CHECK cho cột trạng thái, chỉ mục
   seed.sql          dữ liệu mẫu: 3 khu, 30 bàn, thực đơn, tài khoản demo, vài bàn đang phục vụ
@@ -48,15 +48,15 @@ tests/
 
 | File route | Đường dẫn | Chức năng (BFD) |
 |---|---|---|
-| `auth.js` | `/login`, `/logout` | Đăng nhập, đăng xuất (1.1) |
-| `nhan-ca.js` | `/phuc-vu` | Nhận ca, sơ đồ bàn, bàn cần ưu tiên (3.2, 4.1, 4.2) |
-| `mo-ban.js` | `/phuc-vu/mo-ban` | Mở bàn, ghép bàn (4.3) |
-| `order.js` | `/phuc-vu/...` | Gọi món, +1 bia, đổi/hủy món, đã phục vụ, yêu cầu thanh toán, thông báo, chăm sóc/sự cố, chuyển bàn (4.4, 5.x, 7.1–7.4, 8.1) |
-| `bep-quay.js` | `/bep`, `/quay` | Hàng đợi, đổi trạng thái chế biến, xác nhận hủy, báo hết món (6.x) |
-| `thu-ngan.js` | `/thu-ngan` | Hóa đơn, giảm giá, thu tiền, in hóa đơn, đóng lượt, tổng kết ca (4.5, 8.2–8.6, 9.5) |
-| `don-ban.js` | `/don-ban` | Xác nhận dọn bàn (4.7) |
-| `ban-giao-ca.js` | `/phuc-vu/ban-giao-ca` | Bàn giao ca (3.3) |
-| `quan-ly.js`, `nhan-vien.js` | `/quan-ly` | Tổng quan, phân công ca, thực đơn, nhân viên và tài khoản, xử lý sự cố, khách bỏ về, báo cáo (1.2, 1.3, 2.x, 3.1, 4.6, 7.5, 9.x) |
+| `auth.js` | `/login`, `/logout` | Đăng nhập và đăng xuất hệ thống (1.1) |
+| `nhan-ca.js` | `/phuc-vu` | Nhận ca làm việc, sơ đồ bàn, bàn cần ưu tiên, đếm thông báo (3.2, 4.1, 4.2, 7.1) |
+| `mo-ban.js` | `/phuc-vu/mo-ban` | Mở và ghép bàn (4.3) |
+| `order.js` | `/phuc-vu/...` | Tra cứu thực đơn, chuyển bàn, gọi món, gọi bổ sung (+1 bia), đổi/hủy món, theo dõi thông báo, xác nhận phục vụ, chăm sóc bàn, lập phiếu sự cố, yêu cầu thanh toán (2.3, 4.4, 5.1–5.3, 7.1–7.4, 8.1) |
+| `bep-quay.js` | `/bep`, `/quay` | Cập nhật tình trạng món (hết món / bán lại), theo dõi hàng đợi chế biến (gồm gom đồ uống), cập nhật trạng thái chế biến, xử lý yêu cầu hủy món (2.2, 6.1–6.3) |
+| `thu-ngan.js` | `/thu-ngan` | Đóng lượt sau thanh toán, lập hóa đơn, áp dụng giảm giá, ghi nhận thanh toán (kèm trả kết hợp, xác nhận miễn phí 0đ, in hóa đơn), tổng kết tiền thu theo ca (4.5, 8.2–8.5) |
+| `don-ban.js` | `/don-ban` | Xác nhận dọn bàn (4.6) |
+| `ban-giao-ca.js` | `/phuc-vu/ban-giao-ca` | Bàn giao ca làm việc (3.3) |
+| `quan-ly.js`, `nhan-vien.js` | `/quan-ly` | Thông tin nhân viên và tài khoản, thực đơn và ảnh món, phân công ca, đóng lượt khách bỏ về, xử lý và đóng phiếu sự cố, theo dõi tổng quan quán, báo cáo thống kê và xuất CSV (1.2, 1.3, 2.1, 2.2, 3.1, 4.5, 7.5, 9.1–9.5) |
 
 *Bảng 9.2. Các phân hệ và route*
 
@@ -107,19 +107,21 @@ Test case chi tiết: [`docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md`](../04-kiem-thu
 | Luật / chức năng | Số case | Mã | Nội dung chính |
 |---|---|---|---|
 | R1 Mở bàn | 4 | TC-R01-01 … 04 | Mở thường, ghép bàn, không đủ ghế, hai người cùng mở một bàn |
-| R2 Đổi / hủy món | 12 | TC-HUY-01 … 07, TC-SUA-01 … 04 | Hủy theo từng trạng thái (`DaDat`, `DangChuanBi` đồng ý/từ chối, `SanSang`); sửa món chưa làm; bắt buộc lý do; ghi đè; khác khu; bàn chờ thanh toán |
+| R2 Đổi / hủy món | 13 | TC-HUY-01 … 08, TC-SUA-01 … 04 | Hủy theo từng trạng thái (`DaDat`, `DangChuanBi` đồng ý/từ chối, `SanSang`); sửa món chưa làm; bắt buộc lý do; ghi đè; khác khu; bàn chờ thanh toán; đồng hồ kép chờ/nấu không reset khi từ chối hủy |
 | R3 Món không tính tiền | 3 | TC-R03-01 … 03 | Không cộng món chờ hủy, đã hủy, hết món, trả lại |
 | R4 Yêu cầu thanh toán | 3 | TC-R04-01 … 03 | Chặn khi còn món chưa phục vụ, cả ở máy chủ |
 | R5 Giải phóng bàn | 2 | TC-R05-01, 02 | Chưa trả đủ thì không đóng lượt; đóng lượt rồi dọn bàn |
-| R6 Phân quyền theo khu | 3 | TC-R06-01 … 03 | Phục vụ ngoài khu, quản lý mọi khu, sai vai trò (403) |
-| R7 Bàn giao ca | 2 | TC-R07-01, 02 | Giao đủ lượt dở; danh sách đã cũ |
+| R6 Phân quyền theo khu & vai trò | 4 | TC-R06-01 … 04 | Phục vụ ngoài khu, quản lý mọi khu, sai vai trò (403), quản lý thao tác thu ngân và xem tổng kết ca toàn quán |
+| R7 Bàn giao ca | 3 | TC-R07-01 … 03 | Giao đủ lượt dở; danh sách đã cũ; từ chối người nhận chưa được phân công |
 | R8 Hết món | 4 | TC-R08-01 … 04 | Báo hết, hủy hộp xác nhận, món đang làm không bị chuyển, bán lại |
 | R9 Giữ giá, khóa hóa đơn | 2 | TC-R09-01, 02 | Đổi giá không ảnh hưởng món đã gọi; hóa đơn đã trả không sửa được |
 | R10 Giảm giá | 5 | TC-R10-01 … 05 | Không đủ điều kiện, bù sự cố, khách đoàn, vượt mức / giả mạo yêu cầu, khóa sau khi đã thu |
 | R11 Gọi thêm khi chờ thanh toán | 3 | TC-R11-01 … 03 | Mở lại bàn và hủy hóa đơn tạm; chỉ xem thực đơn thì chưa mở lại; đã có khoản thu thì không cho |
-| N3 Chuyển bàn | 6 | TC-N3-01 … 06 | Chuyển thường, chuyển một bàn của lượt ghép, không đủ ghế, bàn đích vừa có người, khác khu / thiếu dữ liệu, chỉ khi đang phục vụ |
+| N3 Chuyển bàn | 7 | TC-N3-01 … 07 | Chuyển thường, chuyển một bàn của lượt ghép, không đủ ghế, bàn đích vừa có người, khác khu / thiếu dữ liệu, chỉ khi đang phục vụ; dọn bàn sau chuyển bàn, chuyển ngược về bàn cũ không lỗi 500, thu ngân & tổng kết ca chỉ hiện bàn cuối |
 | N7 Khách bỏ về | 5 | TC-N7-01 … 05 | Đóng lượt (hủy món chưa xong, ghi lý do và thất thoát), bắt buộc lý do, chỉ quản lý, bỏ về lúc chờ thanh toán, đã có khoản thu thì không cho |
-| **Tổng** | **54** | | 43 case chạy bằng `tests/chay-test-luat.js`, 11 case N3/N7 chạy bằng script riêng |
+| Thông báo (B11) & Ảnh món / QR | 2 | TC-TB-01, TC-ANH-01 | Lọc & tự gỡ thông báo món đã phục vụ, link thông báo trên menu desktop; kiểm tra đủ 40 ảnh món, hộp phóng to giới thiệu khách (UC08) và ảnh QR thanh toán |
+| Liên thông xử lý sự cố (NV11 → NV14) | 2 | TC-SC-01, TC-SC-02 | Quản lý tự nhập % giảm giá (`1–100%`) tự động đồng bộ Phục vụ, hiện hộp **Ghi chú từ Quản lý** ở Thu ngân, lưu `MaNVDuyetGiam` và áp dụng sẵn vào Hóa đơn (kể cả hóa đơn đang mở; hỗ trợ xác nhận miễn phí `0đ` khi giảm `100%`); chốt *"không bù trừ"* khóa nút *Bù sự cố* ở Thu ngân và API trả 422 |
+| **Tổng** | **62** | | Toàn bộ 62 case chạy tự động trong một lệnh `node tests/chay-test-luat.js` |
 
 *Bảng 9.4. Tổng hợp test case theo luật nghiệp vụ và chức năng*
 
@@ -137,15 +139,15 @@ Một số case tiêu biểu:
 
 *Bảng 9.5. Một số test case tiêu biểu*
 
-Hai chức năng làm sau cùng, chuyển bàn (N3) và khách bỏ về (N7), có 11 case ở mục 14–15 của `TEST_LUAT_NGHIEP_VU.md`. Các case này chạy bằng một script riêng làm đúng từng bước của test case, chưa gộp vào `tests/chay-test-luat.js`.
+Toàn bộ 62 case (bao gồm 11 case N3/N7 trước đây chạy bằng script riêng và 8 case bổ sung cho quản lý thu ngân, đồng hồ kép bếp, chuyển bàn ngược/dọn bàn, thông báo phục vụ, 40 ảnh món/QR và liên thông xử lý sự cố) đã được gộp vào một bộ chạy duy nhất [`tests/chay-test-luat.js`](../../tests/chay-test-luat.js).
 
 ### 9.5.3. Kết quả
 
 | Lượt chạy | Bản | Kết quả |
 |---|---|---|
 | 10/12/2026 | `main` trước khi thêm bộ case đổi/hủy món | 31/31 đạt |
-| 11/12/2026 | Bản cuối (gộp thử tất cả nhánh), chạy 2 lần liên tiếp | **43/43 đạt** cả hai lần |
-| 11/12/2026 | Bản cuối, 11 case chuyển bàn và khách bỏ về (TC-N3, TC-N7) | 11/11 đạt |
+| 11/12/2026 | Bản gộp thử các nhánh (43 case + 11 case N3/N7 riêng) | 43/43 + 11/11 đạt |
+| 15/12/2026 | Bản hoàn thiện `feature/announce` (đủ 8 nhánh + sửa lỗi đồng bộ + ảnh món/QR + liên thông sự cố) | **62/62 đạt** (exit code 0) |
 | 11/12/2026 | Cài từ đầu theo README trên thư mục mới | Thành công |
 
 *Bảng 9.6. Kết quả kiểm thử*
@@ -159,7 +161,11 @@ Hai chức năng làm sau cùng, chuyển bàn (N3) và khách bỏ về (N7), c
 | Gửi yêu cầu gọi món, hủy món không kèm dữ liệu làm máy chủ báo lỗi 500 (Express 5 để `req.body` rỗng là `undefined`) | Gửi thẳng yêu cầu thiếu dữ liệu | Đọc bằng `req.body?.…`, thiếu dữ liệu thì trả 400/422 có thông báo. Cùng lỗi này lặp lại ở route chuyển bàn mới viết và được sửa ngày 11/12 |
 | Rà soát lại ngày 11/12: thêm 9 route vẫn lỗi 500 khi POST không có body hoặc một trường gửi hai lần (đăng nhập; bếp/quầy đổi trạng thái, hết món, bán lại; dọn bàn; mở bàn; thu ngân giảm giá, thu tiền) | Gửi POST rỗng tới mọi route có đọc dữ liệu gửi lên | Đọc bằng `req.body?.…`; trường dạng chữ kiểm tra `typeof … === 'string'`. Sau khi sửa, cả 14 route thử đều trả 303/400/404 có thông báo |
 | Phục vụ mở hộp hủy khi món *Đã đặt*, chọn lý do sau khi bếp đã bắt đầu làm: hệ thống tự đổi thành *yêu cầu hủy* mà người dùng không biết | TC-HUY-05 | Gửi kèm trạng thái món lúc mở hộp; khác trạng thái hiện tại thì báo "Dữ liệu đã thay đổi, vui lòng tải lại" |
-| Script kiểm thử thỉnh thoảng treo (lỗi của công cụ, không phải của hệ thống): lệnh bấm link chờ trình duyệt trả lời trong lúc trang đang chuyển | Chạy lặp lại nhiều lần | Bấm sau khi lệnh đã trả kết quả; mỗi lệnh gửi trình duyệt có giới hạn 15 giây; lỗi hết giờ được báo rõ ở đúng case |
+| Chuyển ngược bàn về lại bàn cũ trong cùng một lượt gây lỗi 500 `UNIQUE(MaLuot, MaBan)`; màn thu ngân và tổng kết ca gộp cả bàn cũ đã chuyển đi; màn dọn bàn hiện thiếu thời gian chờ cho bàn vừa chuyển đi | Rà soát chéo & TC-N3-07 | Dùng `ON CONFLICT(MaLuot, MaBan) DO UPDATE` ở `order.js`; chuẩn hóa truy vấn `sqlCacBan` chỉ lấy bàn cuối cùng của lượt ở `thu-ngan.js`, `quan-ly.js`, `tong-quan.js`, `bao-cao.js`; sửa `don-ban.js` lấy dòng `LuotPhucVu_Ban` mới nhất tính từ `COALESCE(DenLuc, GioRa)` |
+| Bếp từ chối hủy làm đồng hồ nấu reset về 0; phục vụ đã bấm *Đã phục vụ* nhưng chuông thông báo vẫn đếm món cũ | Rà soát chéo & TC-HUY-08, TC-TB-01 | Tách đồng hồ kép `chờ X phút · nấu Y phút` lấy từ `PhieuOrder.ThoiGian` và `MIN(ThoiDiem)` của `DangChuanBi`; bổ sung điều kiện `c.TrangThai = 'SanSang'` khi đếm/liệt kê thông báo và phát `item:status` khi bấm *Đã phục vụ* |
+| Khi đóng lượt *Khách bỏ về*, request AJAX nền (`/chi-tiet`, `/so-moi`) chạy qua middleware `ganGiaoDien` vô tình xóa mất `req.session.thongBao` trước khi trang đích kịp tải; Tổng kết ca ẩn khoản thu khi demo ngoài khung giờ 15:00–23:00 | TC-N7-01 & TC-R06-04 | Đọc và xóa `req.session.thongBao` lười qua hàm `layThongBao()` chỉ gọi trong `partials/dau-trang.ejs`; nới biên giờ lọc Tổng kết ca khi chạy demo ngoài khung giờ mở quán |
+| Xử lý sự cố chọn *Giảm giá cho bàn* bị đứt liên thông với Phục vụ và Thu ngân (Thu ngân không thấy chỉ đạo giảm giá, còn chọn *"không bù trừ"* nút *Bù sự cố* vẫn mở); chính sự kiện `issue:new` từ thao tác đóng phiếu trên `/quan-ly/su-co` gây tự reload làm mất thông báo kết quả | Kiểm thử thủ công & TC-SC-01, TC-SC-02 | Cho phép Quản lý tự nhập `%` giảm giá (`1–100%`) ngay trên phiếu sự cố, lưu `CachXuLy = 'Giảm giá cho bàn (X%)'` và `HoaDon.MaNVDuyetGiam`, tự áp dụng vào hóa đơn tạm chưa thu và khi lập hóa đơn mới (hỗ trợ nút *Xác nhận miễn phí (0đ)* khi giảm `100%`); hiển thị nổi bật hộp **Ghi chú từ Quản lý** ở Thu ngân và `CachXuLy` ở Phục vụ; khóa nút *Bù sự cố* khi *"không bù trừ"* hoặc chưa xử lý; thêm cờ `dangGui` ở `su-co.ejs` tránh tự reload đè redirect |
+| Script kiểm thử thỉnh thoảng treo hoặc cạn ngữ cảnh trình duyệt sau ~50 case | Chạy lặp lại 62 case liên tiếp | Bấm sau khi lệnh đã trả kết quả, giới hạn 15 giây/lệnh và đóng sạch `Target.disposeBrowserContext` trước mỗi lần `lamMoi()` |
 
 *Bảng 9.7. Lỗi phát hiện qua kiểm thử*
 
@@ -175,4 +181,4 @@ Ngoài kiểm thử theo luật, ngày 11/12 các thành viên rà soát giao di
 
 | Hình | Nội dung | Cách chụp |
 |---|---|---|
-| 9.1 | Kết quả chạy script kiểm thử | Chạy `node tests/chay-test-luat.js` trên bản cuối, chụp cửa sổ terminal có dòng "43/43 đạt" |
+| 9.1 | Kết quả chạy script kiểm thử | Chạy `node tests/chay-test-luat.js` trên bản cuối, chụp cửa sổ terminal có dòng "62/62 đạt" |

@@ -26,7 +26,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | D1, D2 | Bàn giao ca không cần người nhận xác nhận; danh sách lượt được giao ghi vào `BanGiaoCa.GhiChu` | UC05 |
 | D5 | Thông báo món sẵn sàng gửi cho phục vụ phụ trách lượt | UC13, UC15 |
 | D6, P1 | Còn món chưa phục vụ thì cảnh báo; phải chờ xong hoặc hủy hết mới yêu cầu thanh toán được | UC18 |
-| D7 | Không có bước quản lý duyệt giảm giá; thu ngân giảm tối đa 10% tạm tính (sửa ngày 09/12) | UC19 |
+| D7 | Thu ngân tự giảm tối đa 10% tạm tính; riêng giảm giá bù sự cố theo % tùy nhập (1–100%) do Quản lý chốt trực tiếp trên phiếu sự cố (UC17), hệ thống lưu `HoaDon.MaNVDuyetGiam` và tự đồng bộ kèm ghi chú sang Thu ngân (cập nhật 15/12) | UC17, UC19 |
 | D8 | Một lượt chỉ có một hóa đơn chưa hủy | UC19 |
 | D9 | Người đóng phiếu sự cố chọn "Trả món"; giảm giá bù ghi ở hóa đơn | UC17 |
 | D10 | Không hủy hóa đơn đã thanh toán, kể cả quản lý | UC19 |
@@ -62,14 +62,15 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | UC14 | Báo hết món | Bếp, Quầy | Ngắn |
 | **UC15** | Xác nhận phục vụ món | Phục vụ | **Chi tiết** |
 | UC16 | Ghi nhận yêu cầu chăm sóc | Phục vụ | Ngắn |
-| UC17 | Xử lý sự cố | Phục vụ, Bếp, Quầy, Quản lý | Ngắn |
+| UC17 | Xử lý sự cố | Phục vụ, Quản lý | Ngắn |
 | **UC18** | Yêu cầu thanh toán | Phục vụ | **Chi tiết** |
 | **UC19** | Thanh toán hóa đơn | Thu ngân, Quản lý | **Chi tiết** |
-| UC20 | Đóng lượt | Phục vụ, Quản lý | Ngắn |
+| UC20 | Đóng lượt | Thu ngân, Quản lý | Ngắn |
 | UC21 | Xem báo cáo thống kê | Quản lý | Ngắn |
 | UC22 | Quản lý nhân viên và tài khoản 🟨 | Quản lý | Ngắn |
-| UC23 | Quản lý danh mục 🟨 | Quản lý | Ngắn |
 | UC24 | Xem tổng kết thu theo ca 🟨 | Thu ngân, Quản lý | Ngắn |
+| UC25 | Theo dõi tổng quan hoạt động quán | Quản lý | Ngắn |
+| *(UC23)* | *Quản lý danh mục 🟨 (chưa cài đặt – N10, chuyển Hướng phát triển)* | *Quản lý* | *Ngoài phạm vi cài đặt* |
 
 ---
 
@@ -144,7 +145,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | Mục | Nội dung |
 |---|---|
 | **Tác nhân** | Phục vụ (chính); Bếp, Quầy nhận món |
-| **Nghiệp vụ / chức năng** | NV03, NV04, NV05 · 5.1–5.3 |
+| **Nghiệp vụ / chức năng** | NV03, NV04, NV05 · 2.3, 5.1 |
 | **Mô tả** | Lập phiếu gọi món cho một lượt và gửi từng món tới đúng nơi chế biến |
 | **Tiền điều kiện** | Lượt đang `DangPhucVu` (nếu đang `ChoThanhToan` thì xem UC18, luồng A-mở lại) |
 | **Hậu điều kiện** | Có một `PhieuOrder` mới; mỗi món là một `ChiTietOrder` trạng thái `DaDat`, đã chốt `DonGiaBan` và `NoiCheBien`; bếp, quầy thấy món mới |
@@ -180,7 +181,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | Mục | Nội dung |
 |---|---|
 | **Tác nhân** | Phục vụ (chính); Bếp, Quầy (xác nhận hủy); Quản lý |
-| **Nghiệp vụ / chức năng** | NV10 · 5.5, 6.3 |
+| **Nghiệp vụ / chức năng** | NV10 · 5.3, 6.3 |
 | **Mô tả** | Đổi hoặc hủy món đã gửi, tùy theo trạng thái chế biến |
 | **Tiền điều kiện** | Lượt đang `DangPhucVu`; món đã được gửi |
 | **Hậu điều kiện** | Món được sửa, hoặc chuyển `DaHuy` / `ChoHuy` (bị từ chối hủy thì về lại `DangChuanBi`); khi hủy, lý do và người thao tác được lưu |
@@ -217,7 +218,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | Mục | Nội dung |
 |---|---|
 | **Tác nhân** | Bếp, Quầy |
-| **Nghiệp vụ / chức năng** | NV05 · 6.1, 6.2, 6.4 |
+| **Nghiệp vụ / chức năng** | NV05 · 6.1, 6.2 |
 | **Mô tả** | Theo dõi hàng đợi và báo tiến độ chế biến từng món |
 | **Tiền điều kiện** | Có món thuộc nơi chế biến của người dùng đang chờ |
 | **Hậu điều kiện** | Món chuyển trạng thái, có lịch sử; nếu `SanSang` thì phục vụ phụ trách được báo |
@@ -262,7 +263,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 3. Phục vụ nhận món ở bếp hoặc quầy, đối chiếu số bàn và mang ra.
 4. Phục vụ bấm "Đã phục vụ".
 5. Hệ thống chuyển món sang `DaPhucVu` và ghi lịch sử.
-6. Hệ thống gỡ thông báo và xếp lại mức ưu tiên của bàn trên dashboard.
+6. Hệ thống gỡ món khỏi danh sách thông báo sẵn sàng, giảm số đỏ trên chuông thông báo và xếp lại mức ưu tiên của bàn trên dashboard.
 
 **Luồng thay thế**
 - **A1a – Lỡ thông báo hoặc mất kết nối:** phục vụ vẫn thấy món sẵn sàng khi mở hoặc tải lại danh sách (T23).
@@ -279,7 +280,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 
 | Mục | Nội dung |
 |---|---|
-| **Tác nhân** | Phục vụ (chính); Thu ngân nhận yêu cầu |
+| **Tác nhân** | Phục vụ (chính); Thu ngân, Quản lý nhận yêu cầu |
 | **Nghiệp vụ / chức năng** | NV13 · 8.1 |
 | **Mô tả** | Rà soát món với khách và chuyển lượt sang chờ thanh toán |
 | **Tiền điều kiện** | Lượt đang `DangPhucVu` và có ít nhất một món tính tiền |
@@ -313,8 +314,8 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 
 | Mục | Nội dung |
 |---|---|
-| **Tác nhân** | Thu ngân |
-| **Nghiệp vụ / chức năng** | NV14 · 8.2–8.6 |
+| **Tác nhân** | Thu ngân, Quản lý |
+| **Nghiệp vụ / chức năng** | NV14 · 8.2–8.4 |
 | **Mô tả** | Lập hóa đơn, nhận tiền và hoàn tất thanh toán cho một lượt |
 | **Tiền điều kiện** | Lượt đang `ChoThanhToan` |
 | **Hậu điều kiện** | Hóa đơn `DaThanhToan`, có một hoặc nhiều dòng `ThanhToan`; lượt `DaThanhToan` |
@@ -322,7 +323,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | **extend** | Giảm giá (N5) · Trả kết hợp (N4) · In hóa đơn |
 
 **Luồng chính**
-1. Thu ngân chọn một lượt trong danh sách chờ thanh toán.
+1. Thu ngân (hoặc Quản lý) chọn một lượt trong danh sách chờ thanh toán.
 2. Hệ thống tính tạm tính bằng tổng `SoLuong × DonGiaBan` của các món không thuộc `DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`.
 3. Thu ngân kiểm tra và lập hóa đơn (`ChuaThanhToan`), `TongTien` = tạm tính − giảm giá.
 4. Thu ngân in hóa đơn, phục vụ mang ra cho khách.
@@ -330,7 +331,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 6. Với tiền mặt, thu ngân nhập tiền khách đưa; hệ thống tính tiền thừa.
 7. Thu ngân xác nhận đã nhận tiền.
 8. Hệ thống lưu `ThanhToan`; khi tổng đã trả đủ thì chuyển hóa đơn và lượt sang `DaThanhToan`.
-9. Hệ thống báo phục vụ để đóng lượt (UC20).
+9. Thu ngân (hoặc Quản lý) bấm đóng lượt để chuyển bàn sang Chờ dọn (UC20).
 
 **Luồng thay thế**
 - **A1a – Lượt đã có hóa đơn chưa thanh toán:** hệ thống mở lại hóa đơn đó, không lập thêm (D8).
@@ -338,10 +339,10 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 
   | Lý do | Điều kiện | Mức giảm |
   |---|---|---|
-  | Bù sự cố | Lượt có phiếu sự cố (không tính yêu cầu chăm sóc `ChamSoc`) | Thu ngân chọn, tối đa 10% |
+  | Bù sự cố | Lượt có phiếu sự cố đã xử lý không phải *"không bù trừ"*. Thu ngân tự giảm 5% hoặc 10% (R10); nếu quản lý nhập mức % riêng (1–100%) ở phiếu sự cố (UC17) thì hệ thống hiện **ghi chú từ Quản lý** ở màn Thu ngân, tự điền sẵn mức giảm đó và lưu `MaNVDuyetGiam` vào hóa đơn | Thu ngân tự chọn ≤ 10%, hoặc áp đúng mức 1–100% do Quản lý chốt |
   | Khách đoàn | `SoKhach` từ 10 người trở lên | 5% |
 
-  Tổng mức giảm tối đa 10% tạm tính; không có mức cao hơn và không có bước quản lý duyệt (R10, D7).
+  Thu ngân tự giảm tối đa 10% tạm tính (R10, D7); mức giảm bù sự cố riêng (1–100%) chỉ do Quản lý nhập ở phiếu sự cố (UC17) và tự đồng bộ kèm ghi chú sang Thu ngân.
 - **A5a – Chuyển khoản:** hệ thống hiện ảnh QR tĩnh và số tiền; thu ngân tự kiểm tra đã nhận tiền rồi xác nhận.
 - **A5b – Khách tự chia tiền:** hệ thống không có chức năng chia đều (D15); thu ngân ghi từng khoản khách đưa, lặp bước 5–8 đến khi đủ tổng tiền.
 - **A5c – Trả kết hợp 🟨:** ghi một khoản tiền mặt và một khoản chuyển khoản.
@@ -364,7 +365,7 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | UC | Tiền điều kiện | Luồng chính | Hậu điều kiện | Thay thế / ngoại lệ |
 |---|---|---|---|---|
 | **UC01** Đăng nhập | Có tài khoản | Nhập tên, mật khẩu → hệ thống kiểm tra → chuyển tới màn hình theo vai trò | Có phiên đăng nhập | Sai thông tin hoặc nhân viên `NghiViec`: từ chối. Đăng xuất: hủy phiên |
-| **UC02** Quản lý món | – | Xem danh sách → thêm hoặc sửa món → kiểm tra → lưu | Thực đơn cập nhật | Giá phải là số nguyên dương. Không xóa món, ngừng bán bằng cách tắt còn phục vụ. Sửa giá không đổi món đã gọi (R9). Cập nhật tình trạng bán (hết món / bán lại): hết món thì món `DaDat` chuyển `KhongPhucVu` (R8) |
+| **UC02** Quản lý món | – | Xem danh sách (kèm ảnh món) → thêm hoặc sửa món, tải/đổi ảnh → kiểm tra → lưu | Thực đơn và ảnh món cập nhật | Giá phải là số nguyên dương. Không xóa món, ngừng bán bằng cách tắt còn phục vụ. Sửa giá không đổi món đã gọi (R9). Ảnh lưu tĩnh theo mã món (`public/images/mon/mon-<MaMon>.jpg`), không thêm cột CSDL. Cập nhật tình trạng bán (hết món / bán lại): hết món thì món `DaDat` chuyển `KhongPhucVu` (R8) |
 | **UC03** Phân công ca | Có ca, khu, nhân viên phục vụ, thu ngân, dọn bàn đang làm | Chọn tuần → hệ thống hiện lịch thứ Hai – Chủ nhật, xem theo ngày hoặc cả tuần, kèm số chỗ còn trống → chọn một người trong một ngày → chọn nghỉ hoặc ca (chiều / tối / cả ngày), phục vụ chọn thêm khu → lưu ngay | Mỗi ca đi làm là một dòng `PhanCong`; phục vụ thấy khu được giao khi nhận ca (UC04) | Trùng nhân viên, ca, ngày: sửa dòng cũ. Ngày đã qua chỉ xem. Khu hoặc vai trò chưa có người trong ca: báo ô trống. Thu ngân, dọn bàn không gắn khu. Chép lịch tuần trước: chỉ khi tuần đang xem chưa có phân công. Không có bước nhân viên đăng ký hay chờ duyệt (D14) |
 | **UC04** Nhận ca | Đã được phân công | Đăng nhập → xem khu được giao, sơ đồ bàn, ghi chú bàn giao | Không đổi dữ liệu | Chưa được phân công: báo liên hệ quản lý |
 | **UC06** Xem sơ đồ / dashboard bàn | – | Chọn khu → xem trạng thái, thời gian đã ngồi; dashboard xếp bàn theo mức ưu tiên | Không đổi dữ liệu | Thứ tự: có món sẵn sàng > có sự cố > món chờ quá 15 phút > còn lại. Bàn gộp cùng lượt hiện huy hiệu "Gộp 3+4" (số bàn, không hiện mã lượt). Quản lý không được phân ca nên dòng đầu ghi "Ca hiện tại" |
@@ -373,9 +374,10 @@ Các quyết định đầy đủ nằm ở mục 6 của kế hoạch (chốt n
 | **UC11** Gọi thêm | Lượt `DangPhucVu` | Chọn "+1 cốc" hoặc chọn món → gửi | Thêm `PhieuOrder` vào cùng lượt, món được định tuyến | Món đã hết: từ chối. Đang `ChoThanhToan`: mở lại trước (R11) |
 | **UC14** Báo hết món | Món đang còn phục vụ | Chọn món → "Hết món" → xác nhận | `ConPhucVu = 0`; món `DaDat` chuyển `KhongPhucVu`; phục vụ được báo (`item:unavailable`) | Bếp, Quầy chỉ báo món của mình. Bán lại khi có hàng. Món đang làm hoặc đã xong giữ nguyên |
 | **UC16** Ghi nhận yêu cầu chăm sóc | Lượt đang mở | Chọn bàn → nhập yêu cầu → lưu → làm xong đánh dấu | `YeuCauSuCo` loại `ChamSoc`: `Moi` → `DaXuLy` | Yêu cầu có tính tiền thì gọi món (UC11) |
-| **UC17** Xử lý sự cố | Lượt đang mở | Phục vụ lập phiếu (loại: sai món, thiếu món, chậm, chất lượng, khác; nội dung; món nếu có) → người xử lý nhận → ghi cách xử lý → đóng | Phiếu `Moi` → `DangXuLy` → `DaXuLy` | Trả món: món `SanSang` hoặc `DaPhucVu` → `TraLai`, không tính tiền. Làm lại: món lỗi `TraLai`, gọi phiếu mới và tính tiền (P3). Món `SanSang` khách không muốn nữa: quản lý quyết định trả (P4). Giảm giá bù ghi lý do ở hóa đơn (D9). Bốn cách đóng phiếu: Làm lại món · Trả món – không tính tiền · Giảm giá cho bàn · Đã xử lý tại chỗ (không bù trừ: không đổi món, không giảm giá); phiếu không gắn món chỉ có hai cách sau |
-| **UC20** Đóng lượt | Hóa đơn `DaThanhToan` (R5); riêng khách bỏ về thì không cần | Chọn lượt → "Đóng bàn" → xác nhận | Lượt `DaDong`, ghi `GioRa`; dòng bàn có `DenLuc`; bàn `ChoDon` | Khách bỏ về (N7 🟨): chỉ quản lý, nhập lý do → lượt `BoVe`, bàn `ChoDon` |
+| **UC17** Xử lý sự cố | Lượt đang mở | Phục vụ lập phiếu (loại: sai món, thiếu món, chậm, chất lượng, khác; nội dung; món nếu có) → Quản lý nhận xử lý (phối hợp miệng với bếp/quầy khi cần) → chọn cách xử lý (nếu giảm giá cho bàn thì tự nhập số % từ 1–100%) → đóng; hệ thống đồng bộ `CachXuLy` sang Phục vụ và hiện ghi chú kèm mức giảm sang Thu ngân | Phiếu `Moi` → `DangXuLy` → `DaXuLy`; Phục vụ thấy cách xử lý để báo khách; nếu chọn giảm giá cho bàn (X%) thì hiện ghi chú từ Quản lý, tự áp dụng vào hóa đơn tạm chưa thu hoặc khi thu ngân lập hóa đơn (ghi `MaNVDuyetGiam`) | Trả món: món `SanSang` hoặc `DaPhucVu` → `TraLai`, không tính tiền. Làm lại: món lỗi `TraLai`, gọi phiếu mới và tính tiền (P3). Món `SanSang` khách không muốn nữa: quản lý quyết định trả (P4). Giảm giá bù ghi lý do ở hóa đơn (D9). Bốn cách đóng phiếu: Làm lại món · Trả món – không tính tiền · Giảm giá cho bàn (quản lý tự nhập 1–100%) · Đã xử lý tại chỗ (không bù trừ: khóa nút *Bù sự cố* ở Thu ngân nếu không có phiếu bù trừ nào khác); phiếu không gắn món chỉ có hai cách sau |
+| **UC20** Đóng lượt | Hóa đơn `DaThanhToan` (R5); riêng khách bỏ về thì chưa có khoản thu | Thu ngân hoặc Quản lý chọn lượt → "Đóng lượt" → xác nhận | Lượt `DaDong`, ghi `GioRa`; dòng bàn có `DenLuc`; bàn `ChoDon` | Khách bỏ về (N7 🟨): chỉ Quản lý, nhập lý do → lượt `BoVe`, hủy món chưa phục vụ và hóa đơn tạm, ghi phiếu sự cố thất thoát, bàn `ChoDon` |
 | **UC21** Xem báo cáo thống kê | – | Chọn xem theo ngày / tuần / tháng / quý / năm → chuyển kỳ bằng ◀ ▶ hoặc chọn thẳng ngày, tháng, quý, năm → xem trên một trang: doanh thu, món bán chạy, sản lượng bia, món hủy / trả | Không đổi dữ liệu | Doanh thu chỉ tính hóa đơn `DaThanhToan`. Chưa có số liệu: hiện 0. Kỳ không hợp lệ (ví dụ tháng 13): báo lỗi, chọn lại. Xuất file Excel (CSV) đúng khoảng thời gian đang xem (N14 🟨) |
 | **UC22** Quản lý nhân viên và tài khoản 🟨 | – | Thêm, sửa nhân viên → cấp tài khoản, gán vai trò → khóa / mở, đặt lại mật khẩu | Dữ liệu cập nhật; mật khẩu được băm | Trùng tên đăng nhập: từ chối. Không xóa. Không tự khóa chính mình |
-| **UC23** Quản lý danh mục 🟨 | – | Thêm, sửa tên, thứ tự, nơi chế biến → lưu | Danh mục cập nhật | Đổi nơi chế biến chỉ áp dụng cho món gọi sau đó. Không xóa |
-| **UC24** Xem tổng kết thu theo ca 🟨 | – | Chọn ngày, ca → xem số hóa đơn, tiền mặt, chuyển khoản | Không đổi dữ liệu | Tính theo `ThanhToan.ThoiGian` nằm trong giờ của ca |
+| **UC24** Xem tổng kết thu theo ca 🟨 | – | Chọn ngày, ca → xem số hóa đơn, tiền mặt, chuyển khoản | Không đổi dữ liệu | Tính theo `ThanhToan.ThoiGian` nằm trong giờ của ca. Thu ngân xem các khoản thu do mình thực hiện; Quản lý xem tổng kết toàn quán kèm cột Thu ngân |
+| **UC25** Theo dõi tổng quan hoạt động quán | – | Mở trang `/quan-ly` → xem số bàn theo trạng thái & 3 khu, nhân sự phục vụ đang trực ca, danh sách lượt đang mở kèm tạm tính, số sự cố mới và tiền thực thu trong ngày | Không đổi dữ liệu | Chỉ đọc dữ liệu tức thời phục vụ giám sát điều hành của Quản lý (`src/nghiep-vu/tong-quan.js`) |
+| *(**UC23** Quản lý danh mục 🟨)* | *Chưa cài đặt (N10)* | *Định hướng mở rộng: thêm, sửa tên, thứ tự, nơi chế biến (Bếp/Quầy)* | *Ngoài phạm vi BFD chính thức* | *Ghi nhận tại mục Hạn chế & Hướng phát triển (Chương 10)* |

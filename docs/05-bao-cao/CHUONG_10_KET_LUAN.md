@@ -1,13 +1,13 @@
 # CHƯƠNG 10. KẾT LUẬN
 
-> Bản nháp chương 10 của báo cáo. Gộp vào file Word ngày 13/12. Số liệu viết theo **bản cuối** (`main` sau khi gộp các PR và nhánh đang chờ ngày 11/12). **Mục 10.5 nhóm tự điền**: họ tên, mã số sinh viên, phần việc thực tế và tỉ lệ đóng góp.
+> Bản nháp chương 10 của báo cáo. Số liệu cập nhật theo **bản hoàn thiện ngày 15/12/2026** trên nhánh `feature/announce` (62/62 test tự động đạt). **Mục 10.5 nhóm tự điền**: họ tên, mã số sinh viên, phần việc thực tế và tỉ lệ đóng góp.
 
 ## 10.1. Kết quả đạt được
 
 ### 10.1.1. Phân tích và thiết kế
 - **Khảo sát:** hiện trạng quán bia hơi truyền thống và các phần mềm bán hàng đang dùng cho nhà hàng; quy trình phục vụ 17 bước; 24 tình huống ngoại lệ (T1–T24) như ghép bàn, khách gọi thêm khi đã tính tiền, món hết giữa chừng, khách bỏ về.
-- **Phân tích:** sơ đồ phân rã chức năng 9 nhóm, 42 chức năng lá; 11 luật nghiệp vụ R1–R11 và các quyết định đã chốt (D1–D15, P1–P7); 24 use case kèm đặc tả; 18 biểu đồ hoạt động theo nghiệp vụ; 5 biểu đồ trạng thái (bàn, lượt phục vụ, món, hóa đơn, phiếu sự cố).
-- **Thiết kế:** kiến trúc client–server phân tầng và sơ đồ triển khai; 8 biểu đồ tuần tự và biểu đồ lớp vẽ theo mã thật; ERD và mô hình quan hệ 17 bảng; thiết kế giao thức, giao diện theo vai trò và thiết bị, cơ chế kiểm soát, cơ sở dữ liệu vật lý (chương 8).
+- **Phân tích:** biểu đồ phân cấp chức năng chuẩn mức logic gồm 9 chức năng chính, 36 chức năng lá (khớp 100% với phạm vi cài đặt); 11 luật nghiệp vụ R1–R11 và các quyết định đã chốt (D1–D15, P1–P7); 24 use case đã cài đặt kèm đặc tả; 18 biểu đồ hoạt động theo nghiệp vụ; 5 biểu đồ trạng thái (bàn, lượt phục vụ, món, hóa đơn, phiếu sự cố).
+- **Thiết kế:** kiến trúc client–server phân tầng và sơ đồ triển khai; 9 biểu đồ tuần tự và biểu đồ lớp (phân tích BCE + thiết kế) vẽ theo mã thật; ERD (Peter Chen + quan hệ) 17 bảng; thiết kế giao thức, giao diện theo vai trò và thiết bị, cơ chế kiểm soát, cơ sở dữ liệu vật lý (chương 8).
 
 ### 10.1.2. Sản phẩm
 Ứng dụng web chạy trên một laptop trong quán, nhân viên dùng điện thoại, máy tính bảng, máy tính qua wifi, không cài thêm ứng dụng. Hệ thống phục vụ 6 vai trò: phục vụ, bếp, quầy bia, thu ngân, dọn bàn, quản lý.
@@ -20,14 +20,15 @@
 *Bảng 10.1. Mức độ hoàn thành chức năng*
 
 Những điểm nhóm cho là làm tốt so với các phần mềm bán hàng nhà hàng đã khảo sát:
-- **Theo dõi từng món theo thời gian thực:** món tự tách về bếp hoặc quầy; bếp, quầy, phục vụ, thu ngân thấy thay đổi ngay mà không phải tải lại trang. Hợp với đặc thù bia ra nhanh, món nhắm ra chậm, khách gọi thêm liên tục (nút "+1 cốc").
-- **Luật nghiệp vụ được giữ ở máy chủ:** hủy món theo trạng thái (R2), không tính tiền món hủy/hết/trả lại (R3), chỉ thanh toán khi đã phục vụ hết món (R4), giữ giá lúc gọi (R9), phân quyền theo khu (R6). Ẩn nút trên giao diện chỉ là phụ.
+- **Theo dõi từng món và thông báo thời gian thực cho đủ 6 vai trò:** món tự tách về bếp hoặc quầy kèm đồng hồ kép (tổng chờ / thời gian nấu); bếp, quầy, phục vụ, thu ngân, dọn bàn và quản lý đều nhận thông báo trực tiếp mà không phải tải lại trang. Hợp với đặc thù bia ra nhanh, món nhắm ra chậm, khách gọi thêm liên tục (nút "+1 cốc").
+- **Thực đơn trực quan sát quán bia hơi thực tế:** đủ 40/40 ảnh món đúng định lượng và mặt bằng giá Hà Nội, hỗ trợ phóng to ảnh ngay trên màn gọi món để giới thiệu khách (UC08) và cho phép quản lý tải/đổi ảnh trực tiếp không cần sửa mã nguồn.
+- **Luật nghiệp vụ được giữ ở máy chủ:** hủy món theo trạng thái (R2), không tính tiền món hủy/hết/trả lại (R3), chỉ thanh toán khi đã phục vụ hết món (R4), giữ giá lúc gọi (R9), phân quyền theo khu (R6; quản lý hỗ trợ được cả phục vụ và thu ngân khi đông khách). Ẩn nút trên giao diện chỉ là phụ.
 - **Nhiều người cùng thao tác vẫn đúng:** giao dịch và kiểm tra trạng thái cũ khi cập nhật, người đến sau nhận "Dữ liệu đã thay đổi, vui lòng tải lại" thay vì ghi đè.
 - **Truy vết:** mỗi lần đổi trạng thái món đều ghi ai làm, lúc nào, lý do; báo cáo món hủy/trả lại lấy từ đây.
 - **Các nghiệp vụ phần mềm thương mại ít làm:** bàn cần ưu tiên cho phục vụ, phiếu chăm sóc và sự cố có xử lý, bàn giao ca, màn hình dọn bàn.
 
 ### 10.1.3. Kiểm thử
-54 test case theo luật nghiệp vụ và chức năng, đều đạt trên bản cuối; 43 case chạy tự động bằng script trong khoảng một phút. Ứng dụng cài được từ đầu theo README trên thư mục mới (chương 9).
+**62/62 test case** theo luật nghiệp vụ (R1–R11) và chức năng mở rộng (chuyển bàn N3, khách bỏ về N7, quản lý thu ngân, thông báo phục vụ B11, 40 ảnh món và QR thanh toán, liên thông xử lý sự cố sang Phục vụ & Thu ngân) chạy tự động trên trình duyệt thật bằng một lệnh duy nhất đều đạt 100%. Ứng dụng cài được từ đầu theo README trên thư mục mới (chương 9).
 
 ## 10.2. Hạn chế
 

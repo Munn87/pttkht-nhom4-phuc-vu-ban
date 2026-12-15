@@ -20,6 +20,11 @@ document.addEventListener('DOMContentLoaded', () => {
     vungDanhSach.innerHTML = html;
     // Bản ghi "đã hủy" mà thu ngân đã ẩn thì không hiện lại
     vungDanhSach.querySelectorAll('[data-da-huy]').forEach((e) => { if (an.has(e.dataset.luot)) e.remove(); });
+    // Cập nhật con số trên tab Chờ thanh toán theo danh sách mới nhất
+    const dem = document.getElementById('tn-dem-cho');
+    if (dem) {
+      dem.textContent = vungDanhSach.querySelectorAll('[data-luot]:not([data-da-huy]):not(:has(.tn-xong))').length;
+    }
   }
 
   async function post(duongDan, thamSo) {
@@ -130,6 +135,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const kq = await guiThaoTac('/thu-ngan/hoa-don/' + goc.dataset.maHd + '/giam-gia', { lyDo: nut.dataset.giam, pct: nut.dataset.pct });
       moHoaDon(goc.dataset.maLuot);
       if (!kq) return;
+    } else if (nut.dataset.mienPhi !== undefined) {
+      nut.disabled = true;
+      await guiThaoTac('/thu-ngan/hoa-don/' + goc.dataset.maHd + '/mien-phi');
+      moHoaDon(goc.dataset.maLuot);
     } else if (nut.dataset.inHoaDon !== undefined) {
       window.print();
     } else if (nut.dataset.dongLuot !== undefined) {
@@ -153,8 +162,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // theoDoi nạp ở cuối trang; 15 giây một lần để số phút chờ tăng
-  theoDoi(['bill:requested', 'table:status', 'item:status'], taiDanhSach);
+  // theoDoi nạp ở cuối trang; 15 giây một lần để số phút chờ tăng.
+  // Khi quản lý xử lý sự cố (vd. chốt giảm giá cho bàn đang mở hóa đơn), tải lại cả danh sách lẫn hóa đơn đang chọn.
+  theoDoi(['bill:requested', 'table:status', 'item:status', 'issue:new'], (duLieu, ten) => {
+    taiDanhSach();
+    if (ten === 'issue:new' && maLuotChon && (!duLieu?.maLuot || Number(duLieu.maLuot) === maLuotChon)) {
+      moHoaDon(maLuotChon);
+    }
+  });
   setInterval(taiDanhSach, 15000);
   taiDanhSach();
 });

@@ -52,11 +52,11 @@ Trả lời 409 khi một món vừa hết:
 | Phân hệ | GET (trang, phần trang) | POST (thao tác) |
 |---|---|---|
 | Đăng nhập | `/login` | `/login`, `/logout` |
-| Phục vụ | `/phuc-vu` (sơ đồ bàn, ưu tiên), `/phuc-vu/so-do-ban`, `/phuc-vu/uu-tien`, `/phuc-vu/mo-ban`, `/phuc-vu/ban/:maBan`, `/phuc-vu/luot/:maLuot/chi-tiet`, `/phuc-vu/luot/:maLuot/goi-mon`, `/phuc-vu/ban-giao-ca` | `/phuc-vu/mo-ban`, `/luot/:maLuot/goi-mon`, `/luot/:maLuot/them-bia`, `/luot/:maLuot/mon/:maOrder/:stt/sua`, `…/huy`, `…/da-phuc-vu`, `/phuc-vu/ban-giao-ca` |
+| Phục vụ | `/phuc-vu` (sơ đồ bàn, ưu tiên), `/phuc-vu/so-do-ban`, `/phuc-vu/uu-tien`, `/phuc-vu/mo-ban`, `/phuc-vu/ban/:maBan`, `/phuc-vu/luot/:maLuot/chi-tiet`, `/phuc-vu/luot/:maLuot/goi-mon`, `/phuc-vu/luot/:maLuot/su-co`, `/phuc-vu/luot/:maLuot/chuyen-ban`, `/phuc-vu/thong-bao`, `/phuc-vu/thong-bao/noi-dung`, `/phuc-vu/thong-bao/chua-xem`, `/phuc-vu/ban-giao-ca` | `/phuc-vu/mo-ban`, `/luot/:maLuot/goi-mon`, `/luot/:maLuot/them-bia`, `/luot/:maLuot/mon/:maOrder/:stt/sua`, `…/huy`, `…/da-phuc-vu`, `/luot/:maLuot/yeu-cau-thanh-toan`, `/luot/:maLuot/su-co`, `/yeu-cau/:maYC/xong`, `/luot/:maLuot/chuyen-ban`, `/phuc-vu/ban-giao-ca` |
 | Bếp, quầy | `/bep`, `/quay`, `…/hang-doi`, `…/mon-an` | `…/mon/:hanhDong` (bắt đầu, sẵn sàng, đồng ý hủy, từ chối), `…/het-mon`, `…/ban-lai` |
-| Thu ngân | `/thu-ngan` (chờ thanh toán, tổng kết ca), `/thu-ngan/danh-sach` | `/luot/:maLuot/hoa-don`, `/hoa-don/:maHD/giam-gia`, `/hoa-don/:maHD/thanh-toan`, `/hoa-don/:maHD/dong-luot` |
+| Thu ngân | `/thu-ngan` (chờ thanh toán, tổng kết ca – cả Thu ngân và Quản lý), `/thu-ngan/danh-sach` | `/luot/:maLuot/hoa-don`, `/hoa-don/:maHD/giam-gia`, `/hoa-don/:maHD/thanh-toan`, `/hoa-don/:maHD/dong-luot` |
 | Dọn bàn | `/don-ban`, `/don-ban/danh-sach` | `/don-ban/xong` |
-| Quản lý | `/quan-ly`, `/quan-ly/phan-cong`, `/quan-ly/mon`, `/quan-ly/mon/them`, `/quan-ly/mon/:maMon/sua` | `/phan-cong`, `/phan-cong/chep-tuan-truoc`, `/mon/them`, `/mon/:maMon/sua`, `…/het-mon`, `…/ban-lai` |
+| Quản lý | `/quan-ly`, `/quan-ly/phan-cong`, `/quan-ly/mon`, `/quan-ly/mon/them`, `/quan-ly/mon/:maMon/sua`, `/quan-ly/nhan-vien`, `/quan-ly/su-co`, `/quan-ly/su-co/so-moi`, `/quan-ly/bao-cao`, `/quan-ly/bao-cao/xuat-csv` | `/phan-cong`, `/phan-cong/chep-tuan-truoc`, `/mon/them`, `/mon/:maMon/sua`, `…/het-mon`, `…/ban-lai`, `/nhan-vien/...`, `/su-co/:maYC/...`, `/luot/:maLuot/bo-ve` |
 
 *Bảng 8.2. Giao thức HTTP của hệ thống*
 
@@ -73,12 +73,14 @@ Khi người dùng kết nối, máy chủ đọc **phiên đăng nhập** và t
 |---|---|---|
 | `order:new` | Phục vụ gửi phiếu order | `bep` và/hoặc `quay` theo nơi chế biến của món, `quan-ly` |
 | `item:status` | Món đổi trạng thái (bắt đầu làm, sẵn sàng, hủy, đã phục vụ, sửa món) | Nơi chế biến, phục vụ phụ trách, `quan-ly` |
-| `item:unavailable` | Bếp/quầy báo hết món | Phục vụ có món bị chuyển *Hết món*, `quan-ly` |
-| `table:status` | Bàn đổi trạng thái (mở bàn, thanh toán, đóng lượt, dọn xong, bàn giao ca) | `don-ban`, phục vụ liên quan, `quan-ly` |
+| `item:unavailable` | Bếp/quầy/quản lý báo hết món hoặc bán lại | Nơi chế biến, phục vụ có món bị chuyển *Hết món*, `quan-ly` |
+| `table:status` | Bàn đổi trạng thái (mở bàn, chuyển bàn, đóng lượt, khách bỏ về, dọn xong, bàn giao ca) | `don-ban`, `thu-ngan`, phục vụ liên quan, `quan-ly` |
+| `bill:requested` | Phục vụ gửi yêu cầu thanh toán hoặc khách gọi thêm mở lại bàn | `thu-ngan`, `quan-ly` |
+| `issue:new` | Phục vụ lập phiếu sự cố hoặc quản lý nhận/đóng sự cố | `quan-ly`, phục vụ phụ trách |
 
 *Bảng 8.3. Phòng và sự kiện Socket.IO*
 
-Máy chủ **chỉ phát sự kiện sau khi giao dịch ghi CSDL thành công**. Sự kiện chỉ mang mã (lượt, món), không mang dữ liệu; trình duyệt nhận tin thì gọi lại GET phần trang để lấy dữ liệu mới nhất. **Phương án dự phòng:** nếu mất kết nối WebSocket, trình duyệt tự tải lại phần trang mỗi 5 giây (`public/js/realtime.js`).
+Máy chủ **chỉ phát sự kiện sau khi giao dịch ghi CSDL thành công**. Sự kiện chỉ mang mã (lượt, món), không mang dữ liệu; trình duyệt nhận tin thì gọi lại GET phần trang để lấy dữ liệu mới nhất, đồng thời `public/js/chuong-thong-bao.js` hiện **thông báo nổi và cập nhật số đỏ** theo vai trò cho cả 6 nhóm người dùng (không bật âm thanh). **Phương án dự phòng:** nếu mất kết nối WebSocket, trình duyệt tự tải lại phần trang mỗi 5 giây (`public/js/realtime.js`).
 
 ## 8.2. Thiết kế giao diện
 
@@ -113,11 +115,11 @@ Menu sinh ở máy chủ theo vai trò (`MENU` trong `middleware/giao-dien.js`);
 
 | Vai trò | Thiết bị | Dạng menu | Các mục (theo thứ tự) |
 |---|---|---|---|
-| Phục vụ | Điện thoại | Thanh dưới 3 nút lớn | Bàn · Thông báo · Bàn giao ca |
+| Phục vụ | Điện thoại / máy tính | Thanh dưới 3 nút lớn (điện thoại) · thanh ngang (máy tính) | Bàn · Thông báo (kèm số đỏ) · Bàn giao ca |
 | Dọn bàn | Điện thoại | Thanh trên gọn | Bàn chờ dọn |
 | Bếp / Quầy | Máy tính bảng | Thanh ngang | Hàng đợi bếp / Hàng đợi quầy |
 | Thu ngân | Máy tính | Thanh ngang + 2 tab | Chờ thanh toán · Tổng kết ca |
-| Quản lý | Máy tính | Menu dọc bên trái | Tổng quan · Sơ đồ bàn · Phân công ca · Thực đơn · Nhân viên · Bàn giao ca · Sự cố · Báo cáo |
+| Quản lý | Máy tính | Menu dọc bên trái | Tổng quan · Sơ đồ bàn · Thu ngân · Phân công ca · Thực đơn · Nhân viên · Bàn giao ca · Sự cố (kèm số đỏ) · Báo cáo |
 
 *Bảng 8.5. Menu theo vai trò*
 
@@ -133,13 +135,13 @@ Thứ tự mục đặt theo tần suất dùng: với phục vụ, "Bàn" là v
 
 **c) Mở bàn** – nhập số khách, chọn một hoặc nhiều bàn trống (ghép bàn) bằng ô bấm lớn; dòng gợi ý cho biết tổng số ghế đã đủ cho số khách chưa. [Hình 8.7]
 
-**d) Gọi món** – thanh danh mục cuộn ngang, mỗi món có nút −/+ cỡ 44px, món đặc biệt có nhãn riêng; món hết tự ẩn. Thanh giỏ cố định ở đáy hiện số món và tạm tính; bấm vào để sang màn *xem lại*, ở đó thêm ghi chú (có gợi ý ghi chú nhanh) và xem số món gửi Bếp, gửi Quầy bia, rồi bấm *Gửi bếp/quầy*. Gọi một món: chạm + → *xem lại* → *Gửi bếp/quầy* (3 thao tác). [Hình 8.8, 8.9]
+**d) Gọi món** – thanh danh mục cuộn ngang, mỗi món có ảnh thực tế đúng định lượng/giá quán bia hơi (`public/images/mon/mon-1.jpg`…`mon-40.jpg`, bấm vào ảnh mở hộp `<dialog>` phóng to để phục vụ giới thiệu cho khách theo UC08), nút −/+ cỡ 44px, món đặc biệt có nhãn riêng; món hết tự ẩn. Thanh giỏ cố định ở đáy hiện số món và tạm tính; bấm vào để sang màn *xem lại*, ở đó thêm ghi chú (có gợi ý ghi chú nhanh) và xem số món gửi Bếp, gửi Quầy bia, rồi bấm *Gửi bếp/quầy*. Gọi một món: chạm + → *xem lại* → *Gửi bếp/quầy* (3 thao tác). [Hình 8.8, 8.9]
 
 **e) Chi tiết bàn** – đầu trang là số khách, thời gian ngồi, người phụ trách và nhãn trạng thái lượt; tiếp theo là nút *Gọi món* và các nút **+1** cho từng loại bia bàn đã gọi (một chạm để gọi thêm). Món chia theo từng **lần gọi** (giờ, người gọi), mỗi món có huy hiệu trạng thái và nút đúng với trạng thái: *Sửa*, *Hủy* khi chưa làm; *Yêu cầu hủy* khi đang làm; *Đã phục vụ* khi sẵn sàng. Hủy món mở hộp chọn lý do (bắt buộc). Cuối là dòng tạm tính, ghi rõ không tính món hủy, hết, trả lại, chờ hủy. [Hình 8.10, 8.11]
 
-**f) Hàng đợi bếp (máy tính bảng)** – bốn cột *Chờ làm · Đang làm · Yêu cầu hủy · Sẵn sàng*; mỗi thẻ món có số bàn, số lượng, ghi chú, đồng hồ chờ, chữ to đọc từ xa và nút đổi trạng thái ngay trên thẻ; thẻ chờ quá 15 phút đổi màu. Quầy bia gộp đồ uống theo bàn hoặc theo loại để rót một lượt. [Hình 8.12, 8.13]
+**f) Hàng đợi bếp (máy tính bảng)** – bốn cột *Chờ làm · Đang làm · Yêu cầu hủy · Sẵn sàng*; mỗi thẻ món có số bàn, số lượng, ghi chú, đồng hồ chờ, chữ to đọc từ xa và nút đổi trạng thái ngay trên thẻ. Thẻ ở cột *Đang làm* và *Yêu cầu hủy* hiển thị đồng thời **hai mốc thời gian** (`chờ X phút · nấu Y phút`): tổng thời gian khách chờ tính từ lúc đặt (`PhieuOrder.ThoiGian`, dùng để xếp ưu tiên và cảnh báo đỏ > 15 phút đồng nhất với Dashboard ưu tiên) và thời gian nấu tính từ lần đầu tiên chuyển `DangChuanBi`, nên không bị đặt lại về 0 khi bếp bắt đầu làm hay từ chối hủy. Quầy bia gộp đồ uống theo bàn hoặc theo loại để rót một lượt. [Hình 8.12, 8.13]
 
-**g) Thu ngân (máy tính)** – hai cột: trái là các bàn chờ thanh toán, phải là hóa đơn của bàn đang chọn (danh sách món, tạm tính, giảm giá theo lý do cố định, các khoản đã thu, tiền thừa trả khách, nút in hóa đơn). [Hình 8.14]
+**g) Thu ngân (máy tính, cho cả Thu ngân và Quản lý)** – hai cột: trái là các bàn chờ thanh toán (kèm số lượng đang chờ), phải là hóa đơn của bàn đang chọn (danh sách món, tạm tính, giảm giá theo lý do cố định, các khoản đã thu, tiền thừa trả khách, ảnh QR tĩnh `qr-thanh-toan.png`, nút in hóa đơn và đóng lượt sau khi thu đủ). [Hình 8.14]
 
 **h) Dọn bàn (điện thoại)** – danh sách bàn chờ dọn, mỗi bàn một nút *Đã dọn* lớn. [Hình 8.15]
 
@@ -148,8 +150,8 @@ Thứ tự mục đặt theo tần suất dùng: với phục vụ, "Bàn" là v
 **Phản hồi sau thao tác:** form có chuyển trang thì hiện hộp thông báo ở đầu trang tiếp theo; thao tác nhanh thì hiện **thông báo nổi** ở đáy màn hình (trên thanh dưới khi dùng điện thoại), tự ẩn sau 3,5 giây, màu đỏ khi lỗi, vàng khi cần tải lại. Danh sách rỗng luôn có một câu nói rõ tình huống ("Chưa có món nào chờ làm.") thay vì để trang trắng.
 
 ### 8.2.5. Thiết kế báo cáo
-- **Tổng kết thu theo ca** (thu ngân): số hóa đơn đã thu, tiền mặt, chuyển khoản, tổng thu, kèm bảng từng khoản thu (giờ, hóa đơn, bàn, phương thức, số tiền); dùng để đối chiếu tiền trong két khi giao ca. [Hình 8.18]
-- **Hóa đơn**: nút *In hóa đơn* ở màn thu ngân, in bằng chức năng in của trình duyệt, khổ giấy in nhiệt 80mm. Phần đầu chỉ có khi in: tên quán, tiêu đề "HÓA ĐƠN THANH TOÁN", số hóa đơn, bàn, số khách, giờ vào, giờ lập hóa đơn, thu ngân, phục vụ. Thân: danh sách món còn tính tiền (số lượng × đơn giá đã chốt; món hủy, hết món, trả lại không in), tạm tính, giảm giá và lý do, tổng tiền, các khoản đã trả; cuối là lời cảm ơn. Không có dòng thuế hay "bớt tiền lẻ" vì hệ thống không tính thuế và giảm giá chỉ theo lý do cố định (R10). [Hình 8.19]
+- **Tổng kết thu theo ca** (thu ngân và quản lý): số hóa đơn đã thu, tiền mặt, chuyển khoản, tổng thu, kèm bảng từng khoản thu (giờ, hóa đơn, bàn, phương thức, số tiền); thu ngân xem két của chính mình, quản lý xem tổng kết toàn quán kèm cột *Thu ngân* để đối chiếu khi giao ca. [Hình 8.18]
+- **Hóa đơn**: nút *In hóa đơn* ở màn thu ngân, in bằng chức năng in của trình duyệt, khổ giấy in nhiệt 80mm. Phần đầu chỉ có khi in: tên quán (`BIA HƠI HÀ NỘI – NHÓM 4`), tiêu đề "HÓA ĐƠN THANH TOÁN", số hóa đơn, bàn, số khách, giờ vào, giờ lập hóa đơn, thu ngân, phục vụ. Thân: danh sách món còn tính tiền (số lượng × đơn giá đã chốt; món hủy, hết món, trả lại không in), tạm tính, giảm giá và lý do, tổng tiền, các khoản đã trả; cuối là lời cảm ơn. Không có dòng thuế hay "bớt tiền lẻ" vì hệ thống không tính thuế và giảm giá chỉ theo lý do cố định (R10). [Hình 8.19]
 - **Báo cáo thống kê** (quản lý, B19, N8, N11, N14): chọn kỳ ngày / tuần / tháng / quý / năm (tuần tính từ thứ Hai), chuyển kỳ bằng ◀ ▶ (nút ▶ khóa khi đã tới kỳ hiện tại) hoặc chọn thẳng ngày, tháng, quý, năm. Bốn ô số: doanh thu (kèm số hóa đơn), tiền mặt, chuyển khoản (kèm tỷ lệ %), trung bình mỗi hóa đơn sau giảm giá; ba bảng: top 5 món bán chạy, sản lượng bia đã phục vụ theo loại, món hủy / trả lại kèm lý do và người thao tác. Doanh thu chỉ tính hóa đơn đã thanh toán, theo lúc thu đủ tiền. Nút *Xuất Excel (CSV)* xuất đúng kỳ đang xem. [Hình 8.20]
 
 ## 8.3. Thiết kế kiểm soát
@@ -162,7 +164,7 @@ Bảng sau gom các cơ chế kiểm soát theo bốn mục tiêu: chính xác, 
 | Nhập sai số lượng, tiền | Máy chủ kiểm tra lại mọi dữ liệu gửi lên (số lượng là số nguyên 1–99, phiếu order không rỗng, tối đa 50 dòng); không tin kiểm tra ở trình duyệt. Tiền lưu số nguyên VNĐ, không dùng số thực nên không sai số làm tròn |
 | Giá món đổi sau khi khách gọi | `ChiTietOrder.DonGiaBan` **chốt giá tại lúc gọi**; tính tiền chỉ đọc giá đã chốt, không đọc lại `MonAn.DonGia` |
 | Cộng nhầm món đã hủy | Tạm tính tính bằng **một câu SQL** `SUM(SoLuong * DonGiaBan)` có điều kiện loại trừ trạng thái `DaHuy`, `KhongPhucVu`, `TraLai`, `ChoHuy`; dùng chung ở chi tiết bàn và thu ngân |
-| Giảm giá tùy tiện | Chỉ chọn từ danh sách lý do cố định; mức giảm do máy chủ tính, tối đa 10% tạm tính |
+| Giảm giá tùy tiện | Chỉ chọn từ danh sách lý do cố định; thu ngân tự áp dụng tối đa 10% tạm tính, còn mức giảm bù sự cố riêng (1–100%) chỉ do Quản lý nhập trên phiếu sự cố và hệ thống tự đồng bộ kèm `MaNVDuyetGiam` |
 | Gọi món vừa hết | Trong giao dịch gửi phiếu, máy chủ kiểm tra lại `ConPhucVu`; có món hết thì không lưu gì và báo rõ tên món |
 
 ### 8.3.2. Tính an toàn (dữ liệu không bị mất, không bị ghi sai khi nhiều người cùng làm)
@@ -236,7 +238,7 @@ Một số quyết định đáng chú ý:
 - `ChiTietOrder` dùng khóa **(MaOrder, STT)** thay vì (MaOrder, MaMon), để một phiếu gọi cùng một món hai lần với ghi chú khác nhau (vd. một đĩa "ít cay", một đĩa bình thường).
 - `ChiTietOrder.NoiCheBien` được chép từ `DanhMuc` lúc gọi món, để hàng đợi bếp/quầy lọc trực tiếp trên một bảng và không đổi theo khi danh mục bị sửa sau đó.
 - `LuotPhucVu_Ban` có `TuLuc`, `DenLuc` để ghi lại việc ghép bàn và chuyển bàn mà không mất lịch sử.
-- `HoaDon.MaNVDuyetGiam` vẫn giữ trong lược đồ nhưng luôn để trống, vì nhóm đã chốt giảm giá không cần quản lý duyệt (quyết định D7).
+- `HoaDon.MaNVDuyetGiam` lưu mã nhân viên Quản lý khi mức giảm giá bù sự cố (1–100%) được chốt từ phiếu sự cố (`YeuCauSuCo`) và đồng bộ sang hóa đơn; để trống (NULL) với các mức giảm thu ngân tự áp dụng ≤ 10%.
 
 ### 8.4.4. Chỉ mục
 | Chỉ mục | Cột | Phục vụ truy vấn |

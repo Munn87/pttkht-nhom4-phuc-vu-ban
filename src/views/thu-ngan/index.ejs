@@ -3,7 +3,7 @@
 
 <nav class="tn-tab" aria-label="Chọn màn hình">
   <a class="btn <%= tab === 'cho-thanh-toan' ? 'btn-primary' : 'btn-outline-primary bg-white text-primary' %>" <%- tab === 'cho-thanh-toan' ? 'aria-current="page"' : '' %>
-     href="/thu-ngan">Chờ thanh toán (<%= dsLuot.filter((l) => l.TrangThaiHD !== 'DaThanhToan').length %>)</a>
+     href="/thu-ngan">Chờ thanh toán (<span id="tn-dem-cho"><%= dsLuot.filter((l) => l.TrangThaiHD !== 'DaThanhToan').length %></span>)</a>
   <a class="btn <%= tab === 'tong-ket' ? 'btn-primary' : 'btn-outline-primary bg-white text-primary' %>" <%- tab === 'tong-ket' ? 'aria-current="page"' : '' %>
      href="/thu-ngan?tab=tong-ket">Tổng kết ca</a>
 </nav>
@@ -20,7 +20,7 @@
   </div>
   <script src="/js/thu-ngan.js"></script>
 <% } else { %>
-  <h1 class="tn-tieu-de-lon">Tổng kết thu <%= gio.TenCa.toLowerCase() %> · <%= gio.GioBatDau %>–<%= gio.GioKetThuc %></h1>
+  <h1 class="tn-tieu-de-lon">Tổng kết thu <%= gio.TenCa.toLowerCase() %> · <%= gio.GioBatDau %>–<%= gio.GioKetThuc %><%= laQuanLy ? ' (toàn quán)' : '' %></h1>
   <div class="tn-o-so-lieu">
     <div class="tn-o"><span>Số hóa đơn đã thu</span><strong><%= soHoaDon %></strong></div>
     <div class="tn-o"><span>Tiền mặt</span><strong><%= dinhDangTien(tienMat) %></strong></div>
@@ -29,13 +29,13 @@
   </div>
   <div class="table-responsive tn-bang">
     <table class="table mb-0">
-      <thead><tr><th>Giờ</th><th>Hóa đơn</th><th>Bàn</th><th>Phương thức</th><th class="text-end">Số tiền</th></tr></thead>
+      <thead><tr><th>Giờ</th><th>Hóa đơn</th><th>Bàn</th><% if (laQuanLy) { %><th>Thu ngân</th><% } %><th>Phương thức</th><th class="text-end">Số tiền</th></tr></thead>
       <tbody>
         <% dsKhoan.forEach((k) => { %>
-          <tr><td><%= k.Gio %></td><td><%= maHienThi(k.MaHD) %></td><td><%= k.CacBan %></td>
+          <tr><td><%= k.Gio %></td><td><%= maHienThi(k.MaHD) %></td><td><%= k.CacBan %></td><% if (laQuanLy) { %><td><%= k.TenThuNgan %></td><% } %>
               <td><%= k.PhuongThuc === 'TienMat' ? 'Tiền mặt' : 'Chuyển khoản' %></td><td class="text-end"><%= dinhDangTien(k.SoTien) %></td></tr>
         <% }) %>
-        <% if (!dsKhoan.length) { %><tr><td colspan="5" class="text-secondary text-center py-3">Chưa có khoản thu nào trong ca này.</td></tr><% } %>
+        <% if (!dsKhoan.length) { %><tr><td colspan="<%= laQuanLy ? 6 : 5 %>" class="text-secondary text-center py-3">Chưa có khoản thu nào trong ca này.</td></tr><% } %>
       </tbody>
     </table>
   </div>

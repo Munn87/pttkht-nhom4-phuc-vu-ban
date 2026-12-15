@@ -28,11 +28,11 @@ Mọi trang có dạng:
 
 ### Font và khung điện thoại
 - **Font:** Be Vietnam Pro, file nằm trong `src/public/fonts/`, khai báo ở `css/fonts.css` (chạy được khi không có Internet). Đã gán sẵn cho `body`, không khai báo lại.
-- **Khung điện thoại** (vai trò Phục vụ, Dọn bàn): dưới màn hình lớn (< 992px) thanh menu được thay bằng thanh trên gọn (tiêu đề, dòng phụ, Đăng xuất) và thanh dưới **Bàn · Thông báo · Bàn giao ca**; từ màn lớn vẫn là thanh menu thường. Tự bật theo vai trò, view không cần làm gì thêm. Route có thể truyền thêm vào `res.render`:
+- **Khung điện thoại** (vai trò Phục vụ, Dọn bàn): dưới màn hình lớn (< 992px) thanh menu được thay bằng thanh trên gọn (tiêu đề, dòng phụ, Đăng xuất) và thanh dưới **Bàn · Thông báo · Bàn giao ca**; từ màn lớn vẫn là thanh menu ngang với đủ 3 mục (kèm số đỏ ở mục Thông báo). Tự bật theo vai trò, view không cần làm gì thêm. Route có thể truyền thêm vào `res.render`:
   - `quayLai: '/phuc-vu'` → hiện nút ← ở thanh trên (dùng ở màn con: bàn, thực đơn, xác nhận);
   - `phuDe: 'Ca tối · Khu A'` → dòng nhỏ dưới tiêu đề (mặc định: tên người dùng · vai trò);
-  - `soChuaDoc: 2` → số đỏ trên mục Thông báo. Với Phục vụ, số này tự cập nhật khi có sự kiện món (`js/chuong-thong-bao.js` hỏi `/phuc-vu/thong-bao/chua-xem`) và hiện thông báo nổi khi có thông báo mới; view không cần làm gì thêm.
-- **Quản lý trên máy tính** (từ 992px): menu dọc bên trái thay cho menu ngang, tự bật theo vai trò; nội dung nằm trong `<main class="noi-dung-quan-ly">`, view không cần làm gì thêm. Thêm mục menu: báo TV1 sửa `MENU.QuanLy` trong `middleware/giao-dien.js`.
+  - `soChuaDoc: 2` → số đỏ trên mục Thông báo (cả thanh dưới điện thoại lẫn thanh menu máy tính). `js/chuong-thong-bao.js` nạp cho **cả 6 vai trò** (không bật âm thanh): cập nhật số đỏ + thông báo nổi thời gian thực cho Phục vụ (`item:status`, `item:unavailable`) và Quản lý (`issue:new`, `bill:requested`), đồng thời hiện thông báo nổi cho Bếp/Quầy (`order:new`, yêu cầu hủy), Thu ngân (`bill:requested`) và Dọn bàn (`table:status` có bàn chờ dọn mới); view không cần làm gì thêm.
+- **Quản lý trên máy tính** (từ 992px): menu dọc bên trái (gồm cả mục **Thu ngân** và số đỏ **Sự cố**) thay cho menu ngang, tự bật theo vai trò; nội dung nằm trong `<main class="noi-dung-quan-ly">`, view không cần làm gì thêm. Thêm mục menu: báo TV1 sửa `MENU.QuanLy` trong `middleware/giao-dien.js`.
 - Thanh dưới cố định nên không đặt nút quan trọng sát đáy trang; `body` đã chừa chỗ.
 
 ## 3. Màu

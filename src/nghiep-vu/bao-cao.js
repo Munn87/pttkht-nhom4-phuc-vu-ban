@@ -96,8 +96,11 @@ const sanLuongBia = db.prepare(`
 // Món hủy, trả, hết: lấy dòng lịch sử mới nhất của mỗi món để biết lúc nào, ai làm
 const monHuyTra = db.prepare(`
   SELECT h.ThoiDiem,
-         (SELECT group_concat(b.SoBan, '+') FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
-           WHERE lb.MaLuot = p.MaLuot) AS CacBan,
+         (SELECT group_concat(b.SoBan, '+' ORDER BY b.SoBan) FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
+           WHERE lb.MaLuot = p.MaLuot
+             AND (lb.DenLuc IS NULL
+               OR (NOT EXISTS (SELECT 1 FROM LuotPhucVu_Ban x WHERE x.MaLuot = p.MaLuot AND x.DenLuc IS NULL)
+                   AND lb.DenLuc = (SELECT MAX(x.DenLuc) FROM LuotPhucVu_Ban x WHERE x.MaLuot = p.MaLuot)))) AS CacBan,
          m.TenMon, c.SoLuong, c.TrangThai, COALESCE(c.LyDo, h.LyDo) AS LyDo, nv.HoTen
   FROM ChiTietOrder c
   JOIN PhieuOrder p ON p.MaOrder = c.MaOrder

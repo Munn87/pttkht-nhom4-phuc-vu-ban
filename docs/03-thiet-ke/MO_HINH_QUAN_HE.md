@@ -1,6 +1,6 @@
 # MÔ HÌNH QUAN HỆ (17 bảng)
 
-Sinh từ [`database/schema.sql`](../../database/schema.sql). Sơ đồ: [`ERD.drawio`](ERD.drawio).
+Sinh từ [`database/schema.sql`](../../database/schema.sql). Sơ đồ mức khái niệm (Peter Chen): [`ERD_KhaiNiem.drawio`](ERD_KhaiNiem.drawio); sơ đồ mức logic / vật lý (Crow's Foot, 17 bảng): [`ERD.drawio`](ERD.drawio).
 
 Ký hiệu: **in đậm** = khóa chính; *in nghiêng* = khóa ngoại; `?` = được để trống.
 
@@ -42,7 +42,7 @@ Ký hiệu: **in đậm** = khóa chính; *in nghiêng* = khóa ngoại; `?` = �
   - (MaNVTao) → NhanVien (MaNV)
   - (MaLuot) → LuotPhucVu (MaLuot)
 - **HoaDon** (**MaHD**, *MaLuot*, *MaNVThuNgan*, ThoiGianLap, TamTinh, GiamGia, LyDoGiam?, *MaNVDuyetGiam*?, PhuThu, TongTien, TrangThai)
-  - (MaNVDuyetGiam) → NhanVien (MaNV): giữ lại nhưng luôn để trống, vì không có bước duyệt giảm giá (D7)
+  - (MaNVDuyetGiam) → NhanVien (MaNV): để trống khi thu ngân tự giảm ≤ 10% (D7); ghi mã quản lý khi áp dụng mức giảm bù sự cố do quản lý tự nhập (1–100%) từ phiếu sự cố (UC17)
   - (MaNVThuNgan) → NhanVien (MaNV)
   - (MaLuot) → LuotPhucVu (MaLuot)
 - **ThanhToan** (**MaTT**, *MaHD*, PhuongThuc, SoTien, TienKhachDua?, TienThua?, ThoiGian, *MaNV*)

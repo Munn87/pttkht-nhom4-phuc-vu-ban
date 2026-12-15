@@ -4,7 +4,8 @@ const router = require('express').Router();
 const db = require('../db');
 const { requireRole } = require('../middleware/auth');
 const { kiemTraBan, kiemTraLuot, layPhanCong } = require('../middleware/khu-vuc');
-const { TEN_LOAI_YC, TEN_TRANG_THAI_YC } = require('../nghiep-vu/su-co');
+const { TEN_LOAI_YC, TEN_TRANG_THAI_YC, tomTatSuCoLuot } = require('../nghiep-vu/su-co');
+const { anhMon } = require('../nghiep-vu/anh-mon');
 
 const phucVu = requireRole('PhucVu', 'QuanLy');
 const THEO_BAN = [phucVu, kiemTraBan('maBan')];
@@ -33,20 +34,25 @@ const layLuot = db.prepare(`
          (SELECT MIN(lb.MaBan) FROM LuotPhucVu_Ban lb WHERE lb.MaLuot = l.MaLuot AND lb.DenLuc IS NULL) AS MaBanDau
   FROM LuotPhucVu l JOIN NhanVien nv ON nv.MaNV = l.MaNV WHERE l.MaLuot = ?`);
 
-// Số phút chờ lấy từ lần đổi trạng thái gần nhất của món (chưa có thì từ lúc gọi)
+// Số phút chờ của món chưa xong tính từ lúc đặt (PhieuOrder.ThoiGian) để không bị reset khi bắt đầu làm
+// hoặc khi bếp từ chối hủy (đồng nhất với Dashboard ưu tiên); món Sẵn sàng tính từ lúc làm xong.
 const layMonCuaLuot = db.prepare(`
   SELECT c.MaOrder, c.STT, c.MaMon, m.TenMon, c.SoLuong, c.DonGiaBan, c.GhiChu, c.TrangThai, c.LyDo,
          substr(p.ThoiGian, 12, 5) AS GioGoi, nv.HoTen AS NguoiGoi,
-         CAST((julianday('now','localtime') - julianday(COALESCE(
-           (SELECT MAX(h.ThoiDiem) FROM LichSuTrangThaiMon h WHERE h.MaOrder = c.MaOrder AND h.STT = c.STT),
-           p.ThoiGian))) * 1440 AS INTEGER) AS SoPhut
+         CAST((julianday('now','localtime') - julianday(
+           CASE WHEN c.TrangThai = 'SanSang' THEN COALESCE(
+             (SELECT MAX(h.ThoiDiem) FROM LichSuTrangThaiMon h
+               WHERE h.MaOrder = c.MaOrder AND h.STT = c.STT AND h.TrangThaiMoi = 'SanSang'),
+             p.ThoiGian)
+           ELSE p.ThoiGian END
+         )) * 1440 AS INTEGER) AS SoPhut
   FROM PhieuOrder p JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder JOIN MonAn m ON m.MaMon = c.MaMon
        JOIN NhanVien nv ON nv.MaNV = p.MaNV
   WHERE p.MaLuot = ? ORDER BY p.MaOrder, c.STT`);
 
 const layDanhMuc = db.prepare('SELECT MaDM, TenDM, NoiCheBien FROM DanhMuc ORDER BY ThuTu, MaDM');
 const layThucDon = db.prepare(`
-  SELECT m.MaMon, m.TenMon, m.MaDM, m.DonGia, m.DonViTinh, m.LaMonDacBiet, d.NoiCheBien
+  SELECT m.MaMon, m.TenMon, m.MaDM, m.DonGia, m.DonViTinh, m.LaMonDacBiet, m.ThoiGianCheBien, d.NoiCheBien
   FROM MonAn m JOIN DanhMuc d ON d.MaDM = m.MaDM
   WHERE m.ConPhucVu = 1 ORDER BY d.ThuTu, m.MaMon`);
 const layMon = db.prepare(`
@@ -63,9 +69,9 @@ const layBiaCuaLuot = db.prepare(`
     AND c.TrangThai NOT IN ('DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy')
   GROUP BY m.MaMon ORDER BY MIN(c.MaOrder), MIN(c.STT)`);
 
-// Yêu cầu chăm sóc, phiếu sự cố của lượt (B13), theo thứ tự lập như bản thiết kế
+// Yêu cầu chăm sóc, phiếu sự cố của lượt (B13), kèm cách xử lý của quản lý để phục vụ báo lại khách
 const layYeuCauCuaLuot = db.prepare(`
-  SELECT y.MaYC, y.Loai, y.NoiDung, y.TrangThai, m.TenMon, c.SoLuong
+  SELECT y.MaYC, y.Loai, y.NoiDung, y.TrangThai, y.CachXuLy, m.TenMon, c.SoLuong
   FROM YeuCauSuCo y
        LEFT JOIN ChiTietOrder c ON c.MaOrder = y.MaOrder AND c.STT = y.STT
        LEFT JOIN MonAn m ON m.MaMon = c.MaMon
@@ -103,9 +109,12 @@ function duLieuChiTiet(maLuot) {
   const dsTinhTien = dsMon.filter((m) => !m.khongTinhTien);
   // P2: hóa đơn đã có khoản thu thì không mở lại bàn được
   const daCoKhoanThu = luot.TrangThai === 'ChoThanhToan' && demKhoanThuCuaLuot.get(maLuot).So > 0;
+  const dsYeuCau = layYeuCauCuaLuot.all(maLuot);
+  const suCoLuot = tomTatSuCoLuot(dsYeuCau);
+  const duKienGiam = suCoLuot.mucGiamDeXuat ? Math.floor((tamTinh * suCoLuot.mucGiamDeXuat) / 100) : 0;
   return {
     luot, dsPhieu, tamTinh, dsBiaNhanh: dsBiaNhanh(maLuot), dsChuaPhucVu, dsTinhTien, daCoKhoanThu,
-    dsYeuCau: layYeuCauCuaLuot.all(maLuot), TEN_LOAI_YC, TEN_TRANG_THAI_YC,
+    dsYeuCau, suCoLuot, duKienGiam, TEN_LOAI_YC, TEN_TRANG_THAI_YC,
   };
 }
 
@@ -141,9 +150,10 @@ router.get('/luot/:maLuot/goi-mon', ...THEO_LUOT, (req, res) => {
     req.session.thongBao = { loai: 'warning', noiDung: 'Bàn không còn ở trạng thái đang phục vụ nên chưa gọi món được.' };
     return res.redirect(urlBan);
   }
+  const dsMon = layThucDon.all().map((m) => ({ ...m, AnhMon: anhMon(m.MaMon) }));
   res.render('order/goi-mon', {
     tieuDe: 'Gọi món · Bàn ' + luot.CacBan, quayLai: urlBan, anThanhDuoi: true, luot, choThanhToan,
-    dsDanhMuc: layDanhMuc.all(), dsMon: layThucDon.all(),
+    dsDanhMuc: layDanhMuc.all(), dsMon,
   });
 });
 
@@ -358,7 +368,8 @@ router.post('/luot/:maLuot/mon/:maOrder/:stt/da-phuc-vu', ...THEO_LUOT, (req, re
   const kq = giaoDichDaPhucVu.immediate(Number(req.params.maLuot), maOrder, stt, req.session.nguoiDung.MaNV);
   if (kq.loi === 'khongThay') return traLoi(res, 404, 'danger', 'Không tìm thấy món');
   if (kq.loi === 'doi') return traLoi(res, 409, 'warning', 'Dữ liệu đã thay đổi, vui lòng tải lại');
-  req.app.get('io').to([PHONG_NOI_CHE_BIEN[kq.dong.NoiCheBien], 'quan-ly']).emit('item:status', {
+  const luot = layLuot.get(Number(req.params.maLuot));
+  req.app.get('io').to([PHONG_NOI_CHE_BIEN[kq.dong.NoiCheBien], 'quan-ly', 'phuc-vu:' + luot.MaNVPhuTrach]).emit('item:status', {
     dong: [{ maOrder, stt, trangThai: 'DaPhucVu' }],
   });
   res.json({ loai: 'success', thongBao: `Đã phục vụ: ${kq.dong.TenMon}` });
@@ -423,7 +434,9 @@ const layThongBao = db.prepare(`
        JOIN ChiTietOrder c ON c.MaOrder = h.MaOrder AND c.STT = h.STT
        JOIN PhieuOrder p ON p.MaOrder = c.MaOrder JOIN LuotPhucVu l ON l.MaLuot = p.MaLuot
        JOIN MonAn m ON m.MaMon = c.MaMon
-  WHERE (h.TrangThaiMoi IN ('SanSang', 'KhongPhucVu') OR (h.TrangThaiCu = 'ChoHuy' AND h.TrangThaiMoi IN ('DaHuy', 'DangChuanBi')))
+  WHERE ((h.TrangThaiMoi = 'SanSang' AND c.TrangThai = 'SanSang')
+         OR h.TrangThaiMoi = 'KhongPhucVu'
+         OR (h.TrangThaiCu = 'ChoHuy' AND h.TrangThaiMoi IN ('DaHuy', 'DangChuanBi')))
     AND l.TrangThai NOT IN ('DaDong', 'BoVe') AND (? = 1 OR l.MaNV = ?)
   ORDER BY h.ThoiDiem DESC, h.MaLS DESC LIMIT ${SO_THONG_BAO_TOI_DA}`);
 
@@ -534,8 +547,10 @@ router.post('/luot/:maLuot/su-co', ...THEO_LUOT, (req, res) => {
   const kq = giaoDichLapYeuCau.immediate(luot.MaLuot, req.session.nguoiDung.MaNV, loai, mon, noiDung);
   if (kq.loi === 'luot') return hienFormSuCo(res, luot, nhap, 409, 'Bàn không còn phục vụ, vui lòng tải lại.');
   if (kq.loi === 'mon') return hienFormSuCo(res, luot, { ...nhap, mon: '' }, 409, 'Món vừa thay đổi (hủy, hết hoặc trả lại), chọn lại.');
-  // Chỉ phát sự kiện sau khi đã ghi CSDL thành công
-  req.app.get('io').to(['quan-ly', 'phuc-vu:' + luot.MaNVPhuTrach]).emit('issue:new', { maLuot: luot.MaLuot, maYC: kq.maYC });
+  // Chỉ phát sự kiện sau khi đã ghi CSDL thành công (nếu bàn đang chờ thanh toán thì báo thêm thu ngân)
+  const phong = ['quan-ly', 'phuc-vu:' + luot.MaNVPhuTrach];
+  if (loai !== 'ChamSoc' && luot.TrangThai === 'ChoThanhToan') phong.push('thu-ngan');
+  req.app.get('io').to(phong).emit('issue:new', { maLuot: luot.MaLuot, maYC: kq.maYC });
   req.session.thongBao = {
     loai: 'success',
     noiDung: loai === 'ChamSoc' ? 'Đã ghi yêu cầu chăm sóc.' : 'Đã lập phiếu sự cố, đã báo quản lý.',
@@ -566,7 +581,10 @@ const layBanChuyen = db.prepare('SELECT MaBan, SoBan, SoGhe, MaKV, TrangThai FRO
 const doiBanTrongSangCoKhach = db.prepare("UPDATE Ban SET TrangThai = 'CoKhach' WHERE MaBan = ? AND TrangThai = 'Trong'");
 const dongDongBan = db.prepare(`
   UPDATE LuotPhucVu_Ban SET DenLuc = datetime('now','localtime') WHERE MaLuot = ? AND MaBan = ? AND DenLuc IS NULL`);
-const ganBanChoLuot = db.prepare('INSERT INTO LuotPhucVu_Ban (MaLuot, MaBan) VALUES (?, ?)');
+// Nếu lượt chuyển quay lại bàn từng ngồi trước đó (đã có dòng đóng với DenLuc), mở lại dòng đó thay vì lỗi khóa chính
+const ganBanChoLuot = db.prepare(`
+  INSERT INTO LuotPhucVu_Ban (MaLuot, MaBan, TuLuc, DenLuc) VALUES (?, ?, datetime('now','localtime'), NULL)
+  ON CONFLICT(MaLuot, MaBan) DO UPDATE SET TuLuc = datetime('now','localtime'), DenLuc = NULL`);
 const doiBanCuSangChoDon = db.prepare("UPDATE Ban SET TrangThai = 'ChoDon' WHERE MaBan = ? AND TrangThai = 'CoKhach'");
 
 const khuDuocChuyen = (nguoiDung) => (nguoiDung.VaiTro === 'QuanLy' ? null : layPhanCong(nguoiDung.MaNV)?.MaKV ?? -1);
@@ -635,7 +653,7 @@ router.post('/luot/:maLuot/chuyen-ban', ...THEO_LUOT, (req, res) => {
 
   // Chỉ phát sự kiện sau khi đã ghi CSDL thành công: sơ đồ bàn, dọn bàn, bếp/quầy (số bàn trên thẻ món) tải lại
   const io = req.app.get('io');
-  io.to(['quan-ly', 'don-ban', 'phuc-vu:' + kq.maNV]).emit('table:status', { maLuot, dsBan: [maBanCu, maBanMoi] });
+  io.to(['quan-ly', 'don-ban', 'phuc-vu:' + kq.maNV]).emit('table:status', { maLuot, dsBan: [maBanCu, maBanMoi], choDon: true });
   io.to(['bep', 'quay']).emit('item:status', { maLuot });
   req.session.thongBao = { loai: 'success', noiDung: `Đã chuyển bàn ${kq.banCu.SoBan} sang bàn ${kq.banMoi.SoBan}. Bàn ${kq.banCu.SoBan} chờ dọn.` };
   res.redirect(303, '/phuc-vu/ban/' + maBanMoi);
