@@ -1,0 +1,394 @@
+% ==============================================================================
+% preamble.tex - Cấu hình định dạng báo cáo HUST (MI3120 - Nhóm 4)
+% Biên dịch bằng XeLaTeX
+% ==============================================================================
+
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm, headheight=25pt, footskip=1.2cm]{geometry}
+
+% --- Ngôn ngữ & Font chữ tiếng Việt (XeLaTeX) ---
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Calibri}
+\setmonofont{Consolas}[Scale=0.88]
+\usepackage[vietnamese]{babel}
+
+% --- Toán học & Ký hiệu ---
+\usepackage{amsmath, amssymb}
+
+% --- Đồ họa, Màu sắc & TikZ ---
+\usepackage{graphicx}
+\graphicspath{{figures/}{../docs/02-dac-ta/}}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, positioning, calc, shadows}
+
+% Bảng màu chủ đạo HUST
+\definecolor{hustblue}{HTML}{0B5FA5}
+\definecolor{hustdark}{HTML}{073E6E}
+\definecolor{hustlight}{HTML}{EAF2FA}
+\definecolor{hustborder}{HTML}{8CB9DF}
+\definecolor{hustgray}{HTML}{4A5568}
+\definecolor{hustlightgray}{HTML}{F7FAFC}
+\definecolor{hustgreen}{HTML}{1E7E34}
+\definecolor{hustgreenbg}{HTML}{EAF7EE}
+\definecolor{hustwarn}{HTML}{B45309}
+\definecolor{hustwarnbg}{HTML}{FEF3C7}
+
+% --- Giãn dòng & Đoạn văn ---
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{0.8cm}
+\setlength{\parskip}{4pt}
+\usepackage{indentfirst}
+
+% --- Bảng biểu chuyên nghiệp ---
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% --- Danh sách ---
+\usepackage{enumitem}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, parsep=0pt}
+\setlist[enumerate]{topsep=3pt, itemsep=2pt, parsep=0pt}
+
+% --- Chú thích hình & bảng ---
+\usepackage{caption}
+\captionsetup{
+  font=small,
+  labelfont={bf, color=hustdark},
+  textfont=it,
+  justification=centering,
+  skip=6pt
+}
+\usepackage{subcaption}
+\usepackage{float}
+
+% --- Hộp tcolorbox bo góc (Định nghĩa, Ví dụ, Cảnh báo, Luật nghiệp vụ) ---
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{hoplythuyet}[2][]{
+  enhanced,
+  breakable,
+  colback=hustlight,
+  colframe=hustblue,
+  coltitle=white,
+  fonttitle=\bfseries\sffamily,
+  title={#2},
+  arc=4pt,
+  boxrule=1pt,
+  leftrule=4pt,
+  top=10pt, bottom=6pt, left=8pt, right=8pt,
+  attach boxed title to top left={yshift=-2mm, xshift=4mm},
+  boxed title style={colback=hustblue, arc=3pt, boxrule=0pt},
+  #1
+}
+
+\newtcolorbox{hopvidu}[2][]{
+  enhanced,
+  breakable,
+  colback=hustgreenbg,
+  colframe=hustgreen,
+  coltitle=white,
+  fonttitle=\bfseries\sffamily,
+  title={#2},
+  arc=4pt,
+  boxrule=1pt,
+  leftrule=4pt,
+  top=10pt, bottom=6pt, left=8pt, right=8pt,
+  attach boxed title to top left={yshift=-2mm, xshift=4mm},
+  boxed title style={colback=hustgreen, arc=3pt, boxrule=0pt},
+  #1
+}
+
+\newtcolorbox{hopcanhbao}[2][]{
+  enhanced,
+  breakable,
+  colback=hustwarnbg,
+  colframe=hustwarn,
+  coltitle=white,
+  fonttitle=\bfseries\sffamily,
+  title={#2},
+  arc=4pt,
+  boxrule=1pt,
+  leftrule=4pt,
+  top=10pt, bottom=6pt, left=8pt, right=8pt,
+  attach boxed title to top left={yshift=-2mm, xshift=4mm},
+  boxed title style={colback=hustwarn, arc=3pt, boxrule=0pt},
+  #1
+}
+
+\newtcolorbox{hopluat}[2][]{
+  enhanced,
+  breakable,
+  colback=hustlightgray,
+  colframe=hustdark,
+  coltitle=white,
+  fonttitle=\bfseries\sffamily,
+  title={#2},
+  arc=4pt,
+  boxrule=1pt,
+  leftrule=4pt,
+  top=10pt, bottom=6pt, left=8pt, right=8pt,
+  attach boxed title to top left={yshift=-2mm, xshift=4mm},
+  boxed title style={colback=hustdark, arc=3pt, boxrule=0pt},
+  #1
+}
+
+% --- Hiển thị mã nguồn (Listings & fvextra Unicode) ---
+\usepackage{fvextra}
+\usepackage{listings}
+\renewcommand{\lstlistingname}{Đoạn mã}
+\lstset{
+  extendedchars=true,
+  texcl=true,
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{hustlightgray},
+  frame=single,
+  rulecolor=\color{hustborder},
+  breaklines=true,
+  breakatwhitespace=true,
+  keepspaces=true,
+  numbers=left,
+  numberstyle=\tiny\color{hustgray},
+  numbersep=6pt,
+  tabsize=2,
+  showstringspaces=false,
+  keywordstyle=\color{hustblue}\bfseries,
+  commentstyle=\color{hustgreen}\itshape,
+  stringstyle=\color{hustwarn},
+  literate=
+    {à}{{à}}1 {á}{{á}}1 {ả}{{ả}}1 {ã}{{ã}}1 {ạ}{{ạ}}1
+    {ă}{{ă}}1 {ằ}{{ằ}}1 {ắ}{{ắ}}1 {ẳ}{{ẳ}}1 {ẵ}{{ẵ}}1 {ặ}{{ặ}}1
+    {â}{{â}}1 {ầ}{{ầ}}1 {ấ}{{ấ}}1 {ẩ}{{ẩ}}1 {ẫ}{{ẫ}}1 {ậ}{{ậ}}1
+    {đ}{{đ}}1
+    {è}{{è}}1 {é}{{é}}1 {ẻ}{{ẻ}}1 {ẽ}{{ẽ}}1 {ẹ}{{ẹ}}1
+    {ê}{{ê}}1 {ề}{{ề}}1 {ế}{{ế}}1 {ể}{{ể}}1 {ễ}{{ễ}}1 {ệ}{{ệ}}1
+    {ì}{{ì}}1 {í}{{í}}1 {ỉ}{{ỉ}}1 {ĩ}{{ĩ}}1 {ị}{{ị}}1
+    {ò}{{ò}}1 {ó}{{ó}}1 {ỏ}{{ỏ}}1 {õ}{{õ}}1 {ọ}{{ọ}}1
+    {ô}{{ô}}1 {ồ}{{ồ}}1 {ố}{{ố}}1 {ổ}{{ổ}}1 {ỗ}{{ỗ}}1 {ộ}{{ộ}}1
+    {ơ}{{ơ}}1 {ờ}{{ờ}}1 {ớ}{{ớ}}1 {ở}{{ở}}1 {ỡ}{{ỡ}}1 {ợ}{{ợ}}1
+    {ù}{{ù}}1 {ú}{{ú}}1 {ủ}{{ủ}}1 {ũ}{{ũ}}1 {ụ}{{ụ}}1
+    {ư}{{ư}}1 {ừ}{{ừ}}1 {ứ}{{ứ}}1 {ử}{{ử}}1 {ữ}{{ữ}}1 {ự}{{ự}}1
+    {ỳ}{{ỳ}}1 {ý}{{ý}}1 {ỷ}{{ỷ}}1 {ỹ}{{ỹ}}1 {ỵ}{{ỵ}}1
+    {À}{{À}}1 {Á}{{Á}}1 {Ả}{{Ả}}1 {Ã}{{Ã}}1 {Ạ}{{Ạ}}1
+    {Ă}{{Ă}}1 {Ằ}{{Ằ}}1 {Ắ}{{Ắ}}1 {Ẳ}{{Ẳ}}1 {Ẵ}{{Ẵ}}1 {Ặ}{{Ặ}}1
+    {Â}{{Â}}1 {Ầ}{{Ầ}}1 {Ấ}{{Ấ}}1 {Ẩ}{{Ẩ}}1 {Ẫ}{{Ẫ}}1 {Ậ}{{Ậ}}1
+    {Đ}{{Đ}}1
+    {È}{{È}}1 {É}{{É}}1 {Ẻ}{{Ẻ}}1 {Ẽ}{{Ẽ}}1 {Ẹ}{{Ẹ}}1
+    {Ê}{{Ê}}1 {Ề}{{Ề}}1 {Ế}{{Ế}}1 {Ể}{{Ể}}1 {Ễ}{{Ễ}}1 {Ệ}{{Ệ}}1
+    {Ì}{{Ì}}1 {Í}{{Í}}1 {Ỉ}{{Ỉ}}1 {Ĩ}{{Ĩ}}1 {Ị}{{Ị}}1
+    {Ò}{{Ò}}1 {Ó}{{Ó}}1 {Ỏ}{{Ỏ}}1 {Õ}{{Õ}}1 {Ọ}{{Ọ}}1
+    {Ô}{{Ô}}1 {Ồ}{{Ồ}}1 {Ố}{{Ố}}1 {Ổ}{{Ổ}}1 {Ỗ}{{Ỗ}}1 {Ộ}{{Ộ}}1
+    {Ơ}{{Ơ}}1 {Ờ}{{Ờ}}1 {Ớ}{{Ớ}}1 {Ở}{{Ở}}1 {Ỡ}{{Ỡ}}1 {Ợ}{{Ợ}}1
+    {Ù}{{Ù}}1 {Ú}{{Ú}}1 {Ủ}{{Ủ}}1 {Ũ}{{Ũ}}1 {Ụ}{{Ụ}}1
+    {Ư}{{Ư}}1 {Ừ}{{Ừ}}1 {Ứ}{{Ứ}}1 {Ử}{{Ử}}1 {Ữ}{{Ữ}}1 {Ự}{{Ự}}1
+    {Ỳ}{{Ỳ}}1 {Ý}{{Ý}}1 {Ỷ}{{Ỷ}}1 {Ỹ}{{Ỹ}}1 {Ỵ}{{Ỵ}}1
+}
+
+% Môi trường mã nguồn hỗ trợ 100% tiếng Việt Unicode (dùng fvextra Verbatim)
+% Cách dùng: \begin{hopcode}{Tiêu đề đoạn mã} ... \end{hopcode}
+\DefineVerbatimEnvironment{codeviet}{Verbatim}{
+  breaklines=true,
+  breakanywhere=false,
+  numbers=left,
+  numbersep=6pt,
+  fontsize=\footnotesize,
+  tabsize=2
+}
+\newtcolorbox{hopcode}[2][]{
+  enhanced,
+  breakable,
+  colback=hustlightgray,
+  colframe=hustborder,
+  coltitle=hustdark,
+  colbacktitle=hustlight,
+  fonttitle=\bfseries\sffamily\small,
+  title={#2},
+  arc=3pt,
+  boxrule=0.8pt,
+  top=4pt, bottom=4pt, left=6pt, right=6pt,
+  #1
+}
+
+% --- Tiêu đề chương hình thoi xanh & các cấp mục ---
+\usepackage[explicit]{titlesec}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\sffamily}
+  {}
+  {0pt}
+  {%
+    \noindent
+    \begin{tikzpicture}[baseline=(diamond.base)]
+      \node[
+        diamond,
+        fill=hustblue,
+        text=white,
+        minimum size=1.35cm,
+        inner sep=2pt,
+        font=\Large\bfseries\sffamily
+      ] (diamond) {\thechapter};
+      \node[
+        right=0.45cm of diamond,
+        anchor=west,
+        text width=\dimexpr\textwidth-2.3cm\relax,
+        font=\LARGE\bfseries\sffamily\color{hustdark}
+      ] (titletext) {#1};
+    \end{tikzpicture}\\[6pt]%
+    {\color{hustblue}\hrule height 1.5pt}%
+  }
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+
+% Chương không đánh số (Mở đầu, Kết luận, Tài liệu tham khảo, Phụ lục)
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\bfseries\sffamily}
+  {}
+  {0pt}
+  {%
+    \noindent
+    \begin{tikzpicture}[baseline=(bar.base)]
+      \node[
+        rectangle,
+        rounded corners=2pt,
+        fill=hustblue,
+        minimum width=0.35cm,
+        minimum height=1.0cm,
+        inner sep=0pt
+      ] (bar) {};
+      \node[
+        right=0.35cm of bar,
+        anchor=west,
+        text width=\dimexpr\textwidth-1.3cm\relax,
+        font=\LARGE\bfseries\sffamily\color{hustdark}
+      ] {#1};
+    \end{tikzpicture}\\[6pt]%
+    {\color{hustblue}\hrule height 1.5pt}%
+  }
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\sffamily\color{hustdark}}
+  {\thesection}{0.6em}{#1}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\sffamily\color{hustblue}}
+  {\thesubsection}{0.6em}{#1}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\sffamily\color{hustgray}}
+  {\thesubsubsection}{0.6em}{#1}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% --- Đầu trang & Chân trang dải ruy-băng xanh (fancyhdr) ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+
+\fancyhead[L]{\small\sffamily\color{hustgray}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\sffamily\color{hustblue}\textbf{MI3120 -- Nhóm 4}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hustborder}\leaders\hrule height \headrulewidth\hfill}}
+
+\fancyfoot[C]{%
+  \begin{tikzpicture}
+    \node[
+      fill=hustblue,
+      text=white,
+      minimum width=\textwidth,
+      minimum height=0.68cm,
+      inner xsep=10pt,
+      rounded corners=2pt
+    ] (ribbon) {%
+      \makebox[\dimexpr\textwidth-20pt\relax]{%
+        \small\sffamily\textbf{Hệ thống quản lý phục vụ bàn nhà hàng bia hơi}%
+        \hfill%
+        \textbf{Trang \thepage}%
+      }%
+    };
+  \end{tikzpicture}%
+}
+\renewcommand{\footrulewidth}{0pt}
+
+% Áp dụng chân trang ruy-băng xanh cho cả trang đầu chương (plain)
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{%
+    \begin{tikzpicture}
+      \node[
+        fill=hustblue,
+        text=white,
+        minimum width=\textwidth,
+        minimum height=0.68cm,
+        inner xsep=10pt,
+        rounded corners=2pt
+      ] (ribbon) {%
+        \makebox[\dimexpr\textwidth-20pt\relax]{%
+          \small\sffamily\textbf{Hệ thống quản lý phục vụ bàn nhà hàng bia hơi}%
+          \hfill%
+          \textbf{Trang \thepage}%
+        }%
+      };
+    \end{tikzpicture}%
+  }%
+}
+
+% --- Macro hỗ trợ chèn hình (tự động hiển thị khung chờ nếu chưa xuất ảnh) ---
+% Cách dùng: \hinhminhhoa[0.9\textwidth]{ten_file.png}{Chú thích hình}{fig:nhan}
+\newcommand{\hinhminhhoa}[4][0.92\textwidth]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{figures/#2}{%
+      \includegraphics[width=#1, height=0.78\textheight, keepaspectratio]{figures/#2}%
+    }{%
+      \begin{tcolorbox}[
+        width=#1,
+        colback=hustlightgray,
+        colframe=hustblue,
+        arc=4pt,
+        boxrule=0.8pt,
+        halign=center,
+        valign=center,
+        height=4.2cm
+      ]
+        \sffamily\color{hustdark}\textbf{[Chưa xuất ảnh sơ đồ: \texttt{\detokenize{#2}}]}\\[4pt]
+        \small\color{hustgray}Vui lòng xuất file nguồn tương ứng sang \texttt{report/figures/\detokenize{#2}} và biên dịch lại.
+      \end{tcolorbox}%
+    }%
+    \caption{#3}
+    \label{#4}
+  \end{figure}%
+}
+
+% --- Siêu liên kết & Mục lục ---
+\usepackage[hidelinks, unicode]{hyperref}
+\hypersetup{
+  pdftitle={Báo cáo Phân tích thiết kế hệ thống - Nhóm 4 (MI3120)},
+  pdfauthor={Nhóm 4 - MI3120 - HUST},
+  colorlinks=true,
+  linkcolor=hustdark,
+  citecolor=hustblue,
+  urlcolor=hustblue
+}
+
+% Tên tiếng Việt cho các thành phần chuẩn
+\addto\captionsvietnamese{%
+  \renewcommand{\chaptername}{Chương}%
+  \renewcommand{\appendixname}{Phụ lục}%
+  \renewcommand{\contentsname}{MỤC LỤC}%
+  \renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}%
+  \renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}%
+  \renewcommand{\lstlistingname}{Đoạn mã}%
+}

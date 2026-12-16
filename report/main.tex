@@ -1,0 +1,68 @@
+% ==============================================================================
+% main.tex - Tệp chính biên dịch báo cáo Phân tích thiết kế hệ thống (MI3120)
+% Đề tài: Hệ thống quản lý phục vụ bàn nhà hàng bia hơi (Nhóm 4)
+% ==============================================================================
+
+\documentclass[12pt, a4paper, oneside]{report}
+
+\input{preamble}
+
+\begin{document}
+
+% --- Trang bìa & Phần mở đầu (GĐ 1) ---
+\IfFileExists{chapters/00_bia_mo_dau.tex}{%
+  \input{chapters/00_bia_mo_dau}%
+}{%
+  \begin{titlepage}
+    \thispagestyle{empty}
+    \begin{tikzpicture}[remember picture, overlay]
+      \fill[hustblue] (current page.north west) rectangle ([yshift=-4.5cm]current page.north east);
+      \fill[hustdark] ([yshift=-4.5cm]current page.north west) rectangle ([yshift=-4.8cm]current page.north east);
+      \node[anchor=center, align=center, text=white, font=\sffamily] at ([yshift=-2.25cm]current page.north) {%
+        {\Large\textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[8pt]
+        {\normalsize\textbf{HỌC PHẦN: PHÂN TÍCH THIẾT KẾ HỆ THỐNG (MI3120)}}%
+      };
+      \fill[hustblue] ([yshift=1.2cm]current page.south west) rectangle (current page.south east);
+    \end{tikzpicture}
+    \vspace*{4.5cm}
+    \begin{center}
+      {\sffamily\Huge\bfseries\color{hustdark} BÁO CÁO BÀI TẬP LỚN}\\[14pt]
+      {\sffamily\Large\bfseries\color{hustblue} HỆ THỐNG QUẢN LÝ PHỤC VỤ BÀN NHÀ HÀNG BIA HƠI}\\[2cm]
+      \begin{tcolorbox}[width=0.82\textwidth, colback=hustlight, colframe=hustblue, arc=4pt]
+        \centering\sffamily
+        \textbf{Nhóm thực hiện:} Nhóm 4 -- MI3120\\[4pt]
+        \textit{(Khung LaTeX khởi tạo tại GĐ 0 -- Trang bìa chi tiết sẽ hoàn thiện ở GĐ 1)}
+      \end{tcolorbox}
+    \end{center}
+  \end{titlepage}
+}
+
+% --- Mục lục, Danh mục hình, Danh mục bảng ---
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% --- Nội dung chính các chương ---
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\IfFileExists{chapters/01_khao_sat.tex}{\input{chapters/01_khao_sat}}{}
+\IfFileExists{chapters/02_dac_ta_yeu_cau.tex}{\input{chapters/02_dac_ta_yeu_cau}}{}
+\IfFileExists{chapters/03_phan_tich.tex}{\input{chapters/03_phan_tich}}{}
+\IfFileExists{chapters/04_thiet_ke.tex}{\input{chapters/04_thiet_ke}}{}
+\IfFileExists{chapters/05_cai_dat_kiem_thu.tex}{\input{chapters/05_cai_dat_kiem_thu}}{}
+\IfFileExists{chapters/06_ket_luan.tex}{\input{chapters/06_ket_luan}}{}
+
+% --- Phụ lục ---
+\IfFileExists{chapters/pl_a_hoat_dong_uc.tex}{%
+  \appendix
+  \input{chapters/pl_a_hoat_dong_uc}%
+}{}
+\IfFileExists{chapters/pl_b_tu_dien_dl.tex}{\input{chapters/pl_b_tu_dien_dl}}{}
+\IfFileExists{chapters/pl_c_kiem_thu.tex}{\input{chapters/pl_c_kiem_thu}}{}
+
+\end{document}

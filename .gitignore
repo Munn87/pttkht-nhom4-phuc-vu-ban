@@ -30,3 +30,15 @@ desktop.ini
 __pycache__/
 *.db
 *.sqlite
+
+# File tạm biên dịch LaTeX
+*.aux
+*.lof
+*.lot
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
