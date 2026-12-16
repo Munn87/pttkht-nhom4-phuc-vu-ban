@@ -1,6 +1,7 @@
 <div class="bep-luoi-mon">
   <% dsMon.forEach((m) => { %>
     <div class="bep-the-mon<%= m.ConPhucVu ? '' : ' het' %>">
+      <img class="bep-anh-mon" src="<%= m.AnhMon %>" alt="" width="48" height="48" loading="lazy" decoding="async">
       <div class="bep-the-mon-ten">
         <strong><%= m.TenMon %></strong>
         <small><%= m.TenDM %> · <%= !m.ConPhucVu ? 'đã ẩn khỏi thực đơn' : m.SoPhieuCho ? m.SoPhieuCho + ' phiếu đang chờ' : 'còn phục vụ' %></small>

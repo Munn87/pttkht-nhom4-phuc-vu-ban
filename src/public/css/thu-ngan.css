@@ -22,6 +22,11 @@ main.container:has(.tn-bo-cuc), main.container:has(.tn-tieu-de-lon) { max-width:
 .tn-mot-phan { background: var(--mau-vang-nhat); color: var(--mau-vang-dam); }
 .tn-xong { background: var(--mau-chinh-nhat); color: var(--mau-chai); }
 .tn-huy { background: var(--mau-do-nhat); color: var(--mau-do); }
+.tn-giam-sc { background: var(--mau-vang-nhat); color: var(--mau-cam-dam); }
+.tn-hop-su-co { background: #fffaf2; border-color: #f0c98d; }
+.tn-ds-su-co { margin: 0; padding-left: 1.125rem; display: flex; flex-direction: column; gap: .375rem; font-size: .8125rem; }
+.tn-ds-su-co li small { display: block; color: var(--mau-chu-phu); }
+.tn-sc-chot { padding: .375rem .625rem; border-radius: .5rem; background: var(--mau-vang-nhat); color: var(--mau-cam-dam); font-size: .8125rem; font-weight: 700; }
 .tn-dong { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .tn-phu { font-size: .8125rem; color: var(--mau-chu-phu); }
 

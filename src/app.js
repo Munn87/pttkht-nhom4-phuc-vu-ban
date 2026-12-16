@@ -1,4 +1,6 @@
 // Khởi tạo Express, session, Socket.IO và gắn route
+// Đặt múi giờ Việt Nam trước khi nạp CSDL để datetime('now','localtime') trên máy chủ Linux/cloud không bị lệch UTC
+process.env.TZ = process.env.TZ || 'Asia/Ho_Chi_Minh';
 const http = require('http');
 const os = require('os');
 const path = require('path');
@@ -15,6 +17,10 @@ const PORT = process.env.PORT || 3000;
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
+
+// Tin cậy reverse proxy HTTPS khi chạy trên Render/Railway; local HTTP không bị ảnh hưởng
+app.set('trust proxy', 1);
+app.get('/health', (_req, res) => res.json({ ok: true, time: new Date().toISOString() }));
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -36,6 +42,13 @@ const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET || 'chi-dung-cho-demo',
   resave: false,
   saveUninitialized: false,
+  proxy: true,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    // Tự bật Secure khi truy cập qua HTTPS (Render) và giữ tắt khi chạy local/LAN HTTP
+    secure: 'auto',
+  },
 });
 app.use(sessionMiddleware);
 // Chỉ máy chủ chọn phòng từ phiên đăng nhập. Mọi thao tác ghi đi qua HTTP POST.

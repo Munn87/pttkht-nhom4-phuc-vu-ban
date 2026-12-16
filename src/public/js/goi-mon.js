@@ -5,6 +5,11 @@
   const khoa = 'gio-' + du.maLuot;
   const tien = (n) => n.toLocaleString('vi-VN') + 'đ';
   const mon = new Map(du.mon.map((m) => [m.MaMon, m]));
+  // Ghi chú hiển thị khẩu phần tham khảo cho danh mục Lẩu để phục vụ tư vấn khách (không đổi logic order/giá)
+  const danhMucLau = new Set(
+    du.danhMuc.filter((d) => d.TenDM.trim().toLocaleLowerCase('vi') === 'lẩu').map((d) => d.MaDM)
+  );
+  const ghiChuKhauPhan = (m) => (danhMucLau.has(m.MaDM) ? 'Phù hợp 3–4 người' : '');
   // N12: nút ghi chú nhanh theo nơi chế biến (chỉ điền nhanh, vẫn gõ tự do được)
   const GOI_Y = { Quay: ['không đá', 'nhiều đá', 'mang sau'], Bep: ['ít cay', 'không cay', 'ra sau', 'không hành'] };
   const GOI_Y_MAU = { Quay: 'vd: không đá, mang cùng lẩu', Bep: 'vd: ít cay, không hành' };
@@ -60,16 +65,55 @@
     ds.forEach((m) => {
       const d = gio.get(m.MaMon);
       const dong = tao('div', 'gm-mon');
+      const nutAnh = tao('button', 'gm-anh-nut', undefined, { type: 'button', 'aria-label': 'Xem ảnh ' + m.TenMon });
+      nutAnh.append(tao('img', 'gm-anh', undefined, {
+        src: m.AnhMon || '/images/mon/mac-dinh.svg', alt: '', width: '60', height: '60', loading: 'lazy', decoding: 'async',
+      }));
+      nutAnh.addEventListener('click', () => moXemMon(m));
       const ten = tao('div', 'gm-mon-ten');
       const tieuDe = tao('strong', '', m.TenMon);
       if (m.LaMonDacBiet) tieuDe.append(' ', tao('span', 'gm-dac-biet', 'ĐẶC BIỆT'));
       ten.append(tieuDe, tao('small', '', tien(m.DonGia) + ' / ' + m.DonViTinh + ' · ' + (m.NoiCheBien === 'Quay' ? 'Quầy' : 'Bếp')));
-      dong.append(ten);
+      const khauPhan = ghiChuKhauPhan(m);
+      if (khauPhan) ten.append(tao('span', 'gm-khau-phan', khauPhan));
+      dong.append(nutAnh, ten);
       if (d) dong.append(nutSo('−', 'Bớt ' + m.TenMon, 'bot', () => doiSoLuong(m.MaMon, -1)), tao('strong', 'gm-sl', String(d.soLuong)));
       dong.append(nutSo('+', 'Thêm ' + m.TenMon, 'them', () => doiSoLuong(m.MaMon, 1)));
       khung.append(dong);
     });
     if (!ds.length) khung.append(tao('p', 'ob-rong', 'Không có món nào khớp.'));
+  }
+
+  // Hộp phóng to xem ảnh món khi phục vụ giới thiệu thực đơn cho khách (UC08)
+  const hopXem = document.getElementById('hop-xem-mon');
+  let maMonDangXem = null;
+  function moXemMon(m) {
+    if (!hopXem) return;
+    maMonDangXem = m.MaMon;
+    const anh = document.getElementById('xm-anh');
+    anh.src = m.AnhMon || '/images/mon/mac-dinh.svg';
+    anh.alt = m.TenMon;
+    document.getElementById('xm-ten').textContent = m.TenMon;
+    document.getElementById('xm-dac-biet').hidden = !m.LaMonDacBiet;
+    document.getElementById('xm-gia').textContent = tien(m.DonGia) + ' / ' + m.DonViTinh;
+    const noi = m.NoiCheBien === 'Quay' ? 'Quầy bia' : 'Bếp';
+    const tg = m.ThoiGianCheBien ? ' · dự kiến ~' + m.ThoiGianCheBien + ' phút' : '';
+    document.getElementById('xm-phu').textContent = noi + tg;
+    const oGhiChu = document.getElementById('xm-ghi-chu');
+    if (oGhiChu) {
+      const khauPhan = ghiChuKhauPhan(m);
+      oGhiChu.textContent = khauPhan ? `Khẩu phần tham khảo: ${khauPhan.toLowerCase()} / ${m.DonViTinh}` : '';
+      oGhiChu.hidden = !khauPhan;
+    }
+    hopXem.showModal();
+  }
+  if (hopXem) {
+    document.getElementById('xm-dong').addEventListener('click', () => hopXem.close());
+    document.getElementById('xm-them').addEventListener('click', () => {
+      if (maMonDangXem) doiSoLuong(maMonDangXem, 1);
+      hopXem.close();
+    });
+    hopXem.addEventListener('click', (e) => { if (e.target === hopXem) hopXem.close(); });
   }
 
   function veThanhGio() {

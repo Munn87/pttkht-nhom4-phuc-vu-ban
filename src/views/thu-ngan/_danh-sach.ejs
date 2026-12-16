@@ -7,6 +7,8 @@
     <span class="tn-nhan-hang">
       <% if (!l.MaHD) { %><span class="tn-nhan tn-moi">Mới</span><% } %>
       <span class="tn-nhan <%= lop %>"><%= chu %></span>
+      <% if (l.mucGiamDeXuat > 0) { %><span class="tn-nhan tn-giam-sc">Giảm bù sự cố <%= l.mucGiamDeXuat %>%</span><% } %>
+      <% if (l.soSuCoChuaXuLy > 0) { %><span class="tn-nhan tn-huy"><%= l.soSuCoChuaXuLy %> sự cố chưa xử lý</span><% } %>
     </span>
   </button>
 <% }) %>

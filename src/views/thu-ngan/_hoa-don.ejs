@@ -54,12 +54,13 @@
        const tongTheoPt = { TienMat: 0, ChuyenKhoan: 0 };
        khoanThu.forEach((k) => { tongTheoPt[k.PhuongThuc] += k.SoTien; }); %>
     <div class="tn-ban-in">
-      <div class="tn-in-giua"><strong class="tn-in-tieu-de">HÓA ĐƠN THANH TOÁN</strong><div>Số: <%= maHienThi %></div></div>
+      <div class="tn-in-giua"><div><strong>BIA HƠI HÀ NỘI – NHÓM 4</strong></div><strong class="tn-in-tieu-de">HÓA ĐƠN THANH TOÁN</strong><div>Số: <%= maHienThi %></div></div>
       <div class="tn-in-dau">
         <div><b>Ngày:</b> <%= ngay(luot.GioVao) %> (<%= luot.GioVao.slice(11, 16) %> - <%= gioRa %>)</div>
         <div><b>Bàn:</b> <%= luot.CacBan %></div>
         <div><b>SL khách:</b> <%= luot.SoKhach %></div>
         <div><b>Thu ngân:</b> <%= hd.TenThuNgan %></div>
+        <div><b>Phục vụ:</b> <%= luot.TenPhucVu %></div>
       </div>
       <table class="tn-bang-in">
         <thead><tr><th>#</th><th>Tên món</th><th>SL</th><th>ĐG</th><th>TT</th></tr></thead>
@@ -104,27 +105,59 @@
         <button type="button" class="btn btn-outline-danger bg-white align-self-start" data-an-hoa-don="<%= hd.MaLuot %>">Ẩn khỏi danh sách</button>
       </div>
     <% } else { %>
+      <% if (suCo.dsSuCo.length) { %>
+        <div class="tn-hop tn-hop-su-co">
+          <strong>Sự cố của bàn (<%= suCo.dsSuCo.length %>)</strong>
+          <ul class="tn-ds-su-co">
+            <% suCo.dsSuCo.forEach((y) => { %>
+              <li>
+                <span><b><%= TEN_LOAI_YC[y.Loai] %>:</b> <%= y.TenMon ? y.TenMon + ' ×' + y.SoLuong + ' – ' : '' %><%= y.NoiDung %></span>
+                <small><%= y.TrangThai === 'DaXuLy' ? ('Cách xử lý: ' + (y.CachXuLy || 'Đã xử lý')) : ('Trạng thái: ' + TEN_TRANG_THAI_YC[y.TrangThai]) %></small>
+              </li>
+            <% }) %>
+          </ul>
+          <% if (suCo.mucGiamDeXuat > 0) { %>
+            <span class="tn-sc-chot">Ghi chú từ Quản lý<%= suCo.tenNguoiDuyetGiam ? ' (' + suCo.tenNguoiDuyetGiam + ')' : '' %>: Giảm giá cho bàn <%= suCo.mucGiamDeXuat %>% bù sự cố (đã tự động áp dụng, có thể điều chỉnh trước khi thu tiền).</span>
+          <% } else if (suCo.chiKhongBuTru) { %>
+            <span class="tn-phu">Quản lý đã chốt xử lý tại chỗ (không bù trừ) nên không áp dụng giảm bù sự cố.</span>
+          <% } %>
+          <% if (suCo.soChuaXuLy > 0) { %>
+            <span class="tn-canh-bao">Còn <%= suCo.soChuaXuLy %> phiếu sự cố chưa được quản lý xử lý xong.</span>
+          <% } %>
+        </div>
+      <% } %>
+
       <div class="tn-hop">
         <strong>Giảm giá</strong>
-        <span class="tn-phu">Bù sự cố: lượt có phiếu sự cố, 5% hoặc 10%. Khách đoàn: từ <%= SO_KHACH_DOAN %> khách, 5%.</span>
+        <span class="tn-phu">Bù sự cố: thu ngân tự giảm 5% hoặc 10%; quản lý có thể nhập mức % riêng (1–100%) ở phiếu sự cố. Khách đoàn: từ <%= SO_KHACH_DOAN %> khách, 5%.</span>
         <div class="tn-chips">
           <% Object.keys(LY_DO_GIAM).forEach((ten) => {
                const dang = ten === 'Không giảm' ? hd.GiamGia === 0 : hd.LyDoGiam === ten; %>
             <button type="button" class="tn-chip<%= dang ? ' on' : '' %>" aria-pressed="<%= dang %>" data-giam="<%= ten %>"
-                    data-pct="<%= ten === 'Không giảm' ? 0 : ten === 'Bù sự cố' ? (pctHienTai || 5) : 5 %>"
+                    data-pct="<%= ten === 'Không giảm' ? 0 : ten === 'Bù sự cố' ? (pctHienTai || suCo.mucGiamDeXuat || 5) : 5 %>"
                     <%= khoaGiamGia || !duDieuKien[ten] ? 'disabled' : '' %>><%= ten %></button>
           <% }) %>
         </div>
-        <% if (hd.LyDoGiam === 'Bù sự cố') { %>
+        <% if (hd.LyDoGiam === 'Bù sự cố') {
+             const dsMuc = [5, 10];
+             if (suCo.mucGiamDeXuat > 0 && !dsMuc.includes(suCo.mucGiamDeXuat)) dsMuc.push(suCo.mucGiamDeXuat);
+             dsMuc.sort((a, b) => a - b); %>
           <div class="tn-chips">
-            <% [5, 10].forEach((p) => { %>
-              <button type="button" class="tn-chip<%= pctHienTai === p ? ' on' : '' %>" data-giam="Bù sự cố" data-pct="<%= p %>" <%= khoaGiamGia ? 'disabled' : '' %>><%= p %>%</button>
+            <% dsMuc.forEach((p) => { %>
+              <button type="button" class="tn-chip<%= pctHienTai === p ? ' on' : '' %>" data-giam="Bù sự cố" data-pct="<%= p %>" <%= khoaGiamGia ? 'disabled' : '' %>><%= p %>%<%= p === suCo.mucGiamDeXuat && p > 10 ? ' (Quản lý chốt)' : '' %></button>
             <% }) %>
           </div>
         <% } %>
         <% if (khoaGiamGia && !xong) { %><span class="tn-phu">Đã có khoản thu nên không đổi giảm giá được.</span><% } %>
       </div>
 
+      <% if (conLai === 0 && hd.TongTien === 0) { %>
+        <div class="tn-hop">
+          <strong>Hóa đơn miễn phí (giảm 100%)</strong>
+          <span class="tn-phu">Tổng cần thu là 0đ theo mức giảm quản lý đã duyệt. Xác nhận hoàn tất để đóng lượt.</span>
+          <button type="button" class="btn btn-primary btn-lg" data-mien-phi>Xác nhận miễn phí (0đ)</button>
+        </div>
+      <% } else { %>
       <div class="tn-hop" id="tn-thanh-toan" data-qr="<%= coAnhQr ? duongDanQr : '' %>" data-ma-hien-thi="<%= maHienThi %>">
         <strong>Thanh toán</strong>
         <div class="tn-chon-pt" role="group" aria-label="Phương thức">
@@ -149,6 +182,7 @@
         <span class="tn-canh-bao" id="tn-canh-bao" role="alert" hidden></span>
         <button type="button" class="btn btn-primary btn-lg" id="tn-ghi-nhan" disabled>Ghi nhận khoản thu</button>
       </div>
+      <% } %>
     <% } %>
   </div>
 </div>

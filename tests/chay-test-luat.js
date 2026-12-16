@@ -1,4 +1,4 @@
-// Chạy tự động 43 case của docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md và TEST_DOI_HUY_MON.md bằng Edge ẩn (giao thức CDP, không cần thư viện thêm).
+// Chạy tự động 60 case của docs/04-kiem-thu/TEST_LUAT_NGHIEP_VU.md và TEST_DOI_HUY_MON.md bằng Edge ẩn (giao thức CDP, không cần thư viện thêm).
 //
 //   node tests/chay-test-luat.js        (cần Node 26, đã npm install, máy có Microsoft Edge hoặc đặt biến EDGE)
 //
@@ -27,7 +27,17 @@ async function tatServer() {
   const xong = new Promise((r) => server.once('exit', r));
   server.kill(); await xong; server = null;
 }
+async function dongHetTrang() {
+  for (const t of Object.values(trang)) {
+    if (t.s) nghe.delete(t.s);
+    if (t.ctx) {
+      try { await gui('Target.disposeBrowserContext', { browserContextId: t.ctx }); } catch {}
+    }
+  }
+  trang = {};
+}
 async function lamMoi() {
+  await dongHetTrang();
   await tatServer();
   execFileSync(process.execPath, ['database/reset.js'], { cwd: goc });
   server = spawn(process.execPath, ['src/app.js'], { cwd: goc, env: { ...process.env, PORT: String(CONG) }, stdio: 'ignore' });
@@ -36,7 +46,6 @@ async function lamMoi() {
     await ngu(250);
   }
   db = new Database(path.join(goc, 'database', 'app.db'), { readonly: true });
-  trang = {};
 }
 const q = (sql, ...a) => db.prepare(sql).get(...a);
 
@@ -76,6 +85,7 @@ async function moEdge() {
 class Trang {
   async mo(dienThoai) {
     const { browserContextId } = await gui('Target.createBrowserContext');
+    this.ctx = browserContextId;
     const { targetId } = await gui('Target.createTarget', { url: 'about:blank', browserContextId });
     this.s = (await gui('Target.attachToTarget', { targetId, flatten: true })).sessionId;
     this.hopThoai = [];
@@ -324,6 +334,17 @@ const MUC = {
     'TC-R06-03': async () => {
       const pv = await vai('phucvu');
       for (const d of ['/thu-ngan', '/quan-ly/bao-cao']) { await pv.den(d); bang(pv.ma, 403, d); }
+    },
+    'TC-R06-04': async () => {
+      const ql = await vai('quanly'), tn = await vai('thungan');
+      await ql.den('/thu-ngan'); bang(ql.ma, 200, 'quản lý mở /thu-ngan');
+      await ql.bam('[data-luot="4"]'); await ql.thay('Tổng cần thu', '228.000đ');
+      await thuBan(tn, 4, 228000); await tn.thay('Đã thanh toán đủ');
+      await ql.den('/thu-ngan?tab=tong-ket');
+      await ql.thay('toàn quán', 'Thu ngân', 'Hoàng Thị Thu', '228.000đ');
+      await tn.den('/thu-ngan?tab=tong-ket');
+      await tn.thay('228.000đ');
+      dung(!(await tn.chu()).includes('toàn quán'), 'thu ngân không xem mục toàn quán');
     },
   },
   R07: {
@@ -609,6 +630,338 @@ const MUC = {
         bang(r.ma, 400, 'soLuong ' + sl); dung(r.chu.includes('Số lượng từ 1 đến 99'), r.chu);
       }
       bang(mon(o, 1).SoLuong, 1, 'không đổi');
+    },
+    'TC-HUY-08': async () => {
+      await lamMoi();
+      const pv = await vai('phucvu'), bep = await vai('bep');
+      await pv.den('/phuc-vu/ban/5');
+      await huyMon(pv, 4, 3, 'Chờ lâu quá');
+      await pv.thay('Đã gửi yêu cầu hủy');
+      await bep.den('/bep');
+      const the = { khung: { sel: '.bep-the', chu: 'Mực nướng sa tế' } };
+      await bep.bam('[data-mo-ly-do]', the);
+      await bep.bam('[data-ly-do="Đã làm gần xong"]', the);
+      await bep.thay('Từ chối hủy');
+      await bep.den('/bep');
+      const thongTin = await bep.js(`(() => {
+        const t = [...document.querySelectorAll('.bep-the')].find((e) => e.innerText.includes('Mực nướng sa tế'));
+        return t ? { choLau: t.classList.contains('cho-lau'), chu: t.innerText } : null;
+      })()`);
+      dung(thongTin && thongTin.choLau, 'thẻ Mực nướng sa tế phải giữ cảnh báo chờ lâu');
+      const mCho = /chờ\s+(\d+)\s+phút/.exec(thongTin.chu);
+      const mNau = /nấu\s+(\d+)\s+phút/.exec(thongTin.chu);
+      dung(mCho && Number(mCho[1]) >= 40, 'tổng phút chờ không được reset: ' + thongTin.chu);
+      dung(mNau && Number(mNau[1]) >= 20, 'phút nấu không được reset: ' + thongTin.chu);
+    },
+  },
+  // ---------- Chuyển bàn (N3, TEST_LUAT_NGHIEP_VU.md mục 14) ----------
+  N3: {
+    'TC-N3-01': async () => {
+      const pv = await vai('phucvu'), bep = await vai('bep');
+      await pv.den('/phuc-vu/ban/5');
+      await pv.bamTai('a[href$="/chuyen-ban"]');
+      bang(await pv.js(`Boolean(document.getElementById('ban-moi-13'))`), false, 'không hiện bàn khu khác');
+      await pv.bam('label[for="ban-moi-1"]');
+      await pv.bamTai('button[type="submit"]', { chu: 'Chuyển bàn' });
+      await pv.thay('Đã chuyển bàn 5 sang bàn 1. Bàn 5 chờ dọn.');
+      bang(await tamTinh(pv, 1), '317.000đ', 'tạm tính bàn 1');
+      bang(trangThaiBan(1) + ',' + trangThaiBan(5), 'CoKhach,ChoDon', 'trạng thái bàn 1, 5');
+      dung(Boolean(q('SELECT DenLuc d FROM LuotPhucVu_Ban WHERE MaLuot = 2 AND MaBan = 5').d), 'bàn 5 phải có DenLuc');
+      bang(q('SELECT DenLuc d FROM LuotPhucVu_Ban WHERE MaLuot = 2 AND MaBan = 1').d, null, 'bàn 1 chưa đóng');
+      await bep.den('/bep');
+      const the = await bep.js(`[...document.querySelectorAll('.bep-the')].find((e) => e.innerText.includes('Mực nướng sa tế'))?.innerText || ''`);
+      dung(the.includes('Bàn 1'), 'màn bếp phải đổi sang Bàn 1: ' + the);
+    },
+    'TC-N3-02': async () => {
+      const ql = await vai('quanly');
+      await ql.den('/phuc-vu/ban/23');
+      await ql.bamTai('a[href$="/chuyen-ban"]');
+      await ql.thay('Chuyển bàn nào?');
+      await ql.bam('label[for="ban-cu-23"]');
+      await ql.bam('label[for="ban-moi-25"]');
+      await ql.bamTai('button[type="submit"]', { chu: 'Chuyển bàn' });
+      await ql.thay('ghép bàn 24+25');
+      bang(await tamTinh(ql, 24), '438.000đ', 'tạm tính lượt ghép');
+      bang([trangThaiBan(23), trangThaiBan(24), trangThaiBan(25)].join(','), 'ChoDon,CoKhach,CoKhach', 'bàn 23, 24, 25');
+    },
+    'TC-N3-03': async () => {
+      const pv = await vai('phucvu');
+      await chonBan(pv, [3], 6); await pv.bamTai('#nut-mo-ban');
+      await pv.den('/phuc-vu/ban/3');
+      await pv.bamTai('a[href$="/chuyen-ban"]');
+      await pv.bam('label[for="ban-moi-4"]');
+      await pv.bamTai('button[type="submit"]', { chu: 'Chuyển bàn' });
+      await pv.thay('Bàn mới không đủ ghế: 4 ghế cho 6 khách.');
+      bang(trangThaiBan(3) + ',' + trangThaiBan(4), 'CoKhach,Trong', 'không đổi bàn');
+    },
+    'TC-N3-04': async () => {
+      await lamMoi();
+      const pv = await vai('phucvu'), ql = await vai('quanly');
+      await pv.den('/phuc-vu/luot/2/chuyen-ban');
+      await chonBan(ql, [4], 2); await ql.bamTai('#nut-mo-ban'); await ql.thay('Đã mở bàn 4');
+      await pv.bam('label[for="ban-moi-4"]');
+      await pv.bamTai('button[type="submit"]', { chu: 'Chuyển bàn' });
+      await pv.thay('Dữ liệu đã thay đổi, vui lòng tải lại');
+      bang(q('SELECT COUNT(*) n FROM LuotPhucVu_Ban WHERE MaBan = 4 AND DenLuc IS NULL').n, 1, 'bàn 4 chỉ 1 lượt');
+      bang(q('SELECT MaBan b FROM LuotPhucVu_Ban WHERE MaLuot = 2 AND DenLuc IS NULL').b, 5, 'lượt 2 vẫn ở bàn 5');
+    },
+    'TC-N3-05': async () => {
+      const pv = await vai('phucvu'); await pv.den('/phuc-vu/ban/5');
+      const r = await pv.api('/phuc-vu/luot/2/chuyen-ban', { banCu: 5, banMoi: 13 });
+      bang(r.ma, 403, 'chuyển sang khu khác');
+      bang(q('SELECT MaBan b FROM LuotPhucVu_Ban WHERE MaLuot = 2 AND DenLuc IS NULL').b, 5, 'lượt 2 không đổi');
+      const r2 = await pv.js(`fetch('/phuc-vu/luot/2/chuyen-ban', { method: 'POST' }).then(async (x) => ({ ma: x.status, url: x.url, chu: await x.text() }))`);
+      bang(r2.ma, 200, 'không lỗi 500 khi body rỗng');
+      dung(r2.chu.includes('Chưa chọn bàn muốn chuyển sang.'), 'báo thiếu bàn đích');
+    },
+    'TC-N3-06': async () => {
+      const pv = await vai('phucvu');
+      await pv.den('/phuc-vu/ban/2');
+      bang(await pv.mo_('a[href$="/chuyen-ban"]'), null, 'không có nút Chuyển bàn khi chờ thanh toán');
+      await pv.den('/phuc-vu/luot/4/chuyen-ban');
+      await pv.thay('Chỉ chuyển bàn khi bàn đang phục vụ.');
+    },
+    'TC-N3-07': async () => {
+      await lamMoi();
+      const pv = await vai('phucvu'), db_ = await vai('donban'), quay = await vai('quay'), tn = await vai('thungan');
+      // 1) Chuyển bàn 5 -> 1: kiểm tra màn dọn bàn hiện "Chuyển bàn lúc" và số phút khác null
+      await pv.den('/phuc-vu/luot/2/chuyen-ban');
+      await pv.bam('label[for="ban-moi-1"]');
+      await pv.bamTai('button[type="submit"]', { chu: 'Chuyển bàn' });
+      await db_.den('/don-ban');
+      const the5 = await db_.js(`[...document.querySelectorAll('.db-the')].find((e) => e.querySelector('[data-ban="5"]'))?.innerText || ''`);
+      dung(the5.includes('Chuyển bàn lúc') && /Chờ \d+ phút/.test(the5), 'dọn bàn sau chuyển bàn: ' + the5);
+      await db_.bam('[data-ban="5"]'); await db_.thay('Bàn 5 đã về Trống.');
+      // 2) Chuyển ngược 1 -> 5 trong cùng lượt: không được lỗi 500 UNIQUE(MaLuot, MaBan)
+      await pv.den('/phuc-vu/luot/2/chuyen-ban');
+      await pv.bam('label[for="ban-moi-5"]');
+      await pv.bamTai('button[type="submit"]', { chu: 'Chuyển bàn' });
+      await pv.thay('Đã chuyển bàn 1 sang bàn 5. Bàn 1 chờ dọn.');
+      bang(trangThaiBan(5) + ',' + trangThaiBan(1), 'CoKhach,ChoDon', 'chuyển ngược về bàn 5');
+      // 3) Mở bàn 4 -> gọi 1 bia -> chuyển sang bàn 10 -> thanh toán & đóng: Thu ngân chỉ hiện Bàn 10 (không phải 4+10)
+      await chonBan(pv, [4], 2); await pv.bamTai('#nut-mo-ban');
+      await themCoc(pv); await pv.bamTai('#gm-gui');
+      const x = q('SELECT MaOrder o, MaLuot l FROM PhieuOrder ORDER BY MaOrder DESC LIMIT 1');
+      await quay.den('/quay'); await quay.bam(`[data-hanh-dong="san-sang"][data-dong="${x.o}-1"]`); await quay.thay('sẵn sàng');
+      await pv.den('/phuc-vu/ban/4'); await pv.bam(`[data-da-phuc-vu="${x.o}-1"]`); await pv.thay('Đã phục vụ:');
+      await pv.den(`/phuc-vu/luot/${x.l}/chuyen-ban`);
+      await pv.bam('label[for="ban-moi-10"]');
+      await pv.bamTai('button[type="submit"]', { chu: 'Chuyển bàn' });
+      await pv.thay('Đã chuyển bàn 4 sang bàn 10');
+      await ngu(1100); // tách giây giữa DenLuc của bàn chuyển đi và lúc đóng lượt
+      await yeuCauThanhToan(pv, 10);
+      await tn.den('/thu-ngan');
+      const nutCho = await tn.js(`document.querySelector('[data-luot="${x.l}"]')?.innerText || ''`);
+      dung(nutCho.includes('Bàn 10') && !nutCho.includes('4+10') && !nutCho.includes('10+4'), 'danh sách thu ngân phải chỉ hiện Bàn 10: ' + nutCho);
+      await thuBan(tn, x.l, 12000);
+      await tn.thay('Đã thanh toán đủ');
+      await tn.bam('[data-dong-luot]'); await tn.thay('Bàn 10 chuyển Chờ dọn');
+      await tn.den('/thu-ngan?tab=tong-ket');
+      const oBan = await tn.js(`[...document.querySelectorAll('table tbody tr td:nth-child(3)')].map((e) => e.textContent.trim())`);
+      dung(oBan.includes('10') && !oBan.some((b) => b.includes('4')), 'tổng kết ca chỉ hiện bàn 10: ' + JSON.stringify(oBan));
+    },
+  },
+  // ---------- Khách bỏ về (N7, TEST_LUAT_NGHIEP_VU.md mục 15) ----------
+  N7: {
+    'TC-N7-01': async () => {
+      const ql = await vai('quanly'), bep = await vai('bep'), quay = await vai('quay'), db_ = await vai('donban');
+      await ql.den('/phuc-vu/ban/5');
+      await ql.bam('#nut-bo-ve');
+      await ql.thay('Tiền thất thoát (món đã phục vụ): 92.000đ');
+      await ql.dien('#o-ly-do-bo-ve', 'Đi lúc đông khách');
+      await ql.bamTai('#xac-nhan-bo-ve');
+      await ql.thay('Đã đóng bàn 5: khách bỏ về, thất thoát 92.000đ, hủy 4 món chưa phục vụ. Bàn chờ dọn.');
+      bang(trangThaiBan(5), 'ChoDon', 'bàn 5 chờ dọn');
+      const l2 = q('SELECT TrangThai t, GioRa g FROM LuotPhucVu WHERE MaLuot = 2');
+      bang(l2.t, 'BoVe', 'lượt 2 BoVe'); dung(Boolean(l2.g), 'có GioRa');
+      for (const [o, s] of [[4, 3], [6, 1], [6, 2], [6, 3]]) {
+        const d = mon(o, s);
+        bang(d.TrangThai, 'DaHuy', `món ${o}-${s}`);
+        dung(String(d.LyDo).startsWith('Khách bỏ về:'), `lý do ${o}-${s}: ${d.LyDo}`);
+      }
+      await bep.den('/bep'); dung(!(await bep.chu()).includes('Mực nướng sa tế'), 'bếp hết món bàn 5');
+      await quay.den('/quay'); dung(!(await quay.chu()).includes('Bàn 5'), 'quầy hết món bàn 5');
+      await ql.den('/quan-ly/su-co'); await ql.thay('Khách bỏ về: Đi lúc đông khách · thất thoát 92.000đ');
+      await db_.den('/don-ban'); await db_.thay('Khách bỏ về (quản lý đóng lượt)');
+    },
+    'TC-N7-02': async () => {
+      await lamMoi();
+      const ql = await vai('quanly');
+      await ql.den('/phuc-vu/ban/5');
+      await ql.bam('#nut-bo-ve');
+      await ql.bam('#xac-nhan-bo-ve');
+      await ql.thay('Nhập lý do khách bỏ về.');
+      const r = await ql.api('/quan-ly/luot/2/bo-ve', { lyDo: '' });
+      bang(r.ma, 422, 'API bỏ về thiếu lý do');
+      bang(q('SELECT TrangThai t FROM LuotPhucVu WHERE MaLuot = 2').t, 'DangPhucVu', 'lượt 2 không đổi');
+    },
+    'TC-N7-03': async () => {
+      const pv = await vai('phucvu');
+      await pv.den('/phuc-vu/ban/5');
+      bang(await pv.mo_('#nut-bo-ve'), null, 'phục vụ không thấy nút Khách bỏ về');
+      bang((await pv.api('/quan-ly/luot/2/bo-ve', { lyDo: 'thử' })).ma, 403, 'API 403');
+      bang(q('SELECT TrangThai t FROM LuotPhucVu WHERE MaLuot = 2').t, 'DangPhucVu', 'lượt 2 không đổi');
+    },
+    'TC-N7-04': async () => {
+      const tn = await vai('thungan'), ql = await vai('quanly');
+      await thuBan(tn, 4);
+      await ql.den('/phuc-vu/ban/2');
+      await ql.bam('#nut-bo-ve');
+      await ql.dien('#o-ly-do-bo-ve', 'Khách bỏ đi lúc chờ tính tiền');
+      await ql.bamTai('#xac-nhan-bo-ve');
+      bang(q('SELECT TrangThai t FROM LuotPhucVu WHERE MaLuot = 4').t, 'BoVe', 'lượt 4 BoVe');
+      bang(trangThaiBan(2), 'ChoDon', 'bàn 2 chờ dọn');
+      bang(q('SELECT TrangThai t FROM HoaDon WHERE MaLuot = 4').t, 'DaHuy', 'hóa đơn tạm DaHuy');
+      await tn.den('/thu-ngan');
+      bang(await tn.mo_('[data-luot="4"]'), null, 'bàn 2 biến khỏi danh sách thu ngân');
+    },
+    'TC-N7-05': async () => {
+      await lamMoi();
+      const tn = await vai('thungan'), ql = await vai('quanly');
+      await thuBan(tn, 4, 100000); await tn.thay('Đã ghi nhận 100.000đ');
+      await ql.den('/phuc-vu/ban/2');
+      bang(await ql.mo_('#nut-bo-ve'), null, 'không có nút Khách bỏ về khi đã thu tiền');
+      const r = await ql.api('/quan-ly/luot/4/bo-ve', { lyDo: 'thử' });
+      bang(r.ma, 409, 'API 409 khi đã thu tiền');
+      dung(r.chu.includes('Hóa đơn đã có khoản thu nên không đóng'), r.chu);
+      bang(q('SELECT TrangThai t FROM LuotPhucVu WHERE MaLuot = 4').t, 'ChoThanhToan', 'lượt 4 vẫn chờ thanh toán');
+    },
+  },
+  // ---------- Thông báo Phục vụ (B11) và Ảnh món ăn + QR demo ----------
+  TB_ANH: {
+    'TC-TB-01': async () => {
+      const pv = await vai('phucvu');
+      await pv.den('/phuc-vu');
+      const truoc = await pv.js(`fetch('/phuc-vu/thong-bao/chua-xem').then((r) => r.json())`);
+      bang(truoc.so, 2, 'chỉ đếm món còn SanSang + hết món (không đếm 5 món đã phục vụ)');
+      const coLinkDesktop = await pv.js(`Boolean(document.querySelector('#menuChinh a[href="/phuc-vu/thong-bao"]'))`);
+      bang(coLinkDesktop, true, 'menu desktop của phục vụ phải có link Thông báo');
+      // Bấm Đã phục vụ ngay ở chi tiết bàn: số đỏ tự giảm từ 2 xuống 1 (không cần mở trang thông báo trước)
+      await pv.den('/phuc-vu/ban/5');
+      await pv.bam('[data-da-phuc-vu="6-1"]');
+      await pv.thay('Đã phục vụ: Bia hơi ca 2L');
+      const sau = await pv.js(`fetch('/phuc-vu/thong-bao/chua-xem').then((r) => r.json())`);
+      bang(sau.so, 1, 'số thông báo giảm từ 2 xuống 1 sau khi bấm Đã phục vụ');
+      await pv.den('/phuc-vu/thong-bao');
+      const noiDung = await pv.chu();
+      dung(noiDung.includes('Ngao hấp sả'), 'vẫn hiện thông báo hết món Ngao hấp sả');
+      dung(!noiDung.includes('Bia hơi ca 2L'), 'món vừa phục vụ phải biến khỏi danh sách thông báo');
+      dung(!noiDung.includes('Lạc rang húng lìu'), 'không hiện món đã phục vụ từ trước');
+      const sauXem = await pv.js(`fetch('/phuc-vu/thong-bao/chua-xem').then((r) => r.json())`);
+      bang(sauXem.so, 0, 'sau khi mở trang thông báo thì số chưa đọc về 0');
+    },
+    'TC-ANH-01': async () => {
+      const pv = await vai('phucvu'), ql = await vai('quanly');
+      await pv.den('/phuc-vu/luot/2/goi-mon');
+      await pv.thay('Mực nướng sa tế');
+      const ktMenu = await pv.js(`(() => {
+        const ds = [...document.querySelectorAll('img.gm-anh')];
+        return { tong: ds.length, hopLe: ds.filter((i) => /\\/images\\/mon\\/mon-\\d+\\.jpg/.test(i.getAttribute('src') || '')).length };
+      })()`);
+      bang(ktMenu.tong, 39, '39 món đang bán trong thực đơn');
+      bang(ktMenu.hopLe, 39, 'cả 39 món đều gắn ảnh riêng');
+      // Mở hộp phóng to giới thiệu khách (UC08) rồi bấm + Thêm vào phiếu
+      await pv.bam('button[aria-label="Xem ảnh Mực nướng sa tế"]');
+      bang(await pv.js(`document.getElementById('hop-xem-mon').open`), true, 'hộp phóng to ảnh mở');
+      await pv.thay('150.000đ / đĩa', '20 phút');
+      await pv.bam('#xm-them');
+      bang(await pv.js(`document.getElementById('hop-xem-mon').open`), false, 'hộp đóng sau khi thêm');
+      await pv.thay('1 món · xem lại', '150.000đ');
+      // Kiểm tra cả 40 ảnh món + QR thanh toán đều tải HTTP 200
+      await ql.den('/quan-ly/mon');
+      const ktQl = await ql.js(`(async () => {
+        const ds = [...document.querySelectorAll('img.ql-anh-mon')];
+        const qr = await fetch('/images/qr-thanh-toan.png');
+        const m40 = await fetch('/images/mon/mon-40.jpg');
+        return { tong: ds.length, qr: qr.status, m40: m40.status };
+      })()`);
+      bang(ktQl.tong, 40, 'màn quản lý hiện đủ 40 ảnh món');
+      bang(ktQl.qr, 200, 'ảnh QR thanh toán 200');
+      bang(ktQl.m40, 200, 'ảnh món 40 trả 200');
+    },
+  },
+  // ---------- Liên thông xử lý sự cố (NV11 -> Phục vụ -> Thu ngân) ----------
+  SU_CO: {
+    'TC-SC-01': async () => {
+      const pv = await vai('phucvu'), ql = await vai('quanly'), tn = await vai('thungan'), quay = await vai('quay');
+      // 1) Bàn 2 đang ChoThanhToan đã mở hóa đơn: báo sự cố -> chưa xử lý thì khóa Bù sự cố;
+      // Quản lý tự nhập 15% (>10%) -> tự áp dụng ngay vào hóa đơn, ghi MaNVDuyetGiam và hiện ghi chú ở Thu ngân
+      await thuBan(tn, 4);
+      await pv.den('/phuc-vu/luot/4/su-co?mon=2-3');
+      await pv.dien('textarea[name="noiDung"]', 'Món có mùi lạ');
+      await pv.bamTai('#sc-ghi-nhan');
+      await pv.thay('Đã lập phiếu sự cố');
+      await thuBan(tn, 4);
+      await tn.thay('Sự cố của bàn (1)', 'chưa được quản lý xử lý xong');
+      bang(await tn.mo_('[data-giam="Bù sự cố"]'), true, 'chưa xử lý sự cố thì khóa Bù sự cố');
+
+      await ql.den('/quan-ly/su-co');
+      const the2 = { sel: '.the-su-co', chu: 'Món có mùi lạ' };
+      await ql.bamTai('button', { khung: the2, chu: 'Nhận xử lý' });
+      // Thử nhập rỗng/sai (0%) bị từ chối, không đóng phiếu
+      await ql.bamTai('button', { khung: the2, chu: 'Giảm giá cho bàn' });
+      await ql.thay('Nhập mức giảm giá từ 1% đến 100%.');
+      // Nhập mức tự chọn 15% rồi bấm Giảm giá cho bàn
+      await ql.js(`(() => {
+        const the = [...document.querySelectorAll('.the-su-co')].find((e) => e.innerText.includes('Món có mùi lạ'));
+        the.querySelector('input[name="phanTramGiam"]').value = '15';
+      })()`);
+      await ql.bamTai('button', { khung: the2, chu: 'Giảm giá cho bàn' });
+      await ql.thay('Đã tự động áp dụng giảm 15% và hiện ghi chú trên hóa đơn của bàn.');
+
+      await pv.den('/phuc-vu/ban/2');
+      await pv.thay('Cách xử lý: Giảm giá cho bàn (15%)', 'Quản lý chốt giảm bù sự cố (15%)', '34.200đ', '193.800đ');
+      await thuBan(tn, 4);
+      await tn.thay('Giảm giá (15% · Bù sự cố)', '34.200đ', '193.800đ', 'Ghi chú từ Quản lý (Nguyễn Thị Lan): Giảm giá cho bàn 15% bù sự cố', '15% (Quản lý chốt)');
+      const hd4 = q('SELECT GiamGia g, LyDoGiam l, MaNVDuyetGiam d, TongTien t FROM HoaDon WHERE MaLuot = 4 AND TrangThai = \'ChuaThanhToan\'');
+      bang(`${hd4.g},${hd4.l},${hd4.d},${hd4.t}`, '34200,Bù sự cố,1,193800', 'tự áp giảm 15% vào hóa đơn đang mở kèm MaNVDuyetGiam');
+
+      // 2) Bàn 4 đang phục vụ: Quản lý nhập 20% trước khi gửi thu ngân -> danh sách Thu ngân hiện nhãn 20% & lập hóa đơn tự điền sẵn 20%
+      await chonBan(pv, [4], 2); await pv.bamTai('#nut-mo-ban');
+      for (let i = 0; i < 2; i++) await pv.bam('button[aria-label="Thêm Bia hơi cốc 0,5L"]');
+      await pv.bam('#gm-xem-lai'); await pv.bamTai('#gm-gui');
+      const x = q('SELECT MaOrder o, MaLuot l FROM PhieuOrder ORDER BY MaOrder DESC LIMIT 1');
+      await quay.den('/quay'); await quay.bam(`[data-hanh-dong="san-sang"][data-dong="${x.o}-1"]`); await quay.thay('sẵn sàng');
+      await pv.den('/phuc-vu/ban/4'); await pv.bam(`[data-da-phuc-vu="${x.o}-1"]`); await pv.thay('Đã phục vụ:');
+      await pv.den(`/phuc-vu/luot/${x.l}/su-co?mon=${x.o}-1`);
+      await pv.dien('textarea[name="noiDung"]', 'Bia hơi nguội');
+      await pv.bamTai('#sc-ghi-nhan');
+      await ql.den('/quan-ly/su-co');
+      const the4 = { sel: '.the-su-co', chu: 'Bia hơi nguội' };
+      await ql.bamTai('button', { khung: the4, chu: 'Nhận xử lý' });
+      await ql.js(`(() => {
+        const the = [...document.querySelectorAll('.the-su-co')].find((e) => e.innerText.includes('Bia hơi nguội'));
+        the.querySelector('input[name="phanTramGiam"]').value = '20';
+      })()`);
+      await ql.bamTai('button', { khung: the4, chu: 'Giảm giá cho bàn' });
+      await ql.thay('sẽ hiện ghi chú và tự áp dụng giảm 20% khi thu ngân lập hóa đơn');
+      await yeuCauThanhToan(pv, 4);
+      await tn.den('/thu-ngan');
+      const nut4 = await tn.js(`document.querySelector('[data-luot="${x.l}"]')?.innerText || ''`);
+      dung(nut4.includes('Giảm bù sự cố 20%') && nut4.includes('19.200đ'), 'danh sách thu ngân hiện nhãn giảm 20%: ' + nut4);
+      await thuBan(tn, x.l);
+      await tn.thay('Giảm giá (20% · Bù sự cố)', '4.800đ', '19.200đ', 'Ghi chú từ Quản lý (Nguyễn Thị Lan): Giảm giá cho bàn 20% bù sự cố');
+    },
+    'TC-SC-02': async () => {
+      await lamMoi();
+      const pv = await vai('phucvu'), ql = await vai('quanly'), tn = await vai('thungan');
+      await pv.den('/phuc-vu/luot/4/su-co?mon=2-3');
+      await pv.dien('textarea[name="noiDung"]', 'Khách hỏi thêm gia vị');
+      await pv.bamTai('#sc-ghi-nhan');
+      await ql.den('/quan-ly/su-co');
+      const the = { sel: '.the-su-co', chu: 'Khách hỏi thêm gia vị' };
+      await ql.bamTai('button', { khung: the, chu: 'Nhận xử lý' });
+      await ql.bamTai('button', { khung: the, chu: 'Đã xử lý tại chỗ (không bù trừ)' });
+      await pv.den('/phuc-vu/ban/2');
+      await pv.thay('Cách xử lý: Đã xử lý tại chỗ (không bù trừ)');
+      dung(!(await pv.chu()).includes('Quản lý chốt giảm bù sự cố'), 'không hiện dòng giảm giá khi không bù trừ');
+      await thuBan(tn, 4);
+      await tn.thay('không bù trừ');
+      bang(await tn.mo_('[data-giam="Bù sự cố"]'), true, 'nút Bù sự cố bị khóa khi không bù trừ');
+      const hd = q('SELECT MaHD h FROM HoaDon WHERE MaLuot = 4 AND TrangThai = \'ChuaThanhToan\'').h;
+      const r = await tn.api(`/thu-ngan/hoa-don/${hd}/giam-gia`, { lyDo: 'Bù sự cố', pct: 5 });
+      bang(r.ma, 422, 'API chặn giảm giá khi không bù trừ');
+      dung(r.chu.includes('không bù trừ'), r.chu);
     },
   },
 };

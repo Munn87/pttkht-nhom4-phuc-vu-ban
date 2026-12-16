@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: bia-hoi-nhom4
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install && npm run db:reset
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: TZ
+        value: Asia/Ho_Chi_Minh
+      - key: SESSION_SECRET
+        generateValue: true

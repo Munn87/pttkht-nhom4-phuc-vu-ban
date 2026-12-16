@@ -71,12 +71,21 @@
     <span>Tạm tính<br><small>không tính món hủy, hết, trả lại, chờ hủy</small></span>
     <strong><%= dinhDangTien(tamTinh) %></strong>
   </div>
+  <% if (suCoLuot.mucGiamDeXuat > 0) { %>
+    <div class="ob-tong ob-tong-giam">
+      <span>Quản lý chốt giảm bù sự cố (<%= suCoLuot.mucGiamDeXuat %>%)<br><small>áp dụng tự động khi thu ngân lập hóa đơn</small></span>
+      <strong>− <%= dinhDangTien(duKienGiam) %><small>dự kiến <%= dinhDangTien(tamTinh - duKienGiam) %></small></strong>
+    </div>
+  <% } %>
 </div>
 
-<%# Yêu cầu chăm sóc và phiếu sự cố của bàn (B13), mỗi phiếu một thẻ như bản thiết kế; chăm sóc thì phục vụ tự bấm Đã xong %>
+<%# Yêu cầu chăm sóc và phiếu sự cố của bàn (B13), mỗi phiếu một thẻ kèm cách xử lý của quản lý; chăm sóc thì phục vụ tự bấm Đã xong %>
 <% dsYeuCau.forEach((y) => { %>
   <div class="ob-yc">
-    <span class="ob-yc-chu"><%= y.Loai === 'ChamSoc' ? 'Chăm sóc' : TEN_LOAI_YC[y.Loai] %>: <%= y.TenMon ? y.TenMon + ' ×' + y.SoLuong + ' – ' : '' %><%= y.NoiDung %></span>
+    <span class="ob-yc-chu">
+      <span><%= y.Loai === 'ChamSoc' ? 'Chăm sóc' : TEN_LOAI_YC[y.Loai] %>: <%= y.TenMon ? y.TenMon + ' ×' + y.SoLuong + ' – ' : '' %><%= y.NoiDung %></span>
+      <% if (y.CachXuLy) { %><small class="ob-yc-cach">Cách xử lý: <%= y.CachXuLy %></small><% } %>
+    </span>
     <span class="ob-yc-nhan ob-yc-<%= y.TrangThai %>"><%= TEN_TRANG_THAI_YC[y.TrangThai] %></span>
     <% if (y.Loai === 'ChamSoc' && y.TrangThai === 'Moi' && lapYeuCau) { %>
       <button type="button" class="btn btn-outline-primary ob-yc-nut" data-xong-yc="<%= y.MaYC %>">Đã xong</button>
@@ -114,7 +123,14 @@
             <span><%= dinhDangTien(m.SoLuong * m.DonGiaBan) %></span></div>
         <% }) %>
         <div class="ob-mon-dong ob-ra-soat-tong"><span>Tạm tính</span><strong><%= dinhDangTien(tamTinh) %></strong></div>
+        <% if (suCoLuot.mucGiamDeXuat > 0) { %>
+          <div class="ob-mon-dong ob-ra-soat-giam"><span>Giảm bù sự cố (quản lý chốt <%= suCoLuot.mucGiamDeXuat %>%)</span><strong>− <%= dinhDangTien(duKienGiam) %></strong></div>
+          <div class="ob-mon-dong"><span>Dự kiến cần thu</span><strong><%= dinhDangTien(tamTinh - duKienGiam) %></strong></div>
+        <% } %>
       </div>
+      <% if (suCoLuot.soChuaXuLy > 0) { %>
+        <span class="ob-ra-soat-nhac">Lưu ý: bàn còn <%= suCoLuot.soChuaXuLy %> phiếu sự cố chưa được quản lý xử lý xong.</span>
+      <% } %>
     <% } %>
     <button type="button" class="btn btn-primary ob-nut-lon" id="gui-thanh-toan"
             <%= dsChuaPhucVu.length || !dsTinhTien.length ? 'disabled' : '' %>>Gửi thu ngân</button>

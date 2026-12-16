@@ -8,7 +8,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 ## 0. Giả định về quán
 
 | Mục | Giả định |
-|---|---|
+| --- | --- |
 | Quy mô | **30 bàn**, chia 3 khu: Trong nhà (12 bàn), Tầng 2 (10 bàn), Vỉa hè (8 bàn nhựa, hay phải ghép bàn) |
 | Giờ mở cửa | 15:00 – 23:00, 2 ca: **Ca chiều** 15:00–19:00, **Ca tối** 19:00–23:00. Cao điểm 17:30–21:00 và các tối có bóng đá |
 | Nhân sự mỗi ca (~10 người) | 4 phục vụ (mỗi người 1 khu, khu trong nhà 2 người), 2 bếp, 1 quầy bia, 1 thu ngân, 1 dọn bàn, 1 quản lý ca |
@@ -24,11 +24,13 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 ## 1. Quy trình phục vụ điển hình
 
 ### 1.1. Quy trình tổng thể
-**Nhận ca → Đón khách → Gọi món → Gửi bếp/quầy → Theo dõi món → Phục vụ → Gọi thêm/điều chỉnh (lặp lại) → Thanh toán → Kết thúc bàn → Dọn bàn → Bàn giao ca**
+
+Nhận ca → Đón khách → Gọi món → Gửi bếp/quầy → Theo dõi món → Phục vụ → Gọi thêm/điều chỉnh (lặp lại) → Thanh toán → Kết thúc bàn → Dọn bàn → Bàn giao ca
 
 ### 1.2. Chi tiết từng bước
+
 | # | Bước | Ai làm | Diễn ra thế nào | Hệ thống hỗ trợ | NV |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | 1 | Nhận ca | Phục vụ, Quản lý | Đầu ca, quản lý phân khu cho từng phục vụ; phục vụ xem bàn nào đang có khách, ghi chú của ca trước | Đăng nhập → thấy khu được giao, sơ đồ bàn, ghi chú bàn giao | NV01 |
 | 2 | Đón khách | Phục vụ | Hỏi số người → chọn bàn đủ chỗ (ghép bàn nếu đông) → mời ngồi | Gợi ý bàn trống đủ ghế; mở lượt phục vụ, bàn chuyển sang **Có khách** | NV02 |
 | 3 | Lượt gọi đầu tiên | Phục vụ | Khách gần như luôn gọi **bia trước** ("cho 6 cốc"), sau đó mới xem món nhắm | Menu theo danh mục, món hết bị ẩn, món đặc biệt được đánh dấu | NV03, NV04 |
@@ -48,6 +50,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | 17 | Bàn giao ca | Phục vụ, Quản lý | Hết ca nhưng còn bàn đang ngồi | Hệ thống liệt kê bàn/order/hóa đơn còn dở → chọn người nhận → người nhận xác nhận | NV17 |
 
 ### 1.3. Đặc thù của quán bia hơi
+
 - **Hai luồng tốc độ khác nhau:** bia ra trong 1–3 phút, món nhắm từ 5 đến 25 phút. Vì vậy phải tách bia sang quầy và món sang bếp, theo dõi riêng từng món, không theo dõi cả phiếu.
 - **Gọi thêm liên tục:** số phiếu order trên một bàn nhiều hơn hẳn nhà hàng thường. Thao tác gọi thêm bia phải **cực nhanh** (1–2 chạm), không bắt đi lại toàn bộ luồng gọi món.
 - **Cao điểm:** quầy bia có thể nhận 30–50 cốc trong vài phút. Màn hình quầy cần **gom theo loại** (ví dụ "Bia hơi cốc ×18: bàn 3, 7, 12") để rót một loạt.
@@ -60,7 +63,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 ## 2. Các tác nhân (Actor)
 
 | Tác nhân | Công việc chính | Thông tin cần từ hệ thống | Thiết bị |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Khách hàng** (tác nhân nghiệp vụ, không đăng nhập) | Gọi món, gọi thêm, yêu cầu, thanh toán | Menu, giá, hóa đơn chi tiết, QR thanh toán | – (mở rộng: điện thoại quét QR) |
 | **Nhân viên phục vụ** | Đón khách, mở bàn, gọi món, gọi thêm, đổi/hủy, mang món, chăm sóc bàn, báo sự cố, yêu cầu thanh toán, đóng bàn, bàn giao ca | Khu và bàn được giao; trạng thái từng bàn; trạng thái từng món; thông báo món sẵn sàng / hết món; menu còn bán; tổng tiền tạm tính | Điện thoại |
 | **Quầy bia / đồ uống** | Nhận order đồ uống, rót, báo sẵn sàng, báo hết bia | Danh sách đồ uống chờ làm (gom theo loại), số bàn, thời gian chờ | Máy tính bảng |
@@ -70,9 +73,10 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | **Quản lý ca** | Phân công khu, duyệt hủy món/giảm giá vượt quyền, xử lý sự cố, nhận bàn giao, xem tình hình quán | Toàn bộ sơ đồ bàn, sự cố đang mở, yêu cầu chờ duyệt, doanh thu trong ca | Điện thoại/máy tính |
 | **Chủ quán / Quản trị** (có thể gộp với Quản lý) | Quản lý menu, giá, bàn, khu vực, nhân viên, tài khoản; xem báo cáo | Báo cáo doanh thu, món bán chạy, thời gian phục vụ | Máy tính |
 
-**Quyền hạn chính**
+### Quyền hạn chính
+
 | Thao tác | Phục vụ | Bếp/Quầy | Thu ngân | Quản lý |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Mở bàn, gọi món, gọi thêm | ✔ (khu của mình) | | | ✔ |
 | Hủy món chưa chế biến | ✔ | | | ✔ |
 | Hủy món đang chế biến | Gửi yêu cầu | Xác nhận | | ✔ |
@@ -87,7 +91,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 ## 3. Tình huống đặc thù và ngoại lệ
 
 | # | Tình huống | Cách xử lý đề xuất | Luật / ràng buộc | NV | Phạm vi |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | T1 | **Gọi nhầm** (phục vụ bấm sai món/số lượng) | Sửa thoải mái trước khi bấm Gửi; sau khi gửi thì áp dụng luật hủy món (T3) | Màn hình xác nhận đọc lại order | NV04 | Bắt buộc |
 | T2 | **Khách đổi ý** (đổi món, đổi số lượng) | Món chưa làm thì đổi trực tiếp; đang làm thì gửi yêu cầu cho bếp | Như T3 | NV10 | Bắt buộc |
 | T3 | **Hủy món** | `Đã đặt` → hủy ngay · `Đang chuẩn bị` → bếp/quầy xác nhận · `Sẵn sàng`/`Đã phục vụ` → không hủy, chỉ xử lý qua sự cố (T9) | Bắt buộc ghi **lý do** và **người thao tác** | NV10 | Bắt buộc |
@@ -118,7 +122,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 ## 4. Vấn đề của quy trình thủ công và giải pháp
 
 | # | Vấn đề khi làm giấy/miệng | Hậu quả | Phần mềm giải quyết thế nào |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | V1 | Ghi order tay, chữ khó đọc, đọc miệng vào bếp giữa tiếng ồn | Sai món, sai số lượng, nhầm bàn | Order nhập trên điện thoại, chọn từ menu; số bàn gắn sẵn; có bước xác nhận |
 | V2 | Phục vụ phải tự chạy vào bếp/quầy để báo món | Mất thời gian, bỏ bàn không có người trông | **Tự gửi** đúng bếp/quầy ngay khi bấm Gửi |
 | V3 | Không biết món đang tới đâu | Phục vụ chạy đi hỏi; khách hỏi "món của anh đâu" mà không trả lời được | Trạng thái từng món theo thời gian thực, đồng hồ chờ |
@@ -138,8 +142,9 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 ## 5. Dữ liệu cần quản lý
 
 ### 5.1. Các đối tượng chính
+
 | Đối tượng | Thông tin cần lưu | Ghi chú |
-|---|---|---|
+| --- | --- | --- |
 | **KhuVuc** | Mã, tên, mô tả | Trong nhà / Tầng 2 / Vỉa hè |
 | **Ban** | Mã, số bàn, số ghế, khu vực, trạng thái | Trạng thái: Trống, Có khách, Chờ thanh toán, Chờ dọn (Đã đặt chỉ có nếu làm đặt bàn – không làm) |
 | **NhanVien** | Mã, họ tên, SĐT, vai trò, ngày vào làm, trạng thái | Vai trò: Phục vụ, Bếp, Quầy, Thu ngân, Dọn bàn, Quản lý |
@@ -163,6 +168,7 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | **KhuyenMai** *(mở rộng)* | Mã, tên, áp dụng cho món/danh mục, % hoặc giá đồng giá, khung giờ, ngày hiệu lực | Giờ vàng, đồng giá |
 
 ### 5.2. Quan hệ chính
+
 - KhuVuc 1–n Ban
 - LuotPhucVu n–n Ban (qua LuotPhucVu_Ban)
 - LuotPhucVu 1–n PhieuOrder; PhieuOrder 1–n ChiTietOrder; MonAn 1–n ChiTietOrder; DanhMuc 1–n MonAn
@@ -172,8 +178,9 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 - NhanVien n–n CaLamViec (qua PhanCong, kèm khu vực)
 
 ### 5.3. Trạng thái
+
 | Đối tượng | Các trạng thái và chuyển đổi |
-|---|---|
+| --- | --- |
 | Bàn | Trống → Có khách → Chờ thanh toán → Chờ dọn → Trống · (Trống → Đã đặt → Có khách) · Chờ thanh toán → Có khách (T18) |
 | Món | Đã đặt → Đang chuẩn bị → Sẵn sàng → Đã phục vụ · nhánh: Đã hủy, Không phục vụ được, Trả lại · Đang chuẩn bị → **Chờ hủy** → Đã hủy (bếp/quầy xác nhận) hoặc quay lại Đang chuẩn bị (từ chối) |
 | Lượt phục vụ | Đang phục vụ → Chờ thanh toán → Đã thanh toán → Đã đóng · (Bỏ về) |
@@ -187,8 +194,9 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 > **Lưu ý:** mục 6 là đề xuất ban đầu từ khảo sát. Phạm vi **chính thức** đã chốt nằm ở [kế hoạch](../00-ke-hoach/KE_HOACH_BTL.md) mục 0 và mục 2 (B2 chỉ quản lý món; B17 bỏ bước xác nhận; N3 chỉ chuyển bàn, gộp bàn làm ngay khi mở bàn; N1 là dữ liệu mẫu; N9–N14 bổ sung sau, chỉ ghi ở kế hoạch).
 
 ### 6.1. Bắt buộc (phủ đủ 17 nghiệp vụ, phải xong trước tối 11/12)
+
 | # | Chức năng | NV | Tình huống |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | B1 | Đăng nhập, phân quyền theo vai trò | NV01 | |
 | B2 | Quản lý menu, danh mục (nơi chế biến), bàn, khu vực, nhân viên | – | |
 | B3 | Phân công ca theo khu; phục vụ xem khu được giao | NV01 | |
@@ -210,8 +218,9 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | B19 | Thống kê doanh thu theo ngày / tuần / tháng / quý / năm | – | |
 
 ### 6.2. Nên có (làm sau Mốc 2 – 09/12)
+
 | # | Chức năng | Tình huống |
-|---|---|---|
+| --- | --- | --- |
 | N1 | Bia theo biến thể cốc/ca/tháp | |
 | N2 | Màn hình quầy gom đồ uống theo loại để rót một loạt | |
 | N3 | Chuyển bàn, gộp bàn | T10, T11 |
@@ -222,8 +231,9 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | N8 | Báo cáo: món bán chạy, thời gian ra món trung bình | |
 
 ### 6.3. Nếu còn thời gian
+
 | # | Chức năng | Tình huống |
-|---|---|---|
+| --- | --- | --- |
 | M1 | Khách gọi món bằng QR tại bàn (phục vụ duyệt trước khi gửi) | |
 | M2 | Đặt bàn trước | T22 |
 | M3 | Combo, khuyến mãi giờ vàng, đồng giá | T15, T16 |
@@ -231,9 +241,11 @@ Tài liệu liên quan: [Kế hoạch BTL](../00-ke-hoach/KE_HOACH_BTL.md) · [K
 | M5 | Phụ thu vỡ cốc, hỏng đồ | T20 |
 
 ### 6.4. Không làm (ghi vào phần hạn chế của báo cáo)
+
 Chạy khi mất mạng, quản lý kho nguyên liệu theo định mức, kế toán, tích điểm khách hàng, kết nối GrabFood/ShopeeFood, cổng thanh toán thật.
 
 ### 6.5. Gợi ý phạm vi cho 2 tuần
+
 - **Phạm vi chốt:** toàn bộ nhóm **Bắt buộc (B1–B19)** cộng **N1, N3, N4**, vì đây là 3 điểm thể hiện rõ đặc thù bia hơi mà không tốn nhiều công.
 - N2, N5–N8 làm nếu xong Bắt buộc trước 10/12. Nhóm "Nếu còn thời gian" chỉ đụng tới sau khi đã khóa tính năng ổn định.
 - **Ước lượng công sức:** B1–B19 khoảng 70% khối lượng code. Phần tốn nhất là B9 (realtime) và B12 (luật hủy món), nên làm sớm.
