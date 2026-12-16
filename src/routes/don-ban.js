@@ -6,30 +6,36 @@ const { requireRole } = require('../middleware/auth');
 
 router.use(requireRole('DonBan'));
 
-// Mỗi bàn chờ dọn kèm lượt gần nhất của bàn đó. Số phút tính từ giờ đóng lượt; bàn không có lượt thì để trống.
+// Mỗi bàn chờ dọn kèm dòng LuotPhucVu_Ban gần nhất của bàn đó.
+// Số phút tính từ thời điểm bàn chuyển sang chờ dọn: lb.DenLuc (có cho cả đóng lượt lẫn chuyển bàn), dự phòng l.GioRa.
 const layBanChoDon = db.prepare(`
   SELECT b.MaBan, b.SoBan, b.SoGhe, k.TenKV,
-         l.MaLuot, l.TrangThai AS TrangThaiLuot, l.GioRa, l.MaNV AS MaNVPhuTrach, nv.HoTen AS TenPhucVu,
-         CASE WHEN l.GioRa IS NULL THEN NULL
-              ELSE CAST((julianday('now','localtime') - julianday(l.GioRa)) * 1440 AS INTEGER) END AS SoPhut
+         lb.MaLuot, lb.DenLuc, l.TrangThai AS TrangThaiLuot, l.GioRa, l.MaNV AS MaNVPhuTrach, nv.HoTen AS TenPhucVu,
+         CASE WHEN COALESCE(lb.DenLuc, l.GioRa) IS NULL THEN NULL
+              ELSE CAST((julianday('now','localtime') - julianday(COALESCE(lb.DenLuc, l.GioRa))) * 1440 AS INTEGER) END AS SoPhut
   FROM Ban b
   JOIN KhuVuc k ON k.MaKV = b.MaKV
-  LEFT JOIN LuotPhucVu l ON l.MaLuot = (
-    SELECT lb.MaLuot FROM LuotPhucVu_Ban lb WHERE lb.MaBan = b.MaBan ORDER BY lb.TuLuc DESC LIMIT 1)
+  LEFT JOIN LuotPhucVu_Ban lb ON lb.rowid = (
+    SELECT x.rowid FROM LuotPhucVu_Ban x WHERE x.MaBan = b.MaBan
+    ORDER BY COALESCE(x.DenLuc, x.TuLuc) DESC, x.rowid DESC LIMIT 1)
+  LEFT JOIN LuotPhucVu l ON l.MaLuot = lb.MaLuot
   LEFT JOIN NhanVien nv ON nv.MaNV = l.MaNV
   WHERE b.TrangThai = 'ChoDon'`);
 
 function duLieuTrang(session) {
   const nhom = new Map();
   for (const b of layBanChoDon.all()) {
-    // Bàn không rõ lượt (không có LuotPhucVu_Ban) đứng riêng một thẻ
-    const khoa = b.MaLuot ?? 'ban-' + b.MaBan;
+    // Bàn không rõ lượt, hoặc bàn chờ dọn do chuyển bàn (lượt vẫn đang mở) đứng riêng một thẻ;
+    // bàn gộp cùng một lượt đã đóng (DaDong / BoVe) gom chung một thẻ nhưng vẫn bấm xong từng bàn được (D11).
+    const daDong = b.TrangThaiLuot === 'DaDong' || b.TrangThaiLuot === 'BoVe';
+    const khoa = b.MaLuot && daDong ? b.MaLuot : 'ban-' + b.MaBan;
     if (!nhom.has(khoa)) nhom.set(khoa, []);
     nhom.get(khoa).push(b);
   }
   const dsThe = [...nhom.values()].map((dsBan) => {
     dsBan.sort((x, y) => x.SoBan - y.SoBan);
     const dau = dsBan[0];
+    const gio = (dau.DenLuc || dau.GioRa || '').slice(11, 16);
     return {
       dsBan,
       nhan: dsBan.map((b) => b.SoBan).join('+'),
@@ -38,7 +44,8 @@ function duLieuTrang(session) {
       soPhut: dau.SoPhut,
       ghiChu: !dau.MaLuot ? ''
         : dau.TrangThaiLuot === 'BoVe' ? 'Khách bỏ về (quản lý đóng lượt)'
-        : `Lượt đóng lúc ${(dau.GioRa || '').slice(11, 16)} · ${dau.TenPhucVu}`,
+        : dau.TrangThaiLuot !== 'DaDong' ? `Chuyển bàn lúc ${gio} · ${dau.TenPhucVu}`
+        : `Lượt đóng lúc ${gio} · ${dau.TenPhucVu}`,
     };
   }).sort((x, y) => (y.soPhut ?? -1) - (x.soPhut ?? -1));
 
@@ -62,7 +69,7 @@ const doiTrong = db.prepare("UPDATE Ban SET TrangThai = 'Trong' WHERE MaBan = ? 
 const layThongTinBan = db.prepare(`
   SELECT b.SoBan, k.TenKV,
          (SELECT l.MaNV FROM LuotPhucVu_Ban lb JOIN LuotPhucVu l ON l.MaLuot = lb.MaLuot
-           WHERE lb.MaBan = b.MaBan ORDER BY lb.TuLuc DESC LIMIT 1) AS MaNVPhuTrach
+           WHERE lb.MaBan = b.MaBan ORDER BY COALESCE(lb.DenLuc, lb.TuLuc) DESC, lb.rowid DESC LIMIT 1) AS MaNVPhuTrach
   FROM Ban b JOIN KhuVuc k ON k.MaKV = b.MaKV WHERE b.MaBan = ?`);
 const gioHienTai = db.prepare("SELECT date('now','localtime') AS ngay, strftime('%H:%M','now','localtime') AS gio");
 
@@ -76,7 +83,7 @@ const giaoDichDon = db.transaction((dsMaBan) => {
 });
 
 router.post('/xong', (req, res) => {
-  const ds = [].concat(req.body.ban || []);
+  const ds = [].concat(req.body?.ban || []);
   if (!ds.length || !ds.every((x) => /^\d+$/.test(x))) {
     return res.status(400).json({ loai: 'danger', thongBao: 'Yêu cầu không hợp lệ' });
   }

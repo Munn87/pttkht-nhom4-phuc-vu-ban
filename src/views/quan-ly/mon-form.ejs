@@ -40,6 +40,18 @@
            value="<%= nhap.ThoiGianCheBien ?? '' %>" type="text" inputmode="numeric">
     <div class="invalid-feedback"><%= loiO.ThoiGianCheBien %></div>
   </div>
+  <div class="ql-chon-anh">
+    <label class="form-label d-block" for="ChonAnh">Ảnh món ăn / đồ uống (tùy chọn)</label>
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      <img class="ql-anh-lon" id="xem-truoc-anh" src="<%= anhHienTai %>" alt="Ảnh món" width="96" height="96">
+      <div class="flex-grow-1">
+        <input class="form-control<%= loiO.AnhMon ? ' is-invalid' : '' %>" id="ChonAnh" type="file" accept="image/jpeg,image/png,image/webp">
+        <input type="hidden" id="AnhData" name="AnhData" value="">
+        <div class="form-text">Ảnh tự cắt vuông và nén nhẹ (JPG) để phục vụ tải nhanh trên điện thoại.</div>
+        <div class="invalid-feedback"><%= loiO.AnhMon %></div>
+      </div>
+    </div>
+  </div>
   <div class="form-check mb-3">
     <input class="form-check-input" type="checkbox" id="LaMonDacBiet" name="LaMonDacBiet" value="1"<%= nhap.LaMonDacBiet ? ' checked' : '' %>>
     <label class="form-check-label" for="LaMonDacBiet">Món đặc biệt</label>
@@ -49,5 +61,32 @@
     <a class="btn btn-outline-secondary d-inline-flex align-items-center" href="<%= urlMon %>">Quay lại</a>
   </div>
 </form>
+
+<script>
+  // Cắt vuông giữa và nén nhẹ thành JPEG 420x420 ngay ở trình duyệt để không cần cài thêm thư viện upload
+  document.getElementById('ChonAnh')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    const oData = document.getElementById('AnhData');
+    if (!file) { oData.value = ''; return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = Math.floor((img.naturalWidth - side) / 2);
+      const sy = Math.floor((img.naturalHeight - side) / 2);
+      const c = document.createElement('canvas');
+      c.width = 420; c.height = 420;
+      c.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, 420, 420);
+      let data = c.toDataURL('image/jpeg', 0.82);
+      if (data.length > 88000) data = c.toDataURL('image/jpeg', 0.68);
+      if (data.length > 96000) data = c.toDataURL('image/jpeg', 0.55);
+      oData.value = data;
+      document.getElementById('xem-truoc-anh').src = data;
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); oData.value = ''; };
+    img.src = url;
+  });
+</script>
 
 <%- include('../partials/cuoi-trang') %>

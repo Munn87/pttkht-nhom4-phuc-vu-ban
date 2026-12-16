@@ -4,10 +4,10 @@ Soạn ngày 08/12/2026. Mốc 2 (demo nội bộ) là **tối 09/12**, đóng b
 
 ## 0. Bức tranh chung
 
-**TV1 làm gì:**
+### TV1 làm gì
 
 | Phần | Task kế hoạch | BFD / UC | Route | Ai đang chờ |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | P1 Đăng nhập, phân quyền | M2.1 · B1 | 1.1 · UC01 | `/login`, `/logout`, `/` | **Cả nhóm** (không có session thì không ai test được) |
 | P2 Layout theo vai trò, hàm dùng chung | M2.2 | 1.1 | `views/partials/` | Cả nhóm |
 | P3 Socket.IO: vào phòng theo vai trò | phần nền của M4.3 | – | `src/app.js` | TV2, TV3, TV4 |
@@ -23,11 +23,13 @@ Soạn ngày 08/12/2026. Mốc 2 (demo nội bộ) là **tối 09/12**, đóng b
 **Thứ tự làm:** P1 → P2 → P3 (hôm nay, vì cả nhóm đang chờ) → P4 → P5 (trước Mốc 2) → P7 → P6 → P8 (10–11/12) → P9, P10 nếu còn thời gian.
 
 **Cần thống nhất với bạn khác trước khi làm** (chốt qua Zalo, mỗi việc 1 câu):
+
 1. **Với TV2:** TV1 làm trang `GET /phuc-vu` (nhận ca + sơ đồ bàn + dashboard), TV2 làm các trang con (`/phuc-vu/mo-ban`, `/phuc-vu/luot/:maLuot/...`). Hỏi TV2 đường dẫn trang chi tiết bàn/lượt để sơ đồ bàn link tới. Hai router cùng gắn ở `/phuc-vu` vẫn chạy được trong Express.
 2. **Với TV3:** "Hết món" (R8) có 2 nơi bấm: bếp/quầy (TV3, M4.5) và quản lý món (TV1, P8). Phải dùng **chung một hàm**, không viết 2 lần. Xem ghi chú ở P8.
 3. **Với cả nhóm:** dùng `requireRole(...)` và `req.session.nguoiDung` theo đúng tên ở P1; khi thêm module thì báo TV1 để gắn route vào `src/app.js`.
 
-**Quy trình cho mỗi prompt:**
+### Quy trình cho mỗi prompt
+
 1. `git checkout main && git pull origin main`, rồi `git checkout -b feature/<ten-viec>` (tên nhánh ghi ở từng prompt).
 2. Mở phiên AI mới, dán **Prompt mở đầu** (mục 1) rồi dán prompt của phần đó.
 3. Với phần có ⚠: đọc kỹ các câu SQL AI đề xuất, sửa nếu cần, rồi mới cho code.
@@ -38,7 +40,7 @@ Soạn ngày 08/12/2026. Mốc 2 (demo nội bộ) là **tối 09/12**, đóng b
 
 ## 1. Prompt mở đầu (dán đầu mỗi phiên AI)
 
-```
+```text
 Tôi là TV1 của nhóm 4, phụ trách module auth, ca, quan-ly (B1–B4, B17, B18, B2) và các file dùng chung
 (src/app.js, src/db.js, src/middleware/, src/views/partials/, database/schema.sql, database/seed.sql).
 
@@ -67,7 +69,7 @@ và giải thích ngắn từng đoạn code (tôi phải trả lời vấn đá
 
 Nhánh: `feature/dang-nhap`
 
-```
+```text
 Task M2.1: đăng nhập, đăng xuất, middleware phân quyền. Đọc thêm UC01 trong DAC_TA_USE_CASE.md mục 3.
 
 1. src/middleware/auth.js, export:
@@ -119,7 +121,7 @@ Kiểm tra cần ghi vào phần hướng dẫn test:
 
 Nhánh: `feature/layout-vai-tro` (có thể làm luôn trên nhánh P1)
 
-```
+```text
 Task M2.2: layout theo vai trò, dùng tốt trên điện thoại. Chỉ sửa src/views/partials/, src/public/css/style.css,
 src/app.js (phần res.locals) và src/middleware/auth.js nếu cần.
 
@@ -159,7 +161,7 @@ menu đúng, thu gọn được, đăng xuất chạy.
 
 Nhánh: `feature/socket-phong`
 
-```
+```text
 Task: phần nền Socket.IO để các module phát và nhận sự kiện. Đọc mục "Realtime (Socket.IO)" trong CLAUDE.md.
 Chỉ sửa src/app.js, src/views/partials/cuoi-trang.ejs và thêm src/public/js/realtime.js.
 
@@ -193,7 +195,7 @@ kết nối socket. Thêm tạm 1 route test phát 'table:status' tới 'quan-ly
 
 Nhánh: `feature/phan-cong-ca`
 
-```
+```text
 Task M2.4: lịch phân công ca theo tuần và hàm kiểm tra khu được phân công (R6). Đọc UC03, UC04, mục 3.2
 "3. Quản lý ca làm việc" và quyết định D14 (mục 6) trong kế hoạch. Trước khi code, liệt kê các câu SQL sẽ
 dùng để tôi duyệt.
@@ -274,7 +276,8 @@ Kiểm tra (seed chỉ có phân công HÔM NAY: phucvu (MaNV 2) Trong nhà cả
 - Thử coQuyenVoiBan bằng route tạm: phucvu với bàn 5 → true, bàn 23 → false; quanly → true. Xóa route tạm trước khi commit.
 ```
 
-**Ghi chú cho bạn:**
+### Ghi chú cho bạn
+
 - Quy ước "ngoài giờ thì lấy ca gần nhất" là để demo được vào buổi sáng; nếu không muốn thì sửa lại dòng đó trong prompt.
 - Lựa chọn "Cả ngày · khu" nghĩa là cả 2 ca ở cùng một khu; một ngày làm 2 ca ở 2 khu khác nhau thì không nhập được bằng lịch tuần (chỉ giữ nguyên nếu đã có). Đây là cách làm gọn có chủ ý, nhớ để trả lời vấn đáp.
 - Nhớ báo TV2 tên các hàm `kiemTraBan`, `kiemTraLuot`.
@@ -285,7 +288,7 @@ Kiểm tra (seed chỉ có phân công HÔM NAY: phucvu (MaNV 2) Trong nhà cả
 
 Nhánh: `feature/so-do-ban`
 
-```
+```text
 Task M2.3 + nhận ca: trang chính của phục vụ GET /phuc-vu. Đọc UC04, UC06, mục 4.1 và 3.2 trong kế hoạch.
 Đã thống nhất với TV2: TV1 làm GET /phuc-vu và GET /phuc-vu/so-do-ban; TV2 làm các trang con.
 Trang chi tiết bàn của TV2 là <ĐIỀN ĐƯỜNG DẪN TV2 CHO, ví dụ /phuc-vu/ban/:maBan>.
@@ -343,7 +346,7 @@ Kiểm tra (sau npm run db:reset):
 
 Nhánh: `feature/dashboard-uu-tien`
 
-```
+```text
 Task M6.2: dashboard ưu tiên bàn trên trang /phuc-vu (đã có <div id="dashboard-uu-tien">).
 Đọc mục 4.2 trong kế hoạch và UC06. Trước khi code, viết câu SQL để tôi duyệt.
 
@@ -380,7 +383,7 @@ Ghi kết quả từng câu trên vào phần hướng dẫn test.
 
 Nhánh: `feature/ban-giao-ca`
 
-```
+```text
 Task M6.1: bàn giao ca tại /phuc-vu/ban-giao-ca. Đọc kỹ UC05 trong DAC_TA_USE_CASE.md (luồng chính,
 A1a, A2a, E3a, E5a), luật R7, quyết định D1, D2 trong kế hoạch mục 6, KHAO_SAT_NGHIEP_VU.md tình huống T21.
 Đây là thao tác phức tạp: TRƯỚC KHI CODE, mô tả từng câu SQL sẽ dùng và thứ tự trong transaction để tôi duyệt.
@@ -438,10 +441,11 @@ Kiểm tra:
 Nhánh: `feature/quan-ly-mon`
 
 **Trước khi dán:** hỏi TV3 đã làm "Hết món" (M4.5) chưa.
+
 - Nếu **đã có** hàm xử lý hết món mà TV3 export được → điền tên file và tên hàm vào chỗ `<...>` dưới đây.
 - Nếu **chưa**: bạn viết hàm, TV3 dùng lại. Nơi đặt hàm cần cả nhóm đồng ý vì cấu trúc thư mục trong CLAUDE.md chưa có chỗ cho code dùng chung. Đề xuất `src/nghiep-vu/het-mon.js`; nếu nhóm chọn chỗ khác thì sửa prompt.
 
-```
+```text
 Task M6.3: quản lý món tại /quan-ly/mon (router quan-ly.js đã có, requireRole('QuanLy')).
 Đọc UC02, UC14, mục 2.2 và 2.3 trong kế hoạch, luật R8, R9.
 
@@ -486,7 +490,7 @@ Kiểm tra:
 
 **Chỉ làm khi Mốc 2 (09/12) đã đạt và P4–P8 xong.** Nhánh: `feature/quan-ly-nhan-vien`
 
-```
+```text
 Task M6.11 (N9 – nên có, đã được nhóm cho phép làm): quản lý nhân viên và tài khoản tại /quan-ly/nhan-vien.
 Đọc UC22, mục 1.2, 1.3 trong kế hoạch, quyết định D13.
 
@@ -512,7 +516,7 @@ tải lại tab đó bị đẩy về /login; quanly tự khóa mình → bị t
 
 **Làm cuối cùng** (thứ tự N9 → … → N10 trong kế hoạch). Nhánh: `feature/quan-ly-danh-muc`
 
-```
+```text
 Task M6.15 (N10 – nên có, đã được nhóm cho phép làm): quản lý danh mục tại /quan-ly/danh-muc. Đọc UC23, mục 2.1.
 - Danh sách theo ThuTu: tên, thứ tự, nơi chế biến (Bếp/Quầy), số món.
 - Thêm, sửa tên, ThuTu (số nguyên >= 0), NoiCheBien ('Bep' | 'Quay'). Trùng tên → báo lỗi. Không xóa.
@@ -528,7 +532,7 @@ Kiểm tra: đổi "Nước uống" sang Bep → món nước đã gọi trướ
 
 Dùng sau khi code của bạn đã gộp vào `main`. Không sửa code.
 
-```
+```text
 Đọc code tôi phụ trách: src/middleware/auth.js, src/middleware/khu-vuc.js, src/routes/auth.js, nhan-ca.js,
 ban-giao-ca.js, quan-ly.js và các view tương ứng. KHÔNG sửa file nào.
 

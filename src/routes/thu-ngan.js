@@ -6,8 +6,9 @@ const router = require('express').Router();
 const db = require('../db');
 const { requireRole } = require('../middleware/auth');
 const { layCaHienTai } = require('../middleware/khu-vuc');
+const { TEN_LOAI_YC, TEN_TRANG_THAI_YC, tomTatSuCoLuot } = require('../nghiep-vu/su-co');
 
-router.use(requireRole('ThuNgan'));
+router.use(requireRole('ThuNgan', 'QuanLy'));
 
 // Món không tính tiền (R3)
 const KHONG_TINH_TIEN = "('DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy')";
@@ -28,8 +29,14 @@ const maHienThi = (maHD) => 'HD-' + String(maHD).padStart(4, '0');
 const SQL_TAM_TINH = `(SELECT COALESCE(SUM(c.SoLuong * c.DonGiaBan), 0)
   FROM PhieuOrder p JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder
   WHERE p.MaLuot = l.MaLuot AND c.TrangThai NOT IN ${KHONG_TINH_TIEN})`;
-const SQL_CAC_BAN = `(SELECT group_concat(b.SoBan, '+') FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
-  WHERE lb.MaLuot = l.MaLuot)`;
+// Bàn hiện tại của lượt (DenLuc rỗng); nếu lượt đã đóng thì lấy bàn ở thời điểm đóng cuối cùng (không gộp nhầm bàn cũ đã chuyển đi)
+const sqlCacBan = (cotLuot) => `(SELECT group_concat(b.SoBan, '+' ORDER BY b.SoBan)
+  FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
+  WHERE lb.MaLuot = ${cotLuot}
+    AND (lb.DenLuc IS NULL
+      OR (NOT EXISTS (SELECT 1 FROM LuotPhucVu_Ban x WHERE x.MaLuot = ${cotLuot} AND x.DenLuc IS NULL)
+          AND lb.DenLuc = (SELECT MAX(x.DenLuc) FROM LuotPhucVu_Ban x WHERE x.MaLuot = ${cotLuot}))))`;
+const SQL_CAC_BAN = sqlCacBan('l.MaLuot');
 
 // Lượt đang chờ thanh toán hoặc vừa thanh toán xong nhưng chưa đóng. Số phút chờ lấy từ lần đổi trạng thái món
 // gần nhất của lượt (CSDL không có giờ chuyển sang chờ thanh toán).
@@ -61,16 +68,23 @@ const layDaHuy = db.prepare(`
 // ---------- Một hóa đơn ----------
 const layLuot = db.prepare(`
   SELECT l.MaLuot, l.SoKhach, l.TrangThai, l.GioVao, l.MaNV AS MaNVPhuTrach, nv.HoTen AS TenPhucVu, ${SQL_CAC_BAN} AS CacBan,
-         ${SQL_TAM_TINH} AS TamTinh,
-         EXISTS (SELECT 1 FROM YeuCauSuCo y WHERE y.MaLuot = l.MaLuot AND y.Loai <> 'ChamSoc') AS CoSuCo
+         ${SQL_TAM_TINH} AS TamTinh
   FROM LuotPhucVu l JOIN NhanVien nv ON nv.MaNV = l.MaNV WHERE l.MaLuot = ?`);
+const laySuCoLuot = db.prepare(`
+  SELECT y.MaYC, y.Loai, y.NoiDung, y.TrangThai, y.CachXuLy, y.MaNVXuLy, nvx.HoTen AS TenNguoiXuLy, m.TenMon, c.SoLuong
+  FROM YeuCauSuCo y
+       LEFT JOIN NhanVien nvx ON nvx.MaNV = y.MaNVXuLy
+       LEFT JOIN ChiTietOrder c ON c.MaOrder = y.MaOrder AND c.STT = y.STT
+       LEFT JOIN MonAn m ON m.MaMon = c.MaMon
+  WHERE y.MaLuot = ? AND y.Loai <> 'ChamSoc' AND COALESCE(y.CachXuLy, '') <> 'Khách bỏ về'
+  ORDER BY y.MaYC`);
 const layHoaDonCuaLuot = db.prepare(`SELECT * FROM HoaDon WHERE MaLuot = ? AND TrangThai = 'ChuaThanhToan'`);
 const layHoaDonMoiNhat = db.prepare('SELECT * FROM HoaDon WHERE MaLuot = ? ORDER BY MaHD DESC LIMIT 1');
 // Kèm tên thu ngân lập hóa đơn để in ở phần đầu hóa đơn
 const layHoaDon = db.prepare(`
   SELECT hd.*, nv.HoTen AS TenThuNgan FROM HoaDon hd LEFT JOIN NhanVien nv ON nv.MaNV = hd.MaNVThuNgan WHERE hd.MaHD = ?`);
 const themHoaDon = db.prepare(`
-  INSERT INTO HoaDon (MaLuot, MaNVThuNgan, TamTinh, GiamGia, TongTien) VALUES (?, ?, ?, 0, ?)`);
+  INSERT INTO HoaDon (MaLuot, MaNVThuNgan, TamTinh, GiamGia, LyDoGiam, MaNVDuyetGiam, TongTien) VALUES (?, ?, ?, ?, ?, ?, ?)`);
 const layDongMon = db.prepare(`
   SELECT m.TenMon, c.SoLuong, c.DonGiaBan, c.GhiChu, c.TrangThai, c.LyDo
   FROM PhieuOrder p JOIN ChiTietOrder c ON c.MaOrder = p.MaOrder JOIN MonAn m ON m.MaMon = c.MaMon
@@ -78,7 +92,8 @@ const layDongMon = db.prepare(`
 const layKhoanThu = db.prepare(`
   SELECT PhuongThuc, SoTien, TienThua, strftime('%H:%M', ThoiGian) AS Gio FROM ThanhToan WHERE MaHD = ? ORDER BY MaTT`);
 
-// Mở hóa đơn của lượt đang chờ thanh toán: có hóa đơn chưa thanh toán thì dùng lại, không lập thêm (D8)
+// Mở hóa đơn của lượt đang chờ thanh toán: có hóa đơn chưa thanh toán thì dùng lại (D8).
+// Nếu quản lý đã nhập % "Giảm giá cho bàn (X%)" ở phiếu sự cố thì tự áp dụng sẵn và ghi MaNVDuyetGiam (R10, D9).
 const moHoaDon = db.transaction((maLuot, maNV) => {
   const luot = layLuot.get(maLuot);
   if (!luot) return null;
@@ -88,16 +103,21 @@ const moHoaDon = db.transaction((maLuot, maNV) => {
     const hd = layHoaDonMoiNhat.get(maLuot);
     return hd ? hd.MaHD : null;
   }
-  return themHoaDon.run(maLuot, maNV, luot.TamTinh, luot.TamTinh).lastInsertRowid;
+  const sc = tomTatSuCoLuot(laySuCoLuot.all(maLuot));
+  const giamGia = sc.mucGiamDeXuat ? Math.floor((luot.TamTinh * sc.mucGiamDeXuat) / 100) : 0;
+  const lyDoGiam = giamGia ? 'Bù sự cố' : null;
+  const maNVDuyet = giamGia ? sc.maNVDuyetGiam : null;
+  return themHoaDon.run(maLuot, maNV, luot.TamTinh, giamGia, lyDoGiam, maNVDuyet, luot.TamTinh - giamGia).lastInsertRowid;
 });
 
 function duLieuHoaDon(maHD) {
   const hd = layHoaDon.get(maHD);
   const luot = layLuot.get(hd.MaLuot);
+  const suCo = tomTatSuCoLuot(laySuCoLuot.all(hd.MaLuot));
   const khoanThu = layKhoanThu.all(hd.MaHD);
   const daThu = khoanThu.reduce((t, k) => t + k.SoTien, 0);
   return {
-    hd, luot, khoanThu, daThu,
+    hd, luot, suCo, TEN_LOAI_YC, TEN_TRANG_THAI_YC, khoanThu, daThu,
     maHienThi: maHienThi(hd.MaHD),
     conLai: Math.max(0, hd.TongTien - daThu),
     xong: hd.TrangThai === 'DaThanhToan',
@@ -105,36 +125,49 @@ function duLieuHoaDon(maHD) {
     khoaGiamGia: khoanThu.length > 0 || hd.TrangThai !== 'ChuaThanhToan',
     dsDong: layDongMon.all(hd.MaLuot),
     tienThua: khoanThu.length ? khoanThu[khoanThu.length - 1].TienThua || 0 : 0,
-    // Điều kiện từng lý do giảm (UC19 A3a)
-    duDieuKien: { 'Không giảm': true, 'Bù sự cố': Boolean(luot.CoSuCo), 'Khách đoàn': luot.SoKhach >= SO_KHACH_DOAN },
+    // Điều kiện từng lý do giảm (UC19 A3a): chỉ mở Bù sự cố khi có sự cố đã xử lý không phải "không bù trừ"
+    duDieuKien: { 'Không giảm': true, 'Bù sự cố': suCo.duDieuKienGiam, 'Khách đoàn': luot.SoKhach >= SO_KHACH_DOAN },
     LY_DO_GIAM, SO_KHACH_DOAN, coAnhQr: coAnhQr(), duongDanQr: DUONG_DAN_QR,
   };
 }
 
 // ---------- Trang ----------
 function duLieuDanhSach() {
-  const dsLuot = layDanhSach.all();
+  const dsLuot = layDanhSach.all().map((l) => {
+    const sc = tomTatSuCoLuot(laySuCoLuot.all(l.MaLuot));
+    const tongHienThi = !l.MaHD && sc.mucGiamDeXuat
+      ? l.Tong - Math.floor((l.Tong * sc.mucGiamDeXuat) / 100)
+      : l.Tong;
+    return { ...l, Tong: tongHienThi, mucGiamDeXuat: sc.mucGiamDeXuat, soSuCoChuaXuLy: sc.soChuaXuLy };
+  });
   return { dsLuot, dsDaHuy: layDaHuy.all() };
 }
 
 const layGioCa = db.prepare('SELECT TenCa, GioBatDau, GioKetThuc FROM CaLamViec WHERE MaCa = ?');
-// Các khoản thu của thu ngân này, hôm nay, trong khung giờ của ca hiện tại
+const layGioHienTai = db.prepare("SELECT strftime('%H:%M','now','localtime') AS h");
+// Các khoản thu hôm nay trong khung giờ của ca hiện tại:
+// Thu ngân chỉ xem khoản mình thu (chốt két); Quản lý (? IS NULL) xem toàn bộ khoản thu trong ca của quán.
 const layKhoanThuCa = db.prepare(`
-  SELECT strftime('%H:%M', tt.ThoiGian) AS Gio, hd.MaHD, tt.PhuongThuc, tt.SoTien,
-         (SELECT group_concat(b.SoBan, '+') FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
-           WHERE lb.MaLuot = hd.MaLuot) AS CacBan
-  FROM ThanhToan tt JOIN HoaDon hd ON hd.MaHD = tt.MaHD
-  WHERE tt.MaNV = ? AND date(tt.ThoiGian) = date('now', 'localtime')
+  SELECT strftime('%H:%M', tt.ThoiGian) AS Gio, hd.MaHD, tt.PhuongThuc, tt.SoTien, nv.HoTen AS TenThuNgan,
+         ${sqlCacBan('hd.MaLuot')} AS CacBan
+  FROM ThanhToan tt JOIN HoaDon hd ON hd.MaHD = tt.MaHD JOIN NhanVien nv ON nv.MaNV = tt.MaNV
+  WHERE (? IS NULL OR tt.MaNV = ?) AND date(tt.ThoiGian) = date('now', 'localtime')
     AND strftime('%H:%M', tt.ThoiGian) >= ? AND strftime('%H:%M', tt.ThoiGian) < ?
   ORDER BY tt.ThoiGian, tt.MaTT`);
 
 router.get('/', (req, res) => {
   const tab = req.query.tab === 'tong-ket' ? 'tong-ket' : 'cho-thanh-toan';
-  const duLieu = { tieuDe: 'Thu ngân', tab, ...duLieuDanhSach(), maHienThi };
+  const laQuanLy = req.session.nguoiDung.VaiTro === 'QuanLy';
+  const duLieu = { tieuDe: 'Thu ngân', tab, laQuanLy, ...duLieuDanhSach(), maHienThi };
   if (tab === 'tong-ket') {
     const ca = layCaHienTai();
     const gio = ca ? layGioCa.get(ca.MaCa) : { TenCa: 'Cả ngày', GioBatDau: '00:00', GioKetThuc: '24:00' };
-    const dsKhoan = layKhoanThuCa.all(req.session.nguoiDung.MaNV, gio.GioBatDau, gio.GioKetThuc);
+    // Demo ngoài khung giờ mở quán (trước ca đầu hoặc sau ca cuối): nới biên lọc để vẫn thấy khoản thu hôm nay
+    const h = layGioHienTai.get().h;
+    const tuGio = h < gio.GioBatDau ? '00:00' : gio.GioBatDau;
+    const denGio = h >= gio.GioKetThuc ? '24:00' : gio.GioKetThuc;
+    const maLoc = laQuanLy ? null : req.session.nguoiDung.MaNV;
+    const dsKhoan = layKhoanThuCa.all(maLoc, maLoc, tuGio, denGio);
     const tong = (pt) => dsKhoan.filter((k) => k.PhuongThuc === pt).reduce((t, k) => t + k.SoTien, 0);
     Object.assign(duLieu, {
       gio, dsKhoan,
@@ -162,25 +195,36 @@ router.post('/luot/:maLuot/hoa-don', (req, res) => {
 
 // Giảm giá: server tự kiểm tra điều kiện và tính số tiền (số nguyên, làm tròn xuống)
 const capNhatGiamGia = db.prepare(`
-  UPDATE HoaDon SET GiamGia = ?, LyDoGiam = ?, TongTien = TamTinh - ?
+  UPDATE HoaDon SET GiamGia = ?, LyDoGiam = ?, MaNVDuyetGiam = ?, TongTien = TamTinh - ?
   WHERE MaHD = ? AND TrangThai = 'ChuaThanhToan'
     AND NOT EXISTS (SELECT 1 FROM ThanhToan WHERE MaHD = HoaDon.MaHD)`);
 
 router.post('/hoa-don/:maHD/giam-gia', (req, res) => {
   const hd = layHoaDon.get(Number(req.params.maHD));
   if (!hd) return traLoi(res, 404, 'danger', 'Không tìm thấy hóa đơn');
-  const lyDo = req.body.lyDo;
-  const pct = Number(req.body.pct);
+  const lyDo = req.body?.lyDo;
+  const pct = Number(req.body?.pct);
   const cau = LY_DO_GIAM[lyDo];
-  if (!cau || !cau.mucGiam.includes(pct)) return traLoi(res, 400, 'danger', 'Yêu cầu không hợp lệ');
   const luot = layLuot.get(hd.MaLuot);
-  if (lyDo === 'Bù sự cố' && !luot.CoSuCo) return traLoi(res, 422, 'warning', 'Lượt này không có phiếu sự cố nên không giảm được.');
+  const suCo = tomTatSuCoLuot(laySuCoLuot.all(hd.MaLuot));
+  // Thu ngân tự chọn trong LY_DO_GIAM (≤ 10%); riêng 'Bù sự cố' chấp nhận thêm đúng mức % Quản lý đã nhập duyệt ở phiếu sự cố
+  const laMucQuanLyChot = lyDo === 'Bù sự cố' && suCo.mucGiamDeXuat > 0 && pct === suCo.mucGiamDeXuat;
+  if (!cau || (!cau.mucGiam.includes(pct) && !laMucQuanLyChot)) return traLoi(res, 400, 'danger', 'Yêu cầu không hợp lệ');
+  if (lyDo === 'Bù sự cố' && !suCo.duDieuKienGiam) {
+    const thongBao = suCo.soChuaXuLy
+      ? 'Phiếu sự cố của bàn chưa được quản lý xử lý xong.'
+      : suCo.chiKhongBuTru
+        ? 'Quản lý đã chốt xử lý tại chỗ (không bù trừ) nên không giảm bù sự cố.'
+        : 'Lượt này không có phiếu sự cố đủ điều kiện giảm giá.';
+    return traLoi(res, 422, 'warning', thongBao);
+  }
   if (lyDo === 'Khách đoàn' && luot.SoKhach < SO_KHACH_DOAN) {
     return traLoi(res, 422, 'warning', `Khách đoàn cần từ ${SO_KHACH_DOAN} khách (lượt này ${luot.SoKhach}).`);
   }
   const soTienGiam = Math.floor((hd.TamTinh * pct) / 100);
   const ghiLyDo = pct === 0 ? null : lyDo;
-  if (!capNhatGiamGia.run(soTienGiam, ghiLyDo, soTienGiam, hd.MaHD).changes) return traLoi(res, 409, 'warning', DA_DOI);
+  const maNVDuyet = laMucQuanLyChot ? suCo.maNVDuyetGiam : null;
+  if (!capNhatGiamGia.run(soTienGiam, ghiLyDo, maNVDuyet, soTienGiam, hd.MaHD).changes) return traLoi(res, 409, 'warning', DA_DOI);
   res.json({ loai: 'success', thongBao: pct ? `Đã giảm ${pct}% (${lyDo}).` : 'Đã bỏ giảm giá.' });
 });
 
@@ -214,8 +258,8 @@ const giaoDichThu = db.transaction((maHD, phuongThuc, soNhan, maNV) => {
 const dinhDangTien = require('../middleware/giao-dien').dinhDangTien;
 
 router.post('/hoa-don/:maHD/thanh-toan', (req, res) => {
-  const phuongThuc = req.body.phuongThuc;
-  const soNhan = /^\d+$/.test(req.body.soTien || '') ? Number(req.body.soTien) : 0;
+  const phuongThuc = req.body?.phuongThuc;
+  const soNhan = /^\d+$/.test(req.body?.soTien || '') ? Number(req.body.soTien) : 0;
   if (!['TienMat', 'ChuyenKhoan'].includes(phuongThuc) || !Number.isSafeInteger(soNhan) || soNhan <= 0) {
     return traLoi(res, 400, 'danger', 'Nhập số tiền lớn hơn 0');
   }
@@ -230,6 +274,24 @@ router.post('/hoa-don/:maHD/thanh-toan', (req, res) => {
       ? `Đã thu đủ. Hóa đơn ${maHienThi(kq.maHD)} đã thanh toán.`
       : `Đã ghi nhận ${dinhDangTien(kq.soTien)}, còn lại ${dinhDangTien(kq.conLai)}.`,
   });
+});
+
+// Xác nhận hoàn tất hóa đơn 0đ (khi quản lý chốt giảm 100% bù sự cố; không tạo dòng ThanhToan vì schema ràng buộc SoTien > 0)
+const giaoDichMienPhi = db.transaction((maHD) => {
+  const hd = layHoaDon.get(maHD);
+  if (!hd || hd.TrangThai !== 'ChuaThanhToan' || hd.TongTien > 0) return null;
+  const luot = layLuot.get(hd.MaLuot);
+  if (!luot || luot.TrangThai !== 'ChoThanhToan') return null;
+  hoanTatHoaDon.run(maHD);
+  hoanTatLuot.run(hd.MaLuot);
+  return { maHD, maLuot: hd.MaLuot, maNVPhuTrach: luot.MaNVPhuTrach };
+});
+
+router.post('/hoa-don/:maHD/mien-phi', (req, res) => {
+  const kq = giaoDichMienPhi.immediate(Number(req.params.maHD));
+  if (!kq) return traLoi(res, 409, 'warning', DA_DOI);
+  req.app.get('io').to(['quan-ly', 'phuc-vu:' + kq.maNVPhuTrach]).emit('table:status', { maLuot: kq.maLuot });
+  res.json({ loai: 'success', thongBao: `Đã xác nhận miễn phí (0đ). Hóa đơn ${maHienThi(kq.maHD)} đã thanh toán.` });
 });
 
 // Đóng lượt khi đã thanh toán: bàn của lượt sang Chờ dọn (R5, B16)
@@ -253,7 +315,7 @@ const giaoDichDong = db.transaction((maHD) => {
 router.post('/hoa-don/:maHD/dong-luot', (req, res) => {
   const kq = giaoDichDong.immediate(Number(req.params.maHD));
   if (!kq) return traLoi(res, 409, 'warning', DA_DOI);
-  req.app.get('io').to(['don-ban', 'quan-ly', 'phuc-vu:' + kq.maNVPhuTrach]).emit('table:status', { dsBan: kq.dsBan });
+  req.app.get('io').to(['don-ban', 'quan-ly', 'thu-ngan', 'phuc-vu:' + kq.maNVPhuTrach]).emit('table:status', { dsBan: kq.dsBan, choDon: true });
   res.json({ loai: 'success', thongBao: `Đã đóng lượt. Bàn ${kq.soBan} chuyển Chờ dọn, đã báo người dọn bàn.` });
 });
 

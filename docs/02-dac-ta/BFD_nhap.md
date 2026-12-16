@@ -6,7 +6,7 @@
 ## Thay đổi so với bản hiện tại
 
 | # | Đề xuất | Bản cũ | Bản nháp |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | Bỏ tác nhân khỏi tên nhóm | 6. Chế biến (bếp, quầy bia) | **6. Chế biến món** |
 | 2 | Tên chức năng là việc hệ thống làm | 7.1 Nhận thông báo món | **7.1 Thông báo trạng thái món** |
 | 3 | Phân quyền là cơ chế, không phải chức năng | 1.2 Phân quyền theo vai trò | **Bỏ**; chuyển vào yêu cầu phi chức năng (Bảo mật). 1.3 → 1.2, 1.4 → 1.3 |
@@ -18,7 +18,7 @@ Số chức năng lá: 44 → **42**.
 
 ## 3.1. Cây chức năng
 
-```
+```text
 0. HỆ THỐNG QUẢN LÝ PHỤC VỤ BÀN NHÀ HÀNG BIA HƠI
 │
 ├── 1. Quản trị hệ thống
@@ -84,33 +84,33 @@ Số chức năng lá: 44 → **42**.
 
 ## 3.2. Mô tả chức năng lá (chỉ các dòng thay đổi)
 
-**1. Quản trị hệ thống**
+### 1. Quản trị hệ thống
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | 1.1 | Đăng nhập / đăng xuất | Kiểm tra tên đăng nhập, mật khẩu, trạng thái nhân viên; tạo và hủy phiên; chuyển tới màn hình theo vai trò | Tất cả | B1 | NV01 |
 | 1.2 | Quản lý nhân viên | Thêm, sửa thông tin, gán vai trò, đổi trạng thái làm việc | Quản lý | N9 🟨 | – |
 | 1.3 | Quản lý tài khoản | Cấp tài khoản cho nhân viên, khóa / mở, đặt lại mật khẩu | Quản lý | N9 🟨 | – |
 
 > Việc "server kiểm tra vai trò ở mọi chức năng; phục vụ chỉ thao tác khu được giao" chuyển sang mục 1.6 Yêu cầu phi chức năng → **Bảo mật** (và luật R6).
 
-**5. Gọi món**
+### 5. Gọi món
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | 5.1 | Tra cứu thực đơn | Xem theo danh mục, tìm món, thấy món đặc biệt; món hết bị ẩn | Phục vụ | B6 | NV03 |
 | 5.2 | Lập phiếu gọi món | Chọn món, số lượng, ghi chú (🟨 có nút ghi chú nhanh); đọc lại và xác nhận trước khi gửi | Phục vụ | B6, N12 🟨 | NV04 |
 | 5.3 | Gửi và định tuyến món | Lưu phiếu, chốt giá bán, tự tách món tới bếp hoặc quầy theo danh mục | Hệ thống | B8 | NV05 |
 | 5.4 | Gọi thêm món | Thêm phiếu mới vào cùng lượt; nút "+1 cốc" | Phục vụ | B7 | NV09 |
 | 5.5 | Đổi / hủy món | Theo trạng thái chế biến (luật R2), bắt buộc lý do | Phục vụ | B12 | NV10 |
 
-**6. Chế biến món**
+### 6. Chế biến món
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
 | 6.3 | Xác nhận / từ chối yêu cầu hủy món | Xử lý yêu cầu hủy món đang chế biến | Bếp, Quầy | B12 | NV10 |
 
-**7. Phục vụ và chăm sóc bàn**
+### 7. Phục vụ và chăm sóc bàn
 
 | Mã | Chức năng | Nội dung | Tác nhân | Phạm vi | NV |
 |---|---|---|---|---|---|
@@ -121,7 +121,7 @@ Số chức năng lá: 44 → **42**.
 ## Nếu duyệt bản nháp thì cần cập nhật theo
 
 | File | Chỗ cần sửa |
-|---|---|
+| --- | --- |
 | `docs/02-dac-ta/BFD.drawio`, `BFD.png` | Thay bằng `BFD_nhap.drawio`, xuất lại PNG |
 | `KE_HOACH_BTL.md` mục 0 (dòng 28) | "Một nhánh **Chế biến món**" |
 | `KE_HOACH_BTL.md` mục 1.6 | Thêm vào Bảo mật: kiểm tra vai trò ở mọi chức năng, phục vụ chỉ thao tác khu được giao |

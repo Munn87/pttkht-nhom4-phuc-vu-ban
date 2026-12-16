@@ -1,6 +1,10 @@
 <%# Một món trong hàng đợi. Nút dùng data-hanh-dong, bep.js gửi POST rồi tải lại vùng này %>
 <% const dong = (d) => d.MaOrder + '-' + d.STT; %>
-<% const thoiGian = (d) => d.TrangThai === 'SanSang' ? 'xong ' + d.SoPhut + ' phút trước' : 'chờ ' + d.SoPhut + ' phút'; %>
+<% const thoiGian = (d) => d.TrangThai === 'SanSang'
+     ? 'xong ' + d.SoPhut + ' phút trước'
+     : (laBep && d.SoPhutNau !== null && (d.TrangThai === 'DangChuanBi' || d.TrangThai === 'ChoHuy'))
+       ? 'chờ ' + d.SoPhut + ' phút · nấu ' + d.SoPhutNau + ' phút'
+       : 'chờ ' + d.SoPhut + ' phút'; %>
 <% const LY_DO_TU_CHOI = laBep ? ['Đã làm gần xong', 'Đã nấu xong'] : ['Đã làm gần xong', 'Đã rót xong']; %>
 
 <%# Hai nút từ chối hủy: chọn lý do bằng nút, "Khác" mới mở ô gõ (không bắt buộc) %>

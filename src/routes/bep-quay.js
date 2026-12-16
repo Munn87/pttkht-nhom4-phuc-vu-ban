@@ -5,20 +5,34 @@ const express = require('express');
 const db = require('../db');
 const { requireRole } = require('../middleware/auth');
 const { danhDauHetMon } = require('../nghiep-vu/het-mon');
+const { anhMon } = require('../nghiep-vu/anh-mon');
 
 const PHUT_CHO_LAU = 15;
 const TRANG_THAI_HANG_DOI = ['DaDat', 'DangChuanBi', 'ChoHuy', 'SanSang'];
 
-// CacBan: các bàn đang mở của lượt; SoPhut: phút kể từ lần đổi trạng thái gần nhất (chưa có thì từ lúc gọi)
+// CacBan: các bàn đang mở của lượt.
+// SoPhut: với món chưa xong (DaDat, DangChuanBi, ChoHuy) là tổng phút chờ từ lúc đặt (PhieuOrder.ThoiGian)
+// để xếp hàng đợi và cảnh báo > 15 phút đồng nhất với Dashboard ưu tiên, không bị reset khi bắt đầu làm
+// hoặc khi từ chối hủy; với món SanSang là phút kể từ lúc xong.
+// SoPhutNau: với món DangChuanBi / ChoHuy là phút kể từ lần ĐẦU TIÊN bếp bắt đầu làm (MIN ThoiDiem).
 const layHangDoi = db.prepare(`
   SELECT c.MaOrder, c.STT, c.MaMon, m.TenMon, c.SoLuong, c.GhiChu, c.TrangThai, c.LyDo,
          p.MaLuot, nv.HoTen AS TenPhucVu,
          (SELECT group_concat(b.SoBan, '+') FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
            WHERE lb.MaLuot = p.MaLuot AND lb.DenLuc IS NULL) AS CacBan,
          p.MaOrder = (SELECT MIN(MaOrder) FROM PhieuOrder WHERE MaLuot = p.MaLuot) AS LaPhieuDau,
-         CAST((julianday('now','localtime') - julianday(COALESCE(
-           (SELECT MAX(h.ThoiDiem) FROM LichSuTrangThaiMon h WHERE h.MaOrder = c.MaOrder AND h.STT = c.STT),
-           p.ThoiGian))) * 1440 AS INTEGER) AS SoPhut
+         CAST((julianday('now','localtime') - julianday(
+           CASE WHEN c.TrangThai = 'SanSang' THEN COALESCE(
+             (SELECT MAX(h.ThoiDiem) FROM LichSuTrangThaiMon h
+               WHERE h.MaOrder = c.MaOrder AND h.STT = c.STT AND h.TrangThaiMoi = 'SanSang'),
+             p.ThoiGian)
+           ELSE p.ThoiGian END
+         )) * 1440 AS INTEGER) AS SoPhut,
+         CASE WHEN c.TrangThai IN ('DangChuanBi', 'ChoHuy') THEN (
+           SELECT CAST((julianday('now','localtime') - julianday(MIN(h.ThoiDiem))) * 1440 AS INTEGER)
+           FROM LichSuTrangThaiMon h
+           WHERE h.MaOrder = c.MaOrder AND h.STT = c.STT AND h.TrangThaiMoi = 'DangChuanBi'
+         ) END AS SoPhutNau
   FROM ChiTietOrder c
   JOIN PhieuOrder p ON p.MaOrder = c.MaOrder
   JOIN LuotPhucVu l ON l.MaLuot = p.MaLuot
@@ -152,38 +166,40 @@ function taoRouter(noi) {
 
   const cachXem = (req) => (req.query.cach === 'loai' ? 'loai' : 'ban');
 
+  const dsMonKemAnh = () => layDsMon.all(noi).map((m) => ({ ...m, AnhMon: anhMon(m.MaMon) }));
+
   router.get('/', (req, res) => {
     const tab = req.query.tab === 'mon' ? 'mon' : 'hang-doi';
     res.render('bep/index', {
       tieuDe: laBep ? 'Bếp' : 'Quầy bia',
       noi, laBep, goc, tab, cach: cachXem(req),
-      ...(tab === 'mon' ? { dsMon: layDsMon.all(noi) } : duLieuHangDoi(cachXem(req))),
+      ...(tab === 'mon' ? { dsMon: dsMonKemAnh() } : duLieuHangDoi(cachXem(req))),
     });
   });
 
   // Hai vùng để trình duyệt tải lại khi có sự kiện
   router.get('/hang-doi', (req, res) => res.render('bep/_hang-doi', duLieuHangDoi(cachXem(req))));
-  router.get('/mon-an', (req, res) => res.render('bep/_mon-an', { noi, laBep, goc, dsMon: layDsMon.all(noi) }));
+  router.get('/mon-an', (req, res) => res.render('bep/_mon-an', { noi, laBep, goc, dsMon: dsMonKemAnh() }));
 
   const traLoi = (res, trangThai, loai, thongBao) => res.status(trangThai).json({ loai, thongBao });
   const DA_DOI = 'Dữ liệu đã thay đổi, vui lòng tải lại';
 
   router.post('/mon/:hanhDong', (req, res) => {
     const buoc = BUOC[req.params.hanhDong];
-    const dsDong = docDsDong(req.body.dong);
+    const dsDong = docDsDong(req.body?.dong);
     if (!buoc || !dsDong) return traLoi(res, 400, 'danger', 'Yêu cầu không hợp lệ');
 
     let lyDo = null;
     if (req.params.hanhDong === 'tu-choi') {
-      lyDo = (req.body.lyDo || '').trim().slice(0, 200) || 'Khác';
+      lyDo = (typeof req.body?.lyDo === 'string' ? req.body.lyDo.trim().slice(0, 200) : '') || 'Khác';
       lyDo = 'Từ chối hủy: ' + lyDo;
     }
 
     const dsHang = giaoDichDoi.immediate(noi, dsDong, buoc, req.session.nguoiDung.MaNV, lyDo);
     if (!dsHang) return traLoi(res, 409, 'warning', DA_DOI);
 
-    // Chỉ phát sự kiện sau khi đã ghi CSDL thành công: báo phục vụ phụ trách và máy cùng nơi
-    const phong = [phongNoi, ...new Set(dsHang.map((h) => 'phuc-vu:' + h.MaNVPhuTrach))];
+    // Chỉ phát sự kiện sau khi đã ghi CSDL thành công: báo phục vụ phụ trách, quản lý và máy cùng nơi
+    const phong = ['quan-ly', phongNoi, ...new Set(dsHang.map((h) => 'phuc-vu:' + h.MaNVPhuTrach))];
     req.app.get('io').to(phong).emit('item:status', {
       dong: dsHang.map((h) => ({ maOrder: h.MaOrder, stt: h.STT, trangThai: buoc.moi })),
     });
@@ -201,7 +217,7 @@ function taoRouter(noi) {
 
   // Hết món, bán lại: chỉ món của nơi mình (R8)
   function laMonCuaNoi(req, res) {
-    const maMon = soNguyen(String(req.body.maMon || ''));
+    const maMon = soNguyen(String(req.body?.maMon || ''));
     const mon = maMon && layNoiCheBienMon.get(maMon);
     if (!mon || mon.NoiCheBien !== noi) {
       traLoi(res, 404, 'danger', 'Không tìm thấy món');

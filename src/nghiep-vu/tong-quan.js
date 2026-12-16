@@ -41,7 +41,21 @@ const layLuotDangMo = db.prepare(`
   WHERE l.TrangThai IN ('DangPhucVu', 'ChoThanhToan', 'DaThanhToan')
   ORDER BY l.GioVao`);
 
+// Sự cố chưa ai nhận mới nhất (để hiện thông báo nổi cho quản lý khi có sự cố mới)
+const cauSuCoMoiNhat = db.prepare(`
+  SELECT y.Loai, y.NoiDung,
+         (SELECT group_concat(b.SoBan, '+' ORDER BY b.SoBan) FROM LuotPhucVu_Ban lb JOIN Ban b ON b.MaBan = lb.MaBan
+           WHERE lb.MaLuot = l.MaLuot
+             AND (lb.DenLuc IS NULL
+               OR (NOT EXISTS (SELECT 1 FROM LuotPhucVu_Ban x WHERE x.MaLuot = l.MaLuot AND x.DenLuc IS NULL)
+                   AND lb.DenLuc = (SELECT MAX(x.DenLuc) FROM LuotPhucVu_Ban x WHERE x.MaLuot = l.MaLuot)))) AS CacBan
+  FROM YeuCauSuCo y JOIN LuotPhucVu l ON l.MaLuot = y.MaLuot
+  WHERE y.TrangThai = 'Moi' AND y.Loai <> 'ChamSoc'
+    AND (l.TrangThai NOT IN ('DaDong', 'BoVe') OR date(y.TGTao) = date('now', 'localtime'))
+  ORDER BY y.MaYC DESC LIMIT 1`);
+
 const demSuCoMoi = () => cauSuCoMoi.get().So;
+const suCoMoiNhat = () => cauSuCoMoiNhat.get() || null;
 
 function layTongQuan() {
   const dsBan = layBan.all();
@@ -71,4 +85,4 @@ function layTongQuan() {
   };
 }
 
-module.exports = { layTongQuan, demSuCoMoi };
+module.exports = { layTongQuan, demSuCoMoi, suCoMoiNhat };

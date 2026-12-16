@@ -8,16 +8,16 @@
   window.theoDoi = (tenSuKien, hamTaiLai) => {
     let daKetNoi = Boolean(socket?.connected);
     for (const ten of new Set(tenSuKien)) {
-      socket?.on(ten, () => hamTaiLai());
+      socket?.on(ten, (duLieu) => hamTaiLai(duLieu, ten));
     }
     socket?.on('connect', () => {
-      if (daKetNoi) hamTaiLai();
+      if (daKetNoi) hamTaiLai(null, 'reconnect');
       daKetNoi = true;
     });
 
     // Vẫn cập nhật khi thiếu thư viện hoặc mất kết nối.
     setInterval(() => {
-      if (!socket?.connected) hamTaiLai();
+      if (!socket?.connected) hamTaiLai(null, 'poll');
     }, 5000);
   };
 })();

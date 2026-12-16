@@ -35,5 +35,25 @@
   </button>
 </div>
 
+<%# Hộp phóng to ảnh món khi phục vụ giới thiệu thực đơn cho khách (UC08) %>
+<dialog class="gm-hop-anh" id="hop-xem-mon" aria-labelledby="xm-ten">
+  <div class="gm-hop-anh-khung">
+    <img id="xm-anh" src="" alt="" width="400" height="400">
+    <div class="gm-hop-anh-noi-dung">
+      <div class="gm-hop-anh-dau">
+        <strong id="xm-ten"></strong>
+        <span class="gm-dac-biet" id="xm-dac-biet" hidden>ĐẶC BIỆT</span>
+      </div>
+      <div class="gm-hop-anh-gia" id="xm-gia"></div>
+      <div class="gm-hop-anh-phu" id="xm-phu"></div>
+      <div class="gm-hop-anh-ghi-chu" id="xm-ghi-chu" hidden></div>
+      <div class="gm-hop-anh-nut">
+        <button type="button" class="btn btn-outline-secondary" id="xm-dong">Đóng</button>
+        <button type="button" class="btn btn-primary" id="xm-them">+ Thêm vào phiếu</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <script src="/js/goi-mon.js"></script>
 <%- include('../partials/cuoi-trang') %>

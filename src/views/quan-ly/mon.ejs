@@ -10,17 +10,23 @@
 <input type="search" class="form-control mb-3" id="tim-mon" placeholder="Tìm theo tên món">
 <p class="text-secondary" id="khong-thay" hidden>Không có món nào khớp.</p>
 
-<% nhom.forEach((d) => { %>
+<% nhom.forEach((d) => { const laLau = d.TenDM.trim().toLocaleLowerCase('vi') === 'lẩu'; %>
   <section class="nhom-mon mb-3">
     <h2 class="tieu-de-muc"><%= d.TenDM %> <small class="text-secondary fw-normal">· <%= tenNoi[d.NoiCheBien] %></small></h2>
     <ul class="list-group">
       <% d.mon.forEach((m) => { %>
         <li class="list-group-item dong-mon d-flex flex-wrap justify-content-between align-items-center gap-2<%= m.ConPhucVu ? '' : ' het-mon' %>" data-ten="<%= m.TenMon %>">
-          <div>
-            <strong><%= m.TenMon %></strong>
-            <% if (m.LaMonDacBiet) { %><span class="huy-hieu-mon huy-hieu-dac-biet">Đặc biệt</span><% } %>
-            <span class="huy-hieu-mon <%= m.ConPhucVu ? 'huy-hieu-dang-ban' : 'mon-KhongPhucVu' %>"><%= m.ConPhucVu ? 'Đang bán' : 'Hết món' %></span>
-            <div class="text-secondary"><%= dinhDangTien(m.DonGia) %> / <%= m.DonViTinh %></div>
+          <div class="d-flex align-items-center gap-3">
+            <img class="ql-anh-mon" src="<%= m.AnhMon %>" alt="" width="52" height="52" loading="lazy" decoding="async">
+            <div>
+              <strong><%= m.TenMon %></strong>
+              <% if (m.LaMonDacBiet) { %><span class="huy-hieu-mon huy-hieu-dac-biet">Đặc biệt</span><% } %>
+              <span class="huy-hieu-mon <%= m.ConPhucVu ? 'huy-hieu-dang-ban' : 'mon-KhongPhucVu' %>"><%= m.ConPhucVu ? 'Đang bán' : 'Hết món' %></span>
+              <div class="text-secondary d-flex flex-wrap align-items-center gap-2">
+                <span><%= dinhDangTien(m.DonGia) %> / <%= m.DonViTinh %></span>
+                <% if (laLau) { %><span class="ql-khau-phan">Phù hợp 3–4 người</span><% } %>
+              </div>
+            </div>
           </div>
           <div class="d-flex gap-2 ms-auto">
             <% if (m.ConPhucVu) { %>
