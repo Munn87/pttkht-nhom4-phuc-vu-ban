@@ -17,7 +17,7 @@
 
 % --- Đồ họa, Màu sắc & TikZ ---
 \usepackage{graphicx}
-\graphicspath{{figures/}{../docs/02-dac-ta/}}
+\graphicspath{{figures/}{../docs/05-bao-cao/hinh-anh/so-do/}{../docs/05-bao-cao/hinh-anh/giao-dien/}}
 \usepackage[table,xcdraw]{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, positioning, calc, shadows}
@@ -342,7 +342,7 @@
   }%
 }
 
-% --- Macro hỗ trợ chèn hình (tự động hiển thị khung chờ nếu chưa xuất ảnh) ---
+% --- Macro hỗ trợ chèn hình (tự động tìm trong figures/ hoặc docs/05-bao-cao/hinh-anh/) ---
 % Cách dùng: \hinhminhhoa[0.9\textwidth]{ten_file.png}{Chú thích hình}{fig:nhan}
 \newcommand{\hinhminhhoa}[4][0.92\textwidth]{%
   \begin{figure}[H]
@@ -350,19 +350,27 @@
     \IfFileExists{figures/#2}{%
       \includegraphics[width=#1, height=0.78\textheight, keepaspectratio]{figures/#2}%
     }{%
-      \begin{tcolorbox}[
-        width=#1,
-        colback=hustlightgray,
-        colframe=hustblue,
-        arc=4pt,
-        boxrule=0.8pt,
-        halign=center,
-        valign=center,
-        height=4.2cm
-      ]
-        \sffamily\color{hustdark}\textbf{[Chưa xuất ảnh sơ đồ: \texttt{\detokenize{#2}}]}\\[4pt]
-        \small\color{hustgray}Vui lòng xuất file nguồn tương ứng sang \texttt{report/figures/\detokenize{#2}} và biên dịch lại.
-      \end{tcolorbox}%
+      \IfFileExists{../docs/05-bao-cao/hinh-anh/so-do/#2}{%
+        \includegraphics[width=#1, height=0.78\textheight, keepaspectratio]{../docs/05-bao-cao/hinh-anh/so-do/#2}%
+      }{%
+        \IfFileExists{../docs/05-bao-cao/hinh-anh/giao-dien/#2}{%
+          \includegraphics[width=#1, height=0.78\textheight, keepaspectratio]{../docs/05-bao-cao/hinh-anh/giao-dien/#2}%
+        }{%
+          \begin{tcolorbox}[
+            width=#1,
+            colback=hustlightgray,
+            colframe=hustblue,
+            arc=4pt,
+            boxrule=0.8pt,
+            halign=center,
+            valign=center,
+            height=3.8cm
+          ]
+            \sffamily\color{hustdark}\textbf{[Chưa có ảnh minh họa: \texttt{\detokenize{#2}}]}\\[4pt]
+            \small\color{hustgray}Đặt ảnh vào \texttt{report/figures/\detokenize{#2}} hoặc \texttt{docs/05-bao-cao/hinh-anh/} và biên dịch lại.
+          \end{tcolorbox}%
+        }%
+      }%
     }%
     \caption{#3}
     \label{#4}
