@@ -1,0 +1,522 @@
+% ==============================================================================
+% 05_cai_dat_kiem_thu.tex - Chương 5: Cài đặt, triển khai và kiểm thử
+% ==============================================================================
+
+\chapter{Cài đặt, triển khai và kiểm thử}
+\label{chap:cai-dat}
+\begingroup
+\setlength{\emergencystretch}{1.8em}
+
+Chương~\ref{chap:thiet-ke} đã hoàn thiện đặc tả thiết kế ở mức vật lý cho toàn bộ hệ thống -- từ sơ đồ triển khai, lược đồ cơ sở dữ liệu 17 bảng trên SQLite, giao thức kênh đôi HTTP + Socket.IO, giao diện thích ứng theo 6 vai trò cho tới các cơ chế kiểm soát an toàn và toàn vẹn dữ liệu. Chương này trình bày quá trình hiện thực hóa các đặc tả thiết kế đó thành ứng dụng web hoàn chỉnh, bao gồm: \textbf{môi trường công nghệ và cấu trúc mã nguồn} (mục~\ref{sec:5.1-cong-nghe-cau-truc}), \textbf{hướng dẫn cài đặt, khởi tạo dữ liệu mẫu và triển khai vận hành} (mục~\ref{sec:5.2-cai-dat-van-hanh}), \textbf{minh họa các kỹ thuật cài đặt nghiệp vụ cốt lõi} (mục~\ref{sec:5.3-cai-dat-cot-loi}) và \textbf{quy trình cùng kết quả kiểm thử tự động 62 tình huống nghiệp vụ} (mục~\ref{sec:5.4-kiem-thu}) nhằm xác minh hệ thống tuân thủ nghiêm ngặt 11 luật nghiệp vụ \texttt{R1}--\texttt{R11} đã đặt ra tại Chương~\ref{chap:dac-ta}.
+
+% ==============================================================================
+\section{Công nghệ sử dụng và cấu trúc mã nguồn}
+\label{sec:5.1-cong-nghe-cau-truc}
+
+\subsection{Ngăn xếp công nghệ cài đặt}
+\label{subsec:5.1.1-cong-nghe}
+
+Toàn bộ danh mục thư viện phụ thuộc được khai báo tường minh trong tệp \texttt{package.json} ở thư mục gốc của dự án (gói \texttt{pttkht-nhom4-phuc-vu-ban}, kiểu mô-đun \texttt{commonjs}, yêu cầu \texttt{engines.node >= 26})~\cite{nodejs_express_docs, sqlite_bettersqlite3, socketio_bootstrap}. Bảng~\ref{tab:5.1-cong-nghe} tổng hợp phiên bản chính xác và vai trò kỹ thuật của từng thành phần trong ngăn xếp cài đặt.
+
+\begin{table}[H]
+  \centering
+  \caption[Danh mục công nghệ và thư viện cài đặt theo package.json]{Danh mục công nghệ và phiên bản thư viện sử dụng (đối chiếu \texttt{package.json})}
+  \label{tab:5.1-cong-nghe}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{3.15cm} L{1.95cm} Y}
+    \toprule
+    \textbf{Thành phần} & \textbf{Công nghệ / Gói} & \textbf{Phiên bản} & \textbf{Vai trò và lý do lựa chọn} \\
+    \midrule
+    Môi trường thực thi & \texttt{Node.js} & \texttt{>= 26 LTS} \newline (\texttt{v26.14.0}) & Thống nhất một ngôn ngữ JavaScript cho cả máy chủ, trình duyệt và kịch bản kiểm thử; khóa phiên bản qua tệp \texttt{.node-version}. \\
+    Khung máy chủ web & \texttt{express} & \texttt{\^{}5.3.0} & Định tuyến HTTP gọn nhẹ, tách độc lập mỗi phân hệ nghiệp vụ thành một mô-đun \texttt{Router} riêng. \\
+    Kết xuất giao diện & \texttt{ejs} + \texttt{bootstrap} + JS thuần & \texttt{\^{}7.0.2} \newline \texttt{\^{}5.3.9} & Kết xuất HTML hoàn chỉnh và mảnh giao diện (\textit{partial}) tại máy chủ, không cần bước đóng gói (\textit{build}); Bootstrap 5 phục vụ cục bộ từ \texttt{node\_modules} giúp chạy độc lập khi mất Internet. \\
+    Đồng bộ thời gian thực & \texttt{socket.io} & \texttt{\^{}4.8.4} & Đẩy tín hiệu làm mới tức thời theo phòng vai trò/nhân viên tới Bếp, Quầy, Phục vụ, Thu ngân, Dọn bàn và Quản lý; tự động kết nối lại khi rớt Wi-Fi. \\
+    Cơ sở dữ liệu nhúng & \texttt{SQLite} qua \texttt{better-sqlite3} & \texttt{\^{}13.2.0} & Lưu trữ toàn bộ CSDL trong một tệp \texttt{database/app.db}; thực thi câu lệnh SQL thuần biên dịch sẵn đồng bộ trong tiến trình, hỗ trợ tường minh \texttt{BEGIN IMMEDIATE}. \\
+    Quản lý phiên \& mật khẩu & \texttt{express-session} + \texttt{bcrypt} & \texttt{\^{}1.19.0} \newline \texttt{\^{}6.0.0} & Quản lý phiên đăng nhập phía máy chủ qua cookie \texttt{HttpOnly}, \texttt{SameSite=Lax}; băm mật khẩu một chiều với hệ số chi phí 10 vòng. \\
+    Kiểm thử tự động & \texttt{Microsoft Edge} (\textit{CDP WebSocket}) & Tích hợp sẵn HĐH & Điều khiển trình duyệt ẩn (\textit{headless}) đa phiên đồng thời qua giao thức Chrome DevTools Protocol mà không cần cài thêm thư viện kiểm thử ngoài. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{hoplythuyet}{Nguyên tắc tối giản phụ thuộc (\textit{Minimal Dependencies}) trong cài đặt}
+Nhóm chủ động \textbf{không sử dụng} khung giao diện SPA (React, Vue), TypeScript, thư viện ORM, công cụ đóng gói (\textit{bundler}), Docker hay thư viện biểu đồ ngoài. Với tổng cộng đúng \textbf{7 gói thư viện sản xuất} trong \texttt{package.json} và tệp cấu hình \texttt{.npmrc} (\texttt{ignore-scripts=true} tận dụng bản dựng sẵn của \texttt{better-sqlite3} và \texttt{bcrypt}), dự án có thể cài đặt sạch trên mọi máy Windows/Linux mà không cần bộ công cụ biên dịch C++ (Visual Studio Build Tools), đồng thời giúp mọi thành viên nắm rõ và giải thích trực tiếp từng câu lệnh SQL, từng luồng giao dịch khi bảo vệ đồ án.
+\end{hoplythuyet}
+
+\subsection{Tổ chức cây thư mục và quy mô mã nguồn}
+\label{subsec:5.1.2-cau-truc-ma-nguon}
+
+Mã nguồn dự án được phân tách rành mạch theo đúng kiến trúc 4 tầng đã thiết kế tại mục~\ref{sec:4.1-trien-khai}, gồm ba nhánh thư mục thực thi chính là \texttt{src/}, \texttt{database/} và \texttt{tests/} bên cạnh nhánh tài liệu \texttt{docs/}:
+
+\begin{hopcode}{Cấu trúc cây thư mục mã nguồn thực tế của hệ thống}
+\begin{codeviet}
+.
+├── package.json            # Khai báo 7 thư viện, script "start" và "db:reset"
+├── .npmrc                  # Cấu hình ignore-scripts=true (cài không cần C++ Build Tools)
+├── .node-version           # Cố định phiên bản Node.js 26 cho môi trường Cloud
+├── render.yaml             # Cấu hình triển khai tự động Cloud Demo trên Render.com
+├── database/
+│   ├── schema.sql          # Lược đồ vật lý 17 bảng, 27 FK, 31 CHECK, 3 chỉ mục (194 dòng)
+│   ├── seed.sql            # Dữ liệu mẫu: 3 khu, 30 bàn, 40 món, 16 tài khoản... (1.089 dòng)
+│   ├── reset.js            # Kịch bản tái tạo sạch database/app.db (npm run db:reset)
+│   └── app.db              # Tệp CSDL SQLite nhúng sinh ra khi vận hành
+├── src/
+│   ├── app.js              # Điểm vào: khởi tạo Express 5, Session, Socket.IO và gắn route
+│   ├── db.js               # Kết nối đơn bản better-sqlite3, tự nạp SQL, bật foreign_keys=ON
+│   ├── middleware/         # 3 tệp kiểm soát trung gian: auth.js, khu-vuc.js, giao-dien.js
+│   ├── nghiep-vu/          # 6 mô-đun nghiệp vụ dùng chung: anh-mon.js, bao-cao.js,
+│   │                       #   het-mon.js, lich.js, su-co.js, tong-quan.js
+│   ├── routes/             # 11 tệp định tuyến phân hệ (chi tiết tại Bảng 5.2)
+│   ├── views/              # 32 tệp khung mẫu EJS theo vai trò và partials/ dùng chung
+│   └── public/             # Tài nguyên tĩnh phục vụ cục bộ:
+│       ├── css/            #   12 tệp CSS (style.css, fonts.css + 10 tệp riêng từng phân hệ)
+│       ├── js/             #   12 tệp JS trình duyệt (realtime, thong-bao, chuong-thong-bao...)
+│       ├── fonts/          #   Phông chữ tiếng Việt Be Vietnam Pro đóng gói nội bộ
+│       └── images/         #   40 ảnh món thực tế (mon/mon-1..40.jpg) + qr-thanh-toan.png
+└── tests/
+    ├── chay-test-luat.js   # Bộ kiểm thử tự động 62 test case qua trình duyệt Edge ẩn (992 dòng)
+    └── README.md           # Hướng dẫn chạy và cơ chế cô lập cổng 3002
+\end{codeviet}
+\end{hopcode}
+
+Bảng~\ref{tab:5.2-phan-he-route} ánh xạ chi tiết 11 tệp định tuyến trong thư mục \texttt{src/routes/} với không gian đường dẫn URL và các nhánh chức năng trên Biểu đồ phân cấp chức năng (BFD -- mục~\ref{sec:2.1-bfd}).
+
+\begin{table}[H]
+  \centering
+  \caption[Ánh xạ 11 mô-đun route trong src/routes/ với chức năng BFD]{Ánh xạ các mô-đun định tuyến trong \texttt{src/routes/} với phân hệ và nhánh chức năng BFD}
+  \label{tab:5.2-phan-he-route}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabularx}{\textwidth}{L{2.55cm} L{2.85cm} Y L{2.15cm}}
+    \toprule
+    \textbf{Tệp trong \texttt{routes/}} & \textbf{Tiền tố đường dẫn} & \textbf{Trách nhiệm xử lý nghiệp vụ chính} & \textbf{Mã nhánh BFD} \\
+    \midrule
+    \texttt{auth.js} & \texttt{/login}, \texttt{/logout} & Xác thực mật khẩu \texttt{bcrypt}, tái tạo mã phiên chống cố định phiên, điều hướng mặc định theo vai trò và hủy phiên. & \texttt{1.1} \\
+    \texttt{nhan-ca.js} & \texttt{/phuc-vu} & Xem ca/khu phân công, ghi chú bàn giao ca trước, sơ đồ bàn 3 khu, danh sách bàn cần ưu tiên và đếm thông báo chưa xem. & \texttt{3.2, 4.1, 4.2, 7.1} \\
+    \texttt{mo-ban.js} & \texttt{/phuc-vu/\allowbreak mo-ban} & Kiểm tra số ghế và phân quyền khu, mở bàn đơn hoặc ghép nhiều bàn trống trong một giao dịch nguyên tử. & \texttt{4.3} \\
+    \texttt{order.js} & \texttt{/phuc-vu/...} & Tra cứu thực đơn kèm hộp phóng to ảnh món, gọi món, gọi nhanh \texttt{+1} bia, sửa/hủy món theo trạng thái, chuyển bàn, xác nhận đã phục vụ, chăm sóc bàn, lập sự cố, rà soát và gửi yêu cầu thanh toán. & \texttt{2.3, 4.4, 5.1--5.3, 7.1--7.4, 8.1} \\
+    \texttt{ban-giao-ca.js} & \texttt{/phuc-vu/\allowbreak ban-giao-ca} & Tổng hợp các lượt phục vụ/order/hóa đơn còn dở cuối ca và chuyển quyền phụ trách sang nhân viên nhận ca hợp lệ. & \texttt{3.3} \\
+    \texttt{bep-quay.js} & \texttt{/bep}, \texttt{/quay} & Nhà máy tạo router chung \texttt{taoRouter(noi)} cho Bếp (4 cột trạng thái, đồng hồ kép chờ/nấu) và Quầy bia (gom theo bàn/loại đồ uống), xử lý yêu cầu hủy món và báo hết món / bán lại. & \texttt{2.2, 6.1--6.3} \\
+    \texttt{thu-ngan.js} & \texttt{/thu-ngan} & Lập hóa đơn tạm, kiểm soát giảm giá (\texttt{R10}), thu tiền mặt/chuyển khoản nhiều đợt, xác nhận hóa đơn miễn phí \texttt{0đ}, in phiếu 80mm, đóng lượt chuyển bàn \texttt{ChoDon} và tổng kết tiền thu theo ca. & \texttt{4.5, 8.2--8.5} \\
+    \texttt{don-ban.js} & \texttt{/don-ban} & Hiển thị hàng đợi bàn \texttt{ChoDon} kèm lý do đóng bàn, thời gian chờ dọn và xác nhận hoàn tất dọn sạch về \texttt{Trong}. & \texttt{4.6} \\
+    \texttt{quan-ly.js} & \texttt{/quan-ly/...} & Bảng điều khiển tổng quan toàn quán, CRUD thực đơn kèm tải ảnh món, xếp lịch phân công ca theo tuần, xử lý \& đóng phiếu sự cố liên thông giảm giá, đóng lượt khách bỏ về, báo cáo đa kỳ và xuất CSV UTF-8 BOM. & \texttt{2.1, 2.2, 3.1, 4.5, 7.5, 9.1--9.5} \\
+    \texttt{nhan-vien.js} & \texttt{/quan-ly/\allowbreak nhan-vien} & Quản lý hồ sơ nhân sự, cấp tài khoản mới, đổi vai trò, đặt lại mật khẩu và khóa nhân viên nghỉ việc (được gắn bên trong \texttt{quan-ly.js}). & \texttt{1.2, 1.3} \\
+    \texttt{trang-tam.js} & \texttt{/} & Mô-đun khung dự phòng giai đoạn phát triển song song (\texttt{TRANG\_TAM = []} ở bản hoàn thiện, nhường chỗ cho bộ xử lý lỗi \texttt{404}). & Hạ tầng khung \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Thống kê trực tiếp trên phiên bản mã nguồn hoàn thiện cho thấy quy mô dự án gọn gàng, cân đối và dễ bảo trì:
+\begin{itemize}
+  \item \textbf{Mã JavaScript phía máy chủ (\texttt{src/} trừ \texttt{public/}):} \textbf{22 tệp} với \textbf{3.693 dòng mã} (cộng thêm kịch bản tiện ích \texttt{database/reset.js} 19 dòng).
+  \item \textbf{Mã JavaScript phía trình duyệt (\texttt{src/public/js/}):} \textbf{12 tệp} với \textbf{1.034 dòng mã}.
+  \item \textbf{Khung mẫu giao diện EJS (\texttt{src/views/}):} \textbf{32 tệp} (trang chính và mảnh giao diện \texttt{\_*.ejs}) với \textbf{2.031 dòng mã}.
+  \item \textbf{Bảng định kiểu giao diện (\texttt{src/public/css/}):} \textbf{12 tệp} với \textbf{1.189 dòng CSS}.
+  \item \textbf{Định nghĩa lược đồ và dữ liệu mẫu SQL (\texttt{database/*.sql}):} \textbf{2 tệp} với \textbf{1.283 dòng SQL} (\texttt{schema.sql} 194 dòng, \texttt{seed.sql} 1.089 dòng).
+  \item \textbf{Kịch bản kiểm thử tự động (\texttt{tests/chay-test-luat.js}):} \textbf{1 tệp} độc lập với \textbf{992 dòng mã}.
+\end{itemize}
+
+% ==============================================================================
+\section{Hướng dẫn cài đặt và triển khai vận hành}
+\label{sec:5.2-cai-dat-van-hanh}
+
+\subsection{Quy trình cài đặt và khởi chạy trên mạng LAN/Wi-Fi nội bộ và Cloud}
+\label{subsec:5.2.1-huong-dan-chay}
+
+Hệ thống hỗ trợ cài đặt nhanh bằng ba câu lệnh tiêu chuẩn trên máy chủ chạy \textbf{Node.js 26 LTS} (Windows, macOS hoặc Linux) theo đúng mô hình triển khai đã trình bày tại Hình~\ref{fig:4.1-trien-khai} (mục~\ref{sec:4.1-trien-khai}):
+
+\begin{hopcode}{Các bước cài đặt, khởi tạo lại CSDL mẫu và vận hành máy chủ}
+\begin{codeviet}
+# Bước 1: Cài đặt 7 gói thư viện từ package-lock.json (.npmrc tự bỏ qua build C++)
+npm install
+
+# Bước 2: Khởi tạo (hoặc đặt lại) tệp database/app.db từ schema.sql và seed.sql
+# Lưu ý trên Windows: tắt tiến trình server đang mở app.db trước khi chạy db:reset
+npm run db:reset
+
+# Bước 3: Khởi chạy máy chủ web & Socket.IO (mặc định cổng 3000)
+npm start
+# -> Server đang chạy: http://localhost:3000
+# -> Điện thoại cùng wifi: http://192.168.1.x:3000
+
+# Tùy chọn đổi cổng khi cổng 3000 đang bận (Windows PowerShell):
+$env:PORT=3001; npm start
+\end{codeviet}
+\end{hopcode}
+
+Quy trình kết nối các thiết bị trạm trong ca phục vụ thực tế tại quán và trên môi trường thử nghiệm từ xa được thực hiện như sau:
+\begin{enumerate}
+  \item \textbf{Vận hành nội bộ tại quán (\textit{Local LAN / Wi-Fi}):} Máy tính đặt tại quầy thu ngân kết nối vào bộ phát Wi-Fi của nhà hàng và chạy lệnh \texttt{npm start}. Trình điều khiển khởi động trong \texttt{src/app.js} tự động duyệt danh sách giao diện mạng \texttt{os.networkInterfaces()} để in ra màn hình địa chỉ IPv4 nội bộ (dạng \texttt{http://<IP-máy-chủ>:3000}). Nhân viên các bộ phận mở trình duyệt có sẵn trên điện thoại thông minh (Phục vụ, Dọn bàn), máy tính bảng dựng ngang (Bếp, Quầy bia) hoặc máy tính bàn (Thu ngân, Quản lý) truy cập thẳng địa chỉ này để đăng nhập, không cần cài đặt ứng dụng hay kết nối Internet bên ngoài.
+  \item \textbf{Triển khai bản trình diễn trực tuyến (\textit{Cloud Demo} trên Render.com):} Kho mã nguồn tích hợp sẵn tệp đặc tả hạ tầng \texttt{render.yaml} và \texttt{.node-version} (\texttt{26}). Khi kết nối nhánh chính trên GitHub với dịch vụ \textit{Blueprint} của Render, hệ thống tự động dựng container vùng Singapore với biến môi trường \texttt{TZ=Asia/Ho\_Chi\_Minh}, tự sinh khóa \texttt{SESSION\_SECRET}, tự khởi tạo tệp \texttt{app.db} từ \texttt{schema.sql} + \texttt{seed.sql} ở lần chạy đầu tiên qua \texttt{src/db.js} và giám sát trạng thái sẵn sàng qua điểm cuối \texttt{GET /health}.
+\end{enumerate}
+
+Ngày 11/12/2026, nhóm đã thực hiện kiểm tra triển khai độc lập bằng cách sao chép (\textit{clone}) kho mã nguồn sang một thư mục hoàn toàn mới và làm tuần tự theo đúng hướng dẫn trong \texttt{README.md}: cả ba bước cài đặt thư viện, khởi tạo CSDL và khởi chạy máy chủ đều thành công ngay từ lần đầu, không phát sinh phụ thuộc ngầm.
+
+\subsection{Bộ dữ liệu mẫu và danh sách tài khoản vận hành thử nghiệm}
+\label{subsec:5.2.2-tai-khoan-demo}
+
+Tệp \texttt{database/seed.sql} được thiết kế với mốc thời gian tương đối theo thời điểm chạy lệnh (\texttt{date('now', 'localtime')}), bảo đảm mỗi khi chạy \texttt{npm run db:reset} trước buổi demo hoặc ca kiểm thử, hệ thống luôn có dữ liệu ca làm việc đúng ngày hiện tại. Bộ dữ liệu mẫu khởi tạo sẵn:
+\begin{itemize}
+  \item \textbf{Không gian phục vụ và thực đơn:} \textbf{3 khu vực} (\textit{Trong nhà} bàn \texttt{1--12}, \textit{Tầng 2} bàn \texttt{13--22}, \textit{Vỉa hè} bàn \texttt{23--30}) với tổng cộng \textbf{30 bàn} (21 bàn đang ở các trạng thái hoạt động \texttt{CoKhach}, \texttt{ChoThanhToan}, \texttt{ChoDon} để minh họa ngay bảng điều khiển và 9 bàn \texttt{Trong} sẵn sàng mở mới); \textbf{40 món ăn/đồ uống} gắn đủ 40 ảnh chụp riêng (\texttt{mon-1.jpg}..\texttt{mon-40.jpg}, trong đó 39 món đang bán và 1 món đánh dấu tạm hết) cùng mã tĩnh \texttt{qr-thanh-toan.png}.
+  \item \textbf{Lịch ca và nhân sự:} \textbf{2 ca làm việc} (\textit{Ca chiều} \texttt{15:00--19:00}, \textit{Ca tối} \texttt{19:00--23:00}), lịch phân công xoay ca đầy đủ cho tuần hiện tại và tuần trước, lịch sử doanh thu nhiều ngày phục vụ báo cáo thống kê, cùng \textbf{16 hồ sơ nhân viên} tương ứng với \textbf{16 tài khoản} dùng chung mật khẩu thử nghiệm \texttt{123456} (Bảng~\ref{tab:5.3-tai-khoan-demo}).
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption[Danh sách 16 tài khoản thử nghiệm trong database/seed.sql]{Danh sách 16 tài khoản thử nghiệm theo vai trò (mật khẩu chung: \texttt{123456})}
+  \label{tab:5.3-tai-khoan-demo}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabularx}{\textwidth}{L{2.25cm} L{2.95cm} L{1.95cm} L{2.35cm} Y}
+    \toprule
+    \textbf{Tài khoản} & \textbf{Họ tên nhân viên} & \textbf{Vai trò} & \textbf{Màn hình đích} & \textbf{Phân công hôm nay \& mục đích thử nghiệm} \\
+    \midrule
+    \texttt{quanly} & Nguyễn Thị Lan & \texttt{QuanLy} & \texttt{/quan-ly} & Toàn quyền quản trị; thao tác được mọi khu của Phục vụ và mọi nghiệp vụ Thu ngân (\texttt{R6}). \\
+    \texttt{phucvu} \newline \texttt{phucvu6} & Trần Văn Nam \newline Phan Anh Tuấn & \texttt{PhucVu} & \texttt{/phuc-vu} & Phân công khu \textbf{Trong nhà} (bàn \texttt{1--12}) cả hai ca; có sẵn bàn 5 đang phục vụ và bàn 2 chờ thanh toán. \\
+    \texttt{phucvu4} \newline \texttt{phucvu7} & Ngô Thị Hoa \newline Hoàng Minh Quân & \texttt{PhucVu} & \texttt{/phuc-vu} & Phân công khu \textbf{Tầng 2} (bàn \texttt{13--22}) cả hai ca; kiểm thử sơ đồ nhiều tầng và bàn đông khách. \\
+    \texttt{phucvu2} & Vũ Minh Đức & \texttt{PhucVu} & \texttt{/phuc-vu} & Phân công khu \textbf{Vỉa hè} (bàn \texttt{23--30}) cả hai ca; có sẵn lượt ghép bàn \texttt{23+24} kèm phiếu sự cố. \\
+    \texttt{phucvu5} & Bùi Văn Long & \texttt{PhucVu} & \texttt{/phuc-vu} & Đang làm việc nhưng \textbf{không có lịch phân công hôm nay}; dùng kiểm thử chặn mở bàn và chặn nhận bàn giao ca (\texttt{R7}). \\
+    \texttt{phucvu3} & Trịnh Văn Sơn & \texttt{PhucVu} & \textit{(Từ chối ở \texttt{/login})} & Trạng thái \texttt{NghiViec}; dùng kiểm thử từ chối đăng nhập và thu hồi phiên tự động. \\
+    \texttt{bep}, \texttt{bep2} & Lê Văn Hùng, Đặng Văn Tú & \texttt{Bep} & \texttt{/bep} & Điều phối hàng đợi món ăn 4 cột, đồng hồ kép chờ/nấu, duyệt hủy món đang làm và báo hết món Bếp. \\
+    \texttt{quay}, \texttt{quay2} & Phạm Thị Mai, Vũ Thị Hạnh & \texttt{Quay} & \texttt{/quay} & Hàng đợi bia và đồ uống gom theo bàn (ưu tiên bàn mới) hoặc gom theo loại đồ uống (\texttt{N2}). \\
+    \texttt{thungan} \newline \texttt{thungan2} & Hoàng Thị Thu \newline Lý Thị Ngọc & \texttt{ThuNgan} & \texttt{/thu-ngan} & Lập hóa đơn, áp dụng giảm giá, thu tiền kết hợp, đóng lượt và xem tổng kết tiền thu cá nhân theo ca. \\
+    \texttt{donban} \newline \texttt{donban2} & Đỗ Văn Bình \newline Mai Văn Hải & \texttt{DonBan} & \texttt{/don-ban} & Theo dõi danh sách bàn \texttt{ChoDon} toàn quán (như bàn 7, 14, 19+20, 30) và xác nhận dọn sạch về \texttt{Trong}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==============================================================================
+\section{Một số điểm cài đặt nghiệp vụ cốt lõi}
+\label{sec:5.3-cai-dat-cot-loi}
+
+Để bảo đảm 11 luật nghiệp vụ \texttt{R1}--\texttt{R11} và các cơ chế kiểm soát tại mục~\ref{sec:4.5-kiem-soat} không thể bị vượt qua ngay cả khi người dùng gửi yêu cầu HTTP trực tiếp bỏ qua giao diện, nhóm hiện thực hóa tám chốt chặn kỹ thuật xuyên suốt tại tầng máy chủ (Bảng~\ref{tab:5.4-co-che-cai-dat}), sau đó minh họa bốn đoạn mã cài đặt tiêu biểu nhất trích xuất trực tiếp từ thư mục \texttt{src/}.
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp kỹ thuật cài đặt các cơ chế kiểm soát trọng yếu tại máy chủ}
+  \label{tab:5.4-co-che-cai-dat}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{4.15cm} Y}
+    \toprule
+    \textbf{Yêu cầu kiểm soát} & \textbf{Kỹ thuật cài đặt thực tế trong mã nguồn \texttt{src/}} \\
+    \midrule
+    Chống chèn mã SQL (\textit{SQL Injection}) & 100\% truy vấn sử dụng câu lệnh biên dịch sẵn \texttt{db.prepare(...)} với tham số vị trí \texttt{?}; tuyệt đối không nối chuỗi đầu vào người dùng vào câu lệnh SQL. \\
+    Giao dịch nhiều bảng nguyên tử \& khóa ghi sớm & Mọi thao tác ghi liên bảng đều gói trong \texttt{db.transaction(...)} và kích hoạt qua \texttt{.immediate()} (\texttt{BEGIN IMMEDIATE}) nhằm giữ khóa ghi ngay trước bước đọc kiểm tra điều kiện, tự động hoàn tác (\textit{rollback}) toàn bộ nếu phát sinh lỗi. \\
+    Chống ghi đè đồng thời (\texttt{T24}) & Câu lệnh cập nhật luôn ràng buộc trạng thái kỳ vọng \texttt{UPDATE ... WHERE Ma = ? AND TrangThai = ?}; nếu \texttt{changes === 0} hoặc khác trạng thái lúc mở hộp thoại thì hoàn tác và trả mã HTTP \texttt{409} \textit{``Dữ liệu đã thay đổi, vui lòng tải lại''}. \\
+    Phân quyền hai lớp tại máy chủ (\texttt{R6}) & Gắn \texttt{requireRole(...)} ở đầu mọi router; với nghiệp vụ Phục vụ, gắn thêm \texttt{kiemTraBan('maBan')} và \texttt{kiemTraLuot('maLuot')} đối chiếu khu vực bàn với lịch \texttt{PhanCong} ca hiện tại. Ẩn nút trên EJS chỉ mang tính hỗ trợ thao tác. \\
+    Chốt giá bán lịch sử (\texttt{R9}) \& truy vết món & Sao chép \texttt{MonAn.DonGia} sang \texttt{ChiTietOrder.DonGiaBan} ngay khi tạo dòng order; mọi bước chuyển trạng thái món đều chèn bản ghi vào \texttt{LichSuTrangThaiMon} (trạng thái cũ, mới, thời điểm, \texttt{MaNV}, lý do). \\
+    Phát sự kiện thời gian thực an toàn & Máy chủ chỉ gọi \texttt{io.to(...).emit(...)} \textbf{sau khi} hàm giao dịch \texttt{.immediate()} đã \texttt{COMMIT} thành công xuống SQLite, loại bỏ hoàn toàn hiện tượng trình duyệt tải lại trúng dữ liệu cũ chưa ghi xong. \\
+    Hậu kiểm đầu vào an toàn với Express 5 & Trong Express 5, yêu cầu \texttt{POST} thiếu thân dữ liệu sẽ có \texttt{req.body === undefined}; toàn bộ route đều truy cập qua toán tử \texttt{req.body?.truong}, kiểm tra \texttt{typeof === 'string'} và ép kiểu số nguyên an toàn, trả mã \texttt{400}/\texttt{422} thay vì gây lỗi \texttt{500}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Giao dịch mở bàn/ghép bàn và gửi phiếu gọi món tự động tách Bếp -- Quầy}
+\label{subsec:5.3.1-code-goi-mon}
+
+Tại \texttt{src/routes/mo-ban.js} và \texttt{src/routes/order.js}, hai giao dịch \texttt{giaoDichMoBan} và \texttt{giaoDichGuiPhieu} đều được gọi bằng \texttt{.immediate()}. Khi phục vụ gửi phiếu gọi món, giao dịch kiểm tra đồng thời tình trạng còn bán của từng món (\texttt{R8}), tự động xử lý kịch bản mở lại bàn đang \texttt{ChoThanhToan} và hủy hóa đơn tạm nếu chưa phát sinh khoản thu (\texttt{R11}, \texttt{P2}), chốt cứng \texttt{DonGiaBan} tại thời điểm gọi (\texttt{R9}), đồng thời gán \texttt{NoiCheBien} lấy từ danh mục để gom danh sách phòng Socket.IO (\texttt{'bep'} hoặc \texttt{'quay'}) cần đánh thức:
+
+\begin{hopcode}{Trích đoạn giao dịch gửi phiếu gọi món, chốt giá \texttt{R9} và mở lại bàn \texttt{R11} (\texttt{src/routes/order.js})}
+\begin{codeviet}
+const giaoDichGuiPhieu = db.transaction((maLuot, maNV, dsDong) => {
+  const trangThai = layTrangThaiLuot.get(maLuot)?.TrangThai;
+  if (trangThai !== 'DangPhucVu' && trangThai !== 'ChoThanhToan') return { loi: 'luot' };
+  const moLai = trangThai === 'ChoThanhToan';
+  if (moLai) {
+    // P2: hóa đơn đã có khoản thu thì không mở lại bàn
+    if (demKhoanThuCuaLuot.get(maLuot).So) return { loi: 'daThu' };
+    if (demBanKhacTrangThai.get(maLuot, 'ChoThanhToan').So) return { loi: 'luot' };
+  }
+  const dsMon = dsDong.map((d) => layMon.get(d.maMon));
+  if (dsMon.some((m) => !m)) return { loi: 'khongThay' };
+  // R8: có món vừa báo hết thì từ chối toàn bộ phiếu để phục vụ chọn lại
+  const dsHet = dsMon.filter((m) => !m.ConPhucVu).map((m) => m.TenMon);
+  if (dsHet.length) return { loi: 'het', dsHet: [...new Set(dsHet)] };
+
+  let huyHD = 0;
+  if (moLai) {
+    huyHD = huyHoaDonTam.run(maLuot).changes;
+    if (!doiTrangThaiLuot.run('DangPhucVu', maLuot, 'ChoThanhToan').changes) return { loi: 'luot' };
+    doiTrangThaiBanCuaLuot.run('CoKhach', 'ChoThanhToan', maLuot);
+  }
+  const maOrder = themPhieu.run(maLuot, maNV).lastInsertRowid;
+  const phong = new Set();
+  dsDong.forEach((d, i) => {
+    const mon = dsMon[i];
+    // R9: chốt DonGiaBan theo giá lúc gọi; tách NoiCheBien về 'Bep' hoặc 'Quay'
+    themDong.run(maOrder, i + 1, mon.MaMon, d.soLuong, mon.DonGia, d.ghiChu || null, mon.NoiCheBien);
+    ghiLichSu.run(maOrder, i + 1, null, 'DaDat', maNV, null);
+    phong.add(PHONG_NOI_CHE_BIEN[mon.NoiCheBien]);
+  });
+  return { maOrder, phong: [...phong], soMon: dsDong.length, moLai, huyHD };
+});
+\end{codeviet}
+\end{hopcode}
+
+\subsection{Chống ghi đè đồng thời (HTTP 409), luật hủy món \texttt{R2} và nhật ký truy vết}
+\label{subsec:5.3.2-code-409-lich-su}
+
+Một tình huống xung đột điển hình được phát hiện qua ca kiểm thử \texttt{TC-HUY-05} là: Phục vụ mở hộp hủy khi món còn ở trạng thái \texttt{DaDat} (giao diện báo \textit{``hủy ngay''}), nhưng trong vài giây chọn lý do thì Bếp vừa bấm \textit{Bắt đầu làm} chuyển món sang \texttt{DangChuanBi}. Nếu máy chủ chỉ đọc trạng thái hiện tại trong CSDL thì thao tác hủy ngay của phục vụ sẽ âm thầm biến thành gửi yêu cầu \texttt{ChoHuy} ngoài ý muốn. Để xử lý triệt để, trình duyệt gửi kèm \texttt{trangThaiCu} lúc mở hộp thoại; \texttt{giaoDichHuy} trong \texttt{src/routes/order.js} đối chiếu cả trạng thái kỳ vọng lẫn số dòng cập nhật thực tế (\texttt{.changes}), trả mã HTTP \texttt{409} nếu có bất kỳ thay đổi đồng thời nào và ghi đầy đủ vào \texttt{LichSuTrangThaiMon}:
+
+\begin{hopcode}{Trích đoạn khóa lạc quan chống ghi đè HTTP 409 và ghi lịch sử món (\texttt{src/routes/order.js})}
+\begin{codeviet}
+const doiTrangThai = db.prepare(
+  'UPDATE ChiTietOrder SET TrangThai = ?, LyDo = COALESCE(?, LyDo) WHERE MaOrder = ? AND STT = ? AND TrangThai = ?'
+);
+
+const giaoDichHuy = db.transaction((maLuot, maOrder, stt, maNV, lyDo, trangThaiCu) => {
+  if (layTrangThaiLuot.get(maLuot)?.TrangThai !== 'DangPhucVu') return { loi: 'luot' };
+  const dong = layDongCuaLuot.get(maOrder, stt, maLuot);
+  if (!dong) return { loi: 'khongThay' };
+  // R2: DaDat -> hủy ngay (DaHuy); DangChuanBi -> chờ bếp/quầy duyệt (ChoHuy)
+  const moi = { DaDat: 'DaHuy', DangChuanBi: 'ChoHuy' }[dong.TrangThai];
+  if (!moi) return { loi: ['SanSang', 'DaPhucVu'].includes(dong.TrangThai) ? 'khongHuyDuoc' : 'doi' };
+  // E5a: trạng thái đã đổi kể từ lúc mở hộp thoại -> chặn với lỗi 'doi' (HTTP 409)
+  if (trangThaiCu && trangThaiCu !== dong.TrangThai) return { loi: 'doi' };
+  if (!doiTrangThai.run(moi, lyDo, maOrder, stt, dong.TrangThai).changes) return { loi: 'doi' };
+  ghiLichSu.run(maOrder, stt, dong.TrangThai, moi, maNV, lyDo);
+  return { dong, moi };
+});
+\end{codeviet}
+\end{hopcode}
+
+Bên cạnh đó, tại \texttt{src/routes/bep-quay.js}, khi Bếp từ chối yêu cầu hủy (\texttt{ChoHuy} $\rightarrow$ \texttt{DangChuanBi}), truy vấn hàng đợi tính đồng hồ kép \textit{``chờ X phút $\cdot$ nấu Y phút''} dựa trên \texttt{PhieuOrder.ThoiGian} (tổng thời gian chờ) và \texttt{MIN(h.ThoiDiem)} của lần chuyển sang \texttt{DangChuanBi} đầu tiên trong \texttt{LichSuTrangThaiMon}, nhờ đó đồng hồ thời gian nấu không bị đặt lại về 0.
+
+\subsection{Tính tiền hóa đơn, kiểm soát giảm giá \texttt{R10} và đóng lượt phục vụ \texttt{R5}}
+\label{subsec:5.3.3-code-thanh-toan}
+
+Trong \texttt{src/routes/thu-ngan.js}, tổng tạm tính của lượt được tính trực tiếp từ \texttt{SUM(SoLuong * DonGiaBan)} của các dòng món không thuộc bốn trạng thái miễn tính tiền \texttt{('DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy')} theo luật \texttt{R3}. Khi lập hóa đơn (\texttt{moHoaDon}), hệ thống tự động đọc kết quả xử lý sự cố từ \texttt{tomTatSuCoLuot()} (\texttt{src/nghiep-vu/su-co.js}): nếu Quản lý đã chốt mức giảm bù sự cố \texttt{1--100\%} trên phiếu sự cố thì hóa đơn tự động áp dụng sẵn mức giảm kèm mã \texttt{MaNVDuyetGiam}; ngược lại Thu ngân chỉ được chọn trong danh mục cố định tối đa \texttt{10\%} (\textit{Khách đoàn} 5\% từ 10 khách, \textit{Bù sự cố} 5\%/10\% khi có sự cố hợp lệ) và bị khóa hoàn toàn ngay khi đã phát sinh khoản thu đầu tiên. Quá trình thu tiền từng đợt và đóng lượt giải phóng bàn sang \texttt{ChoDon} (\texttt{R5}) được thực hiện nguyên tử như sau:
+
+\begin{hopcode}{Trích đoạn giao dịch thu tiền kết hợp và đóng lượt chuyển bàn \texttt{ChoDon} (\texttt{src/routes/thu-ngan.js})}
+\begin{codeviet}
+const giaoDichThu = db.transaction((maHD, phuongThuc, soNhan, maNV) => {
+  const hd = layHoaDon.get(maHD);
+  if (!hd || hd.TrangThai !== 'ChuaThanhToan') return { loi: 'doi' };
+  const luot = layLuot.get(hd.MaLuot);
+  if (luot.TrangThai !== 'ChoThanhToan') return { loi: 'doi' };
+  const conLai = hd.TongTien - tongDaThu.get(maHD).Tong;
+  if (conLai <= 0) return { loi: 'doi' };
+  if (phuongThuc === 'ChuyenKhoan' && soNhan > conLai) return { loi: 'vuot', conLai };
+  // Tiền mặt cho phép khách đưa dư: chỉ ghi doanh thu tối đa bằng conLai, phần dư ghi vào TienThua
+  const soTien = Math.min(soNhan, conLai);
+  const tienThua = phuongThuc === 'TienMat' ? soNhan - soTien : null;
+  themKhoanThu.run(maHD, phuongThuc, soTien, phuongThuc === 'TienMat' ? soNhan : null, tienThua, maNV);
+  const xong = soTien >= conLai;
+  if (xong) {
+    hoanTatHoaDon.run(maHD);
+    hoanTatLuot.run(hd.MaLuot);
+  }
+  return { soTien, tienThua, xong, conLai: conLai - soTien, maHD, maLuot: hd.MaLuot, maNVPhuTrach: luot.MaNVPhuTrach };
+});
+
+const giaoDichDong = db.transaction((maHD) => {
+  const hd = layHoaDon.get(maHD);
+  if (!hd || hd.TrangThai !== 'DaThanhToan') return null; // R5: chưa thanh toán đủ thì chặn đóng lượt
+  const dsBan = layBanDangMo.all(hd.MaLuot).map((b) => b.MaBan);
+  if (!dongLuot.run(hd.MaLuot).changes) return null;
+  ketThucBan.run(hd.MaLuot);
+  for (const maBan of dsBan) banChoDon.run(maBan);
+  return { maLuot: hd.MaLuot, dsBan, soBan: layLuot.get(hd.MaLuot).CacBan, maNVPhuTrach: layLuot.get(hd.MaLuot).MaNVPhuTrach };
+});
+\end{codeviet}
+\end{hopcode}
+
+\subsection{Phân phòng Socket.IO từ phiên máy chủ và tự đồng bộ khi rớt mạng}
+\label{subsec:5.3.4-code-socketio}
+
+Để ngăn chặn thiết bị trạm giả mạo tham gia trái phép vào phòng thông báo của bộ phận khác, máy chủ chia sẻ trực tiếp \texttt{sessionMiddleware} cho tầng bắt tay của Socket.IO trong \texttt{src/app.js} và tự xếp kết nối vào đúng phòng dựa trên \texttt{VaiTro} và \texttt{MaNV} lưu trong phiên máy chủ. Ở phía trình duyệt, tệp \texttt{src/public/js/realtime.js} cung cấp hàm dùng chung \texttt{window.theoDoi(tenSuKien, hamTaiLai)} tích hợp cả hai cơ chế: tự động tải lại vùng giao diện ngay khi kết nối lại (\texttt{reconnect}) sau sự cố rớt Wi-Fi, và tự động kích hoạt chu kỳ hỏi lại dự phòng (\textit{fallback polling}) mỗi \textbf{5 giây} chừng nào kết nối WebSocket đang bị gián đoạn:
+
+\begin{hopcode}{Trích đoạn phân phòng Socket.IO (\texttt{src/app.js}) và đồng bộ dự phòng (\texttt{src/public/js/\allowbreak realtime.js})}
+\begin{codeviet}
+// [1] Phía máy chủ (src/app.js): chia sẻ phiên Express và tự xếp phòng theo vai trò
+io.engine.use(sessionMiddleware);
+const phongTheoVaiTro = new Map([
+  ['Bep', 'bep'], ['Quay', 'quay'], ['ThuNgan', 'thu-ngan'], ['DonBan', 'don-ban'],
+]);
+io.on('connection', (socket) => {
+  const { VaiTro, MaNV } = socket.request.session?.nguoiDung || {};
+  if (!MaNV) return socket.disconnect(true);
+  if (VaiTro === 'PhucVu' || VaiTro === 'QuanLy') {
+    socket.join(`phuc-vu:${MaNV}`);
+    if (VaiTro === 'QuanLy') socket.join('quan-ly');
+    return;
+  }
+  const phong = phongTheoVaiTro.get(VaiTro);
+  if (!phong) return socket.disconnect(true);
+  socket.join(phong);
+});
+
+// [2] Phía trình duyệt (src/public/js/realtime.js): lắng nghe sự kiện, tự đồng bộ khi reconnect & poll 5s
+window.theoDoi = (tenSuKien, hamTaiLai) => {
+  let daKetNoi = Boolean(socket?.connected);
+  for (const ten of new Set(tenSuKien)) {
+    socket?.on(ten, (duLieu) => hamTaiLai(duLieu, ten));
+  }
+  socket?.on('connect', () => {
+    if (daKetNoi) hamTaiLai(null, 'reconnect');
+    daKetNoi = true;
+  });
+  setInterval(() => {
+    if (!socket?.connected) hamTaiLai(null, 'poll');
+  }, 5000);
+};
+\end{codeviet}
+\end{hopcode}
+
+Ngoài ra, các màn hình hiển thị đồng hồ đếm phút chờ (Bếp, Chi tiết bàn, Thu ngân, Dọn bàn) còn kết hợp bộ làm mới định kỳ 15 giây để số phút chờ luôn cập nhật chính xác ngay cả khi không có sự kiện dữ liệu mới.
+
+% ==============================================================================
+\section{Kiểm thử hệ thống}
+\label{sec:5.4-kiem-thu}
+
+\subsection{Phương pháp và kiến trúc kiểm thử tự động}
+\label{subsec:5.4.1-phuong-phap-kiem-thu}
+
+Công tác kiểm thử hệ thống được thiết kế kết hợp giữa \textbf{kiểm thử hộp đen hướng luật nghiệp vụ} (\textit{Rule-based Black-box Testing}), \textbf{kiểm thử hậu kiểm trực tiếp tại máy chủ và CSDL}, cùng \textbf{kiểm thử trực quan đa thiết bị}:
+
+\begin{itemize}
+  \item \textbf{Bao phủ toàn diện luồng chính và ngoại lệ theo luật \texttt{R1}--\texttt{R11}:} Mỗi quy tắc nghiệp vụ cốt lõi và mỗi chức năng mở rộng phức tạp (đổi/hủy món \texttt{R2}, chuyển bàn \texttt{N3}, khách bỏ về \texttt{N7}, liên thông xử lý sự cố \texttt{NV11} $\rightarrow$ \texttt{NV14}) đều được xây dựng tối thiểu một ca kiểm thử luồng thành công và bộ ca kiểm thử ngoại lệ (sai vai trò, khác khu phân công, thiếu hoặc sai kiểu dữ liệu, hai nhân viên bấm đồng thời).
+  \item \textbf{Kiểm chứng kép ở cả giao diện, API máy chủ và CSDL SQLite:} Với các tình huống cấm thao tác, kịch bản kiểm thử không chỉ xác nhận nút bấm đã bị ẩn/khóa trên màn hình mà còn chủ động gọi thẳng \texttt{fetch(..., \{ method: 'POST' \})} lên endpoint máy chủ để xác minh tầng điều khiển trả đúng mã lỗi (\texttt{400}, \texttt{403}, \texttt{409}, \texttt{422}), sau đó chạy câu lệnh \texttt{SELECT} trực tiếp trên tệp \texttt{app.db} để chứng minh trạng thái bảng, số tiền và nhật ký \texttt{LichSuTrangThaiMon} hoàn toàn chính xác.
+  \item \textbf{Tự động hóa trình duyệt thật cô lập hoàn toàn qua \texttt{tests/\allowbreak chay-test-luat.js}:} Thay vì kiểm thử giả lập DOM đơn lẻ, nhóm xây dựng trình chạy tự động \texttt{tests/\allowbreak chay-test-luat.js} điều khiển trực tiếp trình duyệt \textbf{Microsoft Edge ở chế độ ẩn} (\texttt{--headless=new}) thông qua giao thức WebSocket \textit{Chrome DevTools Protocol} (cổng gỡ lỗi \texttt{9333}). Khi khởi chạy, kịch bản tự tạo thư mục tạm độc lập trong \texttt{os.tmpdir()}, sao chép \texttt{src/} và \texttt{database/}, khởi tạo CSDL mẫu sạch và bật máy chủ riêng ở \textbf{cổng \texttt{3002}} (tuyệt đối không chạm vào \texttt{database/app.db} hay máy chủ cổng \texttt{3000} đang mở). Kịch bản mở đồng thời nhiều ngữ cảnh trình duyệt độc lập (\texttt{Target.createBrowserContext}) mô phỏng đúng kích thước điện thoại \texttt{390x844} cho Phục vụ/Dọn bàn và máy tính \texttt{1280x900} cho Bếp/Quầy/Thu ngân/Quản lý để kiểm thử tương tác đa vai trò theo thời gian thực.
+  \item \textbf{Kiểm thử trực quan thủ công:} Bố cục hiển thị chống tràn chữ trên điện thoại/máy tính bảng, mẫu in hóa đơn nhiệt 80mm và độ trễ đồng bộ Socket.IO giữa nhiều thiết bị vật lý trong cùng mạng Wi-Fi được các thành viên rà soát chéo trực tiếp bằng mắt.
+\end{itemize}
+
+\subsection{Tổng hợp 62 ca kiểm thử hệ thống}
+\label{subsec:5.4.2-tong-hop-test-case}
+
+Toàn bộ bộ kiểm thử tự động gồm \textbf{62 ca kiểm thử} (\textit{test cases}), quy tụ từ hai tài liệu đặc tả kiểm thử là \texttt{docs/\allowbreak 04-kiem-thu/\allowbreak TEST\_\allowbreak LUAT\_\allowbreak NGHIEP\_\allowbreak VU.md} (49 ca) và \texttt{docs/\allowbreak 04-kiem-thu/\allowbreak TEST\_\allowbreak DOI\_\allowbreak HUY\_\allowbreak MON.md} (13 ca). Bảng~\ref{tab:5.5-tong-hop-62-tc} tổng hợp độ bao phủ của 62 ca kiểm thử theo 15 nhóm luật nghiệp vụ và chức năng; Bảng~\ref{tab:5.6-tc-tieu-bieu} trích dẫn 8 ca kiểm thử tiêu biểu nhất, còn danh mục chi tiết toàn bộ 62 ca kiểm thử được trình bày đầy đủ tại \textbf{Phụ lục~\ref{app:kiem-thu}}.
+
+{\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{L{3.15cm} C{0.95cm} L{3.25cm} L{7.25cm}}
+  \caption[Tổng hợp 62 ca kiểm thử theo luật nghiệp vụ và chức năng]{Tổng hợp độ bao phủ của 62 ca kiểm thử tự động theo luật nghiệp vụ và chức năng}
+  \label{tab:5.5-tong-hop-62-tc} \\
+  \toprule
+  \textbf{Luật / Nhóm chức năng} & \textbf{Số ca} & \textbf{Dải mã ca kiểm thử} & \textbf{Phạm vi kịch bản và điều kiện biên được xác minh} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{4}{c}{\footnotesize\itshape (Tiếp theo Bảng~\ref{tab:5.5-tong-hop-62-tc}: Tổng hợp 62 ca kiểm thử tự động)} \\
+  \toprule
+  \textbf{Luật / Nhóm chức năng} & \textbf{Số ca} & \textbf{Dải mã ca kiểm thử} & \textbf{Phạm vi kịch bản và điều kiện biên được xác minh} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{4}{r}{\footnotesize\itshape (Còn tiếp ở trang sau)} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  \texttt{R1} -- Mở và ghép bàn & 4 & \texttt{TC-R01-01}..\texttt{04} & Mở bàn đơn, ghép nhiều bàn thành một lượt, chặn thiếu ghế ở cả UI \& máy chủ, chống hai người mở cùng một bàn (\texttt{T24}). \\
+  \texttt{R2} -- Đổi / hủy món & 13 & \texttt{TC-HUY-01}, \texttt{02a}, \texttt{02b}, \texttt{03}..\texttt{08}; \texttt{TC-SUA-01}..\texttt{04} & Hủy ngay món \texttt{DaDat}, duyệt đồng ý/từ chối hủy món \texttt{DangChuanBi}, chặn hủy món \texttt{SanSang}; sửa số lượng/ghi chú món chưa làm; bắt buộc lý do; chống ghi đè đồng thời; chặn khác khu \& bàn chờ thanh toán; giữ đồng hồ kép chờ/nấu không bị reset. \\
+  \texttt{R3} -- Món miễn tính tiền & 3 & \texttt{TC-R03-01}..\texttt{03} & Loại bỏ chính xác các món \texttt{ChoHuy}, \texttt{DaHuy}, \texttt{KhongPhucVu} và \texttt{TraLai} (kể cả trả món qua phiếu sự cố) khỏi tổng tạm tính. \\
+  \texttt{R4} -- Yêu cầu thanh toán & 3 & \texttt{TC-R04-01}..\texttt{03} & Hộp rà soát khóa nút gửi và API trả \texttt{409} kèm tên món khi còn món chưa phục vụ; cho phép chuyển \texttt{ChoThanhToan} khi đã hoàn tất. \\
+  \texttt{R5} -- Giải phóng \& dọn bàn & 2 & \texttt{TC-R05-01}, \texttt{02} & Chặn đóng lượt (HTTP \texttt{409}) khi hóa đơn mới thu một phần; thu đủ tiền (tính tiền thừa), đóng lượt sang \texttt{ChoDon} và dọn sạch về \texttt{Trong}. \\
+  \texttt{R6} -- Phân quyền vai trò \& khu & 4 & \texttt{TC-R06-01}..\texttt{04} & Chặn HTTP \texttt{403} khi phục vụ truy cập bàn ngoài khu hoặc đường dẫn sai vai trò; xác nhận Quản lý thao tác được mọi khu, thu ngân và xem Tổng kết ca \textit{(toàn quán)}. \\
+  \texttt{R7} -- Bàn giao ca & 3 & \texttt{TC-R07-01}..\texttt{03} & Chuyển giao toàn bộ lượt còn dở kèm cảnh báo khác khu; chặn HTTP \texttt{409} khi danh sách lượt đã cũ; từ chối người nhận chưa được phân công ca. \\
+  \texttt{R8} -- Báo hết món / bán lại & 4 & \texttt{TC-R08-01}..\texttt{04} & Báo hết món tự chuyển các dòng \texttt{DaDat} sang \texttt{KhongPhucVu} và ẩn khỏi thực đơn; giữ nguyên món \texttt{DangChuanBi}; hủy hộp thoại bằng nút/phím \texttt{Esc}; mở bán lại. \\
+  \texttt{R9} -- Giữ giá \& khóa hóa đơn & 2 & \texttt{TC-R09-01}, \texttt{02} & Quản lý tăng giá món không làm đổi \texttt{DonGiaBan} của dòng đã gọi trước đó; khóa mọi API giảm giá/thu thêm (HTTP \texttt{409}) khi hóa đơn đã \texttt{DaThanhToan}. \\
+  \texttt{R10} -- Kiểm soát giảm giá & 5 & \texttt{TC-R10-01}..\texttt{05} & Khóa nút khi không đủ điều kiện; tính đúng giảm \textit{Bù sự cố} (5\%, 10\%) và \textit{Khách đoàn} (5\% từ 10 khách); chặn giả mạo API vượt 10\% hoặc thiếu khách; khóa giảm giá sau khi đã có khoản thu. \\
+  \texttt{R11} -- Gọi thêm lúc chờ TT & 3 & \texttt{TC-R11-01}..\texttt{03} & Gửi món mới tự mở lại bàn về \texttt{CoKhach} và hủy hóa đơn tạm; chỉ mở trang xem thực đơn thì chưa hủy hóa đơn; chặn gọi thêm nếu hóa đơn đã thu một phần (\texttt{P2}). \\
+  \texttt{N3} -- Chuyển bàn & 7 & \texttt{TC-N3-01}..\texttt{07} & Chuyển bàn đơn, chuyển 1 bàn trong lượt ghép, chặn thiếu ghế/khác khu/bàn đích vừa có khách/bàn không còn phục vụ; dọn bàn cũ, chuyển ngược về lại bàn cũ không lỗi \texttt{UNIQUE} và chỉ hiển thị bàn cuối ở Thu ngân. \\
+  \texttt{N7} -- Khách bỏ về & 5 & \texttt{TC-N7-01}..\texttt{05} & Quản lý đóng lượt \texttt{BoVe} (tự hủy món chưa phục vụ, tính tiền thất thoát, tạo phiếu sự cố); bắt buộc lý do (\texttt{422}); chặn Phục vụ (\texttt{403}); xử lý khi đang chờ thanh toán và chặn khi hóa đơn đã có khoản thu (\texttt{409}). \\
+  \texttt{B11} \& Ảnh món / QR & 2 & \texttt{TC-TB-01}, \texttt{TC-ANH-01} & Đếm đúng và tự gỡ thông báo khi bấm \textit{Đã phục vụ}; xác minh đủ 40 ảnh món (\texttt{HTTP 200}), hộp phóng to giới thiệu khách và mã \texttt{qr-thanh-toan.png}. \\
+  Liên thông sự cố (\texttt{NV11}$\rightarrow$\texttt{14}) & 2 & \texttt{TC-SC-01}, \texttt{TC-SC-02} & Quản lý nhập mức giảm tùy chọn (\texttt{1--100\%}) tự đồng bộ sang Phục vụ, hiện \textit{Ghi chú từ Quản lý} và áp sẵn vào Hóa đơn kèm \texttt{MaNVDuyetGiam}; chốt \textit{``không bù trừ''} khóa nút \textit{Bù sự cố} và chặn API (\texttt{422}). \\
+  \midrule
+  \textbf{Tổng cộng} & \textbf{62} & \textbf{62 ca tự động} & \textbf{Thực thi trọn vẹn qua một lệnh \texttt{node tests/chay-test-luat.js}} \\
+\end{longtable}
+}
+
+\begin{table}[H]
+  \centering
+  \caption{Một số ca kiểm thử tiêu biểu minh họa kiểm chứng luật nghiệp vụ và xung đột đồng thời}
+  \label{tab:5.6-tc-tieu-bieu}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabularx}{\textwidth}{L{2.05cm} L{3.65cm} Y}
+    \toprule
+    \textbf{Mã ca} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả xác minh thực tế trên giao diện, HTTP và CSDL} \\
+    \midrule
+    \texttt{TC-R01-04} & \texttt{quanly} và \texttt{phucvu} cùng mở trang chọn bàn 8; \texttt{quanly} bấm mở trước, \texttt{phucvu} bấm ngay sau. & Người bấm sau nhận thông báo \textit{``Bàn vừa được người khác mở, vui lòng chọn lại''}; CSDL bảng \texttt{LuotPhucVu\_Ban} ghi nhận đúng 1 lượt đang mở tại bàn 8. \\
+    \texttt{TC-HUY-02a} & Hủy món \textit{Nộm bò khô} khi Bếp đang chế biến (\texttt{DangChuanBi}) và Bếp bấm đồng ý hủy. & Tạm tính bàn trừ ngay giá món khi sang \texttt{ChoHuy}; Bếp đồng ý chuyển \texttt{DaHuy}; bảng \texttt{LichSuTrangThaiMon} lưu đủ chuỗi \texttt{null$\rightarrow$DaDat$\rightarrow$DangChuanBi$\rightarrow$ChoHuy$\rightarrow$DaHuy}. \\
+    \texttt{TC-HUY-05} & Phục vụ mở hộp hủy khi món còn \texttt{DaDat}; Bếp bấm \textit{Bắt đầu làm}; Phục vụ mới chạm chọn lý do hủy. & Máy chủ từ chối với mã \texttt{409} \textit{``Dữ liệu đã thay đổi, vui lòng tải lại''}, không tự ý biến thành yêu cầu hủy; món giữ nguyên trạng thái \texttt{DangChuanBi}. \\
+    \texttt{TC-R04-02} & Gửi thẳng \texttt{POST /phuc-vu/\allowbreak luot/2/\allowbreak yeu-cau-thanh-toan} khi bàn 5 còn món chưa phục vụ. & Máy chủ chặn mã \texttt{409} \textit{``Còn món chưa phục vụ...''} kèm danh sách tên món; \texttt{LuotPhucVu.TrangThai} giữ nguyên \texttt{'DangPhucVu'}. \\
+    \texttt{TC-R06-01} & \texttt{phucvu} (khu Trong nhà) truy cập thẳng \texttt{/phuc-vu/ban/23} (Vỉa hè) và gọi API hủy món lượt 3. & Sơ đồ làm mờ bàn ngoài khu; cả yêu cầu mở trang và gọi API trực tiếp đều bị chặn mã \texttt{403}, dữ liệu món trong CSDL không thay đổi. \\
+    \texttt{TC-R10-04} & Gọi thẳng API giảm giá với \texttt{pct=15} hoặc chọn \textit{Khách đoàn} cho bàn chỉ có 3 khách. & Mức \texttt{15\%} bị từ chối mã \texttt{400}; lý do \textit{Khách đoàn} bị từ chối mã \texttt{422} \textit{``Khách đoàn cần từ 10 khách (lượt này 3).''}; hóa đơn không đổi. \\
+    \texttt{TC-N3-07} & Chuyển bàn \texttt{5 $\rightarrow$ 1}, dọn sạch bàn 5 rồi chuyển ngược \texttt{1 $\rightarrow$ 5} trong cùng một lượt phục vụ. & Chuyển ngược thành công nhờ mệnh đề \texttt{ON CONFLICT(MaLuot, MaBan) DO UPDATE}, không lỗi \texttt{500}; Thu ngân và Tổng kết ca chỉ hiển thị đúng số bàn cuối cùng. \\
+    \texttt{TC-SC-01} & Quản lý nhập giảm \texttt{15\%} trên phiếu sự cố của bàn 2 đang mở hóa đơn tạm (\texttt{228.000đ}). & Hóa đơn tạm tự cập nhật \texttt{GiamGia = 34.200đ}, \texttt{TongTien = 193.800đ}, \texttt{MaNVDuyetGiam = 1}; màn Thu ngân hiện hộp \textit{``Ghi chú từ Quản lý: Giảm giá cho bàn 15\% bù sự cố''}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Kết quả thực thi các đợt kiểm thử}
+\label{subsec:5.4.3-ket-qua-kiem-thu}
+
+Bộ kiểm thử tự động được chạy lặp lại qua từng mốc tích hợp nhánh trên Git nhằm phát hiện sớm lỗi hồi quy. Ở bản hoàn thiện cuối cùng ngày 15/12/2026, toàn bộ \textbf{62/62 ca kiểm thử đều vượt qua 100\%} (mã thoát tiến trình \texttt{exit code = 0}) trong thời gian khoảng 1--3 phút trên một lệnh chạy duy nhất \texttt{node tests/chay-test-luat.js} (Bảng~\ref{tab:5.7-ket-qua-kiem-thu} và Hình~\ref{fig:5.1-ket-qua-test}).
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp kết quả qua các đợt chạy kiểm thử tích hợp của nhóm}
+  \label{tab:5.7-ket-qua-kiem-thu}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.35cm} Y L{3.35cm}}
+    \toprule
+    \textbf{Ngày thực hiện} & \textbf{Phiên bản mã nguồn và phạm vi kiểm thử} & \textbf{Kết quả ghi nhận} \\
+    \midrule
+    10/12/2026 & Nhánh \texttt{main} giai đoạn kiểm thử bộ luật cốt lõi \texttt{R1}--\texttt{R11} ban đầu (trước khi gộp bộ case chi tiết đổi/hủy món). & \textbf{31/31 đạt} (100\%) \\
+    11/12/2026 & Bản gộp thử nghiệm các nhánh tính năng (43 case luật + đổi/hủy món và 11 case mở rộng chuyển bàn \texttt{N3}, khách bỏ về \texttt{N7}). & \textbf{43/43 + 11/11 đạt} (100\%) \\
+    11/12/2026 & Kiểm thử triển khai sạch từ đầu (\textit{clean install}) trên thư mục mới theo \texttt{README.md} và đăng nhập thử toàn bộ tài khoản theo vai trò. & \textbf{Thành công 100\%} (\texttt{phucvu3} bị từ chối đúng thiết kế) \\
+    15/12/2026 & Bản hoàn thiện hợp nhất toàn bộ 8 nhánh tính năng, bổ sung đồng hồ kép Bếp, Quản lý hỗ trợ Thu ngân, chuông thông báo 6 vai trò, 40 ảnh món/QR và liên thông giảm giá sự cố. & \textbf{62/62 đạt} (100\%, \texttt{exit code 0}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\hinhminhhoa[0.90\textwidth]{TEST_01_KetQua62TC.png}{Kết quả thực thi lệnh \texttt{node tests/chay-test-luat.js} trên cửa sổ dòng lệnh đạt trọn vẹn 62/62 ca kiểm thử}{fig:5.1-ket-qua-test}
+
+\subsection{Các lỗi phát hiện qua kiểm thử và biện pháp khắc phục}
+\label{subsec:5.4.4-loi-da-khac-phuc}
+
+Quá trình chạy kiểm thử tự động kết hợp kiểm tra chéo API trực tiếp đã giúp nhóm phát hiện và triệt tiêu \textbf{7 nhóm lỗi kỹ thuật và logic biên quan trọng} trước khi chốt sản phẩm (Bảng~\ref{tab:5.8-loi-da-sua}).
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp các lỗi phát hiện trong quá trình kiểm thử và biện pháp khắc phục}
+  \label{tab:5.8-loi-da-sua}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabularx}{\textwidth}{L{4.05cm} L{2.55cm} Y}
+    \toprule
+    \textbf{Hiện tượng lỗi phát hiện} & \textbf{Nguồn phát hiện} & \textbf{Nguyên nhân gốc và cách khắc phục trong mã nguồn} \\
+    \midrule
+    Gửi \texttt{POST} rỗng hoặc trùng tên trường gây lỗi máy chủ \texttt{500} ở một số route. & Kiểm thử gửi \texttt{POST} thiếu body trực tiếp tới 14 route & Express 5 để \texttt{req.body} là \texttt{undefined} khi không có thân dữ liệu (hoặc biến thành mảng khi trường gửi lặp). Đã chuẩn hóa đọc qua \texttt{req.body?.truong} và kiểm tra \texttt{typeof === 'string'}, trả mã \texttt{303}/\texttt{400}/\texttt{422} an toàn. \\
+    Phục vụ mở hộp hủy lúc món \texttt{DaDat}, chọn lý do sau khi Bếp vừa bấm làm thì bị tự đổi sang \textit{yêu cầu hủy}. & \texttt{TC-HUY-05} & Bổ sung gửi kèm trạng thái món lúc mở hộp từ \texttt{chi-tiet-ban.js}; tại \texttt{order.js} nếu khác trạng thái hiện tại thì chặn mã \texttt{409} yêu cầu tải lại trang. \\
+    Chuyển bàn ngược về lại bàn cũ trong cùng một lượt gây lỗi \texttt{500 UNIQUE(MaLuot, MaBan)}; Thu ngân gộp nhầm tên bàn cũ đã chuyển đi. & Rà soát chéo \& \texttt{TC-N3-07} & Dùng mệnh đề \texttt{ON CONFLICT(MaLuot, MaBan) DO UPDATE} khi chuyển bàn; chuẩn hóa biểu thức \texttt{sqlCacBan} chỉ lấy bàn đang mở hoặc bàn ở thời điểm đóng lượt cuối cùng; sửa \texttt{don-ban.js} tính phút chờ từ \texttt{COALESCE(DenLuc, GioRa)}. \\
+    Bếp từ chối hủy làm đồng hồ nấu bị đặt lại về 0; bấm \textit{Đã phục vụ} xong huy hiệu thông báo vẫn đếm món cũ. & \texttt{TC-HUY-08}, \texttt{TC-TB-01} & Tách đồng hồ kép lấy mốc nấu từ \texttt{MIN(ThoiDiem)} của lần chuyển \texttt{DangChuanBi} đầu tiên; lọc chặt \texttt{c.TrangThai = 'SanSang'} khi đếm thông báo và phát sự kiện \texttt{item:status} ngay khi xác nhận phục vụ. \\
+    Đóng lượt \textit{Khách bỏ về} bị mất thông báo kết quả do request AJAX nền đọc mất \texttt{req.session.thongBao}; Tổng kết ca ẩn khoản thu khi demo ngoài giờ mở quán. & \texttt{TC-N7-01}, \texttt{TC-R06-04} & Chuyển sang cơ chế đọc và xóa lười qua hàm \texttt{layThongBao()} chỉ gọi khi kết xuất khung trang đầy đủ \texttt{partials/dau-trang.ejs}; tự động nới biên giờ lọc Tổng kết ca khi chạy demo trước 15:00 hoặc sau 23:00. \\
+    Xử lý sự cố chọn \textit{Giảm giá cho bàn} chưa đồng bộ sang Thu ngân; chọn \textit{``không bù trừ''} vẫn mở nút \textit{Bù sự cố}. & Kiểm thử liên thông \& \texttt{TC-SC-01}, \texttt{TC-SC-02} & Cho phép Quản lý nhập mức giảm \texttt{1--100\%} trên phiếu sự cố, lưu \texttt{MaNVDuyetGiam}, tự áp dụng vào hóa đơn kèm hộp \textit{Ghi chú từ Quản lý} (hỗ trợ nút \textit{Xác nhận miễn phí 0đ} khi giảm \texttt{100\%}); khóa cứng nút và chặn API \texttt{422} khi chốt \textit{``không bù trừ''}. \\
+    Kịch bản kiểm thử thỉnh thoảng treo hoặc cạn tài nguyên trình duyệt sau khoảng 50 ca liên tiếp. & Chạy lặp lại bộ 62 case & Chuyển thao tác \texttt{click()} sang \texttt{setTimeout(..., 0)} để CDP trả kết quả trước khi trang điều hướng, đặt ngưỡng chờ tối đa 15 giây/lệnh và giải phóng sạch \texttt{Target.disposeBrowserContext} sau mỗi nhóm test. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Song song với sửa lỗi logic, đợt rà soát giao diện ngày 11/12/2026 của cả nhóm cũng tinh chỉnh 5 chi tiết trải nghiệm thực tế: đổi nhãn bàn ghép thành \textit{``Gộp 3+4''} thay cho mã lượt nội bộ; đổi tiêu đề trên màn Quản lý thành \textit{``Ca hiện tại''}; làm rõ nút đóng sự cố \textit{``Đã xử lý tại chỗ (không bù trừ)''}; bổ sung tiêu đề chuẩn cửa hàng cho mẫu in hóa đơn giấy 80mm; và cho phép chọn nhanh kỳ báo cáo theo Tháng, Quý, Năm.
+
+\subsection{Nhận diện giới hạn của công tác kiểm thử}
+\label{subsec:5.4.5-han-che-kiem-thu}
+
+\begin{hopcanhbao}{Các giới hạn phạm vi của bộ kiểm thử hiện tại}
+Bên cạnh kết quả đạt 62/62 ca kiểm thử chức năng và luật nghiệp vụ, nhóm ghi nhận thẳng thắn bốn giới hạn của công tác kiểm thử trong khuôn khổ bài tập lớn:
+\begin{enumerate}
+  \item Kịch bản tự động \texttt{chay-test-luat.js} xác minh nội dung văn bản DOM, mã trạng thái HTTP và bản ghi CSDL, \textbf{chưa kiểm thử tự động bố cục điểm ảnh} (\textit{visual regression}); việc kiểm tra chống tràn khung trên màn hình di động được thực hiện thủ công.
+  \item Kiểm thử thời gian thực tự động chạy qua nhiều ngữ cảnh trình duyệt trên cùng một máy chủ cục bộ; độ trễ truyền tin qua sóng Wi-Fi giữa nhiều điện thoại/máy tính bảng vật lý mới dừng ở mức kiểm thử thủ công quy mô nhóm.
+  \item Hệ thống \textbf{chưa thực hiện kiểm thử chịu tải} (\textit{load/stress testing}) mô phỏng hàng chục thiết bị bấm đồng thời liên tục trong giờ cao điểm và chưa kiểm thử chéo có hệ thống trên Safari iOS hay Firefox ngoài nhân Chromium/Microsoft Edge.
+  \item Các truy vấn báo cáo thống kê mới được kiểm chứng trên bộ dữ liệu mẫu hai tuần, chưa đo đạc hiệu năng truy vấn trên tập dữ liệu lịch sử tích lũy hàng trăm nghìn dòng order qua nhiều năm.
+\end{enumerate}
+\end{hopcanhbao}
+
+\endgroup
+\clearpage

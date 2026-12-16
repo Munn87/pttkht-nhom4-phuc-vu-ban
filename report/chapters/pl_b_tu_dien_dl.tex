@@ -1,0 +1,426 @@
+% ==============================================================================
+% pl_b_tu_dien_dl.tex - Phụ lục C: Từ điển dữ liệu chi tiết (17 bảng CSDL)
+% Lưu ý: Tệp pl_a_hoat_dong_uc.tex đứng trước đã chứa 2 lệnh \chapter (Phụ lục A và B),
+% nên lệnh \chapter dưới đây tự động đánh mã Phụ lục C.
+% ==============================================================================
+
+\chapter{Từ điển dữ liệu chi tiết (17 bảng)}
+\label{app:tu-dien-dl}
+\begingroup
+\setlength{\emergencystretch}{1.8em}
+
+Phụ lục này đặc tả đầy đủ từ điển dữ liệu của toàn bộ \textbf{17 bảng} (\textbf{106 cột}, \textbf{27 ràng buộc khóa ngoại}, \textbf{31 ràng buộc \texttt{CHECK}} và \textbf{3 chỉ mục chuyên biệt}), đối chiếu chính xác 100\% với lược đồ vật lý SQLite tại tệp \texttt{database/schema.sql} và mô hình cơ sở dữ liệu quan hệ đã trình bày tại Mục~\ref{sec:4.2-csdl} (Chương~\ref{chap:thiet-ke}) qua Bảng~\ref{tab:pl-c-01-khuvuc} đến Bảng~\ref{tab:pl-c-17-thanhtoan}.
+
+% --- C.1 ---
+\section{Bảng \texttt{KhuVuc} (Khu vực phục vụ)}
+\label{sec:pl-c01-khuvuc}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{KhuVuc} (3 cột)}
+  \label{tab:pl-c-01-khuvuc}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaKV} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã định danh khu vực tự tăng. \\
+    \texttt{TenKV} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{UNIQUE} & Tên khu vực hiển thị (\textit{Trong nhà}, \textit{Tầng 2}, \textit{Vỉa hè}). \\
+    \texttt{MoTa} & \texttt{TEXT} & \texttt{NULL} & Mô tả đặc điểm không gian của khu vực. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.2 ---
+\section{Bảng \texttt{Ban} (Danh mục bàn khách)}
+\label{sec:pl-c02-ban}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{Ban} (5 cột)}
+  \label{tab:pl-c-02-ban}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaBan} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã định danh bàn nội bộ. \\
+    \texttt{SoBan} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{UNIQUE} & Số hiệu bàn hiển thị trên sơ đồ (\texttt{1--30}). \\
+    \texttt{SoGhe} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (SoGhe > 0)} & Số ghế ngồi tiêu chuẩn của bàn (dùng kiểm tra luật \texttt{R1}). \\
+    \texttt{TrangThai} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT 'Trong'}, \texttt{CHECK IN ('Trong',\allowbreak 'CoKhach',\allowbreak 'ChoThanhToan',\allowbreak 'ChoDon')} & Trạng thái vận hành hiện tại của bàn. \\
+    \texttt{MaKV} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{KhuVuc(MaKV)} & Khu vực bố trí bàn (dùng kiểm tra phân quyền khu \texttt{R6}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.3 ---
+\section{Bảng \texttt{NhanVien} (Hồ sơ nhân sự)}
+\label{sec:pl-c03-nhanvien}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{NhanVien} (6 cột)}
+  \label{tab:pl-c-03-nhanvien}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaNV} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã định danh nhân viên. \\
+    \texttt{HoTen} & \texttt{TEXT} & \texttt{NOT NULL} & Họ và tên đầy đủ của nhân viên. \\
+    \texttt{SDT} & \texttt{TEXT} & \texttt{NULL} & Số điện thoại liên hệ (\texttt{8--15} chữ số). \\
+    \texttt{VaiTro} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{CHECK IN ('PhucVu',\allowbreak 'Bep',\allowbreak 'Quay',\allowbreak 'ThuNgan',\allowbreak 'DonBan',\allowbreak 'QuanLy')} & Vai trò tác nghiệp dùng để phân quyền và sinh menu. \\
+    \texttt{NgayVaoLam} & \texttt{TEXT} & \texttt{NULL} & Ngày bắt đầu làm việc (\texttt{YYYY-MM-DD}). \\
+    \texttt{TrangThai} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT 'DangLam'}, \texttt{CHECK IN ('DangLam',\allowbreak 'NghiViec')} & Trạng thái làm việc (nhân viên \texttt{NghiViec} bị khóa đăng nhập theo \texttt{D13}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.4 ---
+\section{Bảng \texttt{TaiKhoan} (Tài khoản đăng nhập)}
+\label{sec:pl-c04-taikhoan}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{TaiKhoan} (3 cột)}
+  \label{tab:pl-c-04-taikhoan}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{TenDangNhap} & \texttt{TEXT} & \texttt{PRIMARY KEY} & Tên đăng nhập duy nhất (chữ thường không dấu, số, \texttt{.}, \texttt{\_}). \\
+    \texttt{MatKhauHash} & \texttt{TEXT} & \texttt{NOT NULL} & Chuỗi băm mật khẩu một chiều bằng thuật toán \texttt{bcrypt}. \\
+    \texttt{MaNV} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{UNIQUE}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Nhân viên sở hữu tài khoản (quan hệ \texttt{1--0..1}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.5 ---
+\section{Bảng \texttt{CaLamViec} (Danh mục ca làm việc)}
+\label{sec:pl-c05-calamviec}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{CaLamViec} (4 cột)}
+  \label{tab:pl-c-05-calamviec}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaCa} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã định danh ca làm việc. \\
+    \texttt{TenCa} & \texttt{TEXT} & \texttt{NOT NULL} & Tên ca (\textit{Ca chiều}, \textit{Ca tối}). \\
+    \texttt{GioBatDau} & \texttt{TEXT} & \texttt{NOT NULL} & Giờ bắt đầu ca định dạng \texttt{HH:MM}. \\
+    \texttt{GioKetThuc} & \texttt{TEXT} & \texttt{NOT NULL} & Giờ kết thúc ca định dạng \texttt{HH:MM}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.6 ---
+\section{Bảng \texttt{PhanCong} (Lịch phân công trực ca)}
+\label{sec:pl-c06-phancong}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{PhanCong} (4 cột -- khóa chính ghép 3 cột)}
+  \label{tab:pl-c-06-phancong}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaNV} & \texttt{INTEGER} & \texttt{PK (1/3)}, \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Mã nhân viên được phân ca trực. \\
+    \texttt{MaCa} & \texttt{INTEGER} & \texttt{PK (2/3)}, \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{CaLamViec(MaCa)} & Mã ca trực trong ngày. \\
+    \texttt{NgayLam} & \texttt{TEXT} & \texttt{PK (3/3)}, \texttt{NOT NULL} & Ngày trực định dạng \texttt{YYYY-MM-DD}. \\
+    \texttt{MaKV} & \texttt{INTEGER} & \texttt{NULL}, \texttt{FK} $\rightarrow$ \texttt{KhuVuc(MaKV)} & Khu vực trực (bắt buộc với \texttt{PhucVu}; để \texttt{NULL} với \texttt{ThuNgan}, \texttt{DonBan}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.7 ---
+\section{Bảng \texttt{BanGiaoCa} (Biên bản bàn giao ca phục vụ)}
+\label{sec:pl-c07-bangiaoca}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{BanGiaoCa} (7 cột)}
+  \label{tab:pl-c-07-bangiaoca}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaBG} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã biên bản bàn giao ca. \\
+    \texttt{MaNVGiao} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)}, \texttt{CHECK (MaNVGiao <> MaNVNhan)} & Nhân viên phục vụ ca trước chuyển giao lượt đang mở. \\
+    \texttt{MaNVNhan} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Nhân viên phục vụ tiếp nhận trách nhiệm các lượt bàn dở. \\
+    \texttt{MaCa} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{CaLamViec(MaCa)} & Mã ca thực hiện bàn giao. \\
+    \texttt{NgayLam} & \texttt{TEXT} & \texttt{NOT NULL} & Ngày làm việc của ca bàn giao (\texttt{YYYY-MM-DD}). \\
+    \texttt{ThoiGian} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT (datetime('now', 'localtime'))} & Thời điểm chốt biên bản bàn giao. \\
+    \texttt{GhiChu} & \texttt{TEXT} & \texttt{NULL} & Lời dặn ca sau kèm danh sách mã lượt và số bàn được chuyển giao (\texttt{D2}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.8 ---
+\section{Bảng \texttt{DanhMuc} (Danh mục nhóm thực đơn)}
+\label{sec:pl-c08-danhmuc}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{DanhMuc} (4 cột)}
+  \label{tab:pl-c-08-danhmuc}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaDM} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã nhóm danh mục thực đơn. \\
+    \texttt{TenDM} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{UNIQUE} & Tên danh mục (\textit{Bia hơi}, \textit{Bia chai, lon}, \textit{Nước uống}, \textit{Món nguội}, \textit{Món chiên}, \textit{Món nướng}, \textit{Món xào, hấp}, \textit{Lẩu}). \\
+    \texttt{ThuTu} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{DEFAULT 0} & Thứ tự ưu tiên hiển thị trên thanh cuộn ngang. \\
+    \texttt{NoiCheBien} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{CHECK IN ('Bep', 'Quay')} & Bộ phận mặc định tiếp nhận chế biến các món thuộc nhóm. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.9 ---
+\section{Bảng \texttt{MonAn} (Danh mục món ăn và đồ uống)}
+\label{sec:pl-c09-monan}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{MonAn} (8 cột)}
+  \label{tab:pl-c-09-monan}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaMon} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã món (ánh xạ tới tệp ảnh \texttt{mon-<MaMon>.jpg}). \\
+    \texttt{TenMon} & \texttt{TEXT} & \texttt{NOT NULL} & Tên món ăn hoặc đồ uống. \\
+    \texttt{MaDM} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{DanhMuc(MaDM)} & Nhóm danh mục chứa món. \\
+    \texttt{DonGia} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (DonGia > 0)} & Đơn giá niêm yết hiện hành (số nguyên VNĐ). \\
+    \texttt{DonViTinh} & \texttt{TEXT} & \texttt{NOT NULL} & Đơn vị bán (\textit{cốc, ca, tháp, chai, lon, đĩa, con, bát, nồi}). \\
+    \texttt{ConPhucVu} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{DEFAULT 1}, \texttt{CHECK IN (0, 1)} & Cờ mở bán: \texttt{1} = đang phục vụ, \texttt{0} = tạm hết hàng (\texttt{R8}). \\
+    \texttt{LaMonDacBiet} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{DEFAULT 0}, \texttt{CHECK IN (0, 1)} & Đánh dấu món đặc sản nổi bật của quán (\texttt{1} = đặc biệt). \\
+    \texttt{ThoiGianCheBien} & \texttt{INTEGER} & \texttt{NULL}, \texttt{CHECK (ThoiGianCheBien >= 0)} & Thời gian chế biến dự kiến tính bằng phút. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.10 ---
+\section{Bảng \texttt{LuotPhucVu} (Lượt khách ngồi ăn uống)}
+\label{sec:pl-c10-luotphucvu}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{LuotPhucVu} (6 cột)}
+  \label{tab:pl-c-10-luotphucvu}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaLuot} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã định danh lượt phục vụ. \\
+    \texttt{MaNV} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Nhân viên phục vụ đang chịu trách nhiệm chính (cập nhật khi bàn giao ca \texttt{R7}). \\
+    \texttt{SoKhach} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (SoKhach > 0)} & Số lượng khách của đoàn (kiểm tra ghế \texttt{R1} và giảm khách đoàn \texttt{R10}). \\
+    \texttt{GioVao} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT (datetime('now', 'localtime'))} & Thời điểm mở bàn đón khách. \\
+    \texttt{GioRa} & \texttt{TEXT} & \texttt{NULL} & Thời điểm đóng lượt (\texttt{DaDong} hoặc \texttt{BoVe}). \\
+    \texttt{TrangThai} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT 'DangPhucVu'}, \texttt{CHECK IN ('DangPhucVu',\allowbreak 'ChoThanhToan',\allowbreak 'DaThanhToan',\allowbreak 'DaDong',\allowbreak 'BoVe')} & Trạng thái vòng đời của lượt phục vụ. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.11 ---
+\section{Bảng \texttt{LuotPhucVu\_Ban} (Ánh xạ lượt phục vụ -- bàn ngồi)}
+\label{sec:pl-c11-luot-ban}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{LuotPhucVu\_Ban} (4 cột -- kèm chỉ mục duy nhất bộ phận)}
+  \label{tab:pl-c-11-luot-ban}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaLuot} & \texttt{INTEGER} & \texttt{PK (1/2)}, \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{LuotPhucVu(MaLuot)} & Mã lượt phục vụ (một lượt có nhiều dòng khi ghép bàn). \\
+    \texttt{MaBan} & \texttt{INTEGER} & \texttt{PK (2/2)}, \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{Ban(MaBan)}, \texttt{UNIQUE WHERE DenLuc IS NULL} & Mã bàn gắn với lượt; chỉ mục \texttt{UX\_LuotPhucVu\_Ban\_DangMo} cưỡng chế luật \texttt{R1}. \\
+    \texttt{TuLuc} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT (datetime('now', 'localtime'))} & Thời điểm khách bắt đầu sử dụng bàn này. \\
+    \texttt{DenLuc} & \texttt{TEXT} & \texttt{NULL} & Thời điểm giải phóng bàn (khi chuyển sang bàn khác hoặc khi đóng lượt; \texttt{NULL} = đang ngồi). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.12 ---
+\section{Bảng \texttt{PhieuOrder} (Phiếu gọi món theo từng đợt)}
+\label{sec:pl-c12-phieuorder}
+
+\begin{table}[H]
+  \centering
+  \caption[Từ điển dữ liệu bảng \texttt{PhieuOrder} (4 cột)]{Từ điển dữ liệu bảng \texttt{PhieuOrder} (4 cột -- kèm chỉ mục \texttt{IX\_PhieuOrder\_Luot})}
+  \label{tab:pl-c-12-phieuorder}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaOrder} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã phiếu gọi món (mỗi lần gửi thực đơn hoặc bấm \texttt{+1} bia sinh 1 phiếu). \\
+    \texttt{MaLuot} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{LuotPhucVu(MaLuot)} & Lượt phục vụ phát sinh đợt gọi món (đánh chỉ mục \texttt{IX\_PhieuOrder\_Luot}). \\
+    \texttt{MaNV} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Nhân viên thao tác gửi phiếu order. \\
+    \texttt{ThoiGian} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT (datetime('now', 'localtime'))} & Mốc gốc tính tổng số phút chờ của mọi dòng món trong phiếu. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.13 ---
+\section{Bảng \texttt{ChiTietOrder} (Chi tiết từng dòng món đã gọi)}
+\label{sec:pl-c13-chitietorder}
+
+\begin{table}[H]
+  \centering
+  \caption[Từ điển dữ liệu bảng \texttt{ChiTietOrder} (9 cột)]{Từ điển dữ liệu bảng \texttt{ChiTietOrder} (9 cột -- kèm chỉ mục \texttt{IX\_ChiTietOrder\_HangDoi})}
+  \label{tab:pl-c-13-chitietorder}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaOrder} & \texttt{INTEGER} & \texttt{PK (1/2)}, \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{PhieuOrder(MaOrder)} & Mã phiếu order chứa dòng món. \\
+    \texttt{STT} & \texttt{INTEGER} & \texttt{PK (2/2)}, \texttt{NOT NULL}, \texttt{CHECK (STT > 0)} & Số thứ tự dòng trong phiếu (\texttt{1, 2, \dots}), cho phép gọi lặp món khác ghi chú. \\
+    \texttt{MaMon} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{MonAn(MaMon)} & Mã món ăn / đồ uống được gọi. \\
+    \texttt{SoLuong} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (SoLuong > 0)} & Số lượng đơn vị gọi (máy chủ giới hạn \texttt{1--99}). \\
+    \texttt{DonGiaBan} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (DonGiaBan > 0)} & Đơn giá chốt tại đúng thời điểm gọi theo quy tắc \texttt{R9} (VNĐ). \\
+    \texttt{GhiChu} & \texttt{TEXT} & \texttt{NULL} & Yêu cầu chế biến riêng (\textit{ít cay, không đá, không hành}\dots). \\
+    \texttt{NoiCheBien} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{CHECK IN ('Bep', 'Quay')} & Bộ phận chế biến chốt lúc gửi phiếu (thuộc chỉ mục \texttt{IX\_ChiTietOrder\_HangDoi}). \\
+    \texttt{TrangThai} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT 'DaDat'}, \texttt{CHECK IN ('DaDat',\allowbreak 'DangChuanBi',\allowbreak 'SanSang',\allowbreak 'DaPhucVu',\allowbreak 'ChoHuy',\allowbreak 'DaHuy',\allowbreak 'KhongPhucVu',\allowbreak 'TraLai')} & Trạng thái hiện hành trong 8 trạng thái vòng đời dòng món. \\
+    \texttt{LyDo} & \texttt{TEXT} & \texttt{NULL} & Bản sao lý do hủy, từ chối hủy hoặc trả lại gần nhất. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.14 ---
+\section{Bảng \texttt{LichSuTrangThaiMon} (Nhật ký chuyển trạng thái món)}
+\label{sec:pl-c14-lichsu}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{LichSuTrangThaiMon} (8 cột)}
+  \label{tab:pl-c-14-lichsu}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaLS} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã bản ghi nhật ký tự tăng (dùng làm mốc đếm thông báo chưa đọc của Phục vụ). \\
+    \texttt{MaOrder} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK (MaOrder, STT)} $\rightarrow$ \texttt{ChiTietOrder} & Mã phiếu của dòng món thay đổi trạng thái. \\
+    \texttt{STT} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK (MaOrder, STT)} $\rightarrow$ \texttt{ChiTietOrder} & Số thứ tự dòng món trong phiếu. \\
+    \texttt{TrangThaiCu} & \texttt{TEXT} & \texttt{NULL}, \texttt{CHECK IN} (8 trạng thái món) & Trạng thái trước khi đổi (\texttt{NULL} khi mới khởi tạo dòng \texttt{DaDat}). \\
+    \texttt{TrangThaiMoi} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{CHECK IN} (8 trạng thái món) & Trạng thái mới sau thao tác. \\
+    \texttt{ThoiDiem} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT (datetime('now', 'localtime'))} & Thời điểm ghi nhận chuyển trạng thái (dùng đo đồng hồ nấu và báo cáo sản lượng bia). \\
+    \texttt{MaNV} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Nhân viên thực hiện thao tác chuyển trạng thái. \\
+    \texttt{LyDo} & \texttt{TEXT} & \texttt{NULL} & Lý do đi kèm thao tác hủy, từ chối hủy, trả món hoặc khách bỏ về. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.15 ---
+\section{Bảng \texttt{YeuCauSuCo} (Yêu cầu chăm sóc bàn và phiếu sự cố)}
+\label{sec:pl-c15-yeucausuco}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{YeuCauSuCo} (12 cột)}
+  \label{tab:pl-c-15-yeucausuco}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaYC} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã yêu cầu chăm sóc hoặc phiếu sự cố. \\
+    \texttt{MaLuot} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{LuotPhucVu(MaLuot)} & Lượt phục vụ phát sinh yêu cầu / sự cố. \\
+    \texttt{MaOrder} & \texttt{INTEGER} & \texttt{NULL}, \texttt{FK (MaOrder, STT)} $\rightarrow$ \texttt{ChiTietOrder}, \texttt{CHECK ((MaOrder IS NULL) = (STT IS NULL))} & Mã phiếu chứa dòng món bị sự cố (để \texttt{NULL} với chăm sóc hoặc sự cố chung cả bàn). \\
+    \texttt{STT} & \texttt{INTEGER} & \texttt{NULL}, \texttt{FK (MaOrder, STT)} $\rightarrow$ \texttt{ChiTietOrder} & Số thứ tự dòng món bị sự cố (đi kèm \texttt{MaOrder}). \\
+    \texttt{Loai} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{CHECK IN ('ChamSoc',\allowbreak 'SaiMon',\allowbreak 'ThieuMon',\allowbreak 'Cham',\allowbreak 'ChatLuong',\allowbreak 'Khac')} & Nhóm phân loại yêu cầu chăm sóc hoặc loại sự cố phục vụ. \\
+    \texttt{NoiDung} & \texttt{TEXT} & \texttt{NOT NULL} & Mô tả chi tiết yêu cầu hoặc hiện trạng sự cố (kèm tiền thất thoát nếu khách bỏ về). \\
+    \texttt{TrangThai} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT 'Moi'}, \texttt{CHECK IN ('Moi',\allowbreak 'DangXuLy',\allowbreak 'DaXuLy')} & Trạng thái tiến độ xử lý phiếu. \\
+    \texttt{MaNVTao} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Nhân viên lập phiếu. \\
+    \texttt{MaNVXuLy} & \texttt{INTEGER} & \texttt{NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Nhân viên tiếp nhận / đóng phiếu (Phục vụ với \texttt{ChamSoc}; Quản lý với sự cố). \\
+    \texttt{TGTao} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT (datetime('now', 'localtime'))} & Thời điểm lập phiếu. \\
+    \texttt{TGXuLy} & \texttt{TEXT} & \texttt{NULL} & Thời điểm hoàn tất / đóng phiếu. \\
+    \texttt{CachXuLy} & \texttt{TEXT} & \texttt{NULL} & Phương án Quản lý chốt đóng sự cố (làm lại, trả món, \texttt{'Giảm giá cho bàn (X\%)'}, xử lý tại chỗ, hoặc \texttt{'Khách bỏ về'}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.16 ---
+\section{Bảng \texttt{HoaDon} (Hóa đơn tính tiền)}
+\label{sec:pl-c16-hoadon}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{HoaDon} (11 cột)}
+  \label{tab:pl-c-16-hoadon}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaHD} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã hóa đơn (hiển thị dạng \texttt{HD-0001}). \\
+    \texttt{MaLuot} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{LuotPhucVu(MaLuot)} & Lượt phục vụ được tính tiền (mỗi lượt tối đa 01 hóa đơn khác \texttt{DaHuy} theo \texttt{D8}). \\
+    \texttt{MaNVThuNgan} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Nhân viên Thu ngân (hoặc Quản lý) khởi tạo hóa đơn. \\
+    \texttt{ThoiGianLap} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT (datetime('now', 'localtime'))} & Thời điểm lập hóa đơn. \\
+    \texttt{TamTinh} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (TamTinh >= 0)} & Tổng tiền các dòng món tính tiền theo quy tắc \texttt{R3} và \texttt{R9} (VNĐ). \\
+    \texttt{GiamGia} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{DEFAULT 0}, \texttt{CHECK (GiamGia >= 0)} & Số tiền giảm giá tính bằng đồng (VNĐ). \\
+    \texttt{LyDoGiam} & \texttt{TEXT} & \texttt{NULL} & Lý do giảm giá cố định (\textit{Bù sự cố}, \textit{Khách đoàn}; \texttt{NULL} khi không giảm). \\
+    \texttt{MaNVDuyetGiam} & \texttt{INTEGER} & \texttt{NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Mã Quản lý duyệt mức giảm bù sự cố \texttt{1--100\%} (\texttt{NULL} khi Thu ngân tự giảm $\le 10\%$). \\
+    \texttt{PhuThu} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{DEFAULT 0}, \texttt{CHECK (PhuThu >= 0)} & Khoản phụ thu phát sinh (mặc định \texttt{0} VNĐ). \\
+    \texttt{TongTien} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (TongTien >= 0)} & Tổng tiền khách phải thanh toán ($\texttt{TamTinh} - \texttt{GiamGia} + \texttt{PhuThu}$). \\
+    \texttt{TrangThai} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT 'ChuaThanhToan'}, \texttt{CHECK IN ('ChuaThanhToan',\allowbreak 'DaThanhToan',\allowbreak 'DaHuy')} & Trạng thái hóa đơn (\texttt{DaThanhToan} khóa cứng bất biến). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% --- C.17 ---
+\section{Bảng \texttt{ThanhToan} (Các đợt ghi nhận thu tiền)}
+\label{sec:pl-c17-thanhtoan}
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu bảng \texttt{ThanhToan} (8 cột)}
+  \label{tab:pl-c-17-thanhtoan}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.85cm} L{1.55cm} L{4.85cm} Y}
+    \toprule
+    \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
+    \midrule
+    \texttt{MaTT} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã giao dịch thu tiền (một hóa đơn có thể có nhiều khoản thu kết hợp \texttt{N4}). \\
+    \texttt{MaHD} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{HoaDon(MaHD)} & Hóa đơn được thanh toán. \\
+    \texttt{PhuongThuc} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{CHECK IN ('TienMat',\allowbreak 'ChuyenKhoan')} & Phương thức thanh toán (tiền mặt hoặc chuyển khoản QR). \\
+    \texttt{SoTien} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (SoTien > 0)} & Số tiền thực tế trừ vào dư nợ hóa đơn (VNĐ, không bao gồm tiền thừa). \\
+    \texttt{TienKhachDua} & \texttt{INTEGER} & \texttt{NULL}, \texttt{CHECK (TienKhachDua >= 0)} & Tổng tiền mặt khách đưa (chỉ ghi khi \texttt{PhuongThuc = 'TienMat'}). \\
+    \texttt{TienThua} & \texttt{INTEGER} & \texttt{NULL}, \texttt{CHECK (TienThua >= 0)} & Tiền thừa trả lại khách ($\texttt{TienKhachDua} - \texttt{SoTien}$). \\
+    \texttt{ThoiGian} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT (datetime('now', 'localtime'))} & Thời điểm thu tiền (dùng lọc tổng kết ca và chốt kỳ báo cáo doanh thu). \\
+    \texttt{MaNV} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Nhân viên trực tiếp thu khoản tiền này (dùng đối soát két cá nhân). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\endgroup

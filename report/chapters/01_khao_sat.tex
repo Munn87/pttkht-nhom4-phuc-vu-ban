@@ -1,0 +1,419 @@
+% ==============================================================================
+% 01_khao_sat.tex - Chương 1: Tổng quan và khảo sát hiện trạng
+% ==============================================================================
+
+\chapter{Tổng quan và khảo sát hiện trạng}
+\label{chap:khao-sat}
+
+Chương này trình bày bối cảnh thực tiễn của bài toán quản lý phục vụ bàn tại nhà hàng bia hơi, hệ thống hóa quy trình 17 bước nghiệp vụ cùng những tồn tại của phương thức làm thủ công và các tình huống ngoại lệ đặc thù. Trên cơ sở khảo sát, đối chiếu với các phần mềm quản lý nhà hàng thương mại và mã nguồn mở hiện có, chương xác định rõ định vị sản phẩm, mục tiêu, các tác nhân, phạm vi chức năng và phương pháp luận phát triển hướng đối tượng (\textit{OOAD + UML + RUP}) áp dụng xuyên suốt các chương tiếp theo.
+
+% ==============================================================================
+\section{Bối cảnh và khảo sát hiện trạng nghiệp vụ quán bia hơi}
+\label{sec:1.1-boi-canh}
+
+\subsection{Mô hình vận hành và đặc thù của nhà hàng bia hơi}
+\label{subsec:1.1.1-dac-thu}
+
+Bài toán được xây dựng trên mô hình một nhà hàng bia hơi quy mô vừa tại Hà Nội. Các thông số không gian, ca kíp, nhân sự, thực đơn và thiết bị sử dụng được chuẩn hóa tại Bảng~\ref{tab:1.1-quy-mo} làm căn cứ xuyên suốt cho việc phân tích yêu cầu, thiết kế cơ sở dữ liệu mẫu và kiểm thử hệ thống.
+
+\begin{table}[H]
+  \centering
+  \caption{Giả định quy mô và điều kiện vận hành nhà hàng bia hơi}
+  \label{tab:1.1-quy-mo}
+  \small
+  \begin{tabularx}{\textwidth}{L{3.8cm} Y}
+    \toprule
+    \textbf{Hạng mục khảo sát} & \textbf{Mô tả hiện trạng và thông số vận hành} \\
+    \midrule
+    Quy mô không gian & \textbf{30 bàn}, chia thành 3 khu vực: \textit{Trong nhà} (12 bàn), \textit{Tầng 2} (10 bàn) và \textit{Vỉa hè} (8 bàn nhựa, thường xuyên phát sinh ghép hoặc chuyển bàn). \\
+    Khung giờ \& ca làm việc & Mở cửa từ 15:00 đến 23:00, chia làm 2 ca: \textbf{Ca chiều} (15:00--19:00) và \textbf{Ca tối} (19:00--23:00). Giờ cao điểm rơi vào khung 17:30--21:00, các tối cuối tuần hoặc ngày có trận bóng đá. \\
+    Nhân sự mỗi ca ($\sim$10 người) & 04 nhân viên phục vụ (phân công theo khu, riêng khu Trong nhà bố trí 02 người), 02 nhân viên bếp, 01 nhân viên quầy bia, 01 thu ngân, 01 nhân viên dọn bàn và 01 quản lý ca. \\
+    Thực đơn đặc thù & Bia hơi bán theo nhiều định lượng (\textbf{cốc 0,5L / ca 1L / ca 2L / tháp 3L}), bia chai/lon, nước giải khát và 40 món nhắm tiêu biểu (lạc luộc, nem chua, đậu lướt ván, nộm, mực nướng, lẩu\dots). \\
+    Phương thức thanh toán & Thu ngân ngồi tại quầy lập và in hóa đơn (khổ 80mm); khách thanh toán bằng \textbf{tiền mặt} hoặc \textbf{chuyển khoản quét mã QR}, thường có nhu cầu tự chia tiền hoặc trả kết hợp hai phương thức. \\
+    Thiết bị triển khai & Chỉ nhân viên đăng nhập và thao tác trên hệ thống qua mạng Wi-Fi/LAN nội bộ: Phục vụ và Dọn bàn dùng \textbf{điện thoại}; Bếp và Quầy bia dùng \textbf{máy tính bảng}; Thu ngân và Quản lý dùng \textbf{máy tính}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Khác với mô hình nhà hàng gọi món truyền thống (khách thường chỉ gọi 1--2 lượt và ra món theo thực đơn tuần tự), hoạt động phục vụ tại quán bia hơi mang \textbf{5 đặc thù nghiệp vụ nổi bật} tác động trực tiếp đến kiến trúc phần mềm và mô hình dữ liệu:
+
+\begin{hoplythuyet}{Năm đặc thù nghiệp vụ cốt lõi của nhà hàng bia hơi}
+\begin{enumerate}
+  \item \textbf{Hai luồng chế biến có tốc độ chênh lệch rất lớn:} Bia hơi và đồ uống rót tại quầy chỉ mất 1--3 phút, trong khi món nhắm chế biến tại bếp mất từ 5 đến 25 phút (món nguội $\sim$5 phút, món nướng/xào/lẩu 10--25 phút). Hệ thống bắt buộc phải tự động tách luồng \textbf{Quầy bia} và \textbf{Bếp}, đồng thời theo dõi trạng thái tới \textit{từng dòng món} thay vì khóa cứng ở mức cả phiếu gọi.
+  \item \textbf{Tần suất gọi bổ sung liên tục:} Trung bình cứ 15--30 phút bàn khách lại gọi thêm một lượt bia hoặc đồ nhắm (một lượt khách ngồi có thể phát sinh 5--10 phiếu order). Do đó, thao tác gọi thêm bia phải rút gọn xuống mức tối thiểu (1 chạm với nút \texttt{+1}), không buộc phục vụ lặp lại toàn bộ quy trình tìm kiếm thực đơn.
+  \item \textbf{Áp lực gom đơn đồ uống vào giờ cao điểm:} Trong vài phút cao điểm, quầy bia có thể nhận dồn dập 30--50 cốc từ nhiều bàn khác nhau, đòi hỏi chế độ \textit{gom đồ uống theo loại} kèm danh sách số bàn để nhân viên quầy rót đồng loạt.
+  \item \textbf{Biến động ghép bàn và chuyển bàn linh hoạt:} Đặc biệt ở khu vỉa hè khi nhóm khách có thêm người nhập cuộc hoặc thay đổi chỗ ngồi do thời tiết; nhiều bàn ghép cho một nhóm khách phải được gắn chung vào một lượt phục vụ và thanh toán trên cùng một hóa đơn.
+  \item \textbf{Biến động nguồn hàng giữa ca và rủi ro tranh cãi khi tính tiền:} Bia có thể hết thùng (\textit{keg}) hoặc món nhắm cháy hàng đột xuất giữa ca tối; việc tính tiền theo lối truyền thống (đếm cốc/vỏ chai trên bàn) rất dễ thiếu sót khi nhân viên đã dọn bớt vỏ hoặc dẫn tới tranh cãi với khách hàng.
+\end{enumerate}
+\end{hoplythuyet}
+
+\subsection{Quy trình phục vụ điển hình 17 bước nghiệp vụ (\texttt{NV01}--\texttt{NV17})}
+\label{subsec:1.1.2-quy-trinh-17}
+
+Từ khảo sát thực tế và yêu cầu bài toán, vòng đời vận hành một ca phục vụ tại nhà hàng được chuẩn hóa thành 17 bước nghiệp vụ liên hoàn (\texttt{NV01}--\texttt{NV17}): bắt đầu từ khâu nhận ca đầu buổi, đón khách mở bàn, tiếp nhận và điều phối món giữa Phục vụ -- Bếp/Quầy, lặp lại các chu kỳ chăm sóc/gọi thêm/đổi hủy/xử lý sự cố, tiến tới thanh toán, giải phóng -- dọn bàn và kết thúc bằng bàn giao ca cuối buổi. Chi tiết 17 bước nghiệp vụ được tổng hợp tại Bảng~\ref{tab:1.2-quy-trinh-17-buoc}, trong đó 5 nghiệp vụ trọng tâm (\texttt{NV04}, \texttt{NV05}, \texttt{NV07}, \texttt{NV13}, \texttt{NV14}) là xương sống của luồng dữ liệu thời gian thực.
+
+{\small
+\begin{longtable}{C{1.1cm} L{2.7cm} L{2.2cm} L{3.8cm} L{4.0cm}}
+  \caption{Quy trình phục vụ 17 bước nghiệp vụ (\texttt{NV01}--\texttt{NV17}) và vai trò hỗ trợ của hệ thống}
+  \label{tab:1.2-quy-trinh-17-buoc} \\
+  \toprule
+  \textbf{Mã} & \textbf{Bước nghiệp vụ} & \textbf{Tác nhân} & \textbf{Diễn biến thực tế tại quán} & \textbf{Hướng hệ thống tin học hóa} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{5}{c}{\small\itshape (Tiếp theo Bảng~\ref{tab:1.2-quy-trinh-17-buoc} ở trang trước)} \\
+  \toprule
+  \textbf{Mã} & \textbf{Bước nghiệp vụ} & \textbf{Tác nhân} & \textbf{Diễn biến thực tế tại quán} & \textbf{Hướng hệ thống tin học hóa} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{5}{r}{\small\itshape (Còn tiếp ở trang sau)} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  \texttt{NV01} & Nhận ca, nhận khu vực & Phục vụ, Quản lý & Đầu ca quản lý phân khu; phục vụ nhận bàn đang có khách và lưu ý từ ca trước. & Đăng nhập xem khu trực, sơ đồ bàn theo màu và ghi chú bàn giao ca. \\
+  \texttt{NV02} & Đón khách, bố trí bàn & Phục vụ & Hỏi số khách, tìm bàn trống đủ chỗ (hoặc ghép nhiều bàn nhựa) mời khách ngồi. & Gợi ý bàn trống đủ tổng số ghế; mở lượt mới, đổi bàn sang \texttt{CoKhach}. \\
+  \texttt{NV03} & Giới thiệu thực đơn & Phục vụ & Khách thường gọi bia ngay rồi mới xem món nhắm và hỏi món đặc sản. & Tra cứu thực đơn theo danh mục, phóng to ảnh món, tự ẩn món hết hàng. \\
+  \texttt{NV04} & Tiếp nhận gọi món & Phục vụ & Ghi số lượng, yêu cầu riêng (``ít cay'', ``không đá'') và đọc lại cho khách chốt. & Giỏ order kèm nút ghi chú nhanh và màn hình đọc lại xác nhận trước khi gửi. \\
+  \texttt{NV05} & Gửi order tới Bếp/Quầy & Phục vụ, Bếp, Quầy & Bia rót nhanh tại quầy (1--3 phút), món ăn chế biến tại bếp (5--25 phút). & Tự tách dòng món theo danh mục về KDS Bếp hoặc Quầy kèm đồng hồ chờ/nấu. \\
+  \texttt{NV06} & Món không thể phục vụ & Bếp, Quầy, Phục vụ & Giữa ca hết nguyên liệu hoặc hết thùng bia khi đã có bàn vừa đặt chờ làm. & Nút \textit{Hết món} ẩn món ngay, chuyển dòng đang chờ sang \texttt{KhongPhucVu} và báo phục vụ. \\
+  \texttt{NV07} & Nhận và phục vụ món & Phục vụ & Nhận đồ tại cửa bếp/quầy, đối chiếu đúng số bàn rồi mang ra cho khách. & Đẩy thông báo ``món sẵn sàng -- bàn X'' tới đúng phục vụ để bấm \textit{Đã phục vụ}. \\
+  \texttt{NV08} & Chăm sóc bàn & Phục vụ & Khách xin thêm đá, cốc, khăn giấy, bát đũa hoặc dọn bớt vỏ trên bàn. & Ghi nhận nhanh yêu cầu chăm sóc không tính tiền và đánh dấu hoàn tất. \\
+  \texttt{NV09} & Order bổ sung & Phục vụ & Khách gọi thêm bia và món nhắm lặp lại 5--10 lần trong suốt bữa nhậu. & Tạo phiếu order mới trong cùng lượt; hỗ trợ nút \texttt{+1} một chạm cho các món bia. \\
+  \texttt{NV10} & Thay đổi / hủy món & Phục vụ, Bếp, Quầy & Khách đổi ý giảm số lượng hoặc xin hủy món chờ lâu chưa thấy mang ra. & Kiểm soát theo trạng thái món (luật \texttt{R2}): hủy ngay hoặc gửi yêu cầu \texttt{ChoHuy}. \\
+  \texttt{NV11} & Xử lý sự cố & Phục vụ, Quản lý & Phát sinh món làm sai, thiếu định lượng, ra quá chậm hoặc bia kém lạnh. & Lập phiếu sự cố liên thông Quản lý chốt làm lại, trả món hoặc giảm giá bù trừ. \\
+  \texttt{NV12} & Quản lý nhiều bàn & Phục vụ & Một nhân viên phụ trách đồng thời 6--8 bàn trong khu dễ bỏ quên khách. & Tab \textit{Cần ưu tiên} tự xếp hạng bàn theo món sẵn sàng, sự cố và món chờ lâu. \\
+  \texttt{NV13} & Yêu cầu thanh toán & Phục vụ, Thu ngân & Khách gọi tính tiền; phục vụ rà lại các món đã lên và hỏi khách còn gọi thêm không. & Kiểm tra không còn món dở (\texttt{R4}), chuyển bàn sang \texttt{ChoThanhToan} (cho mở lại nếu gọi thêm). \\
+  \texttt{NV14} & Thực hiện thanh toán & Thu ngân, Quản lý & Lập phiếu tính tiền, áp giảm giá (nếu có), thu tiền mặt/chuyển khoản và trả tiền thừa. & Tự tính hóa đơn từ \texttt{DonGiaBan} đã chốt, hỗ trợ trả kết hợp nhiều khoản và in khổ 80mm. \\
+  \texttt{NV15} & Kết thúc, giải phóng bàn & Thu ngân, Quản lý & Sau khi thu đủ tiền và tiễn khách, giải phóng lượt ngồi của nhóm khách. & Đóng lượt phục vụ khi hóa đơn \texttt{DaThanhToan} (\texttt{R5}), chuyển bàn sang \texttt{ChoDon}. \\
+  \texttt{NV16} & Bàn giao dọn bàn & Dọn bàn & Thu dọn cốc vỏ, lau sạch mặt bàn và xếp lại ghế đón lượt khách kế tiếp. & Màn hình riêng liệt kê bàn \texttt{ChoDon} kèm thời gian chờ để xác nhận về \texttt{Trong}. \\
+  \texttt{NV17} & Bàn giao, kết thúc ca & Phục vụ, Quản lý & Hết ca chiều nhưng nhiều bàn vẫn đang nhậu dở cần giao lại cho ca tối. & Tự liệt kê các lượt, món và hóa đơn còn dở để chuyển người phụ trách và lưu nhật ký. \\
+\end{longtable}
+}
+
+\subsection{Các tồn tại của quy trình thủ công (\texttt{V1}--\texttt{V13}) và tình huống ngoại lệ (\texttt{T1}--\texttt{T24})}
+\label{subsec:1.1.3-ton-tai-ngoai-le}
+
+Ở phần lớn quán bia hơi bình dân chưa tin học hóa, nhân viên phục vụ ghi phiếu giấy viết tay hoặc truyền miệng trực tiếp vào cửa bếp, cuối buổi đếm số cốc/vỏ chai còn trên bàn hoặc cộng nhẩm từng gạch trên giấy để tính tiền. Qua phân tích thực địa và đối chiếu tài liệu ngành F\&B, nhóm tổng hợp \textbf{13 tồn tại cốt lõi (\texttt{V1}--\texttt{V13})} tại Bảng~\ref{tab:1.3-ton-tai}.
+
+{\small
+\begin{longtable}{C{0.9cm} L{4.1cm} L{3.6cm} L{5.2cm}}
+  \caption{Tổng hợp 13 tồn tại cốt lõi của quy trình thủ công (\texttt{V1}--\texttt{V13}) và hướng giải quyết}
+  \label{tab:1.3-ton-tai} \\
+  \toprule
+  \textbf{Mã} & \textbf{Tồn tại khi làm thủ công} & \textbf{Hậu quả thực tế} & \textbf{Hướng hệ thống giải quyết} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{4}{c}{\small\itshape (Tiếp theo Bảng~\ref{tab:1.3-ton-tai} ở trang trước)} \\
+  \toprule
+  \textbf{Mã} & \textbf{Tồn tại khi làm thủ công} & \textbf{Hậu quả thực tế} & \textbf{Hướng hệ thống giải quyết} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{4}{r}{\small\itshape (Còn tiếp ở trang sau)} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  \texttt{V1} & Ghi order tay chữ khó đọc, đọc miệng giữa tiếng ồn lớn. & Sai món, sai số lượng, mang nhầm sang bàn khác. & Chọn món từ thực đơn số gắn sẵn bàn, có bước đọc lại xác nhận trước khi gửi. \\
+  \texttt{V2} & Phục vụ phải chạy bộ vào bếp và quầy bia để báo từng tờ phiếu. & Tốn thời gian di chuyển, bỏ trống khu vực bàn phụ trách. & Tự động định tuyến món ăn về Bếp, đồ uống về Quầy ngay khi bấm \textit{Gửi}. \\
+  \texttt{V3} & Không nắm được tiến độ chế biến của từng món đã đặt. & Phục vụ phải chạy vào hỏi liên tục; lúng túng khi khách giục. & Hiển thị trạng thái thời gian thực từng dòng món kèm đồng hồ đếm thời gian chờ. \\
+  \texttt{V4} & Bếp hoặc quầy hết hàng nhưng phục vụ ngoài sảnh không biết. & Nhận order xong 15 phút sau mới quay ra báo hết, gây bức xúc. & Nút \textit{Hết món} ẩn món tức thì khỏi thực đơn và đẩy cảnh báo tới phục vụ có món chờ. \\
+  \texttt{V5} & Món chế biến xong đặt chờ ở cửa bếp không ai nhận kịp. & Đồ ăn nguội giảm chất lượng, dễ bị người khác bưng nhầm bàn. & Phát thông báo ``món sẵn sàng -- bàn X'' tới đúng phục vụ đang phụ trách lượt. \\
+  \texttt{V6} & Tính tiền bia bằng cách đếm cốc/vỏ trên mặt bàn cuối buổi. & Tính thiếu khi đã dọn bớt cốc bẩn; dễ phát sinh cãi vã với khách. & Lưu vết đầy đủ từng phiếu gọi đầu và phiếu gọi thêm; hóa đơn in chi tiết từng dòng. \\
+  \texttt{V7} & Cộng nhẩm tổng tiền và tính tiền thừa hoàn toàn thủ công. & Nhầm lẫn số học vào giờ cao điểm, gây thất thoát tiền mặt. & Tự động tổng hợp thành tiền từ đơn giá chốt lúc gọi và tự tính tiền thừa cho khách. \\
+  \texttt{V8} & Hủy/bớt món miệng không lưu dấu vết, dễ gian lận hủy ``ảo''. & Thất thoát doanh thu ngầm mà chủ quán không kiểm soát được. & Món đang nấu phải được Bếp/Quầy duyệt hủy; mọi thao tác bắt buộc ghi lý do và người làm. \\
+  \texttt{V9} & ``Đổ lỗi vòng tròn'' giữa phục vụ và bếp khi món ra chậm/sai. & Không xác định được khâu tắc nghẽn, lỗi vận hành lặp lại. & Ghi bảng \texttt{LichSuTrangThaiMon} ở mọi bước chuyển và quản lý phiếu sự cố tập trung. \\
+  \texttt{V10} & Một phục vụ trông 6--8 bàn cùng lúc dễ bỏ quên bàn góc khuất. & Khách gọi nhiều lần không có người tới hỗ trợ. & Tab \textit{Cần ưu tiên} tự động đôn các bàn có món xong, có sự cố hoặc chờ quá 15 phút lên đầu. \\
+  \texttt{V11} & Bàn khách đã về nhưng bộ phận dọn bàn không nhận được tín hiệu. & Khách mới đến phải đứng chờ dù bàn đã trống người ngồi. & Đóng lượt tự chuyển bàn sang \texttt{ChoDon} và đẩy thẳng lên màn hình nhân viên dọn bàn. \\
+  \texttt{V12} & Đổi ca chiều -- tối chỉ dặn dò miệng giữa hai nhân viên. & Bỏ sót bàn đang ngồi dở, thất lạc yêu cầu hoặc hóa đơn treo. & Trang bàn giao ca tự tổng hợp lượt, món chưa lên và hóa đơn dở để chuyển quyền phụ trách. \\
+  \texttt{V13} & Cuối ngày phải cộng sổ giấy nên thiếu số liệu điều hành kịp thời. & Khó đánh giá doanh thu theo phương thức thu hay tỷ lệ hủy món. & Cung cấp tổng kết tiền thu theo ca và bộ báo cáo doanh thu, món bán chạy, bia, món hủy. \\
+\end{longtable}
+}
+
+Bên cạnh luồng phục vụ chuẩn, thực tế vận hành quán bia hơi phát sinh rất nhiều tình huống rẽ nhánh và xung đột thao tác. Nhóm đã rà soát và lập danh mục \textbf{24 tình huống đặc thù và ngoại lệ thực tế (\texttt{T1}--\texttt{T24})} tại Bảng~\ref{tab:1.4-ngoai-le} để làm đầu vào trực tiếp cho việc thiết kế luật nghiệp vụ (\texttt{R1}--\texttt{R11}) ở Chương~\ref{chap:dac-ta} và cơ chế kiểm soát giao dịch ở Chương~\ref{chap:thiet-ke}.
+
+{\small
+\begin{longtable}{C{0.9cm} L{3.4cm} L{6.4cm} L{3.1cm}}
+  \caption{Danh mục 24 tình huống đặc thù và ngoại lệ thực tế (\texttt{T1}--\texttt{T24}) tại quán bia hơi}
+  \label{tab:1.4-ngoai-le} \\
+  \toprule
+  \textbf{Mã} & \textbf{Tình huống phát sinh} & \textbf{Quy tắc ứng xử và cơ chế xử lý trên hệ thống} & \textbf{Quyết định phạm vi} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{4}{c}{\small\itshape (Tiếp theo Bảng~\ref{tab:1.4-ngoai-le} ở trang trước)} \\
+  \toprule
+  \textbf{Mã} & \textbf{Tình huống phát sinh} & \textbf{Quy tắc ứng xử và cơ chế xử lý trên hệ thống} & \textbf{Quyết định phạm vi} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{4}{r}{\small\itshape (Còn tiếp ở trang sau)} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  \texttt{T1} & Phục vụ bấm nhầm món / số lượng & Cho sửa tự do trong giỏ và kiểm tra ở màn hình đọc lại trước khi gửi; sau khi gửi áp dụng luật hủy món \texttt{T3}. & Đã xử lý (\texttt{B6}) \\
+  \texttt{T2} & Khách đổi ý sửa số lượng / ghi chú & Chỉ cho sửa trực tiếp khi món còn ở trạng thái \texttt{DaDat}; nếu đã chế biến phải xử lý theo quy trình hủy/gọi thêm. & Đã xử lý (\texttt{B12}, \texttt{R2}) \\
+  \texttt{T3} & Khách yêu cầu hủy món đã gửi & \texttt{DaDat} $\rightarrow$ hủy ngay; \texttt{DangChuanBi} $\rightarrow$ chuyển \texttt{ChoHuy} chờ Bếp/Quầy duyệt; \texttt{SanSang}/\texttt{DaPhucVu} $\rightarrow$ chặn hủy, đi qua sự cố. & Đã xử lý (\texttt{B12}, \texttt{R2}) \\
+  \texttt{T4} & Món ăn hết nguyên liệu giữa ca & Bếp bấm \textit{Hết món} $\rightarrow$ ẩn khỏi menu, tự chuyển các dòng \texttt{DaDat} sang \texttt{KhongPhucVu} (không tính tiền) và báo phục vụ. & Đã xử lý (\texttt{B10}, \texttt{R8}) \\
+  \texttt{T5} & Hết thùng bia (\textit{keg}) đột xuất & Tương tự \texttt{T4} do nhân viên Quầy bia kích hoạt đối với danh mục đồ uống, giúp phục vụ mời khách đổi loại bia ngay. & Đã xử lý (\texttt{B10}, \texttt{R8}) \\
+  \texttt{T6} & Món chế biến quá chậm & Thẻ món trên KDS có đồng hồ kép, tự chuyển cảnh báo đỏ khi chờ quá 15 phút; lưu vết thời gian từng khâu. & Đã xử lý (\texttt{B9}, \texttt{B18}) \\
+  \texttt{T7} & Món làm sai, thiếu hoặc kém chất lượng & Phục vụ lập phiếu sự cố; Quản lý tiếp nhận và chốt làm lại, chuyển món lỗi sang \texttt{TraLai} (không tính tiền) hoặc giảm giá. & Đã xử lý (\texttt{B13}, \texttt{R3}) \\
+  \texttt{T8} & Yêu cầu chăm sóc bàn không tính tiền & Ghi nhận nhanh yêu cầu (thêm đá, cốc, khăn giấy) trong bảng \texttt{YeuCauSuCo} loại \texttt{ChamSoc}, không sinh phiếu order. & Đã xử lý (\texttt{B13}) \\
+  \texttt{T9} & Mang nhầm món sang bàn khác & Ghi nhận qua phiếu sự cố của bàn; thao tác chuyển trực tiếp dòng món giữa hai lượt bàn để ở hướng mở rộng. & Ngoài phạm vi (\texttt{N6}) \\
+  \texttt{T10} & Khách xin chuyển sang bàn khác & Chuyển bàn của lượt đang mở sang bàn \texttt{Trong} đủ tổng ghế (phục vụ chuyển cùng khu, quản lý mọi khu); bàn cũ sang \texttt{ChoDon}. & Đã xử lý (\texttt{N3}, \texttt{P5}--\texttt{P6}) \\
+  \texttt{T11} & Nhóm khách đông cần ghép 2--3 bàn & Chọn đồng thời nhiều bàn trống đủ tổng ghế ngay khi mở lượt (\texttt{LuotPhucVu\_Ban}); gộp 2 bàn đã có order để hướng phát triển. & Đã xử lý khi mở (\texttt{B5}) \\
+  \texttt{T12} & Tách một nhóm khách về trước & Tách một phần món sang lượt/hóa đơn riêng dễ gây sai lệch dữ liệu trong thời gian ngắn nên chưa triển khai. & Ngoài phạm vi \\
+  \texttt{T13} & Nhóm khách muốn chia tiền hóa đơn & Không làm nút chia đều $N$ người (\texttt{D15}) và chia theo món; khách tự chia tiền, thu ngân ghi từng khoản thu lên cùng hóa đơn. & Lược bỏ chia đều (\texttt{D15}) \\
+  \texttt{T14} & Trả kết hợp tiền mặt và chuyển khoản & Một hóa đơn cho phép ghi nhận nhiều dòng \texttt{ThanhToan} với các phương thức khác nhau cho đến khi đủ tổng tiền. & Đã xử lý (\texttt{N4}) \\
+  \texttt{T15} & Gọi theo gói Combo tổng hợp & Đòi hỏi tách món con không tính tiền riêng khi định tuyến xuống Bếp/Quầy; xếp vào hướng phát triển. & Ngoài phạm vi \\
+  \texttt{T16} & Khuyến mãi đồng giá / giờ vàng & Cần thêm bảng cấu hình khung giờ khuyến mãi tự động; hiện hệ thống đã chốt cứng \texttt{DonGiaBan} lúc gọi làm nền tảng. & Ngoài phạm vi \\
+  \texttt{T17} & Giảm giá khách đoàn hoặc bù sự cố & Thu ngân áp lý do cố định tối đa 10\%; riêng bù sự cố theo mức 1--100\% do Quản lý chốt ở phiếu sự cố tự đồng bộ sang hóa đơn. & Đã xử lý (\texttt{N5}, \texttt{R10}) \\
+  \texttt{T18} & Gọi thêm món sau khi đã báo tính tiền & Nếu hóa đơn tạm chưa phát sinh khoản thu, tự động mở lại lượt (\texttt{DangPhucVu}), trả bàn về \texttt{CoKhach} và hủy hóa đơn tạm. & Đã xử lý (\texttt{B14}, \texttt{R11}) \\
+  \texttt{T19} & Khách bỏ về không thanh toán & Chỉ Quản lý được đóng lượt trạng thái \texttt{BoVe}, bắt buộc nhập lý do, hủy món dở/hóa đơn tạm và ghi phiếu sự cố thất thoát. & Đã xử lý (\texttt{N7}, \texttt{P7}) \\
+  \texttt{T20} & Phụ thu làm vỡ cốc / hỏng tài sản & Cấu trúc bảng \texttt{HoaDon} đã dự phòng cột \texttt{PhuThu}, giao diện nhập phụ thu để ở hướng phát triển. & Ngoài phạm vi \\
+  \texttt{T21} & Đổi ca khi bàn vẫn đang nhậu dở & Chức năng bàn giao ca chuyển nguyên trạng các lượt đang mở sang nhân viên nhận ca và ghi bảng \texttt{BanGiaoCa}. & Đã xử lý (\texttt{B17}, \texttt{R7}) \\
+  \texttt{T22} & Khách gọi điện đặt bàn giữ chỗ trước & Người dùng hệ thống hiện giới hạn trong nội bộ nhân viên, chưa quản lý hồ sơ khách đặt trước. & Ngoài phạm vi \\
+  \texttt{T23} & Rớt mạng Wi-Fi tạm thời / tải lại trang & Toàn bộ trạng thái lưu tập trung trên máy chủ SQLite; Socket.IO tự kết nối lại và đồng bộ khi mở lại trang. & Đã xử lý (\texttt{B9}) \\
+  \texttt{T24} & Hai nhân viên bấm cập nhật cùng lúc & Giao dịch \texttt{BEGIN IMMEDIATE} kiểm tra trạng thái cũ trong mệnh đề \texttt{WHERE}; người bấm sau nhận mã lỗi \texttt{HTTP 409}. & Đã xử lý (Kiểm soát) \\
+\end{longtable}
+}
+
+\begin{hopvidu}{Ví dụ thực tế kết hợp tình huống T18 và luật R11 tại quán bia hơi}
+Bàn số 25 (khu Vỉa hè) đã gọi phục vụ yêu cầu thanh toán (\texttt{ChoThanhToan}) và thu ngân đã mở hóa đơn tạm tính 485.000đ nhưng chưa thu khoản tiền nào. Đúng lúc một người bạn mới ghé tới, bàn gọi thêm ``4 cốc bia hơi + 1 đĩa lạc''. Khi phục vụ bấm gửi phiếu gọi thêm, hệ thống tự động hủy hóa đơn tạm cũ (\texttt{DaHuy}), chuyển bàn về \texttt{CoKhach}, mở lại lượt về \texttt{DangPhucVu} và đẩy ngay 4 cốc bia sang màn hình Quầy, 1 đĩa lạc sang màn hình Bếp mà không làm gián đoạn cuộc vui của khách.
+\end{hopvidu}
+
+% ==============================================================================
+\section{Khảo sát các hệ thống tham khảo}
+\label{sec:1.2-he-thong-tham-khao}
+
+Để kế thừa các chuẩn mực thiết kế đã được kiểm chứng và nhận diện đúng khoảng trống nghiệp vụ, nhóm đã khảo sát tài liệu kỹ thuật cùng phản hồi người dùng độc lập (trên G2, Capterra, Merchant Maverick và cộng đồng F\&B~\cite{pos_survey}) của ba nhóm phần mềm:
+
+\begin{itemize}
+  \item \textbf{Nhóm A -- Phần mềm thương mại tại Việt Nam:}
+    \begin{itemize}
+      \item \textit{Sapo FnB:} Tách ứng dụng riêng theo từng bộ phận (Phục vụ, Bar/Bếp, Thu ngân, Quản lý); có luồng cho phép bếp từ chối món khi hết nguyên liệu và hoạt động ngoại tuyến, nhưng tốn phí thuê bao hàng tháng và yêu cầu cài đặt nhiều ứng dụng riêng biệt.
+      \item \textit{MISA CukCuk:} Giao diện trực quan, hỗ trợ tốt thao tác ghi nhận món đã phục vụ, chuyển bàn và tách bàn, phù hợp nhà hàng đa vai trò.
+      \item \textit{iPOS (FABi / FABIBOX):} Nổi bật ở cơ chế tự động định tuyến món tới đúng khu vực chế biến (bếp nóng, bếp lạnh, bar) và phân quyền rất chặt đối với các thao tác nhạy cảm như hủy món sau tạm tính, giảm giá hoặc sửa hóa đơn.
+      \item \textit{KiotViet FnB \& POS365:} Thiết kế gọn nhẹ, chi phí hợp lý cho quán quy mô nhỏ nhưng thiên về bán hàng -- thu ngân cơ bản.
+    \end{itemize}
+  \item \textbf{Nhóm B -- Phần mềm nhà hàng quốc tế:}
+    \begin{itemize}
+      \item \textit{Toast POS (Mỹ):} Khép kín luồng KDS Bếp $\leftrightarrow$ thiết bị cầm tay của phục vụ với thông báo đẩy ngay khi món hoàn tất (đạt 8,9/10 điểm quản lý bàn trên G2), song phụ thuộc chặt vào phần cứng độc quyền.
+      \item \textit{Square for Restaurants (Mỹ):} Sơ đồ bàn trực quan có màu trạng thái và đồng hồ đếm giờ; tuy nhiên phản hồi cộng đồng chỉ ra lỗi tính năng ``giữ món'' (\textit{hold \& fire}) dễ gây in trùng phiếu xuống bếp -- bài học quan trọng về tính rạch ròi của máy trạng thái.
+      \item \textit{TouchBistro (Canada):} Mạnh về sơ đồ bàn trên iPad và KDS nội bộ nhưng chỉ hỗ trợ hệ sinh thái iOS và xếp bàn hoàn toàn thủ công.
+      \item \textit{Odoo POS -- Restaurant:} Mô hình dữ liệu mã nguồn mở rõ ràng, định tuyến màn hình chuẩn bị (\textit{Preparation Display}) dựa trên thuộc tính danh mục sản phẩm và cho phép cấu hình các bước chế biến.
+    \end{itemize}
+  \item \textbf{Nhóm C -- Dự án mã nguồn mở tham khảo kỹ thuật:} \textit{satisfecho/pos} (cập nhật màn hình KDS toàn màn hình qua WebSocket) và \textit{OpenEats} (kiến trúc web gọn nhẹ kết hợp \textit{Express} và \textit{SQLite} rất gần với nền tảng kỹ thuật của nhóm).
+\end{itemize}
+
+Bảng~\ref{tab:1.5-so-sanh-he-thong} đối chiếu khả năng đáp ứng 11 nhóm tính năng gắn với quy trình 17 nghiệp vụ giữa 6 hệ thống tiêu biểu và hệ thống đề xuất của Nhóm~4.
+
+\begin{table}[H]
+  \centering
+  \caption{Đối chiếu tính năng theo nghiệp vụ giữa các hệ thống tham khảo và hệ thống đề xuất}
+  \label{tab:1.5-so-sanh-he-thong}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{Y C{1.55cm} C{0.95cm} C{1.35cm} C{0.95cm} C{1.0cm} C{1.2cm} C{0.95cm} C{1.4cm}}
+    \toprule
+    \textbf{Nhóm tính năng khảo sát} & \textbf{Nghiệp vụ} & \textbf{Sapo} & \textbf{CukCuk} & \textbf{iPOS} & \textbf{Toast} & \textbf{Square} & \textbf{Odoo} & \textbf{Nhóm 4} \\
+    \midrule
+    Sơ đồ bàn theo màu \& thời gian ngồi & \texttt{NV01, 12} & Có & Có & Có & Có & Có & Có & \textbf{Có} \\
+    Gọi món \& gọi thêm trên máy cầm tay & \texttt{NV04, 09} & Có & Có & Có & Có & Có & Có & \textbf{Có (+1)} \\
+    Tự động định tuyến món Bếp / Quầy & \texttt{NV05} & Có & Có & Có & Có & Có & Có & \textbf{Có} \\
+    Màn hình KDS theo trạng thái \& đồng hồ & \texttt{NV05} & Có & ? & Có & Có & Có & Có & \textbf{Có} \\
+    Bếp/Quầy báo hết món sang phục vụ & \texttt{NV06} & Có & ? & ? & ? & ? & ? & \textbf{Có} \\
+    Thông báo phục vụ khi món sẵn sàng & \texttt{NV07} & ? & Có & Có & Có & ? & Có & \textbf{Có} \\
+    Phân quyền chặt thao tác hủy / giảm giá & \texttt{NV10, 14} & ? & ? & Có & ? & ? & ? & \textbf{Có} \\
+    Ghi nhận yêu cầu chăm sóc bàn phát sinh & \texttt{NV08} & ? & ? & ? & ? & ? & ? & \textbf{Có} \\
+    Phiếu sự cố gắn truy vết lịch sử món & \texttt{NV11} & ? & ? & ? & ? & ? & ? & \textbf{Có} \\
+    Xếp hạng bàn cần ưu tiên cho phục vụ & \texttt{NV12} & ? & ? & ? & ? & ? & ? & \textbf{Có} \\
+    Màn hình dọn bàn \& bàn giao ca phục vụ & \texttt{NV16, 17} & ? & ? & ? & ? & ? & ? & \textbf{Có} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{3pt}
+  {\footnotesize\itshape Ghi chú: ``Có'' = xác nhận trong tài liệu sản phẩm công khai; ``?'' = chưa tìm thấy mô tả chi tiết trong tài liệu công khai được khảo sát.}
+\end{table}
+
+\begin{hoplythuyet}{Nhận xét và định vị hệ thống đề xuất của Nhóm 4}
+Các phần mềm thương mại hiện nay rất mạnh về nghiệp vụ bán hàng -- thu ngân (\textit{POS}), quản lý kho và kết nối sàn giao đồ ăn, nhưng đòi hỏi chi phí duy trì định kỳ và ít đi sâu vào các nghiệp vụ điều phối ``mềm'' ngay tại sảnh phục vụ. Cụ thể, có \textbf{5 khoảng trống nghiệp vụ} thường bị bỏ ngỏ gồm: \textbf{(1)} ghi nhận yêu cầu chăm sóc bàn (\texttt{NV08}), \textbf{(2)} xử lý phiếu sự cố liên thông 3 vai trò có đối chiếu lịch sử trạng thái món (\texttt{NV11}), \textbf{(3)} xếp hạng bàn cần ưu tiên cho phục vụ (\texttt{NV12}), \textbf{(4)} điều phối riêng vai trò nhân viên dọn bàn (\texttt{NV16}) và \textbf{(5)} bàn giao các lượt bàn đang ngồi dở khi đổi ca (\texttt{NV17}).
+
+Từ đó, nhóm định vị sản phẩm là \textbf{Hệ thống thông tin quản lý phục vụ bàn nhà hàng bia hơi} chạy trên nền web đáp ứng đa thiết bị trong mạng nội bộ mà không cần cài đặt ứng dụng riêng, kế thừa các thực hành tốt nhất (giao diện tách theo 6 vai trò, định tuyến theo \texttt{DanhMuc.NoiCheBien}, KDS đồng hồ kép, phân quyền chặt thao tác nhạy cảm) và giải quyết trọn vẹn 5 khoảng trống nêu trên.
+\end{hoplythuyet}
+
+% ==============================================================================
+\section{Mục tiêu, tác nhân và phạm vi hệ thống}
+\label{sec:1.3-muc-tieu-pham-vi}
+
+\subsection{Mục tiêu của đề tài}
+\label{subsec:1.3.1-muc-tieu}
+
+Đề tài hướng tới ba nhóm mục tiêu cụ thể và đo kiểm được:
+\begin{enumerate}
+  \item \textbf{Mục tiêu nghiệp vụ:} Tin học hóa khép kín 17/17 bước nghiệp vụ phục vụ bàn (\texttt{NV01}--\texttt{NV17}), chuẩn hóa quy trình phối hợp giữa 6 bộ phận trong quán, loại bỏ hoàn toàn tình trạng ghi phiếu giấy truyền miệng, hủy món không dấu vết và tính tiền bằng cách đếm cốc.
+  \item \textbf{Mục tiêu kỹ thuật và trải nghiệm sử dụng:} Xây dựng ứng dụng web chạy ổn định trên mạng LAN/Wi-Fi nội bộ (kèm cấu hình demo trực tuyến trên Cloud), tối ưu kích thước nút chạm trên điện thoại cho nhân viên phục vụ (gọi thêm bia chỉ với 1 chạm), đồng bộ sự kiện thời gian thực giữa các màn hình trong $\le 2$ giây và cưỡng chế toàn vẹn dữ liệu ở phía máy chủ.
+  \item \textbf{Mục tiêu học thuật:} Áp dụng bài bản phương pháp luận phân tích và thiết kế hướng đối tượng (\textit{OOAD + UML + RUP}) kết hợp thiết kế cơ sở dữ liệu quan hệ chuẩn hóa, đảm bảo sự nhất quán tuyệt đối giữa hồ sơ thiết kế (sơ đồ, tên bảng, tên cột, máy trạng thái) với mã nguồn và bộ kiểm thử tự động.
+\end{enumerate}
+
+\subsection{Các tác nhân của hệ thống}
+\label{subsec:1.3.2-tac-nhan}
+
+Hệ thống phục vụ trực tiếp \textbf{6 vai trò nhân viên đăng nhập} tương ứng với miền giá trị ràng buộc \texttt{CHECK} của cột \texttt{NhanVien.VaiTro} trong cơ sở dữ liệu; \textbf{Khách hàng} đóng vai trò tác nhân nghiệp vụ bên ngoài tương tác gián tiếp qua nhân viên phục vụ và thu ngân (Bảng~\ref{tab:1.6-tac-nhan}).
+
+\begin{table}[H]
+  \centering
+  \caption{Các tác nhân của hệ thống và phạm vi trách nhiệm theo vai trò}
+  \label{tab:1.6-tac-nhan}
+  \small
+  \begin{tabularx}{\textwidth}{L{2.3cm} C{2.2cm} Y L{2.4cm}}
+    \toprule
+    \textbf{Tác nhân} & \textbf{Mã \texttt{VaiTro}} & \textbf{Nhiệm vụ chính thực hiện trên hệ thống} & \textbf{Thiết bị chính} \\
+    \midrule
+    Phục vụ & \texttt{PhucVu} & Nhận ca, xem sơ đồ bàn \& tab bàn cần ưu tiên thuộc khu được giao, mở/ghép/chuyển bàn, gọi món, gọi thêm (\texttt{+1} bia), đổi/hủy món, xác nhận phục vụ, ghi nhận chăm sóc bàn, lập phiếu sự cố, gửi yêu cầu thanh toán, bàn giao ca. & Điện thoại \\
+    Bếp & \texttt{Bep} & Theo dõi hàng đợi món ăn kèm đồng hồ kép (tổng chờ / thời gian nấu), cập nhật trạng thái chế biến, báo hết hoặc mở bán lại món bếp, đồng ý hoặc từ chối yêu cầu hủy món đang nấu. & Máy tính bảng \\
+    Quầy bia & \texttt{Quay} & Điều phối hàng đợi bia và đồ uống tương tự Bếp; bổ sung chế độ gom đồ uống theo loại để rót đồng loạt vào giờ cao điểm. & Máy tính bảng \\
+    Thu ngân & \texttt{ThuNgan} & Theo dõi bàn \texttt{ChoThanhToan}, lập hóa đơn tự tính, áp giảm giá theo quy định ($\le 10\%$), ghi nhận thanh toán tiền mặt / QR (hỗ trợ trả kết hợp nhiều khoản), in hóa đơn 80mm, đóng lượt sau thanh toán, xem tổng kết thu cá nhân theo ca. & Máy tính + máy in \\
+    Dọn bàn & \texttt{DonBan} & Theo dõi danh sách bàn ở trạng thái \texttt{ChoDon} kèm thời gian chờ và xác nhận đã dọn sạch để trả bàn về \texttt{Trong}. & Điện thoại \\
+    Quản lý & \texttt{QuanLy} & Giám sát bảng điều hành tổng quan toàn quán, phân công ca lịch tuần, quản lý món ăn (kèm tải ảnh), quản lý nhân viên \& tài khoản, xử lý và đóng phiếu sự cố (chốt giảm giá 1--100\%), đóng lượt khách bỏ về, xem báo cáo \& xuất CSV; kiêm nhiệm hỗ trợ mọi thao tác của Phục vụ và Thu ngân khi quán đông. & Máy tính / điện thoại \\
+    Khách hàng & \textit{(Không đăng nhập)} & Gọi món, gọi bổ sung, phản ánh yêu cầu/sự cố và thanh toán thông qua nhân viên phục vụ, thu ngân. & -- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Phạm vi chức năng của đề tài}
+\label{subsec:1.3.3-pham-vi}
+
+Để kiểm soát rủi ro kỹ thuật và bảo đảm chất lượng vận hành ổn định cho đồ án thực hiện theo nhóm 4 thành viên, phạm vi chức năng được chia thành hai nhóm ưu tiên rõ ràng: \textbf{19 chức năng bắt buộc (\texttt{B1}--\texttt{B19})} tại Bảng~\ref{tab:1.7-pham-vi-b} và \textbf{14 chức năng nên có (\texttt{N1}--\texttt{N14})} tại Bảng~\ref{tab:1.8-pham-vi-n}.
+
+{\small
+\begin{longtable}{C{1.1cm} L{8.8cm} C{2.0cm} C{1.9cm}}
+  \caption{Danh mục 19 chức năng bắt buộc (\texttt{B1}--\texttt{B19}) và mức độ hoàn thiện}
+  \label{tab:1.7-pham-vi-b} \\
+  \toprule
+  \textbf{Mã} & \textbf{Tên và nội dung chức năng bắt buộc} & \textbf{Nghiệp vụ} & \textbf{Trạng thái} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{4}{c}{\small\itshape (Tiếp theo Bảng~\ref{tab:1.7-pham-vi-b} ở trang trước)} \\
+  \toprule
+  \textbf{Mã} & \textbf{Tên và nội dung chức năng bắt buộc} & \textbf{Nghiệp vụ} & \textbf{Trạng thái} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{4}{r}{\small\itshape (Còn tiếp ở trang sau)} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  \texttt{B1} & Đăng nhập xác thực phiên, phân quyền 6 vai trò và tự động điều hướng theo vai trò. & \texttt{NV01} & Hoàn thành \\
+  \texttt{B2} & Quản lý thông tin món ăn (thêm, sửa giá, ảnh món) và bật/tắt tình trạng còn phục vụ. & \texttt{NV03} & Hoàn thành \\
+  \texttt{B3} & Phân công ca làm việc theo lịch tuần (Thứ Hai -- Chủ Nhật); phục vụ xem khu trực. & \texttt{NV01} & Hoàn thành \\
+  \texttt{B4} & Sơ đồ 30 bàn theo 3 khu với màu trạng thái, số khách, thời gian ngồi và nhãn bàn ghép. & \texttt{NV01, 12} & Hoàn thành \\
+  \texttt{B5} & Mở bàn mới có gợi ý bàn đủ ghế, cho phép chọn nhiều bàn để ghép ngay khi mở lượt. & \texttt{NV02} & Hoàn thành \\
+  \texttt{B6} & Thực đơn gọi món: lọc danh mục, tìm kiếm, ẩn món hết, phóng to ảnh và màn xác nhận. & \texttt{NV03, 04} & Hoàn thành \\
+  \texttt{B7} & Gọi bổ sung nhiều phiếu trên cùng lượt phục vụ kèm nút gọi nhanh \texttt{+1} cho các món bia. & \texttt{NV09} & Hoàn thành \\
+  \texttt{B8} & Tự động tách và định tuyến dòng món về Bếp hoặc Quầy bia theo \texttt{DanhMuc.NoiCheBien}. & \texttt{NV05} & Hoàn thành \\
+  \texttt{B9} & Màn hình KDS Bếp và Quầy dạng thẻ thời gian thực, đồng hồ kép và chuyển trạng thái. & \texttt{NV05} & Hoàn thành \\
+  \texttt{B10} & Báo hết món tức thời: ẩn món khỏi thực đơn, chuyển món đang chờ sang \texttt{KhongPhucVu}. & \texttt{NV06} & Hoàn thành \\
+  \texttt{B11} & Đẩy thông báo món sẵn sàng cho phục vụ phụ trách và xác nhận \texttt{DaPhucVu}. & \texttt{NV07} & Hoàn thành \\
+  \texttt{B12} & Đổi/hủy món theo trạng thái chế biến (\texttt{R2}), bắt buộc lý do và lưu lịch sử truy vết. & \texttt{NV10} & Hoàn thành \\
+  \texttt{B13} & Tiếp nhận, xử lý và đóng yêu cầu chăm sóc bàn cùng phiếu sự cố phục vụ. & \texttt{NV08, 11} & Hoàn thành \\
+  \texttt{B14} & Gửi yêu cầu thanh toán có rà soát món dở (\texttt{R4}) và tự mở lại lượt nếu khách gọi thêm (\texttt{R11}). & \texttt{NV13} & Hoàn thành \\
+  \texttt{B15} & Lập hóa đơn tự tính (\texttt{R3}), thu tiền mặt (tính tiền thừa) / QR tĩnh và in hóa đơn 80mm. & \texttt{NV14} & Hoàn thành \\
+  \texttt{B16} & Đóng lượt phục vụ chuyển bàn sang \texttt{ChoDon}; màn hình dọn bàn xác nhận trả về \texttt{Trong}. & \texttt{NV15, 16} & Hoàn thành \\
+  \texttt{B17} & Bàn giao ca làm việc: liệt kê lượt, món, hóa đơn còn dở và chuyển người phụ trách. & \texttt{NV17} & Hoàn thành \\
+  \texttt{B18} & Bảng xếp hạng bàn cần ưu tiên cho nhân viên phục vụ theo mức độ khẩn cấp cố định. & \texttt{NV12} & Hoàn thành \\
+  \texttt{B19} & Giám sát tổng quan quán và thống kê doanh thu tách tiền mặt/chuyển khoản theo 5 kỳ. & -- & Hoàn thành \\
+\end{longtable}
+}
+
+{\small
+\begin{longtable}{C{1.1cm} L{8.6cm} L{4.1cm}}
+  \caption{Danh mục 14 chức năng nên có (\texttt{N1}--\texttt{N14}) và ghi chú phạm vi thực hiện}
+  \label{tab:1.8-pham-vi-n} \\
+  \toprule
+  \textbf{Mã} & \textbf{Tên và mô tả chức năng mở rộng nên có} & \textbf{Tình trạng thực hiện} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{3}{c}{\small\itshape (Tiếp theo Bảng~\ref{tab:1.8-pham-vi-n} ở trang trước)} \\
+  \toprule
+  \textbf{Mã} & \textbf{Tên và mô tả chức năng mở rộng nên có} & \textbf{Tình trạng thực hiện} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{3}{r}{\small\itshape (Còn tiếp ở trang sau)} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  \texttt{N1} & Biểu diễn bia hơi theo nhiều định lượng (cốc 0,5L, ca 1L, ca 2L, tháp 3L) thành các món độc lập. & Hoàn thành (dữ liệu mẫu \& thực đơn) \\
+  \texttt{N2} & Chế độ gom đồ uống theo loại kèm danh sách bàn chờ trên màn hình Quầy bia. & Hoàn thành \\
+  \texttt{N3} & Chuyển bàn đang phục vụ sang bàn trống đủ ghế; bàn cũ chuyển sang \texttt{ChoDon}. & Hoàn thành \\
+  \texttt{N4} & Thanh toán trả kết hợp nhiều khoản, nhiều phương thức trên cùng một hóa đơn. & Hoàn thành \textit{(bỏ nút chia đều $N$ người theo \texttt{D15})} \\
+  \texttt{N5} & Giảm giá theo lý do cố định (Thu ngân $\le 10\%$; Quản lý chốt bù sự cố 1--100\% đồng bộ sang). & Hoàn thành \\
+  \texttt{N6} & Chuyển trực tiếp dòng món mang nhầm sang bàn/lượt phục vụ khác. & \textit{Lược bỏ -- chuyển hướng phát triển} \\
+  \texttt{N7} & Đóng lượt ngoại lệ khi ``khách bỏ về'' kèm ghi nhận lý do và thất thoát (chỉ Quản lý). & Hoàn thành \\
+  \texttt{N8} & Thống kê Top 5 món ăn / đồ uống bán chạy nhất theo kỳ thời gian. & Hoàn thành \\
+  \texttt{N9} & Quản lý hồ sơ nhân viên (\texttt{DangLam}/\texttt{NghiViec}) và cấp/khóa/đặt lại mật khẩu tài khoản. & Hoàn thành \\
+  \texttt{N10} & Quản lý danh mục món ăn (thêm, sửa tên danh mục, thứ tự hiển thị, nơi chế biến). & \textit{Chưa cài đặt -- chuyển hướng phát triển} \\
+  \texttt{N11} & Báo cáo sản lượng bia tiêu thụ theo định lượng và thống kê món hủy / trả lại kèm lý do. & Hoàn thành \\
+  \texttt{N12} & Bộ nút gợi ý ghi chú nhanh khi gọi món (``ít cay'', ``không đá'', ``ra sau''\dots). & Hoàn thành \\
+  \texttt{N13} & Tổng kết tiền thu theo ca làm việc (tách két cá nhân Thu ngân và tổng hợp của Quản lý). & Hoàn thành \\
+  \texttt{N14} & Xuất dữ liệu các bảng báo cáo thống kê theo kỳ đang xem ra tệp CSV (UTF-8 có BOM). & Hoàn thành \\
+\end{longtable}
+}
+
+Như vậy, hệ thống đã hoàn thiện \textbf{19/19 chức năng bắt buộc (\texttt{B1}--\texttt{B19})} phủ kín 100\% quy trình 17 bước nghiệp vụ và hoàn thiện \textbf{12/14 chức năng nên có} (riêng mục chia đều hóa đơn cho $N$ người trong \texttt{N4} chủ động loại bỏ theo quyết định \texttt{D15}, còn \texttt{N6} và \texttt{N10} được chuyển sang hướng phát triển ở Chương~\ref{chap:ket-luan}).
+
+\begin{hopcanhbao}{Các hạng mục chủ động đặt ngoài phạm vi đồ án (Out of Scope)}
+Để bảo đảm độ tin cậy tuyệt đối cho luồng phục vụ cốt lõi trong quỹ thời gian 2 tuần, nhóm chủ động không đưa vào phạm vi cài đặt các tính năng sau: \textbf{(1)} gộp hai bàn đang có sẵn phiếu order riêng, \textbf{(2)} tách bàn và chia hóa đơn theo từng món, \textbf{(3)} khách tự quét mã QR gọi món tại bàn và đặt bàn trước, \textbf{(4)} cấu hình combo và khuyến mãi giờ vàng tự động, \textbf{(5)} chế độ chạy ngoại tuyến (\textit{offline}) khi mất Wi-Fi, \textbf{(6)} đối soát cổng thanh toán ngân hàng tự động và \textbf{(7)} trừ kho nguyên liệu theo định mức công thức món.
+\end{hopcanhbao}
+
+% ==============================================================================
+\section{Quy trình phát triển phần mềm áp dụng (OOAD + UML theo khung RUP)}
+\label{sec:1.4-quy-trinh-rup}
+
+Trong hai nhánh phương pháp luận phân tích thiết kế hệ thống thông tin được giảng dạy trong học phần~\cite{hust_mi3120} (\textit{phương pháp hướng cấu trúc} và \textit{phương pháp hướng đối tượng}), nhóm lựa chọn \textbf{phương pháp phân tích và thiết kế hướng đối tượng (OOAD)} sử dụng ngôn ngữ mô hình hóa \textbf{UML}~\cite{rumbaugh2004} đặt trong khung quy trình lặp và tăng trưởng \textbf{RUP (\textit{Rational Unified Process})}~\cite{kruchten2003}, đồng thời kết hợp mô hình \textbf{Thực thể -- Liên kết (ER)} và \textbf{Mô hình Quan hệ (RM)} cho tầng lưu trữ dữ liệu bền vững.
+
+Quy trình thực hiện đồ án được tổ chức qua \textbf{4 pha của RUP}, ánh xạ trực tiếp sang tiến trình 6 chương của báo cáo như trình bày tại Bảng~\ref{tab:1.9-rup}:
+
+\begin{table}[H]
+  \centering
+  \caption{Ánh xạ 4 pha của quy trình RUP với các hiện vật mô hình hóa và cấu trúc báo cáo}
+  \label{tab:1.9-rup}
+  \small
+  \begin{tabularx}{\textwidth}{L{2.8cm} L{4.2cm} Y C{2.1cm}}
+    \toprule
+    \textbf{Pha trong RUP} & \textbf{Trọng tâm công việc} & \textbf{Hiện vật (\textit{Artifacts}) đầu ra trong đồ án} & \textbf{Chương báo cáo} \\
+    \midrule
+    \textbf{1. Khởi tạo} (\textit{Inception}) & Khảo sát hiện trạng, định vị hệ thống, chốt phạm vi \& rủi ro. & Mô hình quy trình 17 bước, 13 tồn tại (\texttt{V1}--\texttt{V13}), 24 ngoại lệ (\texttt{T1}--\texttt{T24}), bảng phạm vi \texttt{B1}--\texttt{B19}, \texttt{N1}--\texttt{N14}. & Chương~\ref{chap:khao-sat} \\
+    \textbf{2. Tinh chế} (\textit{Elaboration}) & Đặc tả yêu cầu, chốt luật nghiệp vụ, phân tích logic \& kiến trúc nền. & BFD (9 nhánh, 36 lá), 18 Activity Diagram, 11 luật (\texttt{R1}--\texttt{R11}), 24 Use Case; 5 State Machine, ER khái niệm (Peter Chen), kiến trúc 4 tầng, 9 Sequence Diagram \& 5 Class Diagram (BCE). & Chương~\ref{chap:dac-ta}, Chương~\ref{chap:phan-tich} \\
+    \textbf{3. Xây dựng} (\textit{Construction}) & Thiết kế vật lý chi tiết, lập trình theo các vòng lặp mốc M2--M6 và kiểm thử tích hợp. & Sơ đồ triển khai LAN/Cloud, ERD Crow's Foot 17 bảng SQLite (3NF \& phi chuẩn hóa \texttt{R9}), thiết kế HTTP/Socket.IO, giao diện 6 vai trò, mã nguồn \texttt{src/}. & Chương~\ref{chap:thiet-ke}, Chương~\ref{chap:cai-dat} \\
+    \textbf{4. Chuyển giao} (\textit{Transition}) & Kiểm thử hồi quy toàn diện, đóng gói dữ liệu mẫu, hướng dẫn vận hành \& nghiệm thu. & Bộ kiểm thử tự động 62/62 test case trên trình duyệt thật, kịch bản cài đặt sạch theo \texttt{README.md}, đánh giá hạn chế \& hướng mở rộng. & Chương~\ref{chap:cai-dat}, Chương~\ref{chap:ket-luan} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{hoplythuyet}{Ghi chú phương pháp luận: Sự thống nhất giữa OOAD/UML và không dùng DFD}
+Vì đồ án đi xuyên suốt theo hướng đối tượng (\textbf{OOAD + UML + RUP}), báo cáo \textbf{không sử dụng Sơ đồ luồng dữ liệu (DFD)} của phương pháp có cấu trúc nhằm tránh pha trộn hai hệ ký pháp khác bản chất. Thay vào đó:
+\begin{itemize}
+  \item Cấu trúc chức năng mức logic dùng \textbf{Biểu đồ phân cấp chức năng (BFD)} làm cầu nối sang Use Case;
+  \item Luồng nghiệp vụ liên bộ phận mô tả bằng \textbf{Biểu đồ hoạt động (\textit{Activity Diagram})} có phân làn (\textit{swimlane});
+  \item Tương tác hộp đen đặc tả bằng \textbf{Use Case}, hiện thực hóa hộp trắng qua bộ ba \textbf{Lớp BCE -- Biểu đồ tuần tự -- Biểu đồ lớp} và ánh xạ dữ liệu qua chuỗi \textbf{ER khái niệm $\rightarrow$ Quan hệ 3NF $\rightarrow$ SQLite vật lý}.
+\end{itemize}
+\end{hoplythuyet}

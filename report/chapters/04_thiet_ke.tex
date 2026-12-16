@@ -1,0 +1,679 @@
+% ==============================================================================
+% 04_thiet_ke.tex - Chương 4: Thiết kế hệ thống
+% ==============================================================================
+
+\chapter{Thiết kế hệ thống}
+\label{chap:thiet-ke}
+\begingroup
+\setlength{\emergencystretch}{1.8em}
+
+Chương~\ref{chap:phan-tich} đã xác lập hệ thống mô hình phân tích ở mức logic -- gồm 5 biểu đồ máy trạng thái, mô hình ER khái niệm Peter Chen, kiến trúc 4 tầng, 9 biểu đồ tuần tự và 5 biểu đồ lớp phân tích -- nhằm trả lời câu hỏi hệ thống cần quản lý những thành phần nào. Chương này chuyển hóa toàn bộ đặc tả logic đó thành \textbf{đặc tả thiết kế ở mức vật lý}, trả lời câu hỏi \textit{``hệ thống được hiện thực hóa như thế nào trong môi trường công nghệ cụ thể?''}. Năm nội dung thiết kế cốt lõi được trình bày tuần tự gồm: \textbf{thiết kế tổng thể và triển khai vật lý} (mục~\ref{sec:4.1-trien-khai}), \textbf{thiết kế cơ sở dữ liệu quan hệ và vật lý} (mục~\ref{sec:4.2-csdl}), \textbf{thiết kế giao thức giao tiếp} (mục~\ref{sec:4.3-giao-thuc}), \textbf{thiết kế giao diện người dùng theo vai trò} (mục~\ref{sec:4.4-giao-dien}) và \textbf{thiết kế các cơ chế kiểm soát} (mục~\ref{sec:4.5-kiem-soat}). Mọi quyết định thiết kế đều cân bằng giữa tính chặt chẽ học thuật và điều kiện vận hành thực tế của quán bia hơi: máy chủ gọn nhẹ không đòi hỏi quản trị phức tạp, nhân viên thao tác trực tiếp trên điện thoại và máy tính bảng qua Wi-Fi nội bộ với độ trễ thấp.
+
+% ==============================================================================
+\section{Thiết kế tổng thể và triển khai vật lý}
+\label{sec:4.1-trien-khai}
+
+\subsection{Quyết định kiến trúc vật lý và ánh xạ thành phần 4 tầng}
+\label{subsec:4.1.1-quyet-dinh-kien-truc}
+
+Từ kiến trúc phân tích 4 tầng tại mục~\ref{sec:3.3-kien-truc}, nhóm quyết định lựa chọn ngăn xếp công nghệ \textbf{Server-Side Rendering (EJS 7 + Bootstrap 5.3) + Express 5.3 + SQLite (\texttt{better-sqlite3} 13.2) + Socket.IO 4.8} chạy trên nền \textbf{Node.js 26 LTS}, thay vì tách ứng dụng đơn trang (\textit{SPA}) hoặc dùng tầng ánh xạ đối tượng -- quan hệ (\textit{ORM}). Quyết định này xuất phát từ ba lý do kỹ thuật trực tiếp gắn với bài toán:
+
+\begin{enumerate}
+  \item \textbf{Triển khai độc lập, không phụ thuộc Internet tại quán:} Toàn bộ tài nguyên giao diện gồm thư viện Bootstrap (\texttt{/vendor/bootstrap} ánh xạ từ \texttt{node\_modules}) và bộ phông chữ tiếng Việt \textit{Be Vietnam Pro} (\texttt{src/public/fonts/}) đều được đóng gói cục bộ trong mã nguồn. Khi đường truyền Internet ngoài quán gặp sự cố, mạng Wi-Fi nội bộ vẫn duy trì đầy đủ chức năng và định dạng hiển thị trên mọi thiết bị trạm.
+  \item \textbf{Tập trung kiểm soát luật nghiệp vụ tại một điểm duy nhất:} Với mô hình kết xuất HTML hoàn chỉnh hoặc từng mảnh giao diện (\textit{partial view}) ngay tại máy chủ, toàn bộ logic phân quyền hai lớp, kiểm tra đầu vào và giao dịch nguyên tử chỉ viết một lần ở tầng điều khiển Node.js, tránh trùng lặp quy tắc giữa trình duyệt và máy chủ như trong kiến trúc SPA.
+  \item \textbf{Truy cập dữ liệu đồng bộ tốc độ cao qua SQL thuần:} Thư viện \texttt{better-sqlite3} thực thi câu lệnh SQL đã biên dịch sẵn (\textit{prepared statements}) trực tiếp trong tiến trình với độ trễ cỡ micro-giây, cho phép kiểm soát tường minh khóa ghi \texttt{BEGIN IMMEDIATE} mà không chịu chi phí trừu tượng hóa hay truy vấn ngầm của ORM.
+\end{enumerate}
+
+Ánh xạ vật lý từ 4 tầng kiến trúc sang cấu trúc thư mục mã nguồn \texttt{src/} và \texttt{database/} được tổ chức rõ ràng theo trách nhiệm:
+\begin{itemize}
+  \item \textbf{Tầng trình duyệt trạm (\textit{Client Tier}):} Trình duyệt di động/máy tính nạp HTML5, CSS biến chủ đề (\texttt{src/public/css/*.css}) và 12 tệp kịch bản mỏng trong \texttt{src/public/js/}, gồm 3 mô-đun nền dùng chung -- \texttt{realtime.js} (kết nối Socket.IO kèm cơ chế hỏi lại dự phòng), \texttt{thong-bao.js} (hiển thị hộp thông báo nổi \textit{toast}), \texttt{chuong-thong-bao.js} (đồng bộ huy hiệu số đỏ cho cả 6 vai trò) -- cùng 9 tệp tương tác cục bộ theo từng màn hình.
+  \item \textbf{Tầng trình diễn và định tuyến (\textit{Presentation \& Routing Tier}):} Bộ 32 khung mẫu EJS trong \texttt{src/views/} (gồm \texttt{partials/dau-trang.ejs}, \texttt{cuoi-trang.ejs} và các mảnh \texttt{\_*.ejs}) phối hợp cùng 11 tệp định tuyến trong \texttt{src/routes/*.js} được gắn kết tại \texttt{src/app.js}.
+  \item \textbf{Tầng điều khiển nghiệp vụ và kiểm soát (\textit{Business \& Control Tier}):} Ba mô-đun trung gian \texttt{src/middleware/} (\texttt{auth.js}, \texttt{khu-vuc.js}, \texttt{giao-dien.js}), các khối giao dịch \texttt{db.transaction(...).immediate} và 6 mô-đun dịch vụ miền trong \texttt{src/nghiep-vu/} (\texttt{anh-mon.js}, \texttt{bao-cao.js}, \texttt{het-mon.js}, \texttt{lich.js}, \texttt{su-co.js}, \texttt{tong-quan.js}).
+  \item \textbf{Tầng dữ liệu (\textit{Data Tier}):} Mô-đun kết nối đơn bản \texttt{src/db.js} bật cưỡng chế khóa ngoại (\texttt{PRAGMA foreign\_keys = ON}) làm việc trực tiếp trên tệp CSDL duy nhất \texttt{database/app.db} khởi tạo từ \texttt{database/schema.sql} và \texttt{database/seed.sql}.
+\end{itemize}
+
+\subsection{Mô hình triển khai vật lý và quy ước chuẩn mực thể hiện}
+\label{subsec:4.1.2-so-do-trien-khai}
+
+Hệ thống được thiết kế để vận hành linh hoạt trên hai chế độ triển khai song song mà không cần sửa đổi mã nguồn ứng dụng (Hình~\ref{fig:4.1-trien-khai}):
+
+\begin{itemize}
+  \item \textbf{Chế độ vận hành thực tế tại quán (\textit{Local LAN / Wi-Fi nội bộ} \texttt{:3000}):} Một máy tính xách tay hoặc máy tính để bàn tại quầy đóng vai trò máy chủ nội bộ chạy tiến trình Node.js 26 LTS (\texttt{npm start}) và lưu trữ trực tiếp tệp \texttt{database/app.db}. Khi khởi động, \texttt{src/app.js} tự động quét card mạng để in địa chỉ IPv4 nội bộ (ví dụ \texttt{http://192.168.1.x:3000}). Điện thoại của nhân viên Phục vụ và Dọn bàn, máy tính bảng đặt ngang tại Bếp và Quầy bia, cùng máy tính của Thu ngân và Quản lý kết nối chung bộ phát Wi-Fi LAN và thao tác trực tiếp qua trình duyệt bằng giao thức \texttt{HTTP + WebSocket (:3000)} mà không phải cài đặt phần mềm riêng.
+  \item \textbf{Chế độ mở rộng thử nghiệm từ xa (\textit{Cloud Demo} trên Render.com \texttt{HTTPS/WSS :443}):} Hệ thống đóng gói sẵn tệp cấu hình \texttt{render.yaml} triển khai trên Linux Container (vùng Singapore) kèm điểm kiểm tra sức khỏe \texttt{GET /health}. Trong \texttt{src/app.js}, ứng dụng bật \texttt{app.set('trust proxy', 1)}, cố định múi giờ \texttt{TZ = 'Asia/Ho\_Chi\_Minh'} để hàm \texttt{datetime('now', 'localtime')} của SQLite không lệch giờ UTC, đặt \texttt{cookie.secure = 'auto'} để tự động bật cờ bảo mật khi đi qua cổng HTTPS của Reverse Proxy và giữ tắt khi chạy HTTP nội bộ; đồng thời \texttt{src/db.js} tự động khởi tạo \texttt{app.db} từ \texttt{schema.sql} và \texttt{seed.sql} ở lần chạy container đầu tiên.
+\end{itemize}
+
+\hinhminhhoa[0.95\textwidth]{KIEN_TRUC__TrienKhai.png}{Sơ đồ triển khai vật lý hệ thống ở hai chế độ Local LAN và Cloud Demo (\textit{UML Deployment Diagram})}{fig:4.1-trien-khai}
+
+\begin{hoplythuyet}{Chuẩn mực thể hiện và quy ước định danh xuyên suốt hệ thống}
+Để bảo đảm tính đồng bộ giữa mô hình thiết kế, lược đồ CSDL và mã nguồn cài đặt, nhóm áp dụng bộ quy ước thống nhất:
+\begin{itemize}
+  \item \textbf{Định danh CSDL (\texttt{PascalCase} không dấu):} Áp dụng cho toàn bộ tên bảng (\texttt{LuotPhucVu}, \texttt{ChiTietOrder}), tên cột (\texttt{DonGiaBan}, \texttt{MaNVDuyetGiam}) và hằng giá trị trạng thái (\texttt{'DangChuanBi'}, \texttt{'ChoThanhToan'}).
+  \item \textbf{Định danh mã nguồn và đường dẫn:} Biến và hàm JavaScript viết theo \texttt{camelCase} (\texttt{giaoDichGuiPhieu}, \texttt{dinhDangTien}); tên tệp mô-đun, lớp CSS và đường dẫn URL viết theo \texttt{kebab-case} tiếng Việt không dấu (\texttt{/phuc-vu/ban-giao-ca}, \texttt{bep-quay.js}).
+  \item \textbf{Tiền tệ và thời gian:} Mọi khoản tiền lưu kiểu số nguyên đồng Việt Nam (\texttt{INTEGER}, không dùng số thực dấu phẩy động) và định dạng hiển thị qua hàm dùng chung \texttt{dinhDangTien(150000)} $\rightarrow$ \texttt{"150.000đ"}. Thời gian lưu chuỗi chuẩn ISO cục bộ \texttt{YYYY-MM-DD HH:MM:SS} theo giờ Việt Nam.
+\end{itemize}
+\end{hoplythuyet}
+
+% ==============================================================================
+\section{Thiết kế cơ sở dữ liệu}
+\label{sec:4.2-csdl}
+
+\subsection{Chuyển đổi từ mô hình ER khái niệm sang mô hình quan hệ (17 bảng)}
+\label{subsec:4.2.1-chuyen-doi-er}
+
+Xuất phát từ mô hình thực thể -- liên kết mức khái niệm Peter Chen đã chuẩn hóa tại mục~\ref{sec:3.2-er-khai-niem} (gồm 15 thực thể khái niệm và 2 mối liên kết bản số nhiều -- nhiều / đa ngôi có thuộc tính riêng), nhóm áp dụng hệ quy tắc chuyển đổi sang mô hình dữ liệu quan hệ để thu được \textbf{17 lược đồ quan hệ}:
+
+\begin{enumerate}
+  \item \textbf{Chuyển đổi 14 thực thể mạnh:} Mỗi thực thể mạnh chuyển trực tiếp thành 01 bảng quan hệ giữ nguyên khóa chính đơn tương ứng, gồm: \texttt{KhuVuc}, \texttt{Ban}, \texttt{NhanVien}, \texttt{TaiKhoan}, \texttt{CaLamViec}, \texttt{BanGiaoCa}, \texttt{DanhMuc}, \texttt{MonAn}, \texttt{LuotPhucVu}, \texttt{PhieuOrder}, \texttt{LichSu\allowbreak TrangThaiMon}, \texttt{YeuCauSuCo}, \texttt{HoaDon} và \texttt{ThanhToan}.
+  \item \textbf{Chuyển đổi 01 thực thể yếu (\texttt{ChiTietOrder}):} Thực thể yếu phụ thuộc định danh vào thực thể chủ \texttt{PhieuOrder} được chuyển thành bảng \texttt{ChiTietOrder}, nhận khóa chính \texttt{MaOrder} của phiếu làm khóa ngoại đồng thời kết hợp với khóa bộ phận \texttt{STT} (số thứ tự dòng trong phiếu) tạo thành khóa chính ghép \texttt{(MaOrder, STT)}.
+  \item \textbf{Chuyển đổi 02 liên kết nhiều -- nhiều / 3 ngôi có thuộc tính:} Liên kết 3 ngôi phân ca trực chuyển thành bảng \texttt{PhanCong(MaNV, MaCa, NgayLam, MaKV?)} với khóa chính ghép 3 cột \texttt{(MaNV, MaCa, NgayLam)}; liên kết gán bàn cho lượt khách chuyển thành bảng \texttt{LuotPhucVu\_Ban(MaLuot, MaBan, TuLuc, DenLuc?)} với khóa chính ghép \texttt{(MaLuot, MaBan)}.
+  \item \textbf{Chuyển đổi các liên kết \texttt{1--n} và \texttt{1--0..1}:} Các liên kết một -- nhiều (\texttt{KhuVuc--Ban}, \texttt{DanhMuc--MonAn}, \texttt{LuotPhucVu--PhieuOrder}, \texttt{HoaDon--ThanhToan}\dots) được biểu diễn bằng cách đặt khóa chính của bảng phía \texttt{1} làm khóa ngoại tại bảng phía \texttt{n} (kèm khóa ngoại ghép hai cột \texttt{(MaOrder, STT)} tại \texttt{LichSuTrangThaiMon} và \texttt{YeuCauSuCo} tham chiếu về \texttt{ChiTietOrder}). Riêng liên kết \texttt{1--0..1} giữa \texttt{NhanVien} và \texttt{TaiKhoan} được cài đặt bằng cột khóa ngoại \texttt{MaNV} kèm ràng buộc duy nhất \texttt{UNIQUE} ngay trên bảng \texttt{TaiKhoan}.
+\end{enumerate}
+
+Sơ đồ thực thể -- liên kết mức logic/vật lý theo ký hiệu Crow's Foot của toàn bộ 17 bảng được trình bày tại Hình~\ref{fig:4.2-erd}.
+
+\hinhminhhoa[0.98\textwidth]{ERD.png}{Sơ đồ cơ sở dữ liệu quan hệ / vật lý gồm 17 bảng theo ký hiệu Crow's Foot}{fig:4.2-erd}
+
+Danh sách đầy đủ \textbf{17 lược đồ quan hệ} của hệ thống (quy ước ký hiệu: \textbf{\underline{gạch chân đậm}} là thuộc tính thuộc khóa chính; \textit{in nghiêng} là thuộc tính khóa ngoại; dấu \texttt{?} biểu thị cột cho phép nhận giá trị \texttt{NULL}):
+
+\begin{itemize}
+  \item \textbf{KhuVuc} (\textbf{\underline{MaKV}}, TenKV, MoTa?)
+  \item \textbf{Ban} (\textbf{\underline{MaBan}}, SoBan, SoGhe, TrangThai, \textit{MaKV})
+  \item \textbf{NhanVien} (\textbf{\underline{MaNV}}, HoTen, SDT?, VaiTro, NgayVaoLam?, TrangThai)
+  \item \textbf{TaiKhoan} (\textbf{\underline{TenDangNhap}}, MatKhauHash, \textit{MaNV})
+  \item \textbf{CaLamViec} (\textbf{\underline{MaCa}}, TenCa, GioBatDau, GioKetThuc)
+  \item \textbf{PhanCong} (\textbf{\underline{\textit{MaNV}}}, \textbf{\underline{\textit{MaCa}}}, \textbf{\underline{NgayLam}}, \textit{MaKV}?)
+  \item \textbf{BanGiaoCa} (\textbf{\underline{MaBG}}, \textit{MaNVGiao}, \textit{MaNVNhan}, \textit{MaCa}, NgayLam, ThoiGian, GhiChu?)
+  \item \textbf{DanhMuc} (\textbf{\underline{MaDM}}, TenDM, ThuTu, NoiCheBien)
+  \item \textbf{MonAn} (\textbf{\underline{MaMon}}, TenMon, \textit{MaDM}, DonGia, DonViTinh, ConPhucVu, LaMonDacBiet, ThoiGianCheBien?)
+  \item \textbf{LuotPhucVu} (\textbf{\underline{MaLuot}}, \textit{MaNV}, SoKhach, GioVao, GioRa?, TrangThai)
+  \item \textbf{LuotPhucVu\_Ban} (\textbf{\underline{\textit{MaLuot}}}, \textbf{\underline{\textit{MaBan}}}, TuLuc, DenLuc?)
+  \item \textbf{PhieuOrder} (\textbf{\underline{MaOrder}}, \textit{MaLuot}, \textit{MaNV}, ThoiGian)
+  \item \textbf{ChiTietOrder} (\textbf{\underline{\textit{MaOrder}}}, \textbf{\underline{STT}}, \textit{MaMon}, SoLuong, DonGiaBan, GhiChu?, NoiCheBien, TrangThai, LyDo?)
+  \item \textbf{LichSuTrangThaiMon} (\textbf{\underline{MaLS}}, \textit{MaOrder}, \textit{STT}, TrangThaiCu?, TrangThaiMoi, ThoiDiem, \textit{MaNV}, LyDo?)
+  \item \textbf{YeuCauSuCo} (\textbf{\underline{MaYC}}, \textit{MaLuot}, \textit{MaOrder}?, \textit{STT}?, Loai, NoiDung, TrangThai, \textit{MaNVTao}, \textit{MaNVXuLy}?, TGTao, TGXuLy?, CachXuLy?)
+  \item \textbf{HoaDon} (\textbf{\underline{MaHD}}, \textit{MaLuot}, \textit{MaNVThuNgan}, ThoiGianLap, TamTinh, GiamGia, LyDoGiam?, \textit{MaNVDuyetGiam}?, PhuThu, TongTien, TrangThai)
+  \item \textbf{ThanhToan} (\textbf{\underline{MaTT}}, \textit{MaHD}, PhuongThuc, SoTien, TienKhach\allowbreak Dua?, TienThua?, ThoiGian, \textit{MaNV})
+\end{itemize}
+
+\textit{(Từ điển dữ liệu chi tiết từng cột, kiểu dữ liệu và ràng buộc của toàn bộ 17 bảng được đặc tả đầy đủ tại \textbf{Phụ lục~\ref{app:tu-dien-dl}}.)}
+
+\subsection{Đánh giá chuẩn hóa (1NF--3NF) và thiết kế phi chuẩn có chủ đích}
+\label{subsec:4.2.2-chuan-hoa}
+
+Xét trên cấu trúc phụ thuộc hàm cốt lõi, toàn bộ 17 lược đồ quan hệ đều thỏa mãn chặt chẽ ba dạng chuẩn từ \textbf{1NF đến 3NF}:
+\begin{itemize}
+  \item \textbf{Đạt chuẩn 1NF:} Mọi thuộc tính trong 17 bảng chỉ chứa giá trị nguyên tử đơn lẻ, không tồn tại thuộc tính lặp hay mảng lồng nhau (danh sách bàn ghép của một lượt được tách chuẩn hóa sang bảng \texttt{LuotPhucVu\_Ban}; nhiều đợt trả tiền của một hóa đơn được tách sang bảng \texttt{ThanhToan}).
+  \item \textbf{Đạt chuẩn 2NF:} Với 14 bảng khóa đơn, tính chất phụ thuộc hàm đầy đủ vào khóa chính hiển nhiên thỏa mãn. Với 3 bảng có khóa chính ghép gồm \texttt{PhanCong(MaNV, MaCa, NgayLam)}, \texttt{LuotPhucVu\_Ban(MaLuot, MaBan)} và \texttt{ChiTietOrder(MaOrder, STT)}, mọi thuộc tính không khóa (như \texttt{MaKV} trực trong ngày-ca đó, khoảng thời gian ngồi \texttt{TuLuc}/\texttt{DenLuc} của đúng bàn trong lượt đó, hay \texttt{MaMon}, \texttt{SoLuong}, \texttt{DonGiaBan} của dòng thứ \texttt{STT} thuộc phiếu \texttt{MaOrder}) đều phụ thuộc hàm đầy đủ vào toàn bộ tập khóa ghép, không phụ thuộc bộ phận.
+  \item \textbf{Đạt chuẩn 3NF và bản chất chốt lịch sử theo luật \texttt{R9}:} Các thông tin danh mục như \texttt{TenKV}, \texttt{TenDM}, \texttt{TenMon}, \texttt{HoTen} chỉ lưu duy nhất tại bảng chủ mà không sao chép bắc cầu. Riêng cột \texttt{ChiTietOrder.DonGiaBan} \textit{không vi phạm 3NF} vì \texttt{MonAn.DonGia} là giá niêm yết hiện hành có thể thay đổi theo thời điểm, trong khi \texttt{DonGiaBan} là đơn giá lịch sử chốt cứng tại đúng thời điểm gửi phiếu theo quy tắc nghiệp vụ \texttt{R9} (tức $\texttt{MaMon} \nrightarrow \texttt{DonGiaBan}$ theo thời gian).
+\end{itemize}
+
+Trên nền tảng 3NF đó, vận dụng kỹ thuật \textbf{thiết kế phi chuẩn hóa có chủ đích} (\textit{controlled denormalization}) nhằm đánh đổi một lượng lưu trữ rất nhỏ lấy tốc độ lọc hàng đợi thời gian thực và tính bất biến chứng từ, nhóm chủ động giữ lại \textbf{7 cột dữ liệu dư thừa / suy diễn} kèm cơ chế khóa đồng bộ nghiêm ngặt bên trong giao dịch CSDL (Bảng~\ref{tab:4.1-phi-chuan}).
+
+\begin{table}[H]
+  \centering
+  \caption{Bảy cột phi chuẩn hóa / suy diễn có chủ đích và cơ chế bảo đảm nhất quán dữ liệu}
+  \label{tab:4.1-phi-chuan}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{3.55cm} Y L{4.55cm}}
+    \toprule
+    \textbf{Cột phi chuẩn / suy diễn} & \textbf{Lý do lưu giữ trực tiếp} & \textbf{Cơ chế giữ nhất quán dữ liệu} \\
+    \midrule
+    \texttt{ChiTietOrder.\allowbreak NoiCheBien} &
+    Chốt bộ phận chế biến tại thời điểm gọi (tương tự \texttt{DonGiaBan}): việc sửa danh mục về sau không làm món đang chờ bị nhảy bộ phận; giúp màn Bếp/Quầy lọc hàng đợi trực tiếp trên 1 bảng có đánh chỉ mục mà không cần \texttt{JOIN MonAn} $\rightarrow$ \texttt{DanhMuc}. &
+    Sao chép một lần từ \texttt{DanhMuc.\allowbreak NoiCheBien} trong giao dịch gửi phiếu \texttt{giaoDichGuiPhieu()}, không cho phép sửa về sau. \\
+    \midrule
+    \texttt{ChiTietOrder.\allowbreak TrangThai} &
+    Lưu trạng thái hiện hành để lọc nhanh hàng đợi và làm chốt kiểm tra chống ghi đè (\texttt{WHERE TrangThai = <cũ>}), trong khi \texttt{LichSuTrangThaiMon} đóng vai trò sổ nhật ký truy vết. &
+    Câu lệnh \texttt{UPDATE ChiTietOrder} và \texttt{INSERT LichSuTrangThaiMon} luôn đặt chung trong một giao dịch \texttt{BEGIN IMMEDIATE}. \\
+    \midrule
+    \texttt{ChiTietOrder.\allowbreak LyDo} &
+    Bản sao lý do hủy, từ chối hủy hoặc trả lại gần nhất giúp hiển thị tức thời trên thẻ món của Phục vụ, Bếp và Thu ngân mà không phải truy vấn con lấy dòng lịch sử cuối. &
+    Ghi cập nhật đồng thời với bản ghi \texttt{LichSuTrangThaiMon} tương ứng trong cùng giao dịch. \\
+    \midrule
+    \texttt{Ban.\allowbreak TrangThai} &
+    Hai giá trị \texttt{CoKhach}, \texttt{ChoThanhToan} có thể suy từ lượt đang mở, nhưng hai trạng thái \texttt{ChoDon} và \texttt{Trong} sau khi lượt đã đóng không thể suy ra nếu không lưu trực tiếp để điều phối màn Dọn bàn. &
+    Đổi trạng thái trong cùng giao dịch với \texttt{LuotPhucVu}; các bàn ghép thuộc cùng lượt luôn chuyển trạng thái đồng loạt (\texttt{D11}). \\
+    \midrule
+    \texttt{HoaDon.\allowbreak TamTinh} &
+    Chốt tổng tiền món tại thời điểm lập hóa đơn; bảo toàn số liệu lịch sử ngay cả với các hóa đơn tạm bị hủy (\texttt{DaHuy}) khi khách gọi thêm món mở lại bàn theo \texttt{R11}. &
+    Tính một lần bằng biểu thức SQL chuẩn của luật \texttt{R3} ngay khi khởi tạo bản ghi \texttt{HoaDon}. \\
+    \midrule
+    \texttt{HoaDon.\allowbreak TongTien} &
+    Thuộc tính suy diễn ($\texttt{TamTinh} - \texttt{GiamGia} + \texttt{PhuThu}$), lưu cố định làm căn cứ đối soát các đợt thu và tổng hợp báo cáo doanh thu nhanh. &
+    Tính lại nguyên tử trong cùng giao dịch mỗi khi lập hóa đơn mới hoặc cập nhật mức giảm giá. \\
+    \midrule
+    \texttt{ThanhToan.\allowbreak TienThua} &
+    Thuộc tính suy diễn ($\texttt{TienKhachDua} - \texttt{SoTien}$), lưu cố định để in lại biên lai 80mm và đối chiếu tiền mặt thực tế tại két thu ngân. &
+    Tính và ghi một lần trong giao dịch \texttt{giaoDichThu()} đối với phương thức \texttt{TienMat}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Thiết kế cơ sở dữ liệu vật lý (SQLite) và hệ thống chỉ mục}
+\label{subsec:4.2.3-csdl-vat-ly}
+
+Hệ quản trị CSDL vật lý được chọn là \textbf{SQLite} (tệp đơn \texttt{database/app.db}), truy cập đồng bộ qua \texttt{better-sqlite3}~\cite{sqlite_bettersqlite3}. Kiểu lưu trữ nhẹ không cần tiến trình máy chủ CSDL riêng này cho phép khôi phục hoặc làm mới toàn bộ môi trường kiểm thử chỉ bằng một lệnh \texttt{npm run db:reset} (chạy tuần tự \texttt{schema.sql} và \texttt{seed.sql}), đạt hiệu năng đọc/ghi rất cao cho quy mô một nhà hàng 30--50 bàn. Giới hạn vật lý của SQLite là tại mỗi thời điểm chỉ có một giao dịch ghi (\textit{single-writer lock}), hoàn toàn đáp ứng tải tác nghiệp của một quán bia đơn lẻ nhưng sẽ cần nâng cấp lên PostgreSQL nếu mở rộng thành hệ thống đa chi nhánh tập trung.
+
+Quy ước ánh xạ kiểu dữ liệu vật lý trong \texttt{database/schema.sql} được chuẩn hóa tại Bảng~\ref{tab:4.2-kieu-du-lieu}; thống kê định lượng cấu trúc khóa và ràng buộc của toàn bộ 17 bảng (tổng cộng \textbf{106 cột}, \textbf{27 khóa ngoại} và \textbf{31 ràng buộc \texttt{CHECK}}) được tổng hợp tại Bảng~\ref{tab:4.3-tong-hop-17-bang}.
+
+\begin{table}[H]
+  \centering
+  \caption{Quy ước kiểu dữ liệu và ràng buộc vật lý trên SQLite}
+  \label{tab:4.2-kieu-du-lieu}
+  \small
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabularx}{\textwidth}{L{3.7cm} L{4.3cm} Y}
+    \toprule
+    \textbf{Nhóm thuộc tính} & \textbf{Kiểu vật lý SQLite} & \textbf{Quy ước chi tiết và ví dụ} \\
+    \midrule
+    Mã định danh tự tăng & \texttt{INTEGER PRIMARY KEY} & Tự động sinh \texttt{rowid} tăng dần; riêng \texttt{TaiKhoan} dùng khóa tự nhiên \texttt{TenDangNhap TEXT}. \\
+    \midrule
+    Giá trị tiền tệ & \texttt{INTEGER} (đơn vị: VNĐ) & Kết hợp \texttt{CHECK (> 0)} hoặc \texttt{CHECK (>= 0)}; loại bỏ hoàn toàn sai số làm tròn số thực. \\
+    \midrule
+    Mốc ngày và thời gian & \texttt{TEXT} (\texttt{YYYY-MM-DD HH:MM:SS}) & Múi giờ Việt Nam, giá trị mặc định \texttt{DEFAULT (datetime('now', 'localtime'))}; so sánh chuỗi theo đúng thứ tự thời gian. \\
+    \midrule
+    Trạng thái và phân loại & \texttt{TEXT} + \texttt{CHECK (... IN (...))} & Chuỗi \texttt{PascalCase} không dấu (ví dụ \texttt{'DangChuanBi'}, \texttt{'ChoThanhToan'}). \\
+    \midrule
+    Cờ nhị phân (đúng/sai) & \texttt{INTEGER} + \texttt{CHECK (... IN (0, 1))} & Dùng cho \texttt{MonAn.ConPhucVu} (\texttt{1} = còn bán, \texttt{0} = hết) và \texttt{MonAn.LaMonDacBiet}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption[Tổng hợp 17 bảng, 106 cột, 27 khóa ngoại và 31 ràng buộc \texttt{CHECK} trong CSDL vật lý]{Tổng hợp 17 bảng, 106 cột, 27 khóa ngoại và 31 ràng buộc \texttt{CHECK} trong \texttt{database/schema.sql}}
+  \label{tab:4.3-tong-hop-17-bang}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabularx}{\textwidth}{L{3.05cm} C{0.95cm} L{3.15cm} Y C{1.2cm}}
+    \toprule
+    \textbf{Tên bảng} & \textbf{Số cột} & \textbf{Khóa chính (PK)} & \textbf{Khóa ngoại (FK) $\rightarrow$ Bảng đích} & \textbf{Số \texttt{CHECK}} \\
+    \midrule
+    \texttt{KhuVuc} & 3 & \texttt{MaKV} & -- & 0 \\
+    \texttt{Ban} & 5 & \texttt{MaBan} & \texttt{MaKV} $\rightarrow$ \texttt{KhuVuc} & 2 \\
+    \texttt{NhanVien} & 6 & \texttt{MaNV} & -- & 2 \\
+    \texttt{TaiKhoan} & 3 & \texttt{TenDangNhap} & \texttt{MaNV} (\texttt{UNIQUE}) $\rightarrow$ \texttt{NhanVien} & 0 \\
+    \texttt{CaLamViec} & 4 & \texttt{MaCa} & -- & 0 \\
+    \texttt{PhanCong} & 4 & \texttt{(MaNV, MaCa, NgayLam)} & \texttt{MaNV} $\rightarrow$ \texttt{NhanVien}; \texttt{MaCa} $\rightarrow$ \texttt{CaLamViec}; \texttt{MaKV} $\rightarrow$ \texttt{KhuVuc} & 0 \\
+    \texttt{BanGiaoCa} & 7 & \texttt{MaBG} & \texttt{MaNVGiao}, \texttt{MaNVNhan} $\rightarrow$ \texttt{NhanVien}; \texttt{MaCa} $\rightarrow$ \texttt{CaLamViec} & 1 \\
+    \texttt{DanhMuc} & 4 & \texttt{MaDM} & -- & 1 \\
+    \texttt{MonAn} & 8 & \texttt{MaMon} & \texttt{MaDM} $\rightarrow$ \texttt{DanhMuc} & 4 \\
+    \texttt{LuotPhucVu} & 6 & \texttt{MaLuot} & \texttt{MaNV} $\rightarrow$ \texttt{NhanVien} & 2 \\
+    \texttt{LuotPhucVu\_Ban} & 4 & \texttt{(MaLuot, MaBan)} & \texttt{MaLuot} $\rightarrow$ \texttt{LuotPhucVu}; \texttt{MaBan} $\rightarrow$ \texttt{Ban} & 0 \\
+    \texttt{PhieuOrder} & 4 & \texttt{MaOrder} & \texttt{MaLuot} $\rightarrow$ \texttt{LuotPhucVu}; \texttt{MaNV} $\rightarrow$ \texttt{NhanVien} & 0 \\
+    \texttt{ChiTietOrder} & 9 & \texttt{(MaOrder, STT)} & \texttt{MaOrder} $\rightarrow$ \texttt{PhieuOrder}; \texttt{MaMon} $\rightarrow$ \texttt{MonAn} & 5 \\
+    \texttt{LichSuTrangThaiMon} & 8 & \texttt{MaLS} & \texttt{(MaOrder, STT)} $\rightarrow$ \texttt{ChiTietOrder}; \texttt{MaNV} $\rightarrow$ \texttt{NhanVien} & 2 \\
+    \texttt{YeuCauSuCo} & 12 & \texttt{MaYC} & \texttt{MaLuot} $\rightarrow$ \texttt{LuotPhucVu}; \texttt{(MaOrder, STT)} $\rightarrow$ \texttt{ChiTietOrder}; \texttt{MaNVTao}, \texttt{MaNVXuLy} $\rightarrow$ \texttt{NhanVien} & 3 \\
+    \texttt{HoaDon} & 11 & \texttt{MaHD} & \texttt{MaLuot} $\rightarrow$ \texttt{LuotPhucVu}; \texttt{MaNVThuNgan}, \texttt{MaNVDuyetGiam} $\rightarrow$ \texttt{NhanVien} & 5 \\
+    \texttt{ThanhToan} & 8 & \texttt{MaTT} & \texttt{MaHD} $\rightarrow$ \texttt{HoaDon}; \texttt{MaNV} $\rightarrow$ \texttt{NhanVien} & 4 \\
+    \midrule
+    \textbf{Tổng cộng (17 bảng)} & \textbf{106} & \textbf{14 PK đơn, 3 PK ghép} & \textbf{27 ràng buộc khóa ngoại (25 đơn, 2 ghép)} & \textbf{31} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Bốn quyết định thiết kế khóa vật lý đáng chú ý giúp lược đồ xử lý trơn tru các tình huống ngoại lệ thực tế của quán bia:
+\begin{itemize}
+  \item \textbf{Khóa ghép \texttt{(MaOrder, STT)} trên \texttt{ChiTietOrder}:} Thay vì dùng \texttt{(MaOrder, MaMon)}, việc đánh số thứ tự dòng \texttt{STT} cho phép trong cùng một lần gọi món, bàn khách có thể gọi cùng một món thành nhiều dòng có ghi chú chế biến khác nhau (ví dụ: 1 đĩa đậu lướt ván thường và 1 đĩa đậu rán già, không hành).
+  \item \textbf{Lưu vết ghép bàn và chuyển bàn qua cặp \texttt{TuLuc} -- \texttt{DenLuc}:} Trên bảng \texttt{LuotPhucVu\_Ban}, khi khách chuyển bàn (\texttt{UC08}), dòng bàn cũ được đóng bằng \texttt{DenLuc} thay vì xóa; nếu khách đổi ý chuyển quay lại đúng bàn từng ngồi trước đó trong cùng lượt, câu lệnh \texttt{INSERT ... ON CONFLICT(MaLuot, MaBan) DO UPDATE} mở lại dòng cũ (\texttt{DenLuc = NULL}) mà không vi phạm khóa chính.
+  \item \textbf{Không đặt \texttt{UNIQUE(MaLuot)} cứng trên \texttt{HoaDon}:} Theo quyết định \texttt{D8} và quy tắc mở lại bàn \texttt{R11}, một lượt phục vụ có thể phát sinh hóa đơn tạm bị chuyển sang \texttt{DaHuy} khi khách gọi thêm món rồi mới lập hóa đơn chính thức sau đó; do đó tầng giao dịch kiểm soát điều kiện \textit{``mỗi lượt chỉ có tối đa một hóa đơn khác \texttt{DaHuy}''}.
+  \item \textbf{Tách biệt thẩm quyền giảm giá qua \texttt{HoaDon.MaNVDuyetGiam}:} Cột để \texttt{NULL} đối với các mức giảm cố định $\le 10\%$ do Thu ngân tự áp dụng (\texttt{D7}), và tự động lưu mã Quản lý khi hóa đơn đồng bộ mức giảm bù sự cố \texttt{1--100\%} từ phiếu \texttt{YeuCauSuCo} (\texttt{R10}).
+\end{itemize}
+
+Bên cạnh các chỉ mục cây B-Tree tự động sinh cho 17 khóa chính và 4 cột \texttt{UNIQUE} (\texttt{KhuVuc.TenKV}, \texttt{Ban.SoBan}, \texttt{TaiKhoan.MaNV}, \texttt{DanhMuc.TenDM}), tệp \texttt{database/schema.sql} thiết lập \textbf{3 chỉ mục chuyên biệt} phục vụ truy vấn tần suất cao và cưỡng chế luật nghiệp vụ ngay ở tầng lưu trữ (Bảng~\ref{tab:4.4-chi-muc}).
+
+\begin{table}[H]
+  \centering
+  \caption{Danh sách 3 chỉ mục chuyên biệt trong cơ sở dữ liệu vật lý}
+  \label{tab:4.4-chi-muc}
+  \small
+  \setlength{\tabcolsep}{5.5pt}
+  \begin{tabularx}{\textwidth}{L{4.5cm} L{4.7cm} Y}
+    \toprule
+    \textbf{Tên chỉ mục} & \textbf{Bảng và biểu thức cột / lọc} & \textbf{Mục đích tối ưu truy vấn \& cưỡng chế luật} \\
+    \midrule
+    \texttt{IX\_ChiTietOrder\_\allowbreak HangDoi} &
+    \texttt{ChiTietOrder (NoiCheBien, TrangThai)} &
+    Tăng tốc truy vấn nạp hàng đợi thời gian thực liên tục của Bếp (\texttt{NoiCheBien = 'Bep'}) và Quầy bia (\texttt{'Quay'}) theo 4 trạng thái món đang hoạt động. \\
+    \midrule
+    \texttt{IX\_PhieuOrder\_\allowbreak Luot} &
+    \texttt{PhieuOrder (MaLuot)} &
+    Tăng tốc phép kết \texttt{LuotPhucVu} $\rightarrow$ \texttt{PhieuOrder} $\rightarrow$ \texttt{ChiTietOrder} khi mở chi tiết bàn, xếp hạng bảng ưu tiên và tính \texttt{TamTinh} hóa đơn. \\
+    \midrule
+    \texttt{UX\_LuotPhucVu\_\allowbreak Ban\_DangMo} &
+    \texttt{UNIQUE ON LuotPhucVu\_Ban (MaBan) WHERE DenLuc IS NULL} &
+    Chỉ mục duy nhất bộ phận (\textit{partial unique index}): tìm tức thời lượt đang mở của một bàn, đồng thời khóa cứng quy tắc \texttt{R1} ở mức CSDL (một bàn không bao giờ thuộc hai lượt đang mở cùng lúc). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==============================================================================
+\section{Thiết kế giao thức}
+\label{sec:4.3-giao-thuc}
+
+\subsection{Mô hình hai kênh giao tiếp tách biệt đọc/ghi và báo tin}
+\label{subsec:4.3.1-hai-kenh}
+
+Giao tiếp giữa trình duyệt trên các thiết bị trạm và máy chủ Node.js được phân tách rạch ròi thành hai kênh bổ trợ nhau:
+\begin{itemize}
+  \item \textbf{Kênh HTTP (\texttt{GET} / \texttt{POST} qua Express 5):} Đảm nhiệm chiều \textit{Trình duyệt $\rightarrow$ Máy chủ} cho toàn bộ thao tác tải trang, tải mảnh giao diện (\textit{partial HTML}), truy vấn số đếm JSON và \textbf{100\% các thao tác ghi thay đổi dữ liệu} (mở bàn, gửi order, đổi trạng thái chế biến, hủy món, thu tiền, dọn bàn, bàn giao ca\dots).
+  \item \textbf{Kênh WebSocket (qua Socket.IO 4.8~\cite{socketio_bootstrap}):} Đảm nhiệm chiều \textit{Máy chủ $\rightarrow$ Trình duyệt} với vai trò thuần túy là \textbf{kênh phát tín hiệu thông báo} (\textit{invalidation signal}) báo cho các màn hình liên quan biết dữ liệu vừa thay đổi để chủ động gọi \texttt{HTTP GET} nạp lại vùng giao diện tương ứng.
+\end{itemize}
+
+\begin{hoplythuyet}{Nguyên tắc kiến trúc: Không ghi dữ liệu qua kênh WebSocket}
+Việc quy định mọi thao tác ghi bắt buộc đi qua \texttt{HTTP POST} và chỉ phát sự kiện Socket.IO \textit{sau khi giao dịch CSDL đã \texttt{COMMIT} thành công} mang lại hai lợi ích cốt lõi: (1) toàn bộ lớp kiểm tra phiên đăng nhập, phân quyền vai trò/khu vực và xác thực dữ liệu chỉ cần đặt tập trung tại tầng route HTTP mà không lo lỗ hổng bỏ sót trên sự kiện socket; (2) khi thiết bị di động đi vào góc khuất Wi-Fi làm đứt kết nối WebSocket tạm thời, mọi thao tác bấm nút vẫn đảm bảo tính đúng đắn toàn vẹn, chỉ chuyển sang cơ chế đồng bộ dự phòng chậm hơn vài giây.
+\end{hoplythuyet}
+
+\subsection{Quy ước đường dẫn, kiểu phản hồi và bảng mã trạng thái HTTP}
+\label{subsec:4.3.2-quy-uoc-http}
+
+Không gian đường dẫn (\textit{URL namespace}) được phân hoạch theo đúng 6 vai trò tác nghiệp bằng quy ước \texttt{kebab-case}: \texttt{/phuc-vu}, \texttt{/bep}, \texttt{/quay}, \texttt{/thu-ngan}, \texttt{/don-ban} và \texttt{/quan-ly} (cùng nhóm xác thực \texttt{/login}, \texttt{/logout} và kiểm tra hệ thống \texttt{/health}):
+\begin{itemize}
+  \item \textbf{Yêu cầu \texttt{GET} (chỉ đọc, phi trạng thái):} Trả về trang HTML đầy đủ khi điều hướng menu, hoặc trả về một mảnh HTML bộ phận (như \texttt{GET /phuc-vu/so-do-ban}, \texttt{GET /phuc-vu/uu-tien}, \texttt{GET /phuc-vu/luot/:maLuot/chi-tiet}, \texttt{GET /bep/hang-doi}, \texttt{GET /thu-ngan/danh-sach}, \texttt{GET /don-ban/danh-sach}) để hàm \texttt{theoDoi()} thay thế mượt vào vùng DOM đang mở mà không làm giật trang hay đóng hộp thoại của người dùng.
+  \item \textbf{Yêu cầu \texttt{POST} (ghi dữ liệu -- hai mẫu phản hồi):}
+    \begin{enumerate}
+      \item \textit{Biểu mẫu chuyển trang (PRG -- Post/Redirect/Get):} Dùng cho đăng nhập, mở bàn, chuyển bàn, lập phiếu sự cố, bàn giao ca, quản lý món/nhân viên và phân công ca. Sau khi ghi CSDL thành công, máy chủ gắn thông báo một lần vào \texttt{req.session.thongBao = \{ loai, noiDung \}} rồi phản hồi chuyển hướng \texttt{302}/\texttt{303 See Other}. Đặc biệt, hàm \texttt{layThongBao()} trong \texttt{giao-dien.js} chỉ đọc và xóa thông báo khi kết xuất trang đầy đủ (\texttt{dau-trang.ejs}), ngăn các yêu cầu tải mảnh ngầm nuốt mất thông báo của người dùng.
+      \item \textit{Thao tác nhanh tại chỗ qua \texttt{fetch} (AJAX):} Dùng cho các nút bấm tần suất cao trên màn hình đang mở (gửi phiếu gọi món, \texttt{+1} bia nhanh, sửa/hủy món, xác nhận đã phục vụ, đổi trạng thái Bếp/Quầy, thu tiền, đóng lượt, đã dọn bàn). Máy chủ trả về đối tượng JSON thống nhất \texttt{\{ loai, thongBao, chuyenDen? \}} kèm mã trạng thái HTTP ngữ nghĩa (Bảng~\ref{tab:4.5-ma-http}) để trình duyệt bật hộp \textit{toast} qua \texttt{hienThongBao()}.
+    \end{enumerate}
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Bảng mã trạng thái HTTP và ý nghĩa kiểm soát nghiệp vụ trong hệ thống}
+  \label{tab:4.5-ma-http}
+  \small
+  \setlength{\tabcolsep}{5.5pt}
+  \begin{tabularx}{\textwidth}{C{1.65cm} L{5.35cm} Y}
+    \toprule
+    \textbf{Mã HTTP} & \textbf{Tình huống kích hoạt tại máy chủ} & \textbf{Ví dụ thông báo phản hồi thực tế} \\
+    \midrule
+    \texttt{200} & Thao tác đọc hoặc giao dịch ghi qua \texttt{fetch} hoàn tất hợp lệ. & \textit{``Đã gửi 2 món tới bếp/quầy.''} \\
+    \midrule
+    \texttt{302 / 303} & Hoàn tất biểu mẫu \texttt{POST} và điều hướng sang màn hình kế tiếp (\textit{Post/Redirect/Get}). & Mở bàn xong chuyển \texttt{303} sang \texttt{/phuc-vu/luot/:maLuot/goi-mon}. \\
+    \midrule
+    \texttt{400 / 422} & Dữ liệu đầu vào sai khuôn dạng (\texttt{400}) hoặc không thỏa điều kiện tiền đề nghiệp vụ (\texttt{422}). & \textit{``Chọn hoặc nhập lý do hủy''} (\texttt{400}); \textit{``Khách đoàn cần từ 10 khách''} (\texttt{422}). \\
+    \midrule
+    \texttt{401} & Xác thực đăng nhập thất bại hoặc tài khoản nhân viên đang ở trạng thái \texttt{NghiViec}. & \textit{``Sai tên đăng nhập hoặc mật khẩu''} (thông báo chung chống dò tài khoản). \\
+    \midrule
+    \texttt{403} & Sai vai trò (\texttt{requireRole}) hoặc bàn/lượt không thuộc khu phân công trong ca (\texttt{R6}). & \textit{``Bàn này không thuộc khu bạn được phân công''}. \\
+    \midrule
+    \texttt{404} & Đường dẫn hoặc mã thực thể (bàn, lượt, món, hóa đơn) không tồn tại. & \textit{``Không tìm thấy món''}. \\
+    \midrule
+    \texttt{409} & Xung đột trạng thái / ghi đè đồng thời (\texttt{T24}): trạng thái bản ghi vừa bị người khác đổi hoặc món vừa báo hết. & \textit{``Dữ liệu đã thay đổi, vui lòng tải lại''}; \textit{``Món vừa hết, chọn lại: \dots''}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{hopcode}{Ví dụ giao thức gửi phiếu gọi món qua \texttt{fetch} (\texttt{POST /phuc-vu/luot/12/goi-mon})}
+\begin{codeviet}
+# Yêu cầu HTTP (Content-Type: application/x-www-form-urlencoded)
+phieu=[{"maMon":1,"soLuong":4,"ghiChu":""},{"maMon":18,"soLuong":1,"ghiChu":"ít cay"}]
+
+# Phản hồi thành công - HTTP 200 OK (application/json)
+{ "loai": "success", "thongBao": "Đã gửi 2 món tới bếp/quầy.", "chuyenDen": "/phuc-vu/ban/5" }
+
+# Phản hồi xung đột khi Quầy vừa báo hết món - HTTP 409 Conflict (application/json)
+{ "loai": "warning", "thongBao": "Món vừa hết, chọn lại: Bia hơi ca 1L" }
+\end{codeviet}
+\end{hopcode}
+
+\subsection{Danh sách giao thức HTTP theo phân hệ}
+\label{subsec:4.3.3-danh-sach-endpoint}
+
+Bảng~\ref{tab:4.6-giao-thuc-http} tổng hợp toàn bộ danh mục điểm cuối (\textit{endpoints}) \texttt{GET} và \texttt{POST} đã cài đặt trong \texttt{src/app.js} và 10 tệp định tuyến nghiệp vụ tại \texttt{src/routes/*.js}.
+
+{\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{L{2.55cm} L{5.80cm} L{6.35cm}}
+  \caption{Danh mục đầy đủ các điểm cuối giao thức HTTP theo từng phân hệ}
+  \label{tab:4.6-giao-thuc-http} \\
+  \toprule
+  \textbf{Phân hệ} & \textbf{Điểm cuối \texttt{GET} (Trang, mảnh HTML, JSON)} & \textbf{Điểm cuối \texttt{POST} (Giao dịch ghi dữ liệu)} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{3}{c}{\footnotesize\itshape (Tiếp theo Bảng~\ref{tab:4.6-giao-thuc-http} ở trang trước)} \\
+  \toprule
+  \textbf{Phân hệ} & \textbf{Điểm cuối \texttt{GET} (Trang, mảnh HTML, JSON)} & \textbf{Điểm cuối \texttt{POST} (Giao dịch ghi dữ liệu)} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{3}{r}{\footnotesize\itshape (Còn tiếp ở trang sau)} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  \textbf{Xác thực \& Hệ thống} \newline (\texttt{auth.js}, \texttt{app.js}) &
+  \texttt{/} (tự điều hướng theo vai trò), \texttt{/login}, \texttt{/health} (JSON kiểm tra sống cho Cloud). &
+  \texttt{/login} (đăng nhập \& tái tạo phiên), \texttt{/logout} (hủy phiên \& xóa cookie). \\
+  \midrule
+
+  \textbf{Phục vụ} \newline (\texttt{nhan-ca.js}, \texttt{mo-ban.js}, \texttt{order.js}, \texttt{ban-giao-ca.js}) &
+  \texttt{/phuc-vu} (sơ đồ bàn \& tab ưu tiên), \texttt{/phuc-vu/\allowbreak so-do-ban}, \texttt{/phuc-vu/\allowbreak uu-tien}, \texttt{/phuc-vu/\allowbreak mo-ban}, \texttt{/phuc-vu/\allowbreak ban/:maBan}, \texttt{/phuc-vu/\allowbreak luot/:maLuot/\allowbreak chi-tiet}, \texttt{.../goi-mon}, \texttt{.../su-co}, \texttt{.../chuyen-ban}, \texttt{/phuc-vu/\allowbreak thong-bao}, \texttt{/phuc-vu/\allowbreak thong-bao/\allowbreak noi-dung}, \texttt{/phuc-vu/\allowbreak thong-bao/\allowbreak chua-xem} (JSON), \texttt{/phuc-vu/\allowbreak ban-giao-ca}. &
+  \texttt{/phuc-vu/\allowbreak mo-ban}, \texttt{/phuc-vu/\allowbreak luot/:maLuot/\allowbreak goi-mon}, \texttt{.../them-bia}, \texttt{.../mon/:maOrder/:stt/\allowbreak sua}, \texttt{.../huy}, \texttt{.../da-phuc-vu}, \texttt{.../yeu-cau-\allowbreak thanh-toan}, \texttt{.../su-co}, \texttt{.../su-co/:maYC/\allowbreak xong}, \texttt{.../chuyen-ban}, \texttt{/phuc-vu/\allowbreak ban-giao-ca}. \\
+  \midrule
+
+  \textbf{Bếp \& Quầy bia} \newline (\texttt{bep-quay.js} gắn tại \texttt{/bep}, \texttt{/quay}) &
+  \texttt{/bep}, \texttt{/quay} (tham số \texttt{?tab=mon}, \texttt{?cach=loai}), \texttt{/bep/hang-doi}, \texttt{/quay/hang-doi}, \texttt{/bep/mon-an}, \texttt{/quay/mon-an}. &
+  \texttt{/bep/mon/:hanhDong} (\texttt{bat-dau}, \texttt{san-sang}, \texttt{dong-y-huy}, \texttt{tu-choi}), \texttt{/quay/mon/:hanhDong} (\texttt{san-sang}, \texttt{dong-y-huy}, \texttt{tu-choi}), \texttt{.../het-mon}, \texttt{.../ban-lai}. \\
+  \midrule
+
+  \textbf{Thu ngân} \newline (\texttt{thu-ngan.js} -- cả Thu ngân \& Quản lý) &
+  \texttt{/thu-ngan} (tab chờ thanh toán \& \texttt{?tab=\allowbreak tong-ket}), \texttt{/thu-ngan/\allowbreak danh-sach}. &
+  \texttt{/thu-ngan/\allowbreak luot/:maLuot/\allowbreak hoa-don} (mở/lập HĐ tạm \& trả mảnh HTML), \texttt{/thu-ngan/\allowbreak hoa-don/:maHD/\allowbreak giam-gia}, \texttt{.../thanh-toan}, \texttt{.../mien-phi}, \texttt{.../dong-luot}. \\
+  \midrule
+
+  \textbf{Dọn bàn} \newline (\texttt{don-ban.js}) &
+  \texttt{/don-ban}, \texttt{/don-ban/\allowbreak danh-sach}. &
+  \texttt{/don-ban/xong} (xác nhận dọn sạch một hoặc nhiều bàn). \\
+  \midrule
+
+  \textbf{Quản lý} \newline (\texttt{quan-ly.js}, \texttt{nhan-vien.js}) &
+  \texttt{/quan-ly} (tổng quan quán), \texttt{/quan-ly/\allowbreak phan-cong}, \texttt{/quan-ly/mon}, \texttt{/quan-ly/mon/them}, \texttt{/quan-ly/mon/:maMon/sua}, \texttt{/quan-ly/\allowbreak nhan-vien}, \texttt{/quan-ly/su-co}, \texttt{/quan-ly/su-co/\allowbreak so-moi} (JSON), \texttt{/quan-ly/\allowbreak bao-cao}, \texttt{/quan-ly/\allowbreak bao-cao/\allowbreak xuat.csv}. &
+  \texttt{/quan-ly/\allowbreak phan-cong}, \texttt{/quan-ly/\allowbreak phan-cong/\allowbreak chep-tuan-truoc}, \texttt{/quan-ly/mon/them}, \texttt{/quan-ly/mon/:maMon/sua}, \texttt{.../het-mon}, \texttt{.../ban-lai}, \texttt{/quan-ly/\allowbreak nhan-vien/them}, \texttt{.../:maNV/sua}, \texttt{.../mat-khau}, \texttt{.../nghi-viec}, \texttt{.../di-lam-lai}, \texttt{/quan-ly/\allowbreak su-co/:maYC/nhan}, \texttt{.../dong}, \texttt{/quan-ly/\allowbreak luot/:maLuot/\allowbreak bo-ve}. \\
+\end{longtable}
+}
+
+\subsection{Giao thức thời gian thực (Socket.IO: 6 nhóm phòng, 6 sự kiện)}
+\label{subsec:4.3.4-socketio}
+
+Tại \texttt{src/app.js}, máy chủ chia sẻ trực tiếp \texttt{sessionMiddleware} cho tầng động cơ Socket.IO (\texttt{io.engine.use(sessionMiddleware)}). Ngay khi thiết lập kết nối, máy chủ đọc thông tin \texttt{socket.request.session.nguoiDung} để tự động xếp kết nối vào đúng \textbf{phòng (\textit{room})} theo vai trò (nếu chưa đăng nhập sẽ bị ngắt kết nối ngay bằng \texttt{socket.disconnect(true)}; trình duyệt tuyệt đối không có quyền tự gửi yêu cầu chọn phòng):
+\begin{itemize}
+  \item Bốn vai trò bộ phận \textbf{Bếp}, \textbf{Quầy bia}, \textbf{Thu ngân}, \textbf{Dọn bàn} được xếp tương ứng vào 4 phòng chung: \texttt{bep}, \texttt{quay}, \texttt{thu-ngan}, \texttt{don-ban}.
+  \item Vai trò \textbf{Phục vụ} được xếp vào phòng định danh cá nhân \texttt{phuc-vu:<MaNV>} để chỉ nhận thông báo món sẵn sàng, món hết hoặc kết quả duyệt hủy của đúng các bàn mình đang phụ trách (\texttt{D5}).
+  \item Vai trò \textbf{Quản lý} tham gia đồng thời hai phòng \texttt{quan-ly} và \texttt{phuc-vu:<MaNV>}, bao quát toàn bộ biến động của nhà hàng.
+\end{itemize}
+
+Toàn hệ thống chuẩn hóa gói gọn trong đúng \textbf{6 tên sự kiện thời gian thực} (Bảng~\ref{tab:4.7-su-kien-socket}). Gói tin sự kiện chỉ mang mã định danh tối giản (\texttt{maLuot}, \texttt{maOrder}, \texttt{maMon}, \texttt{maYC}) thay vì phát tán dữ liệu nhạy cảm; thiết bị nhận tin sẽ tự gọi \texttt{GET} mảnh giao diện qua HTTP (có kiểm tra lại phiên và quyền). Song song đó, mô-đun \texttt{chuong-thong-bao.js} dùng cơ chế \textit{hàng đợi tải lại 1 bước} (\texttt{taoTaiLaiCoHangDoi}) để không bao giờ bỏ sót sự kiện thứ hai xảy ra sát nhau lúc đang \texttt{fetch}, cập nhật số đỏ và bật thông báo nổi cho cả 6 vai trò. Khi rớt kết nối WebSocket, mô-đun \texttt{realtime.js} tự động kích hoạt chu kỳ hỏi lại (\textit{fallback polling}) mỗi \textbf{5 giây} và tự đồng bộ ngay khi kết nối lại (\texttt{reconnect}).
+
+\begin{table}[H]
+  \centering
+  \caption{Đặc tả 6 sự kiện thời gian thực Socket.IO và định tuyến phòng nhận tin}
+  \label{tab:4.7-su-kien-socket}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{3.0cm} Y L{4.8cm}}
+    \toprule
+    \textbf{Tên sự kiện} & \textbf{Thời điểm máy chủ phát tín hiệu (sau \texttt{COMMIT})} & \textbf{Các phòng (\textit{rooms}) nhận tin} \\
+    \midrule
+    \texttt{order:new} & Phục vụ gửi phiếu gọi món, gọi nhanh \texttt{+1} bia, hoặc Quản lý đóng sự cố chọn \textit{Làm lại món}. & \texttt{bep} và/hoặc \texttt{quay} (theo \texttt{NoiCheBien} của món trong phiếu), \texttt{quan-ly}. \\
+    \midrule
+    \texttt{item:status} & Món đổi trạng thái (nhận làm, sẵn sàng, sửa/hủy, duyệt/từ chối hủy, đã phục vụ, trả lại, hủy do bỏ về, đổi số bàn khi chuyển bàn). & Phòng bộ phận chế biến (\texttt{bep}/\texttt{quay}), \texttt{phuc-vu:<MaNV>} phụ trách lượt, \texttt{quan-ly}. \\
+    \midrule
+    \texttt{item:unavailable} & Bếp, Quầy hoặc Quản lý bấm \textit{Hết món} (chuyển các dòng \texttt{DaDat} sang \texttt{KhongPhucVu}) hoặc \textit{Bán lại}. & Phòng bộ phận chế biến, các \texttt{phuc-vu:<MaNV>} có bàn bị ảnh hưởng, \texttt{quan-ly}. \\
+    \midrule
+    \texttt{table:status} & Bàn/lượt đổi trạng thái hoặc người phụ trách (mở bàn, mở lại bàn \texttt{R11}, chuyển bàn, thanh toán đủ, đóng lượt, khách bỏ về, dọn xong, bàn giao ca). & Tập con liên quan trong \texttt{don-ban}, \texttt{thu-ngan}, \texttt{phuc-vu:<MaNV>}, \texttt{quan-ly}. \\
+    \midrule
+    \texttt{bill:requested} & Phục vụ gửi yêu cầu thanh toán hợp lệ cho bàn (\texttt{UC18}). & \texttt{thu-ngan}, \texttt{quan-ly}. \\
+    \midrule
+    \texttt{issue:new} & Phục vụ lập/hoàn tất yêu cầu chăm sóc, lập phiếu sự cố, hoặc Quản lý nhận/đóng sự cố. & \texttt{quan-ly}, \texttt{phuc-vu:<MaNV>} phụ trách, và \texttt{thu-ngan} (khi liên quan hóa đơn/bù sự cố). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==============================================================================
+\section{Thiết kế giao diện}
+\label{sec:4.4-giao-dien}
+
+\subsection{Nguyên tắc thiết kế chung}
+\label{subsec:4.4.1-nguyen-tac-ui}
+
+Toàn bộ các khung mẫu EJS trong \texttt{src/views/} tuân thủ nghiêm ngặt quy chuẩn thiết kế nội bộ tại \texttt{docs/03-thiet-ke/HUONG\_DAN\_GIAO\_DIEN.md} với 5 nguyên tắc cốt lõi hướng tới môi trường vận hành ồn, nhịp độ nhanh của quán bia hơi:
+\begin{enumerate}
+  \item \textbf{Ưu tiên thiết bị di động trước (\textit{Mobile-first}):} Giao diện Phục vụ và Dọn bàn được tối ưu cho thao tác ngón cái một tay ở bề rộng \texttt{375px} không cuộn ngang; màn hình Bếp và Quầy bia thiết kế cho máy tính bảng đặt ngang (\texttt{1024px}) chữ lớn đọc từ xa; màn hình Thu ngân và Quản lý khai thác không gian đa cột trên máy tính (\texttt{1366px}).
+  \item \textbf{Tối thiểu hóa số lần chạm:} Gọi một món hoàn tất trong tối đa 3 chạm; mọi nút bấm có chiều cao tối thiểu \texttt{44px} (\texttt{48px} trên khung điện thoại), tuyệt đối không dùng nút cỡ nhỏ cho thao tác chính và đặt các hành động lặp lại nhiều nhất (\textit{Gọi món}, \texttt{+1} bia, \textit{Đã phục vụ}) ngay trên bề mặt thẻ.
+  \item \textbf{Không phụ thuộc đơn thuần vào màu sắc:} Mọi trạng thái bàn và món đều hiển thị đồng thời \textit{màu nền + nhãn chữ tiếng Việt rõ nghĩa} (riêng bàn \textit{Chờ dọn} có thêm đường viền nét đứt), đảm bảo dễ nhận diện dưới ánh sáng chói ngoài vỉa hè hoặc với người khiếm khuyết sắc giác.
+  \item \textbf{Ngôn ngữ nghiệp vụ tiếng Việt nhất quán:} Toàn bộ nút lệnh, tiêu đề và thông báo viết tiếng Việt có dấu đúng thuật ngữ nhà hàng (\textit{``Gửi bếp/quầy''}, \textit{``Yêu cầu hủy''}, \textit{``Đã phục vụ''}), bật sẵn bàn phím số trên điện thoại qua thuộc tính \texttt{inputmode="numeric"} cho ô số khách và tiền mặt.
+  \item \textbf{Chốt chặn thao tác không thể hoàn tác:} Các hành động nhạy cảm như hủy món, báo hết món, xác nhận thu tiền, đóng lượt khách bỏ về hoặc bàn giao ca đều bắt buộc qua hộp xác nhận (\texttt{data-xac-nhan}) hoặc trường nhập/chọn lý do (\texttt{required}).
+\end{enumerate}
+
+\subsection{Hệ màu chủ đề và quy ước hiển thị trạng thái}
+\label{subsec:4.4.2-he-mau-trang-thai}
+
+Bảng màu nhận diện lấy cảm hứng từ đặc trưng quán bia hơi Hà Nội và được khai báo tập trung qua hệ biến CSS \texttt{--mau-*} tại \texttt{src/public/css/style.css}: màu xanh vỏ chai bia đậm \texttt{\#14452f} (\texttt{--mau-chai}) cho thanh tiêu đề trên cùng, xanh lá chủ đạo \texttt{\#1b6b45} (\texttt{--mau-chinh}) cho nút hành động chính \texttt{btn-primary}, vàng hổ phách màu bia \texttt{\#f2b134} (\texttt{--mau-bia}) làm điểm nhấn mục đang chọn và đường viền tiêu điểm (\texttt{:focus-visible}), trên nền sáng dịu mắt \texttt{\#f4f6f3} (\texttt{--mau-nen}). Phông chữ \textit{Be Vietnam Pro} bật thuộc tính \texttt{font-variant-numeric: tabular-nums} giúp các cột đơn giá, thành tiền và đồng hồ đếm phút luôn thẳng hàng tuyệt đối.
+
+Để tránh sai lệch nhãn chữ giữa các màn hình, mọi tệp EJS đều gọi bộ hàm hiển thị dùng chung gắn trong \texttt{app.locals} (\texttt{tenTrangThaiBan}, \texttt{tenTrangThaiMon}, \texttt{tenTrangThaiLuot}, \texttt{tenVaiTro}, \texttt{dinhDangTien}) kết hợp cùng lớp CSS trạng thái thống nhất (Bảng~\ref{tab:4.8-mau-trang-thai} và Hình~\ref{fig:4.3-ui-chu-thich-mau}).
+
+\begin{table}[H]
+  \centering
+  \caption{Quy ước lớp CSS, màu sắc và nhãn hiển thị cho trạng thái Bàn và Món gọi}
+  \label{tab:4.8-mau-trang-thai}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{3.10cm} L{3.45cm} @{\hspace{10pt}} L{3.95cm} Y}
+    \toprule
+    \textbf{Trạng thái Bàn} & \textbf{Cách thể hiện (\texttt{ban-*})} & \textbf{Trạng thái Món} & \textbf{Cách thể hiện (\texttt{mon-*})} \\
+    \midrule
+    \textbf{Trống} (\texttt{Trong}) & Nền trắng, viền xám nhạt & \textbf{Đã đặt} (\texttt{DaDat}) & Huy hiệu xanh xám nhạt \\
+    \midrule
+    \textbf{Có khách} (\texttt{CoKhach}) & Nền vàng nhạt \texttt{\#fdf3dc}, viền vàng \texttt{\#e0a020} & \textbf{Đang làm} (\texttt{DangChuanBi}) & Huy hiệu vàng nhạt, chữ nâu đậm \\
+    \midrule
+    \textbf{Chờ thanh toán} (\texttt{ChoThanhToan}) & Nền xanh dương nhạt \texttt{\#e3edfb}, chữ xanh đậm & \textbf{Sẵn sàng} (\texttt{SanSang}) & \textbf{Nền xanh đậm, chữ trắng} (nổi bật nhất để gọi bưng ngay) \\
+    \midrule
+    \textbf{Chờ dọn} (\texttt{ChoDon}) & Nền xám nhạt, \textbf{viền nét đứt} đặc trưng & \textbf{Đã phục vụ} (\texttt{DaPhucVu}) & Huy hiệu xám nhạt (đã hoàn tất) \\
+    \cmidrule(lr){3-4}
+    & & \textbf{Chờ hủy} (\texttt{ChoHuy}) & Cam nhạt + gạch ngang tạm tính \\
+    \cmidrule(lr){3-4}
+    & & \textbf{Đã hủy} / \textbf{Hết món} / \textbf{Trả lại} & Xám mờ, gạch ngang tên \& giá (\texttt{.mon-khong-tinh-tien}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\hinhminhhoa[0.68\textwidth]{UI_03_ChuThichMauBan.png}{Thanh chú thích màu và viền nét đứt của 4 trạng thái bàn trên màn hình Sơ đồ bàn}{fig:4.3-ui-chu-thich-mau}
+
+\subsection{Thiết kế thanh điều hướng (menu) theo vai trò}
+\label{subsec:4.4.3-menu-vai-tro}
+
+Cấu trúc điều hướng được sinh tự động ở phía máy chủ từ cấu hình \texttt{MENU} và \texttt{THANH\_DUOI} trong \texttt{src/\allowbreak middleware/\allowbreak giao-\allowbreak dien.js} thông qua hai tệp \texttt{partials/\allowbreak dau-\allowbreak trang.ejs} và \texttt{cuoi-\allowbreak trang.ejs}, thích ứng theo từng cặp \textit{vai trò -- thiết bị} (Bảng~\ref{tab:4.9-menu-vai-tro}, Hình~\ref{fig:4.4-ui-menu-quan-ly} và Hình~\ref{fig:4.5-ui-thanh-duoi-phuc-vu}). Thuật toán \texttt{timMucDangMo()} đối chiếu tiền tố đường dẫn dài nhất để luôn tô sáng chính xác mục đang hoạt động (ví dụ khi mở \texttt{/phuc-vu/\allowbreak ban-giao-ca} sẽ tô sáng mục \textit{Bàn giao ca} thay vì mục gốc \textit{Sơ đồ bàn}).
+
+\begin{table}[H]
+  \centering
+  \caption{Thiết kế thanh điều hướng thích ứng theo 6 vai trò và thiết bị sử dụng}
+  \label{tab:4.9-menu-vai-tro}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.25cm} L{2.45cm} L{3.65cm} Y}
+    \toprule
+    \textbf{Vai trò} & \textbf{Thiết bị chính} & \textbf{Kiểu khung điều hướng} & \textbf{Các mục điều hướng (sắp theo tần suất thao tác)} \\
+    \midrule
+    \textbf{Phục vụ} & Điện thoại (\texttt{375px}) / Máy tính & Thanh trên gọn + \textbf{thanh dưới cố định 3 nút lớn} (điện thoại); thanh ngang (máy tính) & \textit{Bàn} (\texttt{/phuc-vu}) $\cdot$ \textit{Thông báo} (\texttt{/phuc-vu/thong-bao}, kèm huy hiệu số đỏ chưa đọc) $\cdot$ \textit{Bàn giao ca} (\texttt{/phuc-vu/ban-giao-ca}). \\
+    \midrule
+    \textbf{Dọn bàn} & Điện thoại (\texttt{375px}) & Khung điện thoại thanh trên gọn (tập trung 1 màn duy nhất) & \textit{Bàn chờ dọn} (\texttt{/don-ban}) kèm nút Đăng xuất nhanh. \\
+    \midrule
+    \textbf{Bếp / Quầy} & Máy tính bảng ngang (\texttt{1024px}) & Thanh ngang trên cùng + chuyển đổi 2 tab lớn tại trang & \textit{Hàng đợi bếp} (\texttt{/bep}) hoặc \textit{Hàng đợi quầy} (\texttt{/quay}), bên trong có tab \textit{Báo hết món / Thực đơn bộ phận}. \\
+    \midrule
+    \textbf{Thu ngân} & Máy tính (\texttt{1366px}) & Thanh ngang trên cùng + 2 tab nghiệp vụ & \textit{Chờ thanh toán} (\texttt{/thu-ngan}) $\cdot$ \textit{Tổng kết ca} (\texttt{/thu-ngan?tab=tong-ket}). \\
+    \midrule
+    \textbf{Quản lý} & Máy tính (\texttt{1366px}) / Điện thoại & \textbf{Menu dọc cố định bên trái} từ \texttt{992px} trở lên (\texttt{.menu-doc}); thu gọn trên màn hẹp & 9 mục: \textit{Tổng quan} $\cdot$ \textit{Sơ đồ bàn} $\cdot$ \textit{Phân công ca} $\cdot$ \textit{Thực đơn} $\cdot$ \textit{Nhân viên} $\cdot$ \textit{Bàn giao ca} $\cdot$ \textit{Thu ngân} $\cdot$ \textit{Sự cố} (kèm số đỏ sự cố mới) $\cdot$ \textit{Báo cáo}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\hinhminhhoa[0.90\textwidth]{UI_04_MenuDocQuanLy.png}{Bố cục thanh điều hướng dọc bên trái của vai trò Quản lý trên màn hình máy tính (\texttt{1366px})}{fig:4.4-ui-menu-quan-ly}
+
+\hinhminhhoa[0.62\textwidth]{UI_05_ThanhDuoiPhucVu.png}{Thanh điều hướng dưới cố định 3 nút lớn kèm huy hiệu số đỏ của vai trò Phục vụ trên điện thoại (\texttt{375px})}{fig:4.5-ui-thanh-duoi-phuc-vu}
+
+\subsection{Thiết kế các màn hình chức năng chính}
+\label{subsec:4.4.4-man-hinh-chinh}
+
+Chín cụm màn hình tác nghiệp chính được thiết kế chuyên biệt hóa theo từng luồng Use Case đã phân tích:
+
+\textbf{a) Màn hình Đăng nhập (\texttt{views/auth/dang-nhap.ejs} -- Hình~\ref{fig:4.6-ui-dang-nhap}):} Khung thẻ gọn đặt chính giữa nền xanh thương hiệu, chỉ gồm hai trường \textit{Tên đăng nhập} và \textit{Mật khẩu}. Sau khi xác thực thành công, máy chủ tự động điều hướng nhân viên về đúng trang chủ của vai trò (\texttt{trangChinhTheoVaiTro}); mọi lỗi sai mật khẩu, sai tên đăng nhập hoặc tài khoản đang \texttt{NghiViec} đều hiển thị chung một câu thông báo duy nhất nhằm chống rò rỉ danh sách tài khoản.
+
+\hinhminhhoa[0.62\textwidth]{UI_06_DangNhap.png}{Màn hình Đăng nhập hệ thống trên khung nhìn di động (\texttt{375px})}{fig:4.6-ui-dang-nhap}
+
+\textbf{b) Sơ đồ bàn theo khu vực và Tab Cần ưu tiên (\texttt{views/nhan-ca/} -- Hình~\ref{fig:4.7-ui-so-do-ban}, Hình~\ref{fig:4.8-ui-tab-uu-tien}):} Trên đầu màn hình hiển thị ca trực, khu vực được giao cùng hộp ghi chú bàn giao từ ca trước (nếu có) và thanh chuyển đổi hai tab lớn \textit{Sơ đồ bàn} / \textit{Cần ưu tiên}. Ở tab \textit{Sơ đồ bàn}, lưới ô bàn bố trí 4 cột trên điện thoại (6 cột trên máy tính) chia theo 3 khu vực (\textit{Trong nhà}, \textit{Tầng 2}, \textit{Vỉa hè}); mỗi ô hiển thị số bàn, nhãn trạng thái, số khách, số phút đã ngồi và huy hiệu ghép bàn (\texttt{Gộp 15+16}), đồng thời làm mờ (\texttt{.khac-khu}) các bàn ngoài khu phân công theo luật \texttt{R6}. Ở tab \textit{Cần ưu tiên}, hệ thống tự động xếp hạng các lượt bàn đang phụ trách theo 5 mức khẩn cấp giảm dần: (1) có món \texttt{SanSang} chờ bưng ra $\rightarrow$ (2) có sự cố/yêu cầu chưa đóng $\rightarrow$ (3) có món chờ chế biến quá 15 phút $\rightarrow$ (4) đang phục vụ bình thường $\rightarrow$ (5) đã gửi chờ thu ngân.
+
+\hinhminhhoa[0.64\textwidth]{UI_07_SoDoBan.png}{Màn hình Sơ đồ bàn theo khu vực của Phục vụ hiển thị màu trạng thái và huy hiệu bàn ghép}{fig:4.7-ui-so-do-ban}
+
+\hinhminhhoa[0.64\textwidth]{UI_08_TabCanUuTien.png}{Tab Cần ưu tiên tự động xếp hạng bàn có món sẵn sàng, sự cố mở và món chờ quá 15 phút}{fig:4.8-ui-tab-uu-tien}
+
+\textbf{c) Màn hình Mở và ghép bàn (\texttt{views/mo-ban/index.ejs} -- Hình~\ref{fig:4.9-ui-mo-ban}):} Khi chạm vào một bàn \texttt{Trong} từ sơ đồ, bàn đó được tích chọn sẵn. Nhân viên điều chỉnh số lượng khách bằng nút cộng/trừ lớn và có thể chạm chọn thêm các bàn trống cùng khu để ghép bàn cho đoàn đông; thanh chỉ báo động tính tổng số ghế tức thời và cảnh báo nếu chưa đủ ghế so với số khách (\texttt{R1}), mở xong chuyển thẳng sang màn gọi món.
+
+\hinhminhhoa[0.64\textwidth]{UI_09_MoBanGhep.png}{Màn hình Mở bàn khi chọn ghép 2 bàn trống kèm chỉ báo kiểm tra tổng số ghế}{fig:4.9-ui-mo-ban}
+
+\textbf{d) Màn hình Thực đơn gọi món và Xem lại phiếu (\texttt{views/order/goi-mon.ejs} -- Hình~\ref{fig:4.10-ui-goi-mon}, Hình~\ref{fig:4.11-ui-goi-mon-xem-lai}):} Phía trên là dải nút danh mục cuộn ngang; toàn bộ 40 món trong thực đơn mẫu đều gắn ảnh chụp thực tế (\texttt{public/images/mon/mon-1..40.jpg}, chạm vào ảnh sẽ mở hộp \texttt{<dialog>} phóng to kèm mô tả để giới thiệu cho khách theo \texttt{UC10}), tự động ẩn các món đang hết hàng (\texttt{ConPhucVu = 0}) và gắn nhãn nổi bật cho món đặc sản. Nút giảm/tăng số lượng (\texttt{-}/\texttt{+}) cỡ \texttt{44px} cập nhật ngay vào thanh giỏ hàng cố định dưới đáy. Khi bấm \textit{Xem lại}, màn hình chuyển sang bước kiểm tra cuối cho phép gắn chip ghi chú nhanh (\textit{ít cay}, \textit{không đá}, \textit{rán già}\dots) và hiển thị rõ số lượng món sẽ định tuyến về \textbf{Bếp} hay \textbf{Quầy bia} trước khi bấm \textit{Gửi bếp/quầy}.
+
+\hinhminhhoa[0.64\textwidth]{UI_10_GoiMonThucDon.png}{Màn hình Gọi món với thanh danh mục cuộn ngang, ảnh thực tế món ăn và thanh giỏ cố định}{fig:4.10-ui-goi-mon}
+
+\hinhminhhoa[0.64\textwidth]{UI_11_GoiMonXemLai.png}{Màn hình Xem lại giỏ món kèm chip ghi chú chế biến nhanh và tóm tắt định tuyến Bếp / Quầy}{fig:4.11-ui-goi-mon-xem-lai}
+
+\textbf{e) Màn hình Chi tiết bàn và Hộp thoại hủy món (\texttt{views/order/ban.ejs} -- Hình~\ref{fig:4.12-ui-chi-tiet-ban}, Hình~\ref{fig:4.13-ui-huy-mon}):} Hiển thị tổng quan lượt khách, tạm tính hiện tại (kèm dòng dự kiến giảm giá nếu bàn có phiếu sự cố đã được Quản lý duyệt bù trừ), nút \textit{Gọi món} và dải nút gọi nhanh \textbf{\texttt{+1}} một chạm cho đúng các loại bia bàn đã uống (hoặc mặc định \textit{Bia hơi cốc 0,5L} khi bàn chưa gọi bia). Danh sách món được gom nhóm trực quan theo từng lần gọi (\textit{Lần gọi 1, Lần gọi 2\dots}); trên mỗi dòng món chỉ xuất hiện đúng các nút hợp lệ theo trạng thái (\textit{Sửa} và \textit{Hủy} khi \texttt{DaDat}; \textit{Yêu cầu hủy} khi \texttt{DangChuanBi}; \textit{Đã phục vụ} nổi bật khi \texttt{SanSang}; \textit{Báo sự cố} khi đã lên món). Bấm hủy món sẽ mở hộp thoại bắt buộc chọn hoặc nhập lý do trước khi gửi (\texttt{R2}).
+
+\hinhminhhoa[0.64\textwidth]{UI_12_ChiTietBan.png}{Màn hình Chi tiết bàn gom món theo từng lần gọi, dải nút \texttt{+1} bia nhanh và nút xác nhận Đã phục vụ}{fig:4.12-ui-chi-tiet-ban}
+
+\hinhminhhoa[0.64\textwidth]{UI_13_HopThoaiHuyMon.png}{Hộp thoại bắt buộc chọn hoặc nhập lý do khi thực hiện hủy món / gửi yêu cầu hủy}{fig:4.13-ui-huy-mon}
+
+\textbf{f) Hàng đợi Bếp và Hàng đợi Quầy bia trên máy tính bảng (\texttt{views/bep/} -- Hình~\ref{fig:4.14-ui-hang-doi-bep}, Hình~\ref{fig:4.15-ui-hang-doi-quay}):} Màn hình Bếp chia 4 cột trực quan (\textit{Chờ làm $\cdot$ Đang làm $\cdot$ Yêu cầu hủy $\cdot$ Sẵn sàng}); mỗi thẻ món hiển thị số bàn cỡ lớn, ghi chú chế biến và \textbf{đồng hồ kép} (\texttt{chờ X phút $\cdot$ nấu Y phút}): đồng hồ tổng chờ tính xuyên suốt từ \texttt{PhieuOrder.ThoiGian} (tự tô viền cảnh báo đỏ khi vượt quá 15 phút), còn đồng hồ nấu tính từ lần đầu tiên chuyển sang \texttt{DangChuanBi} (không bị đặt lại về 0 nếu Bếp từ chối yêu cầu hủy). Màn hình Quầy bia lược bỏ bước trung gian \textit{Bắt đầu làm} (rót xong bấm thẳng \textit{Sẵn sàng}), ưu tiên đẩy bàn mới gọi lần đầu lên trước và cung cấp thêm chế độ \textbf{Gom theo loại đồ uống} để nhân viên rót một lượt nhiều cốc/ca cùng loại cho nhiều bàn.
+
+\hinhminhhoa[0.92\textwidth]{UI_14_HangDoiBep.png}{Màn hình Hàng đợi Bếp 4 cột kèm đồng hồ kép và cảnh báo món chờ quá 15 phút trên máy tính bảng (\texttt{1024px})}{fig:4.14-ui-hang-doi-bep}
+
+\hinhminhhoa[0.92\textwidth]{UI_15_HangDoiQuay.png}{Màn hình Hàng đợi Quầy bia ở chế độ gom nhóm đồ uống theo loại để rót hàng loạt (\texttt{1024px})}{fig:4.15-ui-hang-doi-quay}
+
+\textbf{g) Màn hình Thu ngân hai cột (\texttt{views/thu-ngan/} -- Hình~\ref{fig:4.16-ui-thu-ngan}):} Dùng chung cho cả Thu ngân và Quản lý. Cột trái liệt kê danh sách bàn đang chờ thanh toán (kèm thời gian chờ, cảnh báo nếu còn sự cố chưa xử lý xong và khu vực hóa đơn tạm vừa hủy do khách gọi thêm theo \texttt{R11}); cột phải hiển thị chi tiết hóa đơn của bàn đang chọn: bảng món (gạch ngang rõ các dòng không tính tiền), hộp \textit{Ghi chú từ Quản lý} tự động đồng bộ mức giảm giá sự cố \texttt{1--100\%}, khung chọn giảm giá cố định ($\le 10\%$), khung ghi nhận nhiều đợt thu tiền mặt/chuyển khoản (\texttt{N4}) tự tính tiền thừa trả khách, mã QR chuyển khoản tĩnh (\texttt{qr-thanh-toan.png}), cùng hai nút chốt cuối luồng là \textit{In hóa đơn} và \textit{Đóng lượt}.
+
+\hinhminhhoa[0.94\textwidth]{UI_16_ThuNganHoaDon.png}{Màn hình Thu ngân bố cục hai cột hiển thị danh sách bàn chờ và chi tiết thanh toán hóa đơn (\texttt{1366px})}{fig:4.16-ui-thu-ngan}
+
+\textbf{h) Màn hình Dọn bàn (\texttt{views/don-ban/} -- Hình~\ref{fig:4.17-ui-don-ban}):} Tối giản cho điện thoại với danh sách thẻ bàn đang ở trạng thái \texttt{ChoDon} sắp xếp theo số phút chờ giảm dần kèm nguồn gốc giải phóng bàn (đóng lượt, chuyển bàn hay khách bỏ về). Các bàn ghép thuộc cùng một lượt đã đóng được gom chung trên một thẻ để dễ nhận biết vị trí nhưng vẫn có nút \textit{Đã dọn} độc lập cho từng bàn (\texttt{D11}).
+
+\hinhminhhoa[0.62\textwidth]{UI_17_DonBan.png}{Màn hình danh sách Bàn chờ dọn kèm thời gian chờ trên điện thoại nhân viên Dọn bàn (\texttt{375px})}{fig:4.17-ui-don-ban}
+
+\textbf{i) Các màn hình điều hành của Quản lý (\texttt{views/quan-ly/} -- Hình~\ref{fig:4.18-ui-quan-ly-mon}, Hình~\ref{fig:4.19-ui-phan-cong}):} Bao gồm trang Tổng quan thời gian thực toàn quán, trang Quản lý thực đơn (thêm/sửa món, bật/tắt bán, cắt cúp và tải ảnh trực tiếp lưu vào \texttt{mon-<MaMon>.jpg}), trang Xử lý sự cố, trang Nhân viên \& Tài khoản, và trang Lịch phân công ca theo tuần từ Thứ Hai đến Chủ Nhật hiển thị viên màu theo ca--khu kèm nút \textit{Chép lịch tuần trước} (\texttt{D14}).
+
+\hinhminhhoa[0.92\textwidth]{UI_18_QuanLyMon.png}{Màn hình Quản lý thực đơn kèm ảnh món ăn, trạng thái bán và thao tác báo hết món (\texttt{1366px})}{fig:4.18-ui-quan-ly-mon}
+
+\hinhminhhoa[0.92\textwidth]{UI_19_PhanCongCa.png}{Màn hình Quản lý lịch phân công ca theo tuần kèm chức năng chép nhanh lịch tuần trước (\texttt{1366px})}{fig:4.19-ui-phan-cong}
+
+\subsection{Thiết kế báo cáo, tổng kết ca và mẫu in hóa đơn 80mm}
+\label{subsec:4.4.5-bao-cao-hoa-don}
+
+Ba đầu ra tổng hợp số liệu và chứng từ in ấn được thiết kế bám sát quy trình đối soát cuối ca và cuối kỳ của nhà hàng:
+\begin{itemize}
+  \item \textbf{Tổng kết thu theo ca (\texttt{views/\allowbreak thu-ngan/\allowbreak index.ejs} ở chế độ \texttt{?tab=\allowbreak tong-ket} -- Hình~\ref{fig:4.20-ui-tong-ket-ca}):} Tổng hợp trong khung giờ ca hiện tại 4 chỉ số (tổng số hóa đơn, tổng thu tiền mặt, tổng thu chuyển khoản, tổng thực thu) và bảng chi tiết từng giao dịch \texttt{ThanhToan}. Hệ thống tự phân tách góc nhìn theo vai trò: Thu ngân chỉ xem các khoản do chính mình thu để kiểm đếm bàn giao két cá nhân, trong khi Quản lý xem toàn bộ khoản thu của quán kèm cột tên nhân viên Thu ngân thực hiện.
+  \item \textbf{Mẫu in hóa đơn nhiệt khổ giấy 80mm (\texttt{views/\allowbreak thu-ngan/\allowbreak \_hoa-don.ejs} + \texttt{thu-\allowbreak ngan.css} -- Hình~\ref{fig:4.21-ui-in-hoa-don}):} Tích hợp khối \texttt{.tn-ban-in} ẩn trên màn hình thường và tự động dàn trang khổ \texttt{80mm} khi gọi \texttt{window.print()} qua tập luật CSS \texttt{@media print}. Phiếu in gồm tiêu đề quán (\texttt{BIA HƠI HÀ NỘI -- NHÓM 4}), mã hóa đơn định dạng \texttt{HD-0001}, ngày và khung giờ vào -- ra, số bàn, số khách, tên Thu ngân và Phục vụ, bảng các dòng món tính tiền (tự động lọc bỏ các dòng hủy/hết/trả lại), tiền hàng, khuyến mại kèm lý do giảm giá, tổng thanh toán, cơ cấu tiền mặt/chuyển khoản và tiền thừa trả khách.
+  \item \textbf{Báo cáo thống kê đa kỳ và xuất CSV (\texttt{views/quan-ly/bao-cao.ejs} -- Hình~\ref{fig:4.22-ui-bao-cao}):} Cho phép Quản lý lọc theo 5 loại kỳ (\textit{Ngày, Tuần tính từ Thứ Hai, Tháng, Quý, Năm} -- chỉ tính hóa đơn \texttt{DaThanhToan} theo thời điểm thu đủ tiền), trình bày 4 thẻ chỉ số doanh thu (tổng doanh thu, số hóa đơn \& trung bình/HĐ, tỷ trọng tiền mặt, tỷ trọng chuyển khoản) cùng 3 bảng phân tích sâu: \textit{Top 5 món bán chạy}, \textit{Sản lượng bia đã phục vụ theo loại} và \textit{Nhật ký món hủy / trả lại / hết món} (kèm thời điểm, bàn, lý do và người thao tác). Nút \textit{Xuất Excel (CSV)} (\texttt{GET /quan-ly/bao-cao/xuat.csv}) sinh tệp đính kèm có ký tự đánh dấu \textbf{UTF-8 BOM} (\texttt{\textbackslash uFEFF}) để Microsoft Excel mở đúng tiếng Việt có dấu và giữ số tiền ở dạng số nguyên tính toán được.
+\end{itemize}
+
+\hinhminhhoa[0.92\textwidth]{UI_20_TongKetCa.png}{Màn hình Tổng kết thu theo ca phục vụ đối soát tiền mặt và chuyển khoản cuối ca (\texttt{1366px})}{fig:4.20-ui-tong-ket-ca}
+
+\hinhminhhoa[0.76\textwidth]{UI_21_InHoaDon80mm.png}{Bản xem trước mẫu in hóa đơn thanh toán khổ giấy nhiệt 80mm (\texttt{@media print})}{fig:4.21-ui-in-hoa-don}
+
+\hinhminhhoa[0.92\textwidth]{UI_22_BaoCaoThongKe.png}{Màn hình Báo cáo thống kê theo kỳ của Quản lý với 4 thẻ doanh thu, 3 bảng phân tích và nút xuất CSV (\texttt{1366px})}{fig:4.22-ui-bao-cao}
+
+Để thuận tiện cho việc kiểm chứng giao diện trên dữ liệu mẫu sau lệnh \texttt{npm run db:reset}, Bảng~\ref{tab:4.10-danh-muc-anh-ui} tổng hợp quy cách khung nhìn (\textit{viewport}), tài khoản vai trò và tên tệp ảnh tương ứng của toàn bộ 20 hình giao diện trong Chương~\ref{chap:thiet-ke}.
+
+{\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{C{1.55cm} L{4.35cm} L{5.05cm} C{1.85cm} C{1.55cm}}
+  \caption{Tổng hợp 20 màn hình giao diện minh họa, tệp ảnh, tài khoản và bề rộng khung nhìn chuẩn}
+  \label{tab:4.10-danh-muc-anh-ui} \\
+  \toprule
+  \textbf{Hình} & \textbf{Tên tệp ảnh (\texttt{figures/})} & \textbf{Màn hình / Thành phần giao diện} & \textbf{Tài khoản} & \textbf{Khung (px)} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{5}{c}{\footnotesize\itshape (Tiếp theo Bảng~\ref{tab:4.10-danh-muc-anh-ui} ở trang trước)} \\
+  \toprule
+  \textbf{Hình} & \textbf{Tên tệp ảnh (\texttt{figures/})} & \textbf{Màn hình / Thành phần giao diện} & \textbf{Tài khoản} & \textbf{Khung (px)} \\
+  \midrule
+  \endhead
+
+  \bottomrule
+  \endlastfoot
+
+  Hình~\ref{fig:4.3-ui-chu-thich-mau} & \texttt{UI\_03\_ChuThichMauBan.png} & Chú thích màu 4 trạng thái bàn trên sơ đồ bàn & \texttt{phucvu} & \texttt{375} \\
+  Hình~\ref{fig:4.4-ui-menu-quan-ly} & \texttt{UI\_04\_MenuDocQuanLy.png} & Thanh điều hướng dọc bên trái của Quản lý & \texttt{quanly} & \texttt{1366} \\
+  Hình~\ref{fig:4.5-ui-thanh-duoi-phuc-vu} & \texttt{UI\_05\_ThanhDuoiPhucVu.png} & Thanh điều hướng dưới 3 nút của Phục vụ & \texttt{phucvu} & \texttt{375} \\
+  Hình~\ref{fig:4.6-ui-dang-nhap} & \texttt{UI\_06\_DangNhap.png} & Màn hình Đăng nhập hệ thống & -- & \texttt{375} \\
+  Hình~\ref{fig:4.7-ui-so-do-ban} & \texttt{UI\_07\_SoDoBan.png} & Sơ đồ bàn theo khu vực và huy hiệu bàn ghép & \texttt{phucvu} & \texttt{375} \\
+  Hình~\ref{fig:4.8-ui-tab-uu-tien} & \texttt{UI\_08\_TabCanUuTien.png} & Tab Cần ưu tiên xếp hạng bàn theo mức khẩn cấp & \texttt{phucvu} & \texttt{375} \\
+  Hình~\ref{fig:4.9-ui-mo-ban} & \texttt{UI\_09\_MoBanGhep.png} & Mở bàn (đã chọn ghép 2 bàn trống) & \texttt{phucvu} & \texttt{375} \\
+  Hình~\ref{fig:4.10-ui-goi-mon} & \texttt{UI\_10\_GoiMonThucDon.png} & Gọi món -- danh sách thực đơn kèm ảnh thực tế & \texttt{phucvu} & \texttt{375} \\
+  Hình~\ref{fig:4.11-ui-goi-mon-xem-lai} & \texttt{UI\_11\_GoiMonXemLai.png} & Gọi món -- màn hình xem lại \& ghi chú trước khi gửi & \texttt{phucvu} & \texttt{375} \\
+  Hình~\ref{fig:4.12-ui-chi-tiet-ban} & \texttt{UI\_12\_ChiTietBan.png} & Chi tiết bàn (2 lần gọi, nút \texttt{+1} bia, món sẵn sàng) & \texttt{phucvu} & \texttt{375} \\
+  Hình~\ref{fig:4.13-ui-huy-mon} & \texttt{UI\_13\_HopThoaiHuyMon.png} & Hộp thoại chọn/nhập lý do hủy món bắt buộc & \texttt{phucvu} & \texttt{375} \\
+  Hình~\ref{fig:4.14-ui-hang-doi-bep} & \texttt{UI\_14\_HangDoiBep.png} & Hàng đợi Bếp (4 cột + đồng hồ kép chờ/nấu) & \texttt{bep} & \texttt{1024} \\
+  Hình~\ref{fig:4.15-ui-hang-doi-quay} & \texttt{UI\_15\_HangDoiQuay.png} & Hàng đợi Quầy bia (chế độ gom theo loại đồ uống) & \texttt{quay} & \texttt{1024} \\
+  Hình~\ref{fig:4.16-ui-thu-ngan} & \texttt{UI\_16\_ThuNganHoaDon.png} & Màn hình Thu ngân hai cột -- chi tiết hóa đơn & \texttt{thungan} & \texttt{1366} \\
+  Hình~\ref{fig:4.17-ui-don-ban} & \texttt{UI\_17\_DonBan.png} & Màn hình danh sách Bàn chờ dọn & \texttt{donban} & \texttt{375} \\
+  Hình~\ref{fig:4.18-ui-quan-ly-mon} & \texttt{UI\_18\_QuanLyMon.png} & Quản lý -- danh sách món ăn \& tải/đổi ảnh & \texttt{quanly} & \texttt{1366} \\
+  Hình~\ref{fig:4.19-ui-phan-cong} & \texttt{UI\_19\_PhanCongCa.png} & Quản lý -- lịch phân công ca theo tuần & \texttt{quanly} & \texttt{1366} \\
+  Hình~\ref{fig:4.20-ui-tong-ket-ca} & \texttt{UI\_20\_TongKetCa.png} & Tổng kết thu theo ca (tiền mặt \& chuyển khoản) & \texttt{thungan} & \texttt{1366} \\
+  Hình~\ref{fig:4.21-ui-in-hoa-don} & \texttt{UI\_21\_InHoaDon80mm.png} & Bản xem trước mẫu in hóa đơn khổ 80mm & \texttt{thungan} & \texttt{1366} \\
+  Hình~\ref{fig:4.22-ui-bao-cao} & \texttt{UI\_22\_BaoCaoThongKe.png} & Báo cáo thống kê theo kỳ \& xuất CSV & \texttt{quanly} & \texttt{1366} \\
+\end{longtable}
+}
+
+% ==============================================================================
+\section{Thiết kế các cơ chế kiểm soát}
+\label{sec:4.5-kiem-soat}
+
+Để hệ thống vận hành tin cậy khi nhiều nhân viên cùng thao tác đồng thời trên mạng Wi-Fi quán, nhóm thiết kế hệ thống phòng vệ nhiều lớp bao phủ bốn phương diện kiểm soát chuẩn mực: \textbf{tính chính xác}, \textbf{tính an toàn}, \textbf{tính bí mật} và \textbf{tính toàn vẹn}.
+
+\subsection{Kiểm soát tính chính xác (\textit{Accuracy Controls})}
+\label{subsec:4.5.1-chinh-xac}
+
+Mọi dữ liệu gửi từ trình duyệt đều được coi là không đáng tin cậy và phải qua bộ lọc xác thực lại hoàn toàn tại máy chủ trước khi đi vào giao dịch CSDL (Bảng~\ref{tab:4.11-kiem-soat-chinh-xac}).
+
+\begin{table}[H]
+  \centering
+  \caption{Thiết kế các cơ chế kiểm soát tính chính xác dữ liệu và tính toán tiền tệ}
+  \label{tab:4.11-kiem-soat-chinh-xac}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{3.75cm} Y}
+    \toprule
+    \textbf{Rủi ro sai lệch nghiệp vụ} & \textbf{Cơ chế kiểm soát được thiết kế tại máy chủ} \\
+    \midrule
+    Nhập sai kiểu, tràn số lượng hoặc gửi mảng giả mạo &
+    Hàm kiểm tra số nguyên nghiêm ngặt (\texttt{/\textasciicircum\textbackslash d+\$/} kết hợp \texttt{Number.isSafeInteger}), ép kiểu an toàn cho Express 5 khi trường gửi trùng thành mảng; giới hạn số khách và số lượng mỗi dòng món trong đoạn \texttt{1..99}, mỗi phiếu gọi tối đa \texttt{50} dòng, ghi chú/lý do cắt gọn tối đa \texttt{200} ký tự; tiền tệ lưu số nguyên VNĐ tuyệt đối không có sai số dấu phẩy động. \\
+    \midrule
+    Giá niêm yết thay đổi sau khi khách đã gọi món &
+    Cột \texttt{ChiTietOrder.DonGiaBan} sao chép và khóa cứng đơn giá tại đúng thời điểm gửi phiếu; mọi phép tính tạm tính, hóa đơn và báo cáo chỉ đọc \texttt{DonGiaBan} (\texttt{R9}). \\
+    \midrule
+    Cộng nhầm món đã hủy, hết hàng hoặc khách trả lại &
+    Dùng thống nhất một biểu thức tổng \texttt{SUM(SoLuong * DonGiaBan)} loại trừ tường minh 4 trạng thái không tính tiền \texttt{('DaHuy', 'KhongPhucVu', 'TraLai', 'ChoHuy')} trên cả màn chi tiết bàn, bảng ưu tiên, hóa đơn thu ngân và báo cáo thống kê (\texttt{R3}). \\
+    \midrule
+    Áp dụng giảm giá tùy tiện vượt thẩm quyền &
+    Máy chủ tự tính số tiền giảm \texttt{Math.floor(TamTinh * pct / 100)} từ danh mục lý do cố định: Thu ngân bị chặn cứng ở trần $\le 10\%$ (\textit{Khách đoàn} $\ge 10$ khách: $5\%$; \textit{Bù sự cố}: $5\%$ hoặc $10\%$ chỉ khi có sự cố hợp lệ); mọi mức giảm sự cố \texttt{1--100\%} bắt buộc do Quản lý chốt trên phiếu sự cố kèm lưu dấu \texttt{MaNVDuyetGiam} (\texttt{R10}). \\
+    \midrule
+    Gọi đúng món vừa bị Bếp/Quầy báo hết hàng &
+    Đọc kiểm tra lại cờ \texttt{MonAn.ConPhucVu = 1} bên trong giao dịch khóa ghi \texttt{giaoDichGuiPhieu.immediate()}; nếu có bất kỳ món nào vừa hết thì hủy toàn bộ phiếu và báo rõ tên món cần chọn lại (\texttt{R8}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Kiểm soát tính an toàn và chống ghi đè đồng thời (\textit{Safety \& Concurrency Controls})}
+\label{subsec:4.5.2-an-toan}
+
+\begin{itemize}
+  \item \textbf{Giao dịch nguyên tử khóa ghi sớm (\texttt{BEGIN IMMEDIATE}):} Toàn bộ các thao tác tác động nhiều bảng (mở bàn, chuyển bàn, gửi phiếu/mở lại bàn, đổi trạng thái món kèm ghi lịch sử, thu tiền, đóng lượt, xử lý sự cố, khách bỏ về, bàn giao ca) đều được bọc trong \texttt{db.transaction(...).immediate(...)}. Chế độ \texttt{IMMEDIATE} của SQLite giành khóa ghi ngay từ đầu giao dịch, ngăn tuyệt đối hiện tượng một yêu cầu thứ hai chen vào giữa bước đọc kiểm tra điều kiện (\texttt{SELECT}) và bước ghi cập nhật (\texttt{UPDATE}/\texttt{INSERT}); nếu bất kỳ bước con nào thất bại, toàn bộ giao dịch tự động hoàn tác (\texttt{ROLLBACK}).
+  \item \textbf{Khóa lạc quan chống ghi đè đồng thời (\texttt{T24}):} Mọi câu lệnh chuyển trạng thái đều gắn mệnh đề đối chiếu trạng thái cũ kỳ vọng \texttt{UPDATE <Bảng> SET TrangThai = ? WHERE <Khóa> = ? AND TrangThai = <trạng thái cũ>} (và đối chiếu thêm danh sách lượt đã xem khi bàn giao ca). Nếu thuộc tính \texttt{changes === 0}, máy chủ lập tức kết luận dữ liệu vừa bị đồng nghiệp thay đổi trước đó tích tắc và trả mã \texttt{HTTP 409} \textit{``Dữ liệu đã thay đổi, vui lòng tải lại''}.
+  \item \textbf{Truy vết nhật ký và khóa cứng chứng từ đã chốt:} Mọi bước chuyển trạng thái dòng món đều sinh bản ghi không sửa xóa trong \texttt{LichSuTrangThaiMon} (lưu rõ ai làm, lúc nào, từ trạng thái nào sang trạng thái nào, lý do gì). Hóa đơn đã đạt \texttt{DaThanhToan} bị khóa vĩnh viễn không thể sửa giảm giá hay hủy; hóa đơn đang mở nhưng đã thu một phần tiền (\texttt{ThanhToan}) cũng bị khóa không cho sửa giảm giá, không cho mở lại bàn (\texttt{P2}) và không cho đóng khách bỏ về.
+  \item \textbf{An toàn sao lưu và khôi phục:} Do toàn bộ CSDL nằm gọn trong tệp \texttt{database/app.db}, việc sao lưu định kỳ cuối ngày thực hiện đơn giản bằng thao tác sao chép tệp tin khi dừng tiến trình máy chủ.
+\end{itemize}
+
+\subsection{Kiểm soát tính bí mật và phân quyền (\textit{Security \& Confidentiality Controls})}
+\label{subsec:4.5.3-bi-mat}
+
+\begin{itemize}
+  \item \textbf{Bảo mật mật khẩu và vòng đời phiên đăng nhập:} Mật khẩu lưu băm một chiều bằng thuật toán \texttt{bcrypt} (chi phí \texttt{saltRounds = 10}), không bao giờ lưu dạng văn bản rõ. Khi đăng nhập thành công, \texttt{auth.js} gọi \texttt{req.session.regenerate()} để cấp mã phiên mới chống tấn công cố định phiên (\textit{Session Fixation}); cookie phiên bật \texttt{httpOnly: true}, \texttt{sameSite: 'lax'} và \texttt{secure: 'auto'}. Đặc biệt, ở mỗi yêu cầu HTTP, middleware \texttt{ganNguoiDung()} đối chiếu lại trạng thái nhân viên trong CSDL: nếu tài khoản vừa bị Quản lý khóa sang \texttt{NghiViec} hoặc đổi \texttt{VaiTro}, phiên đang hoạt động bị hủy tức thời (\texttt{req.session.destroy()}); đồng thời mọi trang nội bộ đều gắn tiêu đề \texttt{Cache-Control: no-store} để sau khi đăng xuất bấm nút \textit{Back} trên trình duyệt không xem lại được dữ liệu cũ.
+  \item \textbf{Phân quyền hai lớp tại máy chủ:} Lớp thứ nhất kiểm tra vai trò qua \texttt{requireRole\allowbreak (...vaiTro)} (không tự động cho Quản lý vượt qua trừ khi route khai báo tường minh \texttt{'QuanLy'}); lớp thứ hai kiểm tra phạm vi khu vực trực trong ca hiện tại đối với Phục vụ qua bộ đôi middleware \texttt{kiemTraBan('maBan')} và \texttt{kiemTraLuot('maLuot')} trong \texttt{src/\allowbreak middleware/\allowbreak khu-vuc.js} (vi phạm trả mã \texttt{403} theo luật \texttt{R6}). Bộ phận Bếp và Quầy cũng bị kiểm tra chéo \texttt{NoiCheBien} trên từng câu lệnh SQL để không thể sửa trạng thái hay báo hết món sang bộ phận của nhau.
+  \item \textbf{Chống tấn công chèn mã (SQL Injection, XSS, CSV Injection) và cô lập phòng thời gian thực:} 100\% truy vấn CSDL sử dụng câu lệnh tham số hóa dấu hỏi \texttt{?} hoặc tham số tên \texttt{@TenCot} của \texttt{better-sqlite3} (loại bỏ SQL Injection); các khung mẫu EJS mặc định mã hóa thực thể HTML qua thẻ \texttt{<\%= \%>} (chống XSS); hàm xuất báo cáo \texttt{oCsv()} trong \texttt{bao-cao.js} tự động chèn dấu nháy đơn \texttt{'} trước các chuỗi lý do người dùng nhập bắt đầu bằng \texttt{=}, \texttt{+}, \texttt{-}, \texttt{@} nhằm vô hiệu hóa lỗi thực thi công thức độc hại khi mở trên Excel (\textit{CSV Formula Injection}); phòng Socket.IO do máy chủ tự gán từ phiên xác thực nên người dùng không thể nghe lén thông báo của bộ phận hay nhân viên khác.
+\end{itemize}
+
+\subsection{Kiểm soát tính toàn vẹn dữ liệu (\textit{Integrity Controls})}
+\label{subsec:4.5.4-toan-ven}
+
+Chốt chặn cuối cùng bảo vệ dữ liệu ngay cả khi tầng ứng dụng có sai sót được đặt trực tiếp bên trong lược đồ \texttt{database/schema.sql} và kích hoạt cưỡng chế cho mọi kết nối tại \texttt{src/db.js}:
+\begin{itemize}
+  \item \textbf{Toàn vẹn thực thể và miền giá trị:} Khóa chính cho đủ 17 bảng, 4 ràng buộc \texttt{UNIQUE} đơn cột và \textbf{31 ràng buộc \texttt{CHECK}} khóa chặt tập giá trị hợp lệ của toàn bộ các cột trạng thái, vai trò, cờ nhị phân, số ghế, số khách, số lượng và số tiền không âm.
+  \item \textbf{Toàn vẹn tham chiếu:} Bật \texttt{PRAGMA foreign\_keys = ON} cưỡng chế toàn bộ \textbf{27 khóa ngoại} (bao gồm cả 2 khóa ngoại ghép hai cột \texttt{(MaOrder, STT)} tham chiếu từ \texttt{LichSuTrangThaiMon} và \texttt{YeuCauSuCo} về \texttt{ChiTietOrder}), kết hợp chính sách không xóa vật lý danh mục món ăn và hồ sơ nhân viên (\texttt{D13}) để không bao giờ làm mồ côi lịch sử giao dịch.
+  \item \textbf{Toàn vẹn quy tắc đa cột và chỉ mục có điều kiện:} Ràng buộc mức bảng \texttt{CHECK (MaNVGiao <> MaNVNhan)} trên \texttt{BanGiaoCa} cấm nhân viên tự bàn giao ca cho chính mình; ràng buộc \texttt{CHECK ((MaOrder IS NULL) = (STT IS NULL))} trên \texttt{YeuCauSuCo} đảm bảo khóa ngoại ghép tới dòng món luôn đồng thời rỗng hoặc đồng thời có giá trị; và chỉ mục duy nhất có điều kiện \texttt{UX\_LuotPhucVu\_Ban\_DangMo} bảo đảm tuyệt đối quy tắc \texttt{R1} ở mức vật lý.
+\end{itemize}
+
+Toàn bộ các đặc tả thiết kế vật lý tại Chương~\ref{chap:thiet-ke} là cơ sở trực tiếp để triển khai mã nguồn cài đặt và kiểm chứng bằng bộ ca kiểm thử hệ thống ở Chương~\ref{chap:cai-dat}.
+\endgroup

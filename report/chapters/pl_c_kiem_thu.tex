@@ -1,0 +1,176 @@
+% ==============================================================================
+% pl_c_kiem_thu.tex - Phụ lục D: Danh mục chi tiết 62 ca kiểm thử hệ thống
+% Lưu ý: pl_a_hoat_dong_uc.tex chứa Phụ lục A & B, pl_b_tu_dien_dl.tex chứa Phụ lục C,
+% nên lệnh \chapter dưới đây tự động đánh mã Phụ lục D.
+% ==============================================================================
+
+\chapter{Danh mục chi tiết 62 ca kiểm thử hệ thống}
+\label{app:kiem-thu}
+\begingroup
+\setlength{\emergencystretch}{1.8em}
+
+Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động} được thực thi qua kịch bản \texttt{tests/\allowbreak chay-test-luat.js} (tổng hợp từ hai tài liệu đặc tả kiểm thử \texttt{docs/\allowbreak 04-kiem-thu/\allowbreak TEST\_\allowbreak LUAT\_\allowbreak NGHIEP\_\allowbreak VU.md} gồm 49 ca và \texttt{docs/\allowbreak 04-kiem-thu/\allowbreak TEST\_\allowbreak DOI\_\allowbreak HUY\_\allowbreak MON.md} gồm 13 ca), bổ trợ trực tiếp cho phần tổng hợp kiểm thử tại mục~\ref{sec:5.4-kiem-thu} (Chương~\ref{chap:cai-dat}). Trước mỗi nhóm ca kiểm thử, hệ thống tự động chạy lại \texttt{database/reset.js} trên bản sao độc lập ở cổng \texttt{3002} để đảm bảo trạng thái CSDL đầu vào chuẩn hóa 100\%.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{L{1.90cm} L{2.35cm} L{4.45cm} L{4.85cm} C{0.90cm}}
+  \caption[Danh mục chi tiết 62 ca kiểm thử tự động của hệ thống]{Danh mục chi tiết 62 ca kiểm thử tự động theo luật nghiệp vụ \texttt{R1}--\texttt{R11} và chức năng mở rộng}
+  \label{tab:pl-d-62-test-cases} \\
+  \toprule
+  \textbf{Mã ca} & \textbf{Mục tiêu} & \textbf{Các bước và dữ liệu đầu vào} & \textbf{Kết quả mong đợi (UI, HTTP \& CSDL)} & \textbf{KQ} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{5}{c}{\footnotesize\itshape (Tiếp theo Bảng~\ref{tab:pl-d-62-test-cases}: Danh mục chi tiết 62 ca kiểm thử tự động)} \\
+  \toprule
+  \textbf{Mã ca} & \textbf{Mục tiêu} & \textbf{Các bước và dữ liệu đầu vào} & \textbf{Kết quả mong đợi (UI, HTTP \& CSDL)} & \textbf{KQ} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{5}{r}{\footnotesize\itshape (Còn tiếp ở trang sau)} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  % --- Nhóm 1: R1 ---
+  \multicolumn{5}{l}{\textbf{\color{hustdark}1. Luật \texttt{R1} -- Mở bàn và ghép bàn (4 ca)}} \\
+  \midrule
+  \texttt{TC-R01-01} & Mở bàn đơn hợp lệ & \texttt{phucvu} chọn bàn 4 (\texttt{Trong}), nhập 3 khách, bấm \textit{Mở bàn và gọi món}. & Thông báo mở bàn 4 cho 3 khách, chuyển sang màn gọi món; \texttt{Ban(4).TrangThai = 'CoKhach'}. & Đạt \\
+  \texttt{TC-R01-02} & Ghép nhiều bàn trống & \texttt{phucvu} chọn bàn 3 và bàn 6, nhập 10 khách, xác nhận mở bàn. & Tạo đúng 1 lượt chung cho \texttt{3 + 6}; cả bàn 3 và 6 đều chuyển \texttt{'CoKhach'} trong \texttt{LuotPhucVu\_Ban}. & Đạt \\
+  \texttt{TC-R01-03} & Chặn mở bàn không đủ ghế & Chọn bàn 10 (4 ghế) cho 6 khách trên UI; sau đó gửi thẳng \texttt{POST /phuc-vu/mo-ban}. & UI khóa nút mở bàn; máy chủ từ chối \textit{``Tổng số ghế (4) nhỏ hơn số khách (6)''}; bàn 10 vẫn \texttt{'Trong'}. & Đạt \\
+  \texttt{TC-R01-04} & Chống hai người cùng mở 1 bàn & \texttt{quanly} và \texttt{phucvu} cùng chọn bàn 8; \texttt{quanly} bấm mở trước, \texttt{phucvu} bấm sau. & Người bấm sau nhận báo lỗi bàn vừa được mở; bảng \texttt{LuotPhucVu\_Ban} chỉ có đúng 1 lượt mở tại bàn 8. & Đạt \\
+
+  % --- Nhóm 2: R2 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}2. Luật \texttt{R2} -- Đổi và hủy món theo trạng thái chế biến (13 ca)}} \\
+  \midrule
+  \texttt{TC-HUY-01} & Hủy ngay món \texttt{DaDat} & Mở bàn 4, gọi \textit{Nộm bò khô} $\times 1$ và \textit{Bia hơi cốc} $\times 2$; bấm hủy \textit{Nộm bò khô} với lý do \textit{``Khách đổi ý''}. & Món chuyển ngay sang \texttt{'DaHuy'}, tạm tính giảm còn \texttt{24.000đ}, thẻ biến mất khỏi màn Bếp; ghi lịch sử \texttt{DaDat$\rightarrow$DaHuy}. & Đạt \\
+  \texttt{TC-HUY-02a} & Hủy món đang nấu -- Bếp đồng ý & Bếp bấm \textit{Bắt đầu làm}; Phục vụ gửi yêu cầu hủy (\textit{``Chờ lâu quá''}); Bếp bấm \textit{Đồng ý hủy}. & Qua \texttt{'ChoHuy'} tạm tính bỏ ngay món; Bếp đồng ý chuyển \texttt{'DaHuy'}; lịch sử lưu đủ 4 bước tới \texttt{ChoHuy$\rightarrow$DaHuy}. & Đạt \\
+  \texttt{TC-HUY-02b} & Hủy món đang nấu -- Bếp từ chối & Tương tự \texttt{02a}, nhưng Bếp bấm \textit{Từ chối, làm tiếp} với lý do \textit{``Đã làm gần xong''}. & Món quay về \texttt{'DangChuanBi'}, tạm tính cộng lại đủ \texttt{84.000đ}; lịch sử ghi nhận \texttt{ChoHuy$\rightarrow$DangChuanBi}. & Đạt \\
+  \texttt{TC-HUY-03} & Chặn hủy món đã \texttt{SanSang} & Quầy bấm \textit{Xong} cho \textit{Bia hơi cốc}; kiểm tra UI Phục vụ và gọi thẳng API \texttt{POST .../huy}. & UI ẩn nút Hủy; API trả mã \texttt{409} hướng dẫn lập phiếu sự cố nếu khách không nhận; trạng thái giữ \texttt{'SanSang'}. & Đạt \\
+  \texttt{TC-HUY-04} & Bắt buộc lý do hủy món & (a) Mở hộp hủy rồi đóng; (b) gọi API hủy rỗng \texttt{lyDo}; (c) chọn \textit{Khác} để trống ô nhập rồi xác nhận. & (a) Không đổi; (b) API trả \texttt{400} \textit{``Chọn hoặc nhập lý do hủy''}; (c) nhận lý do mặc định \textit{``Khác''} và hủy hợp lệ. & Đạt \\
+  \texttt{TC-HUY-05} & Chống ghi đè khi hủy (\texttt{T24}) & Mở hộp hủy lúc món còn \texttt{DaDat}; Bếp bấm \textit{Bắt đầu làm}; Phục vụ mới bấm chọn lý do. & Hiện cảnh báo \textit{``Dữ liệu đã thay đổi, vui lòng tải lại''} (HTTP \texttt{409}); món giữ \texttt{'DangChuanBi'}, không tự đổi sang \texttt{ChoHuy}. & Đạt \\
+  \texttt{TC-HUY-06} & Chặn hủy/sửa khác khu & Đăng nhập \texttt{phucvu2} (Vỉa hè), gọi API hủy và sửa món thuộc bàn 4 (Trong nhà). & Cả hai API hủy và sửa đều trả mã \texttt{403}; trạng thái và số lượng món trong CSDL giữ nguyên. & Đạt \\
+  \texttt{TC-HUY-07} & Chặn hủy/sửa lúc chờ TT & Trên bàn 2 (\texttt{ChoThanhToan}), kiểm tra UI và gọi thẳng API hủy/sửa dòng món. & UI không hiện nút Hủy/Sửa; cả hai API trả mã \texttt{409} \textit{``Bàn không còn ở trạng thái đang phục vụ''}. & Đạt \\
+  \texttt{TC-HUY-08} & Giữ đồng hồ kép khi từ chối hủy & Gửi yêu cầu hủy món \textit{Mực nướng sa tế} (bàn 5), sau đó Bếp bấm \textit{Từ chối, làm tiếp}. & Thẻ món trên màn Bếp giữ cảnh báo chờ lâu, hiển thị đúng \textit{chờ $\ge 40$ phút $\cdot$ nấu $\ge 20$ phút}, không bị reset về 0. & Đạt \\
+  \texttt{TC-SUA-01} & Sửa số lượng \& ghi chú món \texttt{DaDat} & Sửa \textit{Bia hơi cốc} từ $\times 2$ lên $\times 4$, ghi chú \textit{``ít đá''}, bấm Lưu. & Tạm tính tăng đúng $2 \times 12.000\text{đ}$; màn Quầy tự cập nhật $\times 4$ \textit{``ít đá''}; \texttt{DonGiaBan} giữ nguyên, không sinh lịch sử giả. & Đạt \\
+  \texttt{TC-SUA-02} & Ẩn sửa khi món đang làm & Bếp bấm \textit{Bắt đầu làm} món ăn, tải lại trang chi tiết bàn của Phục vụ. & Dòng món không còn nút \textit{Sửa}, chỉ hiển thị nút \textit{Yêu cầu hủy}. & Đạt \\
+  \texttt{TC-SUA-03} & Chống ghi đè khi sửa (\texttt{T24}) & Phục vụ đang mở hộp Sửa món \texttt{DaDat}; Bếp bấm \textit{Bắt đầu làm}; Phục vụ bấm Lưu. & Báo \textit{``Dữ liệu đã thay đổi, vui lòng tải lại''}; số lượng và ghi chú trong CSDL giữ nguyên giá trị cũ. & Đạt \\
+  \texttt{TC-SUA-04} & Chặn số lượng sửa sai biên & Gọi API sửa món với \texttt{soLuong} lần lượt là \texttt{0}, \texttt{-1}, \texttt{100}, \texttt{abc}. & Cả 4 yêu cầu đều bị chặn mã \texttt{400} \textit{``Số lượng từ 1 đến 99''}; dữ liệu CSDL không đổi. & Đạt \\
+
+  % --- Nhóm 3: R3 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}3. Luật \texttt{R3} -- Loại trừ các món không tính tiền (3 ca)}} \\
+  \midrule
+  \texttt{TC-R03-01} & Loại món chờ hủy, đã hủy, hết & \texttt{phucvu} mở chi tiết bàn 5 có các dòng \texttt{ChoHuy}, \texttt{DaHuy}, \texttt{KhongPhucVu}. & Tổng tạm tính hiển thị chính xác \texttt{317.000đ} (đã loại cả 3 dòng món trên). & Đạt \\
+  \texttt{TC-R03-02} & Loại món đã trả lại & \texttt{phucvu2} mở chi tiết bàn 23 có dòng \textit{Chân gà nướng} $\times 2$ trạng thái \texttt{TraLai}. & Tổng tạm tính hiển thị chính xác \texttt{438.000đ}, không cộng tiền món \texttt{TraLai}. & Đạt \\
+  \texttt{TC-R03-03} & Trả món qua xử lý sự cố & Xác nhận phục vụ \textit{Bia hơi ca 2L} (bàn 5), lập sự cố \textit{Chất lượng}; \texttt{quanly} chốt \textit{Trả món -- không tính tiền}. & Dòng món chuyển sang \texttt{'TraLai'}; tạm tính bàn 5 tự giảm từ \texttt{317.000đ} xuống \texttt{272.000đ}. & Đạt \\
+
+  % --- Nhóm 4: R4 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}4. Luật \texttt{R4} -- Điều kiện gửi yêu cầu thanh toán (3 ca)}} \\
+  \midrule
+  \texttt{TC-R04-01} & Cảnh báo UI khi còn món treo & Tại bàn 5 còn món chưa phục vụ, \texttt{phucvu} bấm \textit{Yêu cầu thanh toán}. & Hộp rà soát liệt kê món chưa phục vụ, khóa mờ nút \textit{Gửi thu ngân}; bàn 5 giữ \texttt{'CoKhach'}. & Đạt \\
+  \texttt{TC-R04-02} & Chặn API khi còn món treo & Gọi thẳng \texttt{POST /phuc-vu/\allowbreak luot/2/\allowbreak yeu-cau-thanh-toan} cho bàn 5. & Máy chủ trả mã \texttt{409} \textit{``Còn món chưa phục vụ...''}; lượt 2 giữ nguyên \texttt{'DangPhucVu'}. & Đạt \\
+  \texttt{TC-R04-03} & Gửi thanh toán khi hoàn tất & Bếp và Quầy bấm \textit{Xong} các món còn lại của bàn \texttt{23+24}; \texttt{phucvu2} bấm \textit{Đã phục vụ} rồi gửi thu ngân. & Bàn 23 và 24 cùng sang \texttt{'ChoThanhToan'}; màn Thu ngân hiện ngay \texttt{Bàn 23+24} với số tiền \texttt{438.000đ}. & Đạt \\
+
+  % --- Nhóm 5: R5 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}5. Luật \texttt{R5} -- Chỉ giải phóng bàn sau khi thanh toán đủ (2 ca)}} \\
+  \midrule
+  \texttt{TC-R05-01} & Chặn đóng lượt khi thu thiếu & \texttt{thungan} thu trước \texttt{100.000đ} trên hóa đơn bàn 2 (\texttt{228.000đ}), rồi gọi API \texttt{dong-luot}. & Báo còn lại \texttt{128.000đ}, ẩn nút Đóng lượt; API trả mã \texttt{409}; bàn 2 giữ \texttt{'ChoThanhToan'}. & Đạt \\
+  \texttt{TC-R05-02} & Thu đủ, đóng lượt và dọn bàn & Thu tiếp \texttt{200.000đ} tiền mặt ở bàn 2 $\rightarrow$ bấm \textit{Đóng lượt} $\rightarrow$ \texttt{donban} xác nhận dọn xong. & Tính đúng tiền thừa trả khách \texttt{72.000đ}; đóng lượt chuyển bàn 2 sang \texttt{'ChoDon'}; dọn xong về \texttt{'Trong'}. & Đạt \\
+
+  % --- Nhóm 6: R6 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}6. Luật \texttt{R6} -- Phân quyền theo vai trò và khu vực phân công (4 ca)}} \\
+  \midrule
+  \texttt{TC-R06-01} & Chặn Phục vụ thao tác ngoài khu & \texttt{phucvu} (Trong nhà) xem tab Tầng 2, mở thẳng \texttt{/phuc-vu/ban/23} và gọi API hủy món lượt 3. & Ô bàn khu khác bị khóa mờ; truy cập URL và API đều bị chặn mã \texttt{403}, dữ liệu không đổi. & Đạt \\
+  \texttt{TC-R06-02} & Quản lý thao tác mọi khu & \texttt{quanly} mở sơ đồ tab Tầng 2 và bấm vào bàn trống số 13. & Truy cập hợp lệ mã \texttt{200}, vào trang \textit{Mở bàn và gọi món} của bàn 13. & Đạt \\
+  \texttt{TC-R06-03} & Chặn truy cập chéo vai trò & \texttt{phucvu} truy cập trực tiếp \texttt{/thu-ngan} và \texttt{/quan-ly/bao-cao}. & Cả hai đường dẫn đều bị máy chủ từ chối với mã HTTP \texttt{403}. & Đạt \\
+  \texttt{TC-R06-04} & Quản lý hỗ trợ Thu ngân \& xem ca & \texttt{quanly} mở \texttt{/thu-ngan}, xem hóa đơn bàn 2; sau khi thu tiền, mở \texttt{/thu-ngan?tab=tong-ket}. & Quản lý thao tác được Thu ngân và thấy bảng Tổng kết ca \textit{(toàn quán)} kèm cột tên Thu ngân; tài khoản Thu ngân chỉ thấy khoản mình thu. & Đạt \\
+
+  % --- Nhóm 7: R7 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}7. Luật \texttt{R7} -- Bàn giao ca làm việc (3 ca)}} \\
+  \midrule
+  \texttt{TC-R07-01} & Bàn giao đủ các lượt còn dở & \texttt{phucvu} mở \texttt{/phuc-vu/ban-giao-ca}, chọn Vũ Minh Đức, xác nhận bàn giao 2 lượt (bàn 2, 5). & Hiện cảnh báo khác khu; chuyển cả 2 lượt sang \texttt{MaNV = 7}; người nhận khác khu vẫn bị \texttt{R6} chặn tới khi đổi lịch. & Đạt \\
+  \texttt{TC-R07-02} & Chặn khi danh sách bàn giao cũ & Mở sẵn trang Bàn giao ca; ở phiên song song mở thêm bàn 4 rồi quay lại bấm xác nhận. & Báo \textit{``Dữ liệu đã thay đổi, vui lòng tải lại''}; không có lượt nào bị chuyển nhầm người phụ trách. & Đạt \\
+  \texttt{TC-R07-03} & Chặn người nhận chưa phân ca & Sửa DOM để gửi mã của \texttt{phucvu5} (nhân viên không có ca hôm nay) lên form bàn giao ca. & \texttt{phucvu5} bị ẩn khỏi danh sách chọn; máy chủ từ chối \textit{``chưa được phân công ca này / ca sau''}. & Đạt \\
+
+  % --- Nhóm 8: R8 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}8. Luật \texttt{R8} -- Báo hết món và mở bán lại (4 ca)}} \\
+  \midrule
+  \texttt{TC-R08-01} & Bếp báo hết món có phiếu chờ & \texttt{bep} báo hết \textit{Đậu rán tẩm hành} (đang có 1 dòng \texttt{DaDat} tại bàn 5). & Dòng ở bàn 5 tự chuyển sang \texttt{'KhongPhucVu'}, tạm tính giảm còn \texttt{287.000đ}, báo cho \texttt{phucvu} và ẩn khỏi thực đơn. & Đạt \\
+  \texttt{TC-R08-02} & Hủy hộp xác nhận báo hết & Mở hộp xác nhận báo hết \textit{Khoai tây chiên} rồi bấm \textit{Quay lại} và thử bấm phím \texttt{Esc}. & Hộp thoại đóng an toàn trong cả hai cách; cột \texttt{ConPhucVu} vẫn giữ giá trị \texttt{1}. & Đạt \\
+  \texttt{TC-R08-03} & Giữ nguyên món đang nấu & \texttt{quanly} báo hết \textit{Mực nướng sa tế} trong khi món này đang \texttt{DangChuanBi} ở bàn 5. & Thực đơn ẩn món để chặn gọi mới, nhưng dòng đang nấu ở bàn 5 giữ \texttt{'DangChuanBi'} và vẫn tính tiền. & Đạt \\
+  \texttt{TC-R08-04} & Mở bán lại món vừa hết & \texttt{quanly} bấm \textit{Bán lại} cho \textit{Đậu rán tẩm hành}. & Món xuất hiện trở lại trên thực đơn gọi món; phiếu cũ đã chuyển \texttt{'KhongPhucVu'} giữ nguyên. & Đạt \\
+
+  % --- Nhóm 9: R9 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}9. Luật \texttt{R9} -- Giữ giá thời điểm gọi và khóa hóa đơn đã thanh toán (2 ca)}} \\
+  \midrule
+  \texttt{TC-R09-01} & Đổi giá thực đơn không ảnh hưởng đơn cũ & \texttt{quanly} tăng giá \textit{Bia hơi cốc 0,5L} từ \texttt{12.000đ} lên \texttt{15.000đ}; \texttt{phucvu} bấm \texttt{+1} cốc ở bàn 5. & Dòng cũ giữ \texttt{DonGiaBan = 12000}; dòng gọi mới nhận \texttt{15000}; tạm tính bàn 5 lên đúng \texttt{332.000đ}. & Đạt \\
+  \texttt{TC-R09-02} & Khóa cứng hóa đơn đã thu đủ & Thu đủ \texttt{228.000đ} cho bàn 2, sau đó gọi thẳng API \texttt{giam-gia} và \texttt{thanh-toan} thêm. & UI báo hóa đơn đã khóa; cả hai API đều trả mã \texttt{409}; tổng tiền đã thu trong CSDL giữ nguyên \texttt{228.000đ}. & Đạt \\
+
+  % --- Nhóm 10: R10 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}10. Luật \texttt{R10} -- Kiểm soát điều kiện và hạn mức giảm giá (5 ca)}} \\
+  \midrule
+  \texttt{TC-R10-01} & Khóa giảm giá khi thiếu điều kiện & \texttt{thungan} mở hóa đơn bàn 2 (3 khách, không có sự cố). & Cả hai nút \textit{Bù sự cố} và \textit{Khách đoàn} đều bị vô hiệu hóa (\texttt{disabled}). & Đạt \\
+  \texttt{TC-R10-02} & Giảm giá Bù sự cố 5\% và 10\% & Hoàn tất phục vụ bàn \texttt{23+24} (có sự cố), \texttt{thungan} chọn giảm \textit{Bù sự cố} 5\% rồi đổi sang 10\%. & Mức 5\% còn \texttt{416.100đ} (giảm \texttt{21.900đ}); mức 10\% còn \texttt{394.200đ} (giảm \texttt{43.800đ}); lưu đúng \texttt{LyDoGiam}. & Đạt \\
+  \texttt{TC-R10-03} & Giảm giá Khách đoàn 5\% & Mở bàn ghép \texttt{3+6} cho 10 khách, gọi 2 ca bia (\texttt{90.000đ}), phục vụ xong và chọn \textit{Khách đoàn}. & Giảm đúng 5\% (\texttt{4.500đ}), tổng cần thu còn \texttt{85.500đ}. & Đạt \\
+  \texttt{TC-R10-04} & Chặn vượt trần 10\% \& giả mạo & Gọi thẳng API giảm giá bàn 2 với \texttt{pct=15}, rồi gửi \texttt{lyDo='Khách đoàn', pct=5} (bàn 3 khách). & \texttt{pct=15} trả mã \texttt{400}; \textit{Khách đoàn} thiếu người trả mã \texttt{422}; hóa đơn không bị thay đổi. & Đạt \\
+  \texttt{TC-R10-05} & Khóa đổi giảm giá sau khi thu & Thu trước \texttt{100.000đ} ở bàn 2, kiểm tra trạng thái các nút giảm giá trên hóa đơn. & Hiện thông báo đã có khoản thu và vô hiệu hóa toàn bộ các nút chọn giảm giá. & Đạt \\
+
+  % --- Nhóm 11: R11 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}11. Luật \texttt{R11} -- Khách gọi thêm món khi bàn đang chờ thanh toán (3 ca)}} \\
+  \midrule
+  \texttt{TC-R11-01} & Mở lại bàn \& hủy hóa đơn tạm & \texttt{thungan} lập hóa đơn tạm bàn 2 (chưa thu); \texttt{phucvu} vào bàn 2 gọi thêm 1 cốc bia và gửi phiếu. & Hóa đơn tạm chuyển \texttt{'DaHuy'}, bàn 2 về \texttt{'CoKhach'}, lượt về \texttt{'DangPhucVu'}; màn Thu ngân báo đã hủy do gọi thêm. & Đạt \\
+  \texttt{TC-R11-02} & Chỉ xem thực đơn chưa hủy HĐ & Tại bàn 2 đang chờ thanh toán, mở trang Gọi món chọn thử món nhưng quay ra không bấm Gửi. & Bàn 2 vẫn giữ \texttt{'ChoThanhToan'}, hóa đơn tạm vẫn ở trạng thái \texttt{'ChuaThanhToan'}. & Đạt \\
+  \texttt{TC-R11-03} & Chặn gọi thêm sau khi đã thu (\texttt{P2}) & Mở sẵn trang gọi món bàn 2; \texttt{thungan} thu trước \texttt{100.000đ}; \texttt{phucvu} bấm Gửi phiếu. & Chặn mã \texttt{409} \textit{``Hóa đơn đã thu tiền nên không gọi thêm được...''}; không có phiếu order mới nào được tạo. & Đạt \\
+
+  % --- Nhóm 12: N3 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}12. Chức năng \texttt{N3} -- Chuyển bàn trong ca phục vụ (7 ca)}} \\
+  \midrule
+  \texttt{TC-N3-01} & Chuyển bàn đơn cùng khu & \texttt{phucvu} chuyển lượt 2 từ bàn 5 sang bàn trống số 1 (cùng khu Trong nhà). & Bàn 1 sang \texttt{'CoKhach'} (giữ nguyên \texttt{317.000đ}), bàn 5 sang \texttt{'ChoDon'} có \texttt{DenLuc}; thẻ món trên màn Bếp đổi sang \textit{Bàn 1}. & Đạt \\
+  \texttt{TC-N3-02} & Chuyển 1 bàn trong lượt ghép & \texttt{quanly} chuyển bàn 23 trong lượt ghép \texttt{23+24} sang bàn trống 25. & Lượt 3 cập nhật thành ghép \texttt{24+25} (\texttt{438.000đ}); bàn 23 sang \texttt{'ChoDon'}, bàn 24 và 25 là \texttt{'CoKhach'}. & Đạt \\
+  \texttt{TC-N3-03} & Chặn chuyển sang bàn thiếu ghế & Mở bàn 3 (6 ghế) cho 6 khách, thực hiện chuyển sang bàn 4 (chỉ có 4 ghế). & Từ chối với thông báo \textit{``Bàn mới không đủ ghế: 4 ghế cho 6 khách.''}; trạng thái hai bàn giữ nguyên. & Đạt \\
+  \texttt{TC-N3-04} & Chống xung đột bàn đích (\texttt{T24}) & \texttt{phucvu} mở sẵn trang chuyển sang bàn 4; \texttt{quanly} mở bàn 4 trước; \texttt{phucvu} bấm xác nhận chuyển. & Báo \textit{``Dữ liệu đã thay đổi, vui lòng tải lại''}; bàn 4 chỉ thuộc lượt của \texttt{quanly}, lượt 2 vẫn ở bàn 5. & Đạt \\
+  \texttt{TC-N3-05} & Chặn khác khu \& POST rỗng & \texttt{phucvu} gọi API chuyển bàn 5 sang bàn 13 (Tầng 2); sau đó gửi \texttt{POST} không có body. & Khác khu trả mã \texttt{403}; thiếu body không lỗi \texttt{500} mà quay về trang chọn kèm nhắc \textit{``Chưa chọn bàn muốn chuyển sang.''}. & Đạt \\
+  \texttt{TC-N3-06} & Chỉ chuyển khi đang phục vụ & Kiểm tra nút chuyển bàn ở bàn 2 (\texttt{ChoThanhToan}) và gõ thẳng URL \texttt{/phuc-vu/\allowbreak luot/4/\allowbreak chuyen-ban}. & UI ẩn nút Chuyển bàn; truy cập thẳng URL chuyển hướng về chi tiết bàn kèm thông báo chặn. & Đạt \\
+  \texttt{TC-N3-07} & Chuyển ngược bàn cũ \& lọc bàn cuối & Chuyển \texttt{5$\rightarrow$1}, dọn bàn 5 rồi chuyển ngược \texttt{1$\rightarrow$5}; mở bàn \texttt{4$\rightarrow$10}, thanh toán và xem Tổng kết ca. & Dọn bàn hiện đúng giờ chuyển; chuyển ngược \texttt{1$\rightarrow$5} không lỗi \texttt{UNIQUE}; Thu ngân và Tổng kết ca chỉ hiện bàn \texttt{10} (không gộp \texttt{4+10}). & Đạt \\
+
+  % --- Nhóm 13: N7 ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}13. Chức năng \texttt{N7} -- Quản lý đóng lượt khách bỏ về (5 ca)}} \\
+  \midrule
+  \texttt{TC-N7-01} & Đóng lượt bỏ về \& ghi thất thoát & \texttt{quanly} mở bàn 5, bấm \textit{Khách bỏ về} (thất thoát \texttt{92.000đ}), nhập lý do \textit{``Đi lúc đông khách''}. & Lượt 2 sang \texttt{'BoVe'}, bàn 5 sang \texttt{'ChoDon'}, tự hủy 4 món chưa phục vụ kèm lịch sử, xóa khỏi Bếp/Quầy và tạo phiếu sự cố thất thoát \texttt{92.000đ}. & Đạt \\
+  \texttt{TC-N7-02} & Bắt buộc nhập lý do bỏ về & Để trống ô lý do trên hộp thoại và gọi thẳng \texttt{POST /quan-ly/luot/2/bo-ve} với \texttt{lyDo=''}. & UI nhắc nhập lý do; API trả mã \texttt{422}; lượt 2 giữ nguyên \texttt{'DangPhucVu'}. & Đạt \\
+  \texttt{TC-N7-03} & Chỉ Quản lý được đóng bỏ về & Đăng nhập \texttt{phucvu} mở bàn 5 và gọi thẳng API \texttt{/quan-ly/luot/2/bo-ve}. & Giao diện Phục vụ không có nút \textit{Khách bỏ về}; API trả mã \texttt{403}. & Đạt \\
+  \texttt{TC-N7-04} & Khách bỏ về lúc chờ thanh toán & \texttt{thungan} mở hóa đơn tạm bàn 2 (chưa thu); \texttt{quanly} đóng lượt bàn 2 theo diện \textit{Khách bỏ về}. & Lượt 4 sang \texttt{'BoVe'}, bàn 2 sang \texttt{'ChoDon'}, hóa đơn tạm sang \texttt{'DaHuy'} và biến mất khỏi danh sách Thu ngân. & Đạt \\
+  \texttt{TC-N7-05} & Chặn bỏ về khi đã có khoản thu & \texttt{thungan} thu trước \texttt{100.000đ} ở bàn 2; \texttt{quanly} mở bàn 2 và gọi API \texttt{bo-ve}. & UI ẩn nút \textit{Khách bỏ về}; API trả mã \texttt{409} yêu cầu Thu ngân xử lý tiếp. & Đạt \\
+
+  % --- Nhóm 14: B11 & Ảnh ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}14. Thông báo phục vụ (\texttt{B11}), 40 ảnh món thực đơn và QR thanh toán (2 ca)}} \\
+  \midrule
+  \texttt{TC-TB-01} & Đếm đúng \& tự gỡ thông báo món đã bưng & \texttt{phucvu} kiểm tra số chưa xem ban đầu (\texttt{2}), vào bàn 5 bấm \textit{Đã phục vụ} cho \textit{Bia hơi ca 2L}, rồi mở trang Thông báo. & Số chưa xem tự giảm từ \texttt{2} xuống \texttt{1} ngay khi bấm \textit{Đã phục vụ}; trang Thông báo chỉ còn tin hết món và đưa số chưa xem về \texttt{0}. & Đạt \\
+  \texttt{TC-ANH-01} & Xác minh 40 ảnh món, hộp phóng to \& QR & Mở thực đơn gọi món kiểm tra 39 món đang bán, mở hộp phóng to \textit{Mực nướng sa tế} bấm thêm món; kiểm tra \texttt{/quan-ly/mon} và ảnh tĩnh. & Đủ 39/39 món trên menu và 40/40 món ở trang Quản lý gắn ảnh riêng; hộp phóng to thêm món thành công; \texttt{mon-40.jpg} và \texttt{qr-thanh-toan.png} trả \texttt{HTTP 200}. & Đạt \\
+
+  % --- Nhóm 15: Liên thông sự cố ---
+  \midrule
+  \multicolumn{5}{l}{\textbf{\color{hustdark}15. Liên thông xử lý sự cố Phục vụ -- Quản lý -- Thu ngân (\texttt{NV11} $\rightarrow$ \texttt{NV14}, 2 ca)}} \\
+  \midrule
+  \texttt{TC-SC-01} & Đồng bộ giảm giá sự cố tùy nhập (\texttt{1--100\%}) & (1) Lập sự cố ở bàn 2 đang mở hóa đơn tạm, \texttt{quanly} thử nhập \texttt{0\%} (bị chặn), nhập \texttt{15\%} chốt giảm; (2) lập sự cố ở bàn 4 đang phục vụ, chốt giảm \texttt{20\%} rồi gửi thu ngân. & (1) Khi chưa xử lý khóa nút \textit{Bù sự cố}; chốt \texttt{15\%} tự cập nhật hóa đơn tạm (\texttt{193.800đ}, \texttt{MaNVDuyetGiam=1}) kèm hộp \textit{Ghi chú từ Quản lý}; (2) danh sách Thu ngân hiện nhãn giảm \texttt{20\%} và lập hóa đơn tự điền sẵn. & Đạt \\
+  \texttt{TC-SC-02} & Chốt \textit{``không bù trừ''} khóa giảm sự cố & Lập sự cố ở bàn 2, \texttt{quanly} đóng phiếu với \textit{``Đã xử lý tại chỗ (không bù trừ)''}; \texttt{thungan} mở hóa đơn và gọi API giảm \textit{Bù sự cố}. & Màn Phục vụ hiện cách xử lý không kèm giảm giá; màn Thu ngân khóa nút \textit{Bù sự cố} và API trả mã \texttt{422}. & Đạt \\
+\end{longtable}
+}
+
+\endgroup
+\clearpage

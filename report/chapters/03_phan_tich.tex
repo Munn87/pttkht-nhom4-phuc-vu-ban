@@ -1,0 +1,512 @@
+% ==============================================================================
+% 03_phan_tich.tex - Chương 3: Phân tích hệ thống
+% ==============================================================================
+
+\chapter{Phân tích hệ thống}
+\label{chap:phan-tich}
+\begingroup
+\setlength{\emergencystretch}{1.8em}
+
+Nếu Chương~\ref{chap:dac-ta} mô tả hệ thống từ góc nhìn bên ngoài (\textit{hộp đen}) thông qua Biểu đồ phân cấp chức năng, 18 Biểu đồ hoạt động, 11 quy tắc nghiệp vụ cốt lõi (\texttt{R1}--\texttt{R11}) và đặc tả 24 Use Case, thì chương này mở hệ thống theo góc nhìn \textbf{hộp trắng ở mức logic}. Mục tiêu của pha phân tích hướng đối tượng (\textit{OOAD} theo khung \textit{RUP}) là xác định hệ thống cần quản lý những khái niệm miền nào, vòng đời trạng thái của chúng bị ràng buộc ra sao và các thành phần bên trong phối hợp với nhau như thế nào để hiện thực hóa từng Use Case, trước khi gắn vào các quyết định vật lý chi tiết ở Chương~\ref{chap:thiet-ke}. Nội dung chương được triển khai theo bốn mạch phân tích liên kết chặt chẽ: \textbf{phân tích trạng thái đối tượng} (mục~\ref{sec:3.1-trang-thai}), \textbf{phân tích dữ liệu mức khái niệm Peter Chen} (mục~\ref{sec:3.2-er-khai-niem}), \textbf{phân tích kiến trúc phân tầng} (mục~\ref{sec:3.3-kien-truc}) và \textbf{phân tích Use Case theo mẫu BCE} (mục~\ref{sec:3.4-phan-tich-uc}).
+
+% ==============================================================================
+\section{Phân tích trạng thái đối tượng (Biểu đồ máy trạng thái)}
+\label{sec:3.1-trang-thai}
+
+Trong bài toán phục vụ bàn nhà hàng bia hơi, mọi bất biến nghiệp vụ từ mở bàn, gọi thêm món, chế biến, đổi/hủy giữa chừng đến thanh toán và giải phóng bàn (mục~\ref{subsec:2.3.3-luat-nghiep-vu}) đều xoay quanh vòng đời của \textbf{5 đối tượng nghiệp vụ có trạng thái động phức tạp}: \textbf{Bàn} (\texttt{Ban}), \textbf{Lượt phục vụ} (\texttt{LuotPhucVu}), \textbf{Dòng món đã gọi} (\texttt{ChiTietOrder}), \textbf{Hóa đơn} (\texttt{HoaDon}) và \textbf{Yêu cầu / Sự cố} (\texttt{YeuCauSuCo}).
+
+\begin{hoplythuyet}{Vai trò của Biểu đồ máy trạng thái (UML State Machine Diagram) trong kiểm soát luật nghiệp vụ}
+\sloppy
+Mỗi phép chuyển trạng thái trên máy trạng thái được đặc tả theo bộ ba \textit{Sự kiện kích hoạt [Điều kiện bảo vệ] / Hành động hệ quả}. Trong kiến trúc của hệ thống, tập trạng thái hợp lệ được khóa cứng bằng ràng buộc \texttt{CHECK} trong lược đồ dữ liệu, còn các cạnh chuyển tiếp nhạy cảm được bảo vệ kép tại máy chủ bằng giao dịch \texttt{BEGIN IMMEDIATE} kết hợp mệnh đề đối chiếu trạng thái cũ (\texttt{WHERE TrangThai = ?}), loại bỏ hoàn toàn nguy cơ nhảy cóc trạng thái hoặc hai nhân viên ghi đè lên nhau (\texttt{T24}).
+\end{hoplythuyet}
+
+Bảng~\ref{tab:3.1-vong-doi-trang-thai} tổng hợp tập giá trị trạng thái hợp lệ và các điều kiện chuyển trạng thái trọng yếu của 5 đối tượng cốt lõi; chi tiết từng biểu đồ máy trạng thái được phân tích lần lượt tại Hình~\ref{fig:3.1-st-ban} đến Hình~\ref{fig:3.5-st-suco}.
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp vòng đời trạng thái và các chuyển tiếp nhạy cảm của 5 đối tượng nghiệp vụ}
+  \label{tab:3.1-vong-doi-trang-thai}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{2.7cm} L{4.5cm} Y}
+    \toprule
+    \textbf{Đối tượng} & \textbf{Tập trạng thái hợp lệ} & \textbf{Các chuyển trạng thái nhạy cảm cần kiểm soát chặt} \\
+    \midrule
+    \textbf{Bàn} (\texttt{Ban}) &
+    \texttt{Trong}, \texttt{CoKhach},\newline \texttt{ChoThanhToan}, \texttt{ChoDon} &
+    $\bullet$ \texttt{ChoThanhToan} $\rightarrow$ \texttt{CoKhach} khi khách gọi thêm và hóa đơn chưa có khoản thu (\texttt{R11}).\newline
+    $\bullet$ Chuyển bàn (bàn cũ), đóng lượt hoặc khách bỏ về (\texttt{N7}) đều phải đi qua \texttt{ChoDon}; chỉ khi Dọn bàn xác nhận xong mới quay về \texttt{Trong}. \\
+    \midrule
+    \textbf{Lượt phục vụ} (\texttt{LuotPhucVu}) &
+    \texttt{DangPhucVu}, \texttt{ChoThanhToan}, \texttt{DaThanhToan}, \texttt{DaDong}, \texttt{BoVe} &
+    $\bullet$ \texttt{DangPhucVu} $\rightarrow$ \texttt{ChoThanhToan} chặn nếu còn món chưa phục vụ hoặc không có món tính tiền (\texttt{R4}).\newline
+    $\bullet$ Chỉ sang \texttt{DaDong} sau khi đã \texttt{DaThanhToan} (\texttt{R5}); mở lại \texttt{ChoThanhToan} $\rightarrow$ \texttt{DangPhucVu} theo \texttt{R11}; nhánh ngoại lệ \texttt{BoVe} chỉ do Quản lý chốt khi chưa có khoản thu (\texttt{N7}). \\
+    \midrule
+    \textbf{Món đã gọi} (\texttt{ChiTietOrder}) &
+    \texttt{DaDat}, \texttt{DangChuanBi}, \texttt{SanSang}, \texttt{DaPhucVu}, \texttt{ChoHuy}, \texttt{DaHuy}, \texttt{KhongPhucVu}, \texttt{TraLai} &
+    $\bullet$ \texttt{DangChuanBi} $\rightarrow$ \texttt{ChoHuy} $\rightarrow$ \texttt{DaHuy} (Bếp/Quầy đồng ý) hoặc quay lại \texttt{DangChuanBi} (từ chối hủy, không đặt lại đồng hồ nấu -- \texttt{R2}).\newline
+    $\bullet$ \texttt{DaDat} $\rightarrow$ \texttt{KhongPhucVu} tự động khi báo hết món (\texttt{R8}); \texttt{SanSang}/\texttt{DaPhucVu} $\rightarrow$ \texttt{TraLai} chỉ qua đóng phiếu sự cố (\texttt{UC17}). \\
+    \midrule
+    \textbf{Hóa đơn} (\texttt{HoaDon}) &
+    \texttt{ChuaThanhToan},\newline \texttt{DaThanhToan}, \texttt{DaHuy} &
+    $\bullet$ \texttt{ChuaThanhToan} $\rightarrow$ \texttt{DaHuy} chỉ khi khách gọi thêm (\texttt{R11}) hoặc bỏ về (\texttt{N7}) lúc chưa thu đồng nào.\newline
+    $\bullet$ \texttt{DaThanhToan} là trạng thái kết thúc bất biến, không sửa giảm giá hay hủy được (\texttt{R9}). \\
+    \midrule
+    \textbf{Yêu cầu / Sự cố} (\texttt{YeuCauSuCo}) &
+    \texttt{Moi}, \texttt{DangXuLy}, \texttt{DaXuLy} &
+    $\bullet$ Phiếu loại \texttt{ChamSoc} đi thẳng \texttt{Moi} $\rightarrow$ \texttt{DaXuLy} tại màn phục vụ.\newline
+    $\bullet$ Phiếu sự cố đi qua \texttt{Moi} $\rightarrow$ \texttt{DangXuLy} (Quản lý tiếp nhận) $\rightarrow$ \texttt{DaXuLy} (đóng kèm 1 trong 4 phương án xử lý). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Máy trạng thái đối tượng Bàn (\texttt{Ban})}
+\label{subsec:3.1.1-st-ban}
+
+Khác với chứng từ giao dịch, đối tượng \texttt{Ban} là tài nguyên vật lý cố định của nhà hàng nên máy trạng thái (Hình~\ref{fig:3.1-st-ban}) là một \textbf{chu trình khép kín không có trạng thái kết thúc}. Bàn khởi đầu ở trạng thái \texttt{Trong}; khi Phục vụ mở bàn (hoặc ghép bàn với điều kiện tổng \texttt{SoGhe} $\ge$ \texttt{SoKhach} theo \texttt{R1}) hoặc chuyển khách từ bàn khác tới (\texttt{UC08}), bàn chuyển sang \texttt{CoKhach}. Khi Phục vụ gửi yêu cầu thanh toán hợp lệ, toàn bộ các bàn đang gắn với lượt đồng loạt chuyển sang \texttt{ChoThanhToan}. Tại đây tồn tại cung đảo ngược \texttt{ChoThanhToan} $\rightarrow$ \texttt{CoKhach} phục vụ đặc thù khách quán bia gọi thêm đồ uống sau khi đã xin tính tiền (với điều kiện bảo vệ hóa đơn tạm chưa phát sinh khoản thu theo \texttt{R11}). Mọi nhánh giải phóng khách khỏi bàn -- gồm đóng lượt sau thanh toán (\texttt{UC20}), bàn cũ sau khi chuyển bàn (\texttt{UC08}) hoặc Quản lý chốt khách bỏ về (\texttt{N7}) -- đều bắt buộc đưa bàn về \texttt{ChoDon}; chỉ khi nhân viên Dọn bàn xác nhận vệ sinh xong (\texttt{UC09}) bàn mới trở lại \texttt{Trong} để đón lượt mới.
+
+\hinhminhhoa[0.95\textwidth]{ST_TrangThai__Ban.png}{Biểu đồ máy trạng thái đối tượng Bàn (\texttt{Ban.TrangThai})}{fig:3.1-st-ban}
+
+\subsection{Máy trạng thái đối tượng Lượt phục vụ (\texttt{LuotPhucVu})}
+\label{subsec:3.1.2-st-luot}
+
+Mỗi bản thể \texttt{LuotPhucVu} đại diện cho một lần một nhóm khách vào ngồi ăn uống từ lúc mở bàn đến khi rời quán (Hình~\ref{fig:3.2-st-luot}). Ngay khi mở bàn (\texttt{UC07}), lượt được sinh ra ở trạng thái \texttt{DangPhucVu}. Phép chuyển sang \texttt{ChoThanhToan} được kiểm soát bởi điều kiện bảo vệ kép của luật \texttt{R4} (không còn món nào ở trạng thái chưa phục vụ và có ít nhất một dòng món tính tiền), đồng thời song hành với cặp chuyển tiếp khứ hồi \texttt{ChoThanhToan} $\leftrightarrow$ \texttt{DangPhucVu} khi khách gọi thêm trước lúc thu tiền (\texttt{R11}). Khi Thu ngân ghi nhận tổng số tiền các khoản thu đạt đủ \texttt{TongTien} -- hoặc bấm xác nhận miễn phí \texttt{0đ} đối với trường hợp Quản lý duyệt giảm giá sự cố \texttt{100\%} -- lượt chuyển sang \texttt{DaThanhToan}, rồi kết thúc bình thường tại \texttt{DaDong} khi bấm đóng lượt (\texttt{R5}). Nhánh kết thúc ngoại lệ \texttt{BoVe} chỉ kích hoạt được từ \texttt{DangPhucVu} hoặc \texttt{ChoThanhToan} (chưa có khoản thu) bởi vai trò Quản lý (\texttt{UC20} / \texttt{N7}) nhằm tách bạch thất thoát khỏi doanh thu thực thu.
+
+\hinhminhhoa[0.92\textwidth]{ST_TrangThai__LuotPhucVu.png}{Biểu đồ máy trạng thái đối tượng Lượt phục vụ (\texttt{LuotPhucVu.TrangThai})}{fig:3.2-st-luot}
+
+\subsection{Máy trạng thái đối tượng Món đã gọi (\texttt{ChiTietOrder})}
+\label{subsec:3.1.3-st-mon}
+
+Dòng món gọi (\texttt{ChiTietOrder}) có không gian trạng thái phong phú nhất hệ thống gồm \textbf{8 trạng thái} (4 trạng thái trung gian và 4 trạng thái kết thúc) để phản ánh chính xác sự khác biệt tốc độ ra món giữa Bếp và Quầy bia cũng như quy tắc đối soát tiền món \texttt{R3} (Hình~\ref{fig:3.3-st-mon}):
+\begin{itemize}
+  \item \textbf{Luồng phục vụ chuẩn:} Món vừa gửi phiếu khởi tạo ở \texttt{DaDat}. Với món thuộc Bếp (\texttt{NoiCheBien = \allowbreak 'Bep'}), đầu bếp bấm \textit{Bắt đầu làm} để chuyển sang \texttt{DangChuanBi}, sau đó bấm báo xong sang \texttt{SanSang}. Với đồ uống thuộc Quầy (\texttt{NoiCheBien = \allowbreak 'Quay'}), ngoài luồng hai bước, nhân viên Quầy có cung chuyển thẳng \texttt{DaDat} $\rightarrow$ \texttt{SanSang} (\textit{Quầy rót xong}) phù hợp thao tác rót bia hơi nhanh 1--3 phút. Khi Phục vụ mang món ra bàn xác nhận (\texttt{UC15}), món kết thúc tại \texttt{DaPhucVu} -- trạng thái duy nhất được cộng vào tiền hóa đơn ở thời điểm chốt thanh toán.
+  \item \textbf{Ba nhánh kết thúc không tính tiền (\texttt{R3}):} (1) \texttt{DaDat} $\rightarrow$ \texttt{KhongPhucVu} tự động kích hoạt hàng loạt khi Bếp, Quầy hoặc Quản lý báo hết món (\texttt{R8}); (2) hủy trực tiếp \texttt{DaDat} $\rightarrow$ \texttt{DaHuy} (kèm lý do bắt buộc) hoặc hủy qua bước trung gian \texttt{DangChuanBi} $\rightarrow$ \texttt{ChoHuy} $\rightarrow$ \texttt{DaHuy} khi Bếp/Quầy đồng ý (nếu từ chối, món quay về \texttt{DangChuanBi} và giữ nguyên mốc thời gian chờ ban đầu theo \texttt{R2}); (3) món đã ở \texttt{SanSang} hoặc \texttt{DaPhucVu} gặp lỗi chất lượng chỉ chuyển sang \texttt{TraLai} khi Quản lý đóng phiếu sự cố với phương án \textit{Trả món} hoặc \textit{Làm lại món} (\texttt{UC17}). Ngoài ra, trong ngoại lệ khách bỏ về (\texttt{N7}), mọi món đang dở (\texttt{DaDat}, \texttt{DangChuanBi}, \texttt{ChoHuy}, \texttt{SanSang}) đều được hệ thống thu hồi về \texttt{DaHuy} và ghi đầy đủ lịch sử truy vết.
+\end{itemize}
+
+\hinhminhhoa[0.98\textwidth]{ST_TrangThai__Mon.png}{Biểu đồ máy trạng thái đối tượng Món đã gọi (\texttt{ChiTietOrder.TrangThai})}{fig:3.3-st-mon}
+
+\subsection{Máy trạng thái đối tượng Hóa đơn (\texttt{HoaDon})}
+\label{subsec:3.1.4-st-hoadon}
+
+Hóa đơn (Hình~\ref{fig:3.4-st-hoadon}) chỉ được khởi tạo khi Thu ngân hoặc Quản lý mở bàn đang chờ thanh toán, bắt đầu ở trạng thái \texttt{ChuaThanhToan}. Trên trạng thái này tồn tại vòng lặp phản xạ cho phép hai nhóm thao tác: (i) chọn hoặc đổi mức giảm giá khi \textit{chưa phát sinh khoản thu nào} (tối đa \texttt{10\%} với Thu ngân theo \texttt{R10}, hoặc \texttt{1--100\%} do Quản lý chốt bù sự cố), và (ii) ghi nhận từng đợt thanh toán một phần khi khách tự chia tiền hoặc trả kết hợp tiền mặt + chuyển khoản (\texttt{N4}). Hóa đơn rẽ sang hai trạng thái kết thúc loại trừ nhau: chuyển sang \texttt{DaThanhToan} (khóa cứng bất biến theo \texttt{R9}) ngay khi tổng các khoản thu đạt đủ \texttt{TongTien} hoặc xác nhận miễn phí \texttt{0đ}; hoặc chuyển sang \texttt{DaHuy} nếu khách gọi thêm món (\texttt{R11}) hay bỏ về (\texttt{N7}) trước khi thu tiền (khi thanh toán lại sau đợt gọi thêm, hệ thống sẽ lập bản ghi \texttt{HoaDon} mới theo quyết định \texttt{D8}).
+
+\hinhminhhoa[0.92\textwidth]{ST_TrangThai__HoaDon.png}{Biểu đồ máy trạng thái đối tượng Hóa đơn (\texttt{HoaDon.TrangThai})}{fig:3.4-st-hoadon}
+
+\subsection{Máy trạng thái đối tượng Yêu cầu / Sự cố (\texttt{YeuCauSuCo})}
+\label{subsec:3.1.5-st-suco}
+
+Thực thể \texttt{YeuCauSuCo} hợp nhất việc theo dõi yêu cầu chăm sóc bàn nhanh và phiếu sự cố cần thẩm quyền Quản lý trên cùng một máy trạng thái gồm 3 trạng thái chính và một nút rẽ nhánh khởi tạo (Hình~\ref{fig:3.5-st-suco}):
+\begin{itemize}
+  \item \textbf{Nhánh yêu cầu chăm sóc (\texttt{Loai = 'ChamSoc'}):} Phục vụ tạo phiếu ở trạng thái \texttt{Moi} (thêm đá, thêm cốc, khăn lạnh\dots) và tự bấm \textit{Đã xong} để chuyển thẳng \texttt{Moi} $\rightarrow$ \texttt{DaXuLy}.
+  \item \textbf{Nhánh sự cố phục vụ (\texttt{SaiMon}, \texttt{ThieuMon}, \texttt{Cham}, \texttt{ChatLuong}, \texttt{Khac}):} Phiếu khởi tạo ở \texttt{Moi}, phát chuông báo tới Quản lý; Quản lý bấm tiếp nhận để chuyển sang \texttt{DangXuLy}, sau đó chốt phương án xử lý (\textit{Làm lại món}, \textit{Trả món -- không tính tiền}, \textit{Giảm giá cho bàn 1--100\%} hoặc \textit{Đã xử lý tại chỗ -- không bù trừ}) để đóng phiếu về \texttt{DaXuLy}.
+  \item \textbf{Nhánh ghi nhận thất thoát khách bỏ về (\texttt{N7}):} Khi Quản lý đóng lượt khách bỏ về, hệ thống tự động sinh một bản ghi loại \texttt{Khac} đi thẳng vào trạng thái kết thúc \texttt{DaXuLy} (\texttt{CachXuLy = 'Khách bỏ về'}) để lưu vết kiểm toán.
+\end{itemize}
+
+\hinhminhhoa[0.95\textwidth]{ST_TrangThai__YeuCauSuCo.png}{Biểu đồ máy trạng thái đối tượng Yêu cầu / Sự cố (\texttt{YeuCauSuCo.TrangThai})}{fig:3.5-st-suco}
+
+% ==============================================================================
+\section{Phân tích dữ liệu -- Mô hình thực thể liên kết mức khái niệm (ER)}
+\label{sec:3.2-er-khai-niem}
+
+Ở pha phân tích dữ liệu, mục tiêu cốt lõi là trả lời câu hỏi \textbf{``hệ thống cần lưu giữ những thông tin gì và chúng liên kết với nhau theo bản chất nghiệp vụ nào?''} ở mức khái niệm thuần túy, hoàn toàn độc lập với hệ quản trị cơ sở dữ liệu vật lý. Nhóm sử dụng hệ ký hiệu \textbf{Peter Chen} chuẩn~\cite{chen1976} (theo bài giảng \textit{MI3120 -- Lesson 4}~\cite{hust_mi3120}) để xây dựng sơ đồ thực thể -- liên kết mức khái niệm trình bày tại Hình~\ref{fig:3.6-erd-khai-niem}.
+
+\hinhminhhoa[0.98\textwidth]{ERD_KhaiNiem.png}{Sơ đồ thực thể -- liên kết mức khái niệm theo ký hiệu Peter Chen (\texttt{ERD\_KhaiNiem})}{fig:3.6-erd-khai-niem}
+
+\subsection{Thành phần của mô hình ER mức khái niệm}
+\label{subsec:3.2.1-thanh-phan-er}
+
+Đối chiếu trực tiếp từ sơ đồ Hình~\ref{fig:3.6-erd-khai-niem}, mô hình dữ liệu mức khái niệm của hệ thống bao gồm \textbf{15 kiểu thực thể} và các kiểu liên kết mang ngữ nghĩa nghiệp vụ rõ ràng:
+\begin{itemize}
+  \item \textbf{14 kiểu thực thể mạnh} (\textit{hình chữ nhật nét đơn}, định danh độc lập bằng thuộc tính khóa gạch chân nét liền): \texttt{KhuVuc} (\underline{\texttt{MaKV}}), \texttt{Ban} (\underline{\texttt{MaBan}}), \texttt{NhanVien} (\underline{\texttt{MaNV}}), \texttt{TaiKhoan} (\underline{\texttt{Ten\allowbreak Dang\allowbreak Nhap}}), \texttt{CaLamViec} (\underline{\texttt{MaCa}}), \texttt{BanGiaoCa} (\underline{\texttt{MaBG}}), \texttt{DanhMuc} (\underline{\texttt{MaDM}}), \texttt{MonAn} (\underline{\texttt{MaMon}}), \texttt{LuotPhucVu} (\underline{\texttt{MaLuot}}), \texttt{PhieuOrder} (\underline{\texttt{MaOrder}}), \texttt{LichSu\allowbreak TrangThaiMon} (\underline{\texttt{MaLS}}), \texttt{YeuCauSuCo} (\underline{\texttt{MaYC}}), \texttt{HoaDon} (\underline{\texttt{MaHD}}) và \texttt{ThanhToan} (\underline{\texttt{MaTT}}).
+  \item \textbf{01 kiểu thực thể yếu} (\textit{hình chữ nhật nét đôi}): \texttt{ChiTietOrder}, phụ thuộc tồn tại và phụ thuộc định danh vào thực thể chủ \texttt{PhieuOrder} thông qua liên kết định danh \textit{Gồm} (\textit{hình thoi nét đôi}) cùng khóa bộ phận \texttt{STT} (\textit{gạch chân nét đứt}). Quyết định không dùng cặp \texttt{(MaOrder, MaMon)} làm định danh giúp một phiếu gọi món có thể chứa nhiều dòng của cùng một món nhưng khác ghi chú chế biến (ví dụ: 1 đĩa đậu lướt ván ``ít hành'' và 1 đĩa bình thường).
+  \item \textbf{02 kiểu liên kết nhiều--nhiều (\texttt{N--M}) mang thuộc tính riêng:}
+    \begin{enumerate}
+      \item Liên kết 3 ngôi \textit{Phân công} kết nối \texttt{NhanVien} (\texttt{M}) -- \texttt{CaLamViec} (\texttt{N}) -- \texttt{KhuVuc} (\texttt{0..1}), mang thuộc tính \texttt{NgayLam}. Đầu \texttt{KhuVuc} có bản số tham gia tùy chọn \texttt{0..1} vì chỉ nhân viên Phục vụ gắn với khu vực bàn cố định (\texttt{R6}), còn Thu ngân và Dọn bàn trực toàn quán trong ca.
+      \item Liên kết 2 ngôi \textit{Sử dụng bàn} kết nối \texttt{Ban} (\texttt{N}) -- \texttt{LuotPhucVu} (\texttt{M}), mang hai thuộc tính thời gian \texttt{TuLuc} và \texttt{DenLuc}. Thiết kế này giải quyết trọn vẹn cả hai bài toán đặc thù quán bia: \textit{ghép bàn} (một lượt gắn đồng thời nhiều bản ghi có \texttt{DenLuc = NULL}) và \textit{chuyển bàn} (cập nhật \texttt{DenLuc} cho bàn cũ rồi thêm dòng bàn mới mà vẫn bảo toàn lịch sử những bàn khách đã ngồi).
+    \end{enumerate}
+  \item \textbf{02 thuộc tính suy diễn} (\textit{hình elip nét đứt}): \texttt{HoaDon.\allowbreak TongTien} được suy diễn theo công thức $\texttt{TamTinh} - \texttt{GiamGia} + \texttt{PhuThu}$, và \texttt{ThanhToan.\allowbreak TienThua} được suy diễn từ $\texttt{TienKhachDua} - \texttt{SoTien}$ đối với khoản thu tiền mặt.
+\end{itemize}
+
+Bảng~\ref{tab:3.2-lien-ket-er} tóm tắt các kiểu liên kết khái niệm chính, bản số và ràng buộc tham gia toàn phần (nét đôi) / bộ phận (nét đơn) trên sơ đồ Peter Chen.
+
+{\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{L{2.7cm} L{4.2cm} C{1.9cm} L{5.4cm}}
+  \caption{Tổng hợp các kiểu liên kết trên mô hình ER mức khái niệm (Peter Chen)}
+  \label{tab:3.2-lien-ket-er} \\
+  \toprule
+  \textbf{Tên liên kết} & \textbf{Các thực thể tham gia} & \textbf{Bản số} & \textbf{Thuộc tính riêng \& Ý nghĩa ràng buộc} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{c}{\small\itshape (Tiếp theo Bảng~\ref{tab:3.2-lien-ket-er} -- Các kiểu liên kết trên mô hình ER khái niệm)} \\
+  \toprule
+  \textbf{Tên liên kết} & \textbf{Các thực thể tham gia} & \textbf{Bản số} & \textbf{Thuộc tính riêng \& Ý nghĩa ràng buộc} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \textit{Thuộc} & \texttt{KhuVuc} -- \texttt{Ban} & \texttt{1 -- N} & Mỗi bàn bắt buộc (toàn phần) thuộc đúng 1 khu vực. \\
+  \textit{Phân công} & \texttt{NhanVien} -- \texttt{CaLamViec} -- \texttt{KhuVuc} & \texttt{M -- N -- 0..1} & Thuộc tính \texttt{NgayLam}; khu vực tùy chọn (\texttt{0..1}) theo vai trò. \\
+  \textit{Thuộc ca / Giao ca / Nhận ca} & \texttt{CaLamViec}, \texttt{NhanVien} -- \texttt{BanGiaoCa} & \texttt{1 -- N} & Mỗi biên bản bàn giao bắt buộc gắn 1 ca, 1 người giao và 1 người nhận (\texttt{MaNVGiao <> \allowbreak MaNVNhan}). \\
+  \textit{Có tài khoản} & \texttt{NhanVien} -- \texttt{TaiKhoan} & \texttt{1 -- 0..1} & Mỗi tài khoản bắt buộc gắn 1 nhân viên; nhân viên có tối đa 1 tài khoản. \\
+  \textit{Chứa} & \texttt{DanhMuc} -- \texttt{MonAn} & \texttt{1 -- N} & Mỗi món ăn bắt buộc thuộc 1 danh mục (quyết định \texttt{NoiCheBien}). \\
+  \textit{Sử dụng bàn} & \texttt{Ban} -- \texttt{LuotPhucVu} & \texttt{N -- M} & Thuộc tính \texttt{TuLuc}, \texttt{DenLuc}; mỗi lượt bắt buộc dùng ít nhất 1 bàn. \\
+  \textit{Phụ trách} & \texttt{NhanVien} -- \texttt{LuotPhucVu} & \texttt{1 -- N} & Phục vụ đang chịu trách nhiệm lượt bàn (đổi khi bàn giao ca -- \texttt{R7}). \\
+  \textit{Lập phiếu} & \texttt{LuotPhucVu} -- \texttt{PhieuOrder} & \texttt{1 -- N} & Một lượt có nhiều lần gọi món (phiếu đầu và các phiếu gọi bổ sung). \\
+  \textit{Gồm} (\textit{định danh}) & \texttt{PhieuOrder} $\Leftrightarrow$ \texttt{ChiTietOrder} & \texttt{1 -- N} & Liên kết định danh nét đôi cho thực thể yếu \texttt{ChiTietOrder} (khóa bộ phận \texttt{STT}). \\
+  \textit{Được gọi} & \texttt{MonAn} -- \texttt{ChiTietOrder} & \texttt{1 -- N} & Mỗi dòng chi tiết bắt buộc tham chiếu 1 món trong thực đơn. \\
+  \textit{Ghi lịch sử} & \texttt{ChiTietOrder} -- \texttt{LichSu\allowbreak TrangThaiMon} & \texttt{1 -- N} & Mọi biến đổi trạng thái dòng món đều sinh bản ghi lịch sử kèm nhân viên thực hiện. \\
+  \textit{Phát sinh / Gắn món} & \texttt{LuotPhucVu}, \texttt{ChiTietOrder} -- \texttt{YeuCauSuCo} & \texttt{1 -- N} /\newline \texttt{0..1 -- N} & Phiếu bắt buộc thuộc 1 lượt; có thể gắn 1 dòng món cụ thể (\texttt{0..1}) hoặc áp cho cả bàn. \\
+  \textit{Xuất} & \texttt{LuotPhucVu} -- \texttt{HoaDon} & \texttt{1 -- N} & Một lượt có tối đa 1 hóa đơn chưa hủy (có thể có hóa đơn cũ \texttt{DaHuy} theo \texttt{R11}, \texttt{D8}). \\
+  \textit{Thu tiền} & \texttt{HoaDon} -- \texttt{ThanhToan} & \texttt{1 -- N} & Một hóa đơn thu qua 1 hoặc nhiều đợt tiền mặt / chuyển khoản (\texttt{N4}). \\
+\end{longtable}
+}
+
+\textit{Lưu ý trình bày trên sơ đồ:} Để tránh các đường cắt chéo dày đặc trên bản vẽ khái niệm, các liên kết \texttt{1--N} ghi nhận nhân viên thao tác trên các chứng từ nhật ký -- gồm người lập \texttt{PhieuOrder}, người đổi trạng thái trong \texttt{LichSuTrangThaiMon}, người tạo và người xử lý \texttt{YeuCauSuCo}, thu ngân lập và quản lý duyệt giảm \texttt{HoaDon}, nhân viên thu \texttt{ThanhToan} -- được chú thích rõ trên Hình~\ref{fig:3.6-erd-khai-niem} và thể hiện đầy đủ thành các khóa ngoại ở sơ đồ mức logic (Chương~\ref{chap:thiet-ke}).
+
+\subsection{Chuẩn hóa mô hình ER (Mở rộng \texorpdfstring{$\rightarrow$}{->} Kinh điển \texorpdfstring{$\rightarrow$}{->} Hạn chế)}
+\label{subsec:3.2.2-chuan-hoa-er}
+
+Áp dụng tuần tự các quy tắc biến đổi mô hình thực thể -- liên kết trong học phần \textit{MI3120 (Lesson 4)}, nhóm chuẩn hóa mô hình khái niệm qua hai chặng để làm đầu vào trực tiếp cho bước ánh xạ sang lược đồ quan hệ:
+\begin{enumerate}
+  \item \textbf{Biến đổi từ ER mở rộng về ER kinh điển:}
+    \begin{itemize}
+      \item \textit{Chuẩn hóa thuộc tính đơn trị và sơ đẳng:} Toàn bộ thuộc tính trong mô hình đều là đơn trị, nguyên tố, không chứa thuộc tính đa trị hay phức hợp. Đặc biệt, các kích cỡ bán bia hơi khác nhau (\textit{cốc 0,5L}, \textit{ca 1L}, \textit{ca 2L}, \textit{tháp 3L}) được tách thành các bản thể \texttt{MonAn} độc lập thuộc danh mục ``Bia hơi'' thay vì nhồi nhiều đơn giá vào một thuộc tính đa trị.
+      \item \textit{Khử cấu trúc kế thừa thực thể con (Quy tắc 4.1):} Thay vì tách 6 thực thể con chuyên biệt cho 6 vai trò nhân sự (vốn có chung cấu trúc hồ sơ họ tên, số điện thoại, ngày vào làm, trạng thái làm việc), nhóm hợp nhất vào một thực thể cha duy nhất \texttt{NhanVien} kèm thuộc tính phân loại \texttt{VaiTro} $\in$ \{\texttt{PhucVu}, \texttt{Bep}, \texttt{Quay}, \texttt{ThuNgan}, \texttt{DonBan}, \texttt{QuanLy}\}.
+    \end{itemize}
+  \item \textbf{Biến đổi từ ER kinh điển về ER hạn chế (chỉ giữ liên kết hai ngôi \texttt{1--n}):}
+    \begin{itemize}
+      \item \textit{Xử lý liên kết \texttt{1--1} / \texttt{1--0..1} (Quy tắc 5 -- Cách 1):} Liên kết \textit{Có tài khoản} (\texttt{1 -- 0..1}) giữa \texttt{NhanVien} và \texttt{TaiKhoan} được giữ tách thành hai thực thể riêng (coi như trường hợp suy biến của liên kết \texttt{1--n} có ràng buộc duy nhất \texttt{UNIQUE(MaNV)}). Cách tách này cô lập hoàn toàn dữ liệu nhạy cảm (\texttt{TenDangNhap}, \texttt{MatKhauHash}) khỏi các truy vấn tra cứu danh sách nhân sự thông thường.
+      \item \textit{Thực thể hóa liên kết nhiều--nhiều và liên kết 3 ngôi (Quy tắc 6):} Liên kết 3 ngôi \textit{Phân công} được thực thể hóa thành thực thể kết hợp \texttt{PhanCong} (nhận khóa từ \texttt{NhanVien}, \texttt{CaLamViec} cùng thuộc tính \texttt{NgayLam} tạo khóa định danh bộ ba, kèm liên kết \texttt{0..1} tới \texttt{KhuVuc}); liên kết \texttt{N--M} \textit{Sử dụng bàn} được thực thể hóa thành \texttt{LuotPhucVu\_Ban} mang cặp thuộc tính \texttt{TuLuc}, \texttt{DenLuc}.
+    \end{itemize}
+\end{enumerate}
+
+Kết thúc pha chuẩn hóa ER hạn chế, hệ thống thu được đúng \textbf{17 thực thể chuẩn} (14 thực thể mạnh + 1 thực thể yếu \texttt{ChiTietOrder} + 2 thực thể kết hợp \texttt{PhanCong} và \texttt{LuotPhucVu\_Ban}) nối với nhau hoàn toàn bằng các liên kết hai ngôi một--nhiều, sẵn sàng chuyển đổi sang 17 bảng quan hệ ở mục~\ref{sec:4.2-csdl} của Chương~\ref{chap:thiet-ke}.
+
+% ==============================================================================
+\section{Phân tích kiến trúc hệ thống}
+\label{sec:3.3-kien-truc}
+
+\subsection{Kiến trúc phân tầng và tổ chức phân hệ}
+\label{subsec:3.3.1-phan-tang}
+
+Xuất phát từ đặc thù vận hành đồng thời của 6 vai trò trên ba nhóm thiết bị (điện thoại di động, máy tính bảng cố định, máy tính quầy) với yêu cầu đồng bộ trạng thái liên bộ phận không quá 2~giây (Bảng~\ref{tab:2.3-phi-chuc-nang}), hệ thống được tổ chức theo \textbf{kiến trúc Client--Server phân tầng gồm 4 tầng} (\textit{UML Layered Package Architecture}) kết hợp \textbf{mô hình thông báo hướng sự kiện} (\textit{Event-Driven Push} qua WebSocket/Socket.IO), minh họa tại Hình~\ref{fig:3.7-kien-truc-4-tang}.
+
+\hinhminhhoa[0.95\textwidth]{KIEN_TRUC__KienTruc.png}{Kiến trúc phân tầng 4 tầng (\texttt{<<layer>>}) và luồng phụ thuộc một chiều của hệ thống}{fig:3.7-kien-truc-4-tang}
+
+Phân công trách nhiệm và ánh xạ thành phần của từng tầng kiến trúc được đặc tả tại Bảng~\ref{tab:3.3-kien-truc-4-tang}.
+
+{\small
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{L{2.9cm} L{5.4cm} L{6.1cm}}
+  \caption{Phân bổ thành phần và trách nhiệm của 4 tầng kiến trúc hệ thống}
+  \label{tab:3.3-kien-truc-4-tang} \\
+  \toprule
+  \textbf{Tầng (\texttt{<<layer>>})} & \textbf{Thành phần chính trong hệ thống} & \textbf{Trách nhiệm kiến trúc} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{c}{\small\itshape (Tiếp theo Bảng~\ref{tab:3.3-kien-truc-4-tang} -- Bốn tầng kiến trúc hệ thống)} \\
+  \toprule
+  \textbf{Tầng (\texttt{<<layer>>})} & \textbf{Thành phần chính trong hệ thống} & \textbf{Trách nhiệm kiến trúc} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \textbf{1. Tầng trình bày}\newline (\textit{Presentation}) &
+  $\bullet$ Trình duyệt máy khách (điện thoại, tablet, PC).\newline
+  $\bullet$ 32 mẫu giao diện EJS (\texttt{src/views/}) và tài nguyên tĩnh Bootstrap 5.3.9 cục bộ, ảnh thực đơn (\texttt{src/public/}).\newline
+  $\bullet$ 12 mô-đun JS máy khách (\texttt{realtime.js}, \texttt{chuong-\allowbreak thong-bao.js}, \texttt{goi-mon.js}, \texttt{chi-tiet-ban.js}, \texttt{bep.js}, \texttt{thu-ngan.js}, \texttt{don-ban.js}\dots). &
+  Hiển thị giao diện thích ứng theo vai trò và kích thước màn hình; gửi toàn bộ thao tác nghiệp vụ qua HTTP; lắng nghe tín hiệu WebSocket để tự tải lại từng vùng trang (\textit{partial HTML}) và phát âm báo chuông. \\
+  \midrule
+  \textbf{2. Tầng ứng dụng \& Thời gian thực} &
+  $\bullet$ Máy chủ Express 5.3 (\texttt{src/app.js}) và quản lý phiên \texttt{express-\allowbreak session} 1.19.\newline
+  $\bullet$ 3 mô-đun middleware kiểm soát (\texttt{auth.js}, \texttt{khu-vuc.js}, \texttt{giao-dien.js}).\newline
+  $\bullet$ Máy chủ Socket.IO 4.8.4 chia sẻ phiên đăng nhập, quản lý 6 nhóm phòng (\texttt{bep}, \texttt{quay}, \texttt{thu-ngan}, \texttt{don-ban}, \texttt{quan-ly}, \texttt{phuc-vu:<MaNV>}). &
+  Tiếp nhận và định tuyến yêu cầu HTTP; thực thi xác thực phiên và phân quyền hai lớp (vai trò + khu vực bàn); kết xuất khung giao diện và đẩy 6 loại sự kiện thời gian thực tới đúng phòng sau khi giao dịch hoàn tất. \\
+  \midrule
+  \textbf{3. Tầng nghiệp vụ}\newline (\textit{Business Logic}) &
+  $\bullet$ 10 bộ điều khiển tuyến nghiệp vụ trong \texttt{src/routes/} (\texttt{auth}, \texttt{nhan-ca}, \texttt{mo-ban}, \texttt{order}, \texttt{bep-quay}, \texttt{thu-ngan}, \texttt{don-ban}, \texttt{ban-giao-ca}, \texttt{quan-ly}, \texttt{nhan-vien}) cùng \texttt{trang-tam.js}.\newline
+  $\bullet$ 6 mô-đun dịch vụ nghiệp vụ dùng chung trong \texttt{src/nghiep-vu/} (\texttt{het-mon}, \texttt{su-co}, \texttt{anh-mon}, \texttt{bao-cao} tích hợp \texttt{taoCsv()}, \texttt{lich}, \texttt{tong-quan}). &
+  Kiểm soát chặt chẽ toàn bộ 11 luật nghiệp vụ \texttt{R1}--\texttt{R11}; điều phối các giao dịch ghi nhiều bảng; gom các thuật toán nghiệp vụ liên phân hệ về một nguồn duy nhất để tái sử dụng nhất quán. \\
+  \midrule
+  \textbf{4. Tầng truy cập \& Lưu trữ dữ liệu} &
+  $\bullet$ Mô-đun kết nối \texttt{src/db.js} (\texttt{better-\allowbreak sqlite3} 13.2, câu lệnh chuẩn bị sẵn \texttt{db.prepare}, giao dịch \texttt{BEGIN IMMEDIATE}, bật \texttt{foreign\_keys = ON}).\newline
+  $\bullet$ Kho dữ liệu quan hệ SQLite \texttt{database/\allowbreak app.db} (17 bảng, 27 ràng buộc khóa ngoại). &
+  Đảm bảo lưu trữ bền vững, tuần tự hóa các giao dịch ghi đồng thời để chống tranh chấp dữ liệu và cưỡng chế toàn vẹn tham chiếu ở mức hệ quản trị CSDL. \\
+\end{longtable}
+}
+
+\begin{hoplythuyet}{Nguyên tắc tổ chức gói phụ thuộc một chiều không chu trình (Lesson 8)}
+\sloppy
+Kiến trúc tuân thủ nghiêm ngặt chiều phụ thuộc từ trên xuống: \textit{Tầng trình bày $\rightarrow$ Tầng ứng dụng \& Middleware $\rightarrow$ Tầng nghiệp vụ (\texttt{routes} $\rightarrow$ \texttt{nghiep-vu}) $\rightarrow$ Tầng truy cập dữ liệu (\texttt{db.js})}. Tuyệt đối không có hai bộ điều khiển tuyến nào trong \texttt{src/routes/} gọi trực tiếp lẫn nhau. Mọi logic xuất hiện ở từ hai vai trò trở lên -- chẳng hạn xử lý báo hết món theo luật \texttt{R8} dùng ở cả Bếp, Quầy và Quản lý (\texttt{het-mon.js}), hay tổng hợp mức giảm giá bù sự cố dùng ở Quản lý, Phục vụ và Thu ngân (\texttt{su-co.js}) -- đều được trích xuất xuống gói dịch vụ \texttt{src/nghiep-vu/} nhằm triệt tiêu phụ thuộc vòng (\textit{cyclic dependency}).
+\end{hoplythuyet}
+
+\subsection{Các cơ chế phân tích (\textit{Analysis Mechanisms})}
+\label{subsec:3.3.2-co-che-phan-tich}
+
+Theo phương pháp phân tích kiến trúc của RUP~\cite{kruchten2003} (\textit{MI3120 -- Lesson 8}~\cite{hust_mi3120}), các yêu cầu phi chức năng về độ tin cậy, bảo mật, thời gian thực và chống ghi đè đồng thời được trừu tượng hóa thành \textbf{5 cơ chế phân tích xuyên suốt} tại Bảng~\ref{tab:3.4-co-che-phan-tich}, làm cầu nối chuyển sang thiết kế giao thức và thiết kế kiểm soát ở Chương~\ref{chap:thiet-ke}.
+
+{\small
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{L{3.1cm} L{4.2cm} L{7.1cm}}
+  \caption{Ánh xạ 5 cơ chế phân tích kiến trúc với yêu cầu hệ thống và định hướng kỹ thuật}
+  \label{tab:3.4-co-che-phan-tich} \\
+  \toprule
+  \textbf{Cơ chế phân tích} & \textbf{Yêu cầu phi chức năng đáp ứng} & \textbf{Định hướng cơ chế thực thi trong hệ thống} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{c}{\small\itshape (Tiếp theo Bảng~\ref{tab:3.4-co-che-phan-tich} -- Năm cơ chế phân tích kiến trúc)} \\
+  \toprule
+  \textbf{Cơ chế phân tích} & \textbf{Yêu cầu phi chức năng đáp ứng} & \textbf{Định hướng cơ chế thực thi trong hệ thống} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \textbf{1. Lưu trữ bền vững}\newline (\textit{Persistency}) &
+  Bảo toàn 17 thực thể dữ liệu, toàn vẹn tham chiếu và nhật ký lịch sử trạng thái qua các ca làm việc. &
+  CSDL quan hệ SQLite lưu tệp cục bộ \texttt{database/\allowbreak app.db} qua \texttt{better-\allowbreak sqlite3}; cưỡng chế \texttt{PRAGMA foreign\_keys = ON}, ràng buộc \texttt{CHECK} và chỉ mục duy nhất có điều kiện (\textit{partial unique index}) cho luật \texttt{R1}. \\
+  \midrule
+  \textbf{2. Truyền thông hai kênh}\newline (\textit{Communication}) &
+  Thao tác ghi tin cậy không mất phiếu; đồng bộ màn hình liên bộ phận $\le 2$~giây; tự hồi phục khi rớt Wi-Fi. &
+  Tách bạch 2 kênh: toàn bộ thao tác thay đổi dữ liệu đi qua \textbf{HTTP POST}; \textbf{Socket.IO} chỉ phát tín hiệu thông báo sau khi giao dịch CSDL đã \texttt{COMMIT}, kèm cơ chế tự đồng bộ khi \texttt{reconnect} và dự phòng \textit{polling} 5~giây (\texttt{realtime.js}). \\
+  \midrule
+  \textbf{3. Bảo mật \& Phân quyền}\newline (\textit{Security}) &
+  Chống truy cập trái phép, bảo vệ mật khẩu, cưỡng chế phân khu phục vụ theo ca (\texttt{R6}). &
+  Quản lý phiên máy chủ (\texttt{express-\allowbreak session}, cookie \texttt{httpOnly}), băm mật khẩu \texttt{bcrypt}; kiểm tra trạng thái nhân sự \texttt{DangLam} mỗi yêu cầu (\texttt{ganNguoiDung}); phân quyền 2 lớp \texttt{requireRole} + \texttt{kiemTraBan}/\allowbreak\texttt{kiemTraLuot}; máy chủ tự gắn phòng Socket.IO từ phiên đăng nhập. \\
+  \midrule
+  \textbf{4. Giao dịch \& Đồng thời}\newline (\textit{Transaction \& Concurrency}) &
+  Không để dữ liệu ghi dở dang nhiều bảng; chặn hai người sửa đè cùng bàn/món/hóa đơn (\texttt{T24}). &
+  Bọc mọi thao tác nhiều bảng trong \texttt{db.transaction(...).\allowbreak immediate()} (\texttt{BEGIN IMMEDIATE} khóa ghi ngay từ bước kiểm tra) kết hợp cập nhật có điều kiện trạng thái cũ (\texttt{WHERE TrangThai = ?}), trả mã xung đột \texttt{HTTP 409} nếu số dòng thay đổi bằng 0. \\
+  \midrule
+  \textbf{5. Xử lý lỗi \& Truy vết}\newline (\textit{Error Handling \& Audit}) &
+  Không phát sinh lỗi \texttt{500} khi đầu vào sai; truy vết đầy đủ ai đổi/hủy món lúc nào và vì sao (\texttt{R2, R8}). &
+  Kiểm định kiểu dữ liệu, miền giá trị tại máy chủ trước khi mở giao dịch (trả \texttt{HTTP 400/\allowbreak 403/\allowbreak 404/\allowbreak 422} rõ nghĩa); bắt buộc chèn dòng \texttt{LichSu\allowbreak TrangThaiMon} trong cùng một giao dịch với mọi lệnh cập nhật \texttt{ChiTietOrder.\allowbreak TrangThai}. \\
+\end{longtable}
+}
+
+% ==============================================================================
+\section{Phân tích Use Case (\textit{Use-Case Realization})}
+\label{sec:3.4-phan-tich-uc}
+
+Phân tích Use Case (\textit{MI3120 -- Lesson 9}~\cite{hust_mi3120, wazlawick2014}) là bước hiện thực hóa các đặc tả hành vi ở Chương~\ref{chap:dac-ta} thành mạng lưới các đối tượng cộng tác bên trong hệ thống theo đúng quy trình 3 nhịp của RUP:
+\begin{enumerate}
+  \item \textbf{Xác định lớp thực thể miền (\textit{Key Abstractions}) và phân loại lớp phân tích BCE:} nhận diện bộ khung tĩnh 17 lớp thực thể nghiệp vụ và phân tách trách nhiệm giao diện -- điều phối -- dữ liệu theo ba \textit{stereotype} \texttt{<<boundary>>}, \texttt{<<control>>}, \texttt{<<entity>>}.
+  \item \textbf{Phân bổ hành vi động qua Biểu đồ tuần tự (\textit{Sequence Diagram}):} mô hình hóa luồng thông điệp theo trục thời gian, các khung kiểm soát rẽ nhánh/lặp (\texttt{alt}, \texttt{opt}, \texttt{loop}), biên giới giao dịch và điểm phát sự kiện thời gian thực cho các Use Case cốt lõi.
+  \item \textbf{Hợp nhất thành Biểu đồ lớp phân tích (\textit{Analysis Class Diagram}):} tổng hợp toàn bộ phương thức, thuộc tính và đường kết hợp xuất hiện trên các biểu đồ tuần tự về các biểu đồ lớp BCE theo từng phân hệ chức năng.
+\end{enumerate}
+
+\subsection{Lớp thực thể miền (\textit{Key Abstractions}) và phân loại lớp BCE}
+\label{subsec:3.4.1-thuc-the-bce}
+
+Từ mô hình dữ liệu khái niệm đã chuẩn hóa tại mục~\ref{sec:3.2-er-khai-niem} và từ điển thuật ngữ miền nghiệp vụ, hệ thống có \textbf{17 lớp thực thể miền} tạo nên cấu trúc tĩnh nền tảng, được biểu diễn đầy đủ thuộc tính, khóa, phương thức miền, bản số (\textit{multiplicity}) và quan hệ hợp thành (\textit{composition}) tại Hình~\ref{fig:3.8-cd-thuc-the}.
+
+\hinhminhhoa[0.98\textwidth]{CD_Lop__ThucThe.png}{Biểu đồ lớp thực thể miền của hệ thống (\textit{Key Abstractions} -- 17 lớp thực thể)}{fig:3.8-cd-thuc-the}
+
+Trên Hình~\ref{fig:3.8-cd-thuc-the}, bốn mối quan hệ hợp thành (\textit{hình thoi đen đặc}) thể hiện rõ vòng đời phụ thuộc chặt trong miền nghiệp vụ: \texttt{LuotPhucVu} hợp thành các \texttt{PhieuOrder} (\texttt{1 -- *}), \texttt{PhieuOrder} hợp thành các dòng \texttt{ChiTietOrder} (\texttt{1 -- 1..*}), mỗi dòng \texttt{ChiTietOrder} hợp thành chuỗi \texttt{LichSuTrangThaiMon} (\texttt{1 -- 1..*}), và mỗi \texttt{HoaDon} hợp thành các khoản \texttt{ThanhToan} (\texttt{1 -- *}).
+
+Để đảm bảo tính mô-đun hóa cao và dễ bảo trì khi thay đổi giao diện hoặc luật tính toán, mỗi Use Case được hiện thực hóa bởi sự cộng tác của ba loại lớp phân tích chuẩn theo quy tắc tại Bảng~\ref{tab:3.5-quy-tac-bce}; bảng ánh xạ cụ thể từ các Use Case trọng tâm sang các lớp Biên -- Điều khiển -- Thực thể trong hệ thống được tổng hợp tại Bảng~\ref{tab:3.6-anh-xa-uc-bce}.
+
+\begin{table}[H]
+  \centering
+  \caption{Quy tắc phân bổ trách nhiệm theo mẫu lớp phân tích BCE (\textit{Boundary -- Control -- Entity})}
+  \label{tab:3.5-quy-tac-bce}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{3.2cm} L{4.8cm} Y}
+    \toprule
+    \textbf{Loại lớp phân tích} & \textbf{Vai trò theo lý thuyết OOAD} & \textbf{Ánh xạ hiện thực trong hệ thống} \\
+    \midrule
+    \textbf{\texttt{<<boundary>>}}\newline (\textit{Lớp biên}) &
+    Đóng vai trò cổng giao tiếp giữa tác nhân với hệ thống: trình bày dữ liệu, thu nhận thao tác người dùng và nhận tín hiệu đẩy, không chứa luật nghiệp vụ. &
+    Các màn hình EJS theo vai trò (\texttt{mo-ban/index.ejs}, \texttt{order/goi-mon.ejs}, \texttt{order/ban.ejs}, \texttt{bep/index.ejs} \& \texttt{\_hang-doi.ejs}, \texttt{thu-ngan/index.ejs} \& \texttt{\_hoa-don.ejs}, \texttt{ban-giao-ca/index.ejs}, \texttt{quan-ly/su-co.ejs}, \texttt{quan-ly/bao-cao.ejs}\dots) và mô-đun chuông thông báo \texttt{chuong-thong-bao.js}. \\
+    \midrule
+    \textbf{\texttt{<<control>>}}\newline (\textit{Lớp điều khiển}) &
+    Điều phối trình tự luồng sự kiện của Use Case, kiểm định quy tắc nghiệp vụ \texttt{R1}--\texttt{R11}, quản lý biên giới giao dịch và phát sự kiện liên bộ phận. &
+    Các bộ điều khiển tuyến trong \texttt{src/routes/} (\texttt{mo-ban.js}, \texttt{order.js}, \texttt{bep-quay.js}, \texttt{thu-ngan.js}, \texttt{don-ban.js}, \texttt{ban-giao-ca.js}, \texttt{quan-ly.js}\dots) phối hợp cùng các lớp dịch vụ nghiệp vụ dùng chung trong \texttt{src/nghiep-vu/} (\texttt{het-mon.js}, \texttt{su-co.js}, \texttt{anh-mon.js}, \texttt{bao-cao.js}, \texttt{lich.js}, \texttt{tong-quan.js}). \\
+    \midrule
+    \textbf{\texttt{<<entity>>}}\newline (\textit{Lớp thực thể}) &
+    Đại diện cho các khái niệm thông tin bền vững của miền bài toán, tồn tại độc lập với từng phiên giao diện cụ thể. &
+    17 lớp thực thể miền trên Hình~\ref{fig:3.8-cd-thuc-the} (\texttt{KhuVuc}, \texttt{Ban}, \texttt{NhanVien}, \texttt{TaiKhoan}, \texttt{CaLamViec}, \texttt{PhanCong}, \texttt{BanGiaoCa}, \texttt{DanhMuc}, \texttt{MonAn}, \texttt{LuotPhucVu}, \texttt{LuotPhucVu\_Ban}, \texttt{PhieuOrder}, \texttt{ChiTietOrder}, \texttt{LichSuTrangThaiMon}, \texttt{YeuCauSuCo}, \texttt{HoaDon}, \texttt{ThanhToan}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+{\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{L{2.8cm} L{3.4cm} L{3.4cm} L{4.6cm}}
+  \caption{Ánh xạ từ các Use Case trọng tâm sang các lớp phân tích Biên -- Điều khiển -- Thực thể}
+  \label{tab:3.6-anh-xa-uc-bce} \\
+  \toprule
+  \textbf{Use Case} & \textbf{Lớp biên (\texttt{<<boundary>>})} & \textbf{Lớp điều khiển (\texttt{<<control>>})} & \textbf{Lớp thực thể (\texttt{<<entity>>})} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{c}{\small\itshape (Tiếp theo Bảng~\ref{tab:3.6-anh-xa-uc-bce} -- Ánh xạ Use Case sang các lớp phân tích BCE)} \\
+  \toprule
+  \textbf{Use Case} & \textbf{Lớp biên (\texttt{<<boundary>>})} & \textbf{Lớp điều khiển (\texttt{<<control>>})} & \textbf{Lớp thực thể (\texttt{<<entity>>})} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+
+  \textbf{\texttt{UC02}} -- Quản lý thông tin thực đơn &
+  Màn Thực đơn (\texttt{quan-ly/\allowbreak mon.ejs}, \texttt{mon-form.ejs}) &
+  \texttt{quan-ly.js}, \texttt{anh-mon.js}, \texttt{het-mon.js} &
+  \texttt{DanhMuc}, \texttt{MonAn}, \texttt{ChiTietOrder}, \texttt{LichSuTrangThaiMon} \\
+  \midrule
+  \textbf{\texttt{UC05}} -- Bàn giao ca (\texttt{R7}) &
+  Màn Bàn giao ca (\texttt{ban-giao-ca/\allowbreak index.ejs}) &
+  \texttt{ban-giao-ca.js}, \texttt{khu-vuc.js} &
+  \texttt{LuotPhucVu}, \texttt{LuotPhucVu\_Ban}, \texttt{Ban}, \texttt{PhanCong}, \texttt{NhanVien}, \texttt{BanGiaoCa} \\
+  \midrule
+  \textbf{\texttt{UC07}} -- Mở và ghép bàn (\texttt{R1, R6}) &
+  Màn Mở bàn (\texttt{mo-ban/\allowbreak index.ejs}) &
+  \texttt{mo-ban.js}, \texttt{khu-vuc.js} &
+  \texttt{PhanCong}, \texttt{KhuVuc}, \texttt{Ban}, \texttt{LuotPhucVu}, \texttt{LuotPhucVu\_Ban} \\
+  \midrule
+  \textbf{\texttt{UC08}} -- Chuyển bàn (\texttt{R1, R6}) &
+  Màn Chi tiết bàn \& Chuyển bàn (\texttt{order/ban.ejs}, \texttt{chuyen-ban.ejs}) &
+  \texttt{order.js} (\texttt{giaoDich\allowbreak ChuyenBan}) &
+  \texttt{LuotPhucVu}, \texttt{LuotPhucVu\_Ban}, \texttt{Ban}, \texttt{PhanCong} \\
+  \midrule
+  \textbf{\texttt{UC10, UC11}} -- Gọi món \& Gọi bổ sung (\texttt{R8, R9, R11}) &
+  Màn Gọi món (\texttt{order/\allowbreak goi-mon.ejs}) &
+  \texttt{order.js} (\texttt{giaoDich\allowbreak GuiPhieu}), \texttt{anh-mon.js} &
+  \texttt{MonAn}, \texttt{DanhMuc}, \texttt{LuotPhucVu}, \texttt{Ban}, \texttt{HoaDon}, \texttt{ThanhToan}, \texttt{PhieuOrder}, \texttt{ChiTietOrder}, \texttt{LichSuTrangThaiMon} \\
+  \midrule
+  \textbf{\texttt{UC12}} -- Đổi / hủy món đã gọi (\texttt{R2}) &
+  Màn Chi tiết bàn (\texttt{order/\allowbreak ban.ejs}) &
+  \texttt{order.js} (\texttt{giaoDichSua}, \texttt{giaoDichHuy}) &
+  \texttt{LuotPhucVu}, \texttt{ChiTietOrder}, \texttt{LichSuTrangThaiMon} \\
+  \midrule
+  \textbf{\texttt{UC13, UC14}} -- Chế biến, duyệt hủy \& báo hết món (\texttt{R2, R8}) &
+  Màn Hàng đợi Bếp/Quầy (\texttt{bep/index.ejs}, \texttt{\_hang-doi.ejs}) &
+  \texttt{bep-quay.js} (\texttt{giaoDichDoi}), \texttt{het-mon.js} &
+  \texttt{ChiTietOrder}, \texttt{LichSuTrangThaiMon}, \texttt{MonAn} \\
+  \midrule
+  \textbf{\texttt{UC15}} -- Xác nhận phục vụ món &
+  Chuông thông báo (\texttt{chuong-\allowbreak thong-bao.js}), Màn Chi tiết bàn &
+  \texttt{order.js} (\texttt{giaoDich\allowbreak DaPhucVu}) &
+  \texttt{ChiTietOrder}, \texttt{LichSuTrangThaiMon} \\
+  \midrule
+  \textbf{\texttt{UC17}} -- Lập \& xử lý phiếu sự cố (\texttt{R10}) &
+  Màn Báo sự cố (\texttt{order/\allowbreak su-co.ejs}), Màn Sự cố QL (\texttt{quan-ly/\allowbreak su-co.ejs}), Màn Thu ngân &
+  \texttt{order.js} (\texttt{giaoDich\allowbreak LapYeuCau}), \texttt{quan-ly.js} (\texttt{giaoDich\allowbreak DongSuCo}), \texttt{su-co.js} &
+  \texttt{YeuCauSuCo}, \texttt{ChiTietOrder}, \texttt{PhieuOrder}, \texttt{LichSuTrangThaiMon}, \texttt{HoaDon} \\
+  \midrule
+  \textbf{\texttt{UC18}} -- Yêu cầu thanh toán (\texttt{R4}) &
+  Màn Chi tiết bàn (\texttt{order/\allowbreak ban.ejs}) &
+  \texttt{order.js} (\texttt{giaoDich\allowbreak YeuCauThanhToan}), \texttt{su-co.js} &
+  \texttt{ChiTietOrder}, \texttt{LuotPhucVu}, \texttt{Ban}, \texttt{YeuCauSuCo} \\
+  \midrule
+  \textbf{\texttt{UC19, UC20}} -- Thanh toán hóa đơn \& Đóng lượt (\texttt{R3, R5, R9, R10}) &
+  Màn Thu ngân (\texttt{thu-ngan/\allowbreak index.ejs}, \texttt{\_hoa-don.ejs}) &
+  \texttt{thu-ngan.js} (\texttt{moHoaDon}, \texttt{giaoDichThu}, \texttt{giaoDich\allowbreak MienPhi}, \texttt{giaoDichDong}), \texttt{su-co.js} &
+  \texttt{YeuCauSuCo}, \texttt{HoaDon}, \texttt{ThanhToan}, \texttt{LuotPhucVu}, \texttt{LuotPhucVu\_Ban}, \texttt{Ban} \\
+  \midrule
+  \textbf{\texttt{UC21}} -- Thống kê báo cáo \& Xuất CSV &
+  Màn Báo cáo (\texttt{quan-ly/\allowbreak bao-cao.ejs}) &
+  \texttt{quan-ly.js}, \texttt{bao-cao.js} (\texttt{layBaoCao}, \texttt{taoCsv}) &
+  \texttt{HoaDon}, \texttt{ThanhToan}, \texttt{PhieuOrder}, \texttt{ChiTietOrder}, \texttt{LichSuTrangThaiMon}, \texttt{MonAn}, \texttt{DanhMuc} \\
+\end{longtable}
+}
+
+\subsection{Hiện thực hóa 9 Use Case trọng tâm qua Biểu đồ tuần tự}
+\label{subsec:3.4.2-sequence}
+
+Nhóm xây dựng chi tiết \textbf{9 Biểu đồ tuần tự} (\textit{Sequence Diagrams}) cho 9 Use Case nòng cốt bao phủ trọn vẹn vòng đời ca phục vụ: \texttt{UC05}, \texttt{UC07}, \texttt{UC10}, \texttt{UC12}, \texttt{UC13}, \texttt{UC15}, \texttt{UC17}, \texttt{UC18} và \texttt{UC19} (tức đủ 8 Use Case đặc tả chi tiết ở mục~\ref{subsec:2.4.3-8-uc-chinh} cộng thêm \texttt{UC17} xử lý sự cố liên vai trò Phục vụ -- Quản lý -- Thu ngân). Toàn bộ 9 biểu đồ tuân thủ quy ước kiến trúc đồng nhất: tác nhân tương tác với \texttt{<<boundary>>}, lớp biên gọi \texttt{<<control>>} qua HTTP, lớp điều khiển mở giao dịch \texttt{BEGIN IMMEDIATE} thao tác trên các \texttt{<<entity>>}, và chỉ phát sự kiện Socket.IO sau bước \texttt{COMMIT}.
+
+\subsubsection{a) \texttt{UC05} -- Bàn giao ca (\texttt{ban-giao-ca.js} $\cdot$ Luật \texttt{R7})}
+
+Khi Phục vụ (hoặc Quản lý làm thay) mở màn hình bàn giao ca (\texttt{GET} \texttt{/\allowbreak phuc-vu/\allowbreak ban-giao-ca}), lớp điều khiển \texttt{ban-giao-ca.js} truy vấn danh sách lượt chưa đóng (\texttt{layLuot()}), các dòng món còn đang chế biến/chờ hủy (\texttt{layMonDo()}), hóa đơn tạm đang thu dở (\texttt{layHoa\allowbreak DonDo()}) và lọc danh sách nhân viên phục vụ hợp lệ đã được phân công trong ca hiện tại hoặc ca kế tiếp (\texttt{danhSach\allowbreak Nhan()}). Khi người dùng bấm xác nhận (\texttt{POST} \texttt{/\allowbreak phuc-vu/\allowbreak ban-giao-ca}), giao dịch \texttt{banGiao()} kiểm tra lại điều kiện người nhận (\texttt{kiem\allowbreak NguoiNhan()}) và đối chiếu danh sách mã lượt hiện tại với danh sách lúc người dùng đã xem trên màn hình (\texttt{docLaiLuot()}): nếu có lượt vừa phát sinh hoặc vừa đóng gây lệch danh sách thì hủy giao dịch (\texttt{ROLLBACK}) chống ghi đè; nếu khớp hoàn toàn thì lặp cập nhật \texttt{LuotPhucVu.\allowbreak MaNV} sang \texttt{maNVNhan} (giữ nguyên toàn bộ món và hóa đơn theo \texttt{R7}), ghi biên bản \texttt{BanGiaoCa} rồi \texttt{COMMIT} và phát sự kiện \texttt{table:\allowbreak status} (Hình~\ref{fig:3.9-sd-uc05}).
+
+\hinhminhhoa[0.96\textwidth]{SD_TuanTu__UC05.png}{Biểu đồ tuần tự hiện thực hóa \texttt{UC05} -- Bàn giao ca}{fig:3.9-sd-uc05}
+
+\subsubsection{b) \texttt{UC07} -- Mở bàn (\texttt{mo-ban.js} $\cdot$ Luật \texttt{R1, R6})}
+
+Ở bước nạp trang (\texttt{GET} \texttt{/\allowbreak phuc-vu/\allowbreak mo-ban}), \texttt{mo-ban.js} đọc phân công ca hiện tại từ \texttt{PhanCong} (\texttt{layPhanCong(\allowbreak maNV)}) để chỉ lọc các bàn \texttt{Trong} thuộc đúng khu phụ trách (riêng Quản lý xem được toàn quán). Khi Phục vụ chọn một hoặc nhiều bàn ghép, nhập số khách và gửi biểu mẫu (\texttt{POST} \texttt{/\allowbreak phuc-vu/\allowbreak mo-ban}), giao dịch \texttt{giaoDich\allowbreak MoBan()} khóa ghi \texttt{BEGIN IMMEDIATE}, lặp đọc lại \texttt{MaKV}, \texttt{SoGhe}, \texttt{TrangThai} thực tế của từng bàn đã chọn. Khung rẽ nhánh \texttt{alt} xử lý triệt để hai trường hợp: nếu bàn khác khu phân công (\texttt{R6}), vừa bị đồng nghiệp mở trước (không còn \texttt{Trong} -- \texttt{R1}) hoặc tổng số ghế nhỏ hơn \texttt{soKhach} thì trả mã lỗi \texttt{403/409} yêu cầu chọn lại; nếu hợp lệ thì chèn bản ghi \texttt{LuotPhucVu} (\texttt{DangPhucVu}), lặp chuyển các \texttt{Ban} sang \texttt{CoKhach} và ghi bảng liên kết \texttt{LuotPhucVu\_\allowbreak Ban}, sau đó \texttt{COMMIT}, phát \texttt{table:\allowbreak status} và chuyển hướng \texttt{303} thẳng vào màn gọi món của lượt vừa tạo (Hình~\ref{fig:3.10-sd-uc07}).
+
+\hinhminhhoa[0.98\textwidth]{SD_TuanTu__UC07.png}{Biểu đồ tuần tự hiện thực hóa \texttt{UC07} -- Mở và ghép bàn}{fig:3.10-sd-uc07}
+
+\subsubsection{c) \texttt{UC10} -- Gọi món (\texttt{order.js}, \texttt{anh-mon.js} $\cdot$ Luật \texttt{R8, R9, R11})}
+
+Khi mở thực đơn (\texttt{GET /phuc-vu/luot/:maLuot/goi-mon}), \texttt{order.js} nạp danh sách món kèm đường dẫn ảnh mẫu qua \texttt{anhMon(MaMon)} để phục vụ xem nhanh hoặc phóng to tư vấn khách. Khi xác nhận gửi phiếu (\texttt{POST .../goi-mon}), \texttt{docPhieu()} chuẩn hóa dữ liệu đầu vào rồi gọi \texttt{giaoDichGuiPhieu()} (\texttt{BEGIN IMMEDIATE}): kiểm tra trạng thái \texttt{LuotPhucVu}, đối chiếu khoản thu \texttt{ThanhToan} và đọc lại \texttt{DonGia}, \texttt{ConPhucVu}, \texttt{NoiCheBien} của từng món. Nếu có món vừa bị báo hết (\texttt{R8}) hoặc hóa đơn của lượt đã thu tiền thì trả lỗi xung đột \texttt{409}. Ngược lại, khung tùy chọn \texttt{opt} tự động kích hoạt luật \texttt{R11} nếu lượt đang ở \texttt{ChoThanhToan} mà chưa có khoản thu (đổi lượt về \texttt{DangPhucVu}, hủy hóa đơn tạm sang \texttt{DaHuy}, trả các bàn về \texttt{CoKhach}); tiếp đó tạo \texttt{PhieuOrder}, lặp chèn từng dòng \texttt{ChiTietOrder} với \texttt{DonGiaBan} chốt cứng tại thời điểm gọi (\texttt{R9}) và \texttt{NoiCheBien} suy từ danh mục, đồng thời ghi dòng khởi tạo vào \texttt{LichSuTrangThaiMon} (\texttt{NULL} $\rightarrow$ \texttt{'DaDat'}). Sau \texttt{COMMIT}, máy chủ phát sự kiện \texttt{order:new} tới đúng phòng \texttt{bep} và/hoặc \texttt{quay} tương ứng cùng phòng \texttt{quan-ly} (Hình~\ref{fig:3.11-sd-uc10}).
+
+\hinhminhhoa[0.98\textwidth]{SD_TuanTu__UC10.png}{Biểu đồ tuần tự hiện thực hóa \texttt{UC10} -- Gọi món}{fig:3.11-sd-uc10}
+
+\subsubsection{d) \texttt{UC12} -- Đổi / hủy món đã gọi (\texttt{order.js} $\cdot$ Luật \texttt{R2})}
+
+Biểu đồ tuần tự \texttt{UC12} (Hình~\ref{fig:3.12-sd-uc12}) phân tách hai nhánh lớn qua khung \texttt{alt} cấp ngoài:
+\begin{itemize}
+  \item \textbf{Nhánh sửa số lượng / ghi chú (\texttt{POST} \texttt{.../mon/\allowbreak :maOrder/\allowbreak :stt/\allowbreak sua}):} Giao dịch \texttt{giaoDichSua()} kiểm tra lượt đang \texttt{DangPhucVu} và thực thi câu lệnh \texttt{UPDATE ...} với điều kiện \texttt{WHERE TrangThai = 'DaDat'}. Nếu Bếp/Quầy vừa bấm nhận làm ngay trước đó (số dòng cập nhật bằng 0), hệ thống trả lỗi \texttt{409}; nếu thành công thì phát \texttt{item:status}.
+  \item \textbf{Nhánh hủy món (\texttt{POST} \texttt{.../mon/\allowbreak :maOrder/\allowbreak :stt/\allowbreak huy} -- bắt buộc lý do theo \texttt{R2}):} Giao dịch \texttt{giaoDichHuy()} đọc trạng thái thực tế của dòng món và rẽ 3 nhánh con: (i) nếu còn \texttt{DaDat} thì chuyển thẳng sang \texttt{DaHuy}; (ii) nếu đang \texttt{DangChuanBi} thì chuyển sang \texttt{ChoHuy} để xin Bếp/Quầy xác nhận; (iii) nếu món đã \texttt{SanSang}/\allowbreak\texttt{DaPhucVu} hoặc trạng thái vừa bị thay đổi so với màn hình của phục vụ thì từ chối \texttt{409} (hướng dẫn lập phiếu sự cố nếu món đã làm xong). Khi đổi trạng thái thành công (khung \texttt{opt}), giao dịch ghi bắt buộc \texttt{LichSu\allowbreak TrangThaiMon} kèm lý do hủy trước khi \texttt{COMMIT} và phát \texttt{item:status}.
+\end{itemize}
+
+\hinhminhhoa[0.96\textwidth]{SD_TuanTu__UC12.png}{Biểu đồ tuần tự hiện thực hóa \texttt{UC12} -- Đổi / hủy món đã gọi}{fig:3.12-sd-uc12}
+
+\subsubsection{e) \texttt{UC13} -- Cập nhật trạng thái chế biến (\texttt{bep-quay.js})}
+
+Bộ điều khiển dùng chung \texttt{bep-quay.js} phục vụ cả màn hình Bếp (\texttt{/bep}) lẫn màn hình Quầy bia (\texttt{/quay}), hỗ trợ xử lý theo từng dòng lẻ hoặc gom nhóm nhiều dòng đồ uống cùng loại (\texttt{dsDong[]}). Khi nhân viên bấm \textit{Bắt đầu làm}, \textit{Báo xong}, \textit{Đồng ý hủy} hoặc \textit{Từ chối hủy} (\texttt{POST /bep|/quay/mon/:hanhDong}), giao dịch \texttt{giaoDichDoi()} thực hiện hai vòng lặp nguyên tử: vòng lặp đầu kiểm tra toàn bộ các dòng trong lô phải thuộc đúng \texttt{NoiCheBien} của bộ phận đó và đang ở đúng trạng thái kỳ vọng (nếu bất kỳ dòng nào đã bị phục vụ hủy hoặc đồng nghiệp cập nhật trước thì trả ngay \texttt{409} mà không ghi dở dang); vòng lặp thứ hai thực thi \texttt{UPDATE TrangThai = mới WHERE TrangThai = cũ} và chèn \texttt{LichSuTrangThaiMon} cho từng dòng. Ngay sau \texttt{COMMIT}, hệ thống đẩy sự kiện \texttt{item:status} trực tiếp tới phòng riêng \texttt{phuc-vu:<MaNV>} của nhân viên phụ trách bàn để rung chuông báo nhận món hoặc báo kết quả duyệt hủy (Hình~\ref{fig:3.13-sd-uc13}).
+
+\hinhminhhoa[0.96\textwidth]{SD_TuanTu__UC13.png}{Biểu đồ tuần tự hiện thực hóa \texttt{UC13} -- Cập nhật trạng thái chế biến tại Bếp / Quầy}{fig:3.13-sd-uc13}
+
+\subsubsection{f) \texttt{UC15} -- Xác nhận phục vụ món (\texttt{order.js})}
+
+Luồng tương tác \texttt{UC15} (Hình~\ref{fig:3.14-sd-uc15}) nối tiếp trực tiếp từ tín hiệu thời gian thực \texttt{item:status} (\texttt{SanSang}) do \texttt{bep-quay.js} phát sang mô-đun chuông thông báo trên điện thoại Phục vụ. Sau khi nhận món tại quầy ra đồ và bưng tới bàn khách, Phục vụ bấm \textit{Đã phục vụ} (\texttt{POST} \texttt{/\allowbreak phuc-vu/\allowbreak luot/\allowbreak :maLuot/\allowbreak mon/\allowbreak :maOrder/\allowbreak :stt/\allowbreak da-phuc-vu}). Giao dịch \texttt{giaoDich\allowbreak DaPhucVu()} xác thực dòng món thuộc đúng lượt bàn rồi thực thi cập nhật sang \texttt{'DaPhucVu'} với điều kiện \texttt{WHERE TrangThai = 'SanSang'}. Nếu số dòng tác động bằng 0 (trạng thái vừa đổi do đồng nghiệp xác nhận trước hoặc Quản lý can thiệp sự cố), máy chủ trả \texttt{409}; nếu cập nhật thành công 1 dòng thì ghi \texttt{LichSu\allowbreak TrangThaiMon} (\texttt{'SanSang'} $\rightarrow$ \texttt{'DaPhucVu'}), \texttt{COMMIT} và phát lại \texttt{item:status} để gỡ huy hiệu thông báo món chờ bưng trên mọi thiết bị liên quan.
+
+\hinhminhhoa[0.92\textwidth]{SD_TuanTu__UC15.png}{Biểu đồ tuần tự hiện thực hóa \texttt{UC15} -- Xác nhận phục vụ món}{fig:3.14-sd-uc15}
+
+\subsubsection{g) \texttt{UC17} -- Lập và xử lý sự cố (\texttt{order.js}, \texttt{quan-ly.js}, \texttt{su-co.js} $\cdot$ Luật \texttt{R10})}
+
+Biểu đồ tuần tự \texttt{UC17} (Hình~\ref{fig:3.15-sd-uc17}) minh họa rõ nhất sự phối hợp liên vai trò giữa \textbf{Phục vụ -- Quản lý -- Thu ngân}:
+\begin{enumerate}
+  \item \textbf{Giai đoạn lập và tiếp nhận phiếu:} Phục vụ gửi biểu mẫu báo sự cố (\texttt{POST} \texttt{/\allowbreak phuc-vu/\allowbreak luot/\allowbreak :maLuot/\allowbreak su-co}); \texttt{giaoDich\allowbreak LapYeuCau()} chèn bản ghi \texttt{YeuCauSuCo} ở trạng thái \texttt{'Moi'} và phát \texttt{issue:new} bật chuông cảnh báo trên màn hình Quản lý. Quản lý bấm tiếp nhận (\texttt{POST} \texttt{/\allowbreak quan-ly/\allowbreak su-co/\allowbreak :maYC/\allowbreak nhan}) để chuyển phiếu sang \texttt{DangXuLy} (khi \texttt{TrangThai = 'Moi'}) và đồng bộ \texttt{issue:new}.
+  \item \textbf{Giai đoạn đóng sự cố (\texttt{POST} \texttt{/\allowbreak quan-ly/\allowbreak su-co/\allowbreak :maYC/\allowbreak dong}):} Giao dịch \texttt{giaoDich\allowbreak DongSuCo()} rẽ 3 nhánh nghiệp vụ theo phương án Quản lý chọn:
+    \begin{itemize}
+      \item \textit{Nhánh 1 -- Trả món hoặc Làm lại món} (áp dụng khi món gắn phiếu đang \texttt{SanSang}/\allowbreak\texttt{DaPhucVu} và lượt còn \texttt{DangPhucVu}): đóng phiếu \texttt{DaXuLy}, chuyển dòng món lỗi sang \texttt{TraLai} (không tính tiền theo \texttt{R3}) kèm lịch sử; nếu chọn \textit{Làm lại món} và món còn phục vụ (khung \texttt{opt}), hệ thống tự động tạo \texttt{PhieuOrder} + \texttt{ChiTietOrder} mới (\texttt{DaDat}) đẩy thẳng xuống Bếp/Quầy qua \texttt{order:new}.
+      \item \textit{Nhánh 2 -- Giảm giá cho bàn (\texttt{1--100\%}):} Quản lý tự nhập tỷ lệ giảm bù sự cố; hệ thống ghi nhận \texttt{CachXuLy} theo mẫu \texttt{'Giảm giá cho bàn (X\%)'}, gọi \texttt{tomTat\allowbreak SuCoLuot()} (\texttt{su-co.js}) để lấy mức phần trăm cao nhất của lượt. Nếu bàn đã mở sẵn \texttt{HoaDon} tạm \texttt{ChuaThanhToan} chưa thu đồng nào (khung \texttt{opt}), giao dịch tự động cập nhật ngay \texttt{GiamGia}, \texttt{LyDoGiam} (\texttt{'Bù sự cố'}), \texttt{MaNV\allowbreak DuyetGiam} và \texttt{TongTien}, đồng thời phát \texttt{issue:new} để màn hình Thu ngân hiện hộp \textit{Ghi chú từ Quản lý} theo thời gian thực.
+      \item \textit{Nhánh 3 -- Đã xử lý tại chỗ (không bù trừ):} đóng phiếu với \texttt{CachXuLy} là \textit{``Đã xử lý tại chỗ (không bù trừ)''} và phát \texttt{issue:new} để khóa tùy chọn giảm giá \textit{Bù sự cố} tại quầy Thu ngân (trừ khi lượt có một phiếu sự cố khác được duyệt bù trừ).
+    \end{itemize}
+\end{enumerate}
+
+\hinhminhhoa[0.98\textwidth]{SD_TuanTu__UC17.png}{Biểu đồ tuần tự hiện thực hóa \texttt{UC17} -- Lập và xử lý phiếu sự cố liên vai trò}{fig:3.15-sd-uc17}
+
+\subsubsection{h) \texttt{UC18} -- Yêu cầu thanh toán (\texttt{order.js} $\cdot$ Luật \texttt{R4})}
+
+Sau khi rà soát danh sách món tính tiền (kèm dòng dự kiến giảm giá bù sự cố nếu có) trên màn chi tiết bàn, Phục vụ bấm gửi yêu cầu (\texttt{POST} \texttt{/\allowbreak phuc-vu/\allowbreak luot/\allowbreak :maLuot/\allowbreak yeu-cau-\allowbreak thanh-toan}). Giao dịch \texttt{giaoDich\allowbreak YeuCau\allowbreak ThanhToan()} kiểm tra \texttt{LuotPhucVu} đang ở \texttt{DangPhucVu}, gọi \texttt{layMon\allowbreak ChuaPhucVu()} và \texttt{demMon\allowbreak TinhTien()} trên \texttt{ChiTietOrder}. Theo khung \texttt{alt}: nếu còn bất kỳ dòng món nào chưa phục vụ xong (\texttt{DaDat}, \texttt{DangChuanBi}, \texttt{SanSang}, \texttt{ChoHuy}) hoặc chưa có món tính tiền nào (\texttt{R4}) thì trả lỗi \texttt{409/422} yêu cầu bưng nốt hoặc hủy món dở; nếu hợp lệ thì cập nhật đồng thời \texttt{LuotPhucVu} và tất cả các \texttt{Ban} đang mở của lượt sang \texttt{ChoThanhToan}, \texttt{COMMIT} và phát sự kiện \texttt{bill:\allowbreak requested} đưa bàn vào danh sách chờ tại màn Thu ngân và Quản lý (Hình~\ref{fig:3.16-sd-uc18}).
+
+\hinhminhhoa[0.96\textwidth]{SD_TuanTu__UC18.png}{Biểu đồ tuần tự hiện thực hóa \texttt{UC18} -- Yêu cầu thanh toán}{fig:3.16-sd-uc18}
+
+\subsubsection{i) \texttt{UC19} -- Thanh toán hóa đơn và đóng lượt (\texttt{thu-ngan.js}, \texttt{su-co.js} $\cdot$ Luật \texttt{R3, R5, R9, R10})}
+
+Biểu đồ tuần tự \texttt{UC19} (Hình~\ref{fig:3.17-sd-uc19}) bao quát toàn bộ chu trình chốt tiền tại quầy thu ngân (kết hợp luôn bước đóng lượt \texttt{UC20} ngay cuối luồng):
+\begin{enumerate}
+  \item \textbf{Mở hoặc tái sử dụng hóa đơn tạm (\texttt{POST /thu-ngan/\allowbreak luot/\allowbreak :maLuot/\allowbreak hoa-don}):} Giao dịch \texttt{moHoaDon()} gọi \texttt{tomTat\allowbreak SuCoLuot()} đọc kết quả xử lý sự cố từ Quản lý và tìm hóa đơn \texttt{ChuaThanhToan} hiện có; nếu chưa có (khung \texttt{opt}) thì tính \texttt{TamTinh} chỉ từ các món \texttt{DaPhucVu} theo \texttt{DonGiaBan} đã chốt (\texttt{R3, R9}), tự động áp mức phần trăm sự cố kèm \texttt{MaNV\allowbreak DuyetGiam} (nếu Quản lý đã duyệt) để chèn bản ghi \texttt{HoaDon} mới và kết xuất \texttt{\_hoa-don.ejs}.
+  \item \textbf{Áp dụng / điều chỉnh giảm giá (khung \texttt{opt} -- \texttt{POST .../giam-gia}):} Chỉ cho phép khi hóa đơn chưa có khoản thu nào, kiểm soát trần \texttt{10\%} của Thu ngân (\texttt{R10}: \textit{Khách đoàn} $\ge 10$ người hoặc \textit{Bù sự cố} hợp lệ) hoặc áp đúng mức \texttt{1--100\%} do Quản lý chốt.
+  \item \textbf{Thanh toán theo hai nhánh \texttt{alt}:} (i) nếu $\texttt{TongTien} = 0$ (Quản lý duyệt giảm \texttt{100\%}), Thu ngân bấm \textit{Xác nhận miễn phí (0đ)} (\texttt{giaoDichMienPhi()}) để khóa thẳng \texttt{HoaDon} và \texttt{LuotPhucVu} sang \texttt{DaThanhToan}; (ii) nếu $\texttt{TongTien} > 0$, khung lặp \texttt{loop} cho phép ghi nhận một hoặc nhiều khoản \texttt{ThanhToan} tiền mặt / chuyển khoản qua \texttt{giaoDichThu()} cho tới khi tổng thu đạt đủ \texttt{TongTien} (\texttt{conLai = 0}), lúc đó khung \texttt{opt} tự động khóa cả \texttt{HoaDon} lẫn \texttt{LuotPhucVu} sang \texttt{DaThanhToan}.
+  \item \textbf{Đóng lượt giải phóng bàn (\texttt{POST .../\allowbreak dong-luot} -- Luật \texttt{R5}):} Giao dịch \texttt{giaoDich\allowbreak Dong()} cập nhật \texttt{LuotPhucVu} sang \texttt{DaDong} (ghi \texttt{GioRa}), đóng dấu \texttt{LuotPhucVu\_\allowbreak Ban.\allowbreak DenLuc}, chuyển các \texttt{Ban} sang \texttt{ChoDon}, \texttt{COMMIT} và phát \texttt{table:status} tới phòng \texttt{don-ban}, \texttt{quan-ly}, \texttt{thu-ngan}, \texttt{phuc-vu}.
+\end{enumerate}
+
+\hinhminhhoa[0.96\textwidth]{SD_TuanTu__UC19.png}{Biểu đồ tuần tự hiện thực hóa \texttt{UC19} -- Thanh toán hóa đơn và đóng lượt}{fig:3.17-sd-uc19}
+
+\subsection{Hợp nhất Biểu đồ lớp phân tích BCE theo phân hệ}
+\label{subsec:3.4.3-bce-phan-he}
+
+Bước cuối cùng của phân tích Use Case là đối chiếu toàn bộ các thông điệp xuất hiện trên 9 biểu đồ tuần tự ở mục~\ref{subsec:3.4.2-sequence} để phân bổ thành các phương thức (\textit{operations}), thuộc tính trạng thái giao diện và các đường kết hợp (\textit{associations}) có hướng giữa các lớp \texttt{<<boundary>>}, \texttt{<<control>>} và \texttt{<<entity>>}. Để sơ đồ sáng sủa, dễ kiểm chứng theo từng miền trách nhiệm, mô hình lớp phân tích BCE của hệ thống được hợp nhất thành \textbf{4 biểu đồ lớp theo 4 cụm phân hệ}:
+
+\begin{enumerate}
+  \item \textbf{Phân hệ Mở bàn và Bàn giao ca (Hình~\ref{fig:3.18-bce-ban}):} Hợp nhất cấu trúc lớp của \texttt{UC07} và \texttt{UC05}. Hai màn hình biên (\texttt{mo-ban/index.ejs} và \texttt{ban-giao-ca/index.ejs}) kết nối với Phục vụ và Quản lý, ủy quyền xử lý cho hai lớp điều khiển độc lập \texttt{mo-ban.js} (\texttt{giaoDichMoBan()}) và \texttt{ban-giao-ca.js} (\texttt{chonNguoiGiao()}, \texttt{danhSachNhan()}, \texttt{banGiao()}), cùng thao tác trên nhóm 6 thực thể quản lý bàn và ca trực (\texttt{PhanCong}, \texttt{Ban}, \texttt{LuotPhucVu}, \texttt{LuotPhucVu\_Ban}, \texttt{NhanVien}, \texttt{BanGiaoCa}).
+  \item \textbf{Phân hệ Gọi món và Phục vụ bàn (Hình~\ref{fig:3.19-bce-order}):} Hợp nhất các luồng tác nghiệp cốt lõi tại bàn gồm \texttt{UC08}, \texttt{UC10}, \texttt{UC11}, \texttt{UC12}, \texttt{UC15}, \texttt{UC16}, \texttt{UC17} (phần lập phiếu) và \texttt{UC18}. Ba lớp biên (\texttt{order/goi-mon.ejs}, \texttt{order/ban.ejs} và mô-đun \texttt{chuong-thong-bao.js}) hội tụ về lớp điều khiển trung tâm \texttt{order.js}; lớp này cộng tác với hai dịch vụ \texttt{anh-mon.js} (\texttt{anhMon()}) và \texttt{su-co.js} (\texttt{tomTatSuCoLuot()}), đồng thời điều phối 8 lớp thực thể lõi (\texttt{MonAn}, \texttt{LuotPhucVu}, \texttt{Ban}, \texttt{HoaDon}, \texttt{PhieuOrder}, \texttt{ChiTietOrder}, \texttt{LichSuTrangThaiMon}, \texttt{YeuCauSuCo}).
+  \item \textbf{Phân hệ Chế biến Bếp/Quầy và Thanh toán Thu ngân (Hình~\ref{fig:3.20-bce-bep-thungan}):} Hợp nhất \texttt{UC13}, \texttt{UC14} ở phía chế biến và \texttt{UC19}, \texttt{UC20} ở phía thu ngân. Màn hình hàng đợi (\texttt{bep/index.ejs}, \texttt{\_hang-doi.ejs}) gọi \texttt{bep-quay.js} và dịch vụ \texttt{het-mon.js} (\texttt{danhDauHetMon()}); trong khi màn hình thu ngân (\texttt{thu-ngan/index.ejs}, dùng chung cho cả Thu ngân và Quản lý qua \texttt{requireRole('ThuNgan', 'QuanLy')}) gọi \texttt{thu-ngan.js} phối hợp với \texttt{su-co.js} để xử lý trọn vẹn giảm giá sự cố \texttt{1--100\%}, thu tiền nhiều đợt, xác nhận miễn phí \texttt{0đ} và đóng lượt.
+  \item \textbf{Phân hệ Quản lý -- Sự cố, Thực đơn và Báo cáo (Hình~\ref{fig:3.21-bce-quanly}):} Hợp nhất \texttt{UC17} (phần tiếp nhận và đóng sự cố), \texttt{UC02} và \texttt{UC21}. Ba nhóm màn hình biên của Quản lý (\texttt{quan-ly/\allowbreak su-co.ejs}, \texttt{quan-ly/\allowbreak mon*.ejs}, \texttt{quan-ly/\allowbreak bao-cao.ejs}) đi qua bộ điều khiển \texttt{quan-ly.js} (chứa cả \texttt{giaoDich\allowbreak DongSuCo()} và \texttt{giaoDich\allowbreak BoVe()}) và phân tách rõ trách nhiệm sang các dịch vụ chuyên biệt: \texttt{su-co.js} (chuẩn hóa tỷ lệ giảm giá), \texttt{anh-mon.js} (đọc/lưu ảnh thực đơn) và \texttt{bao-cao.js} (tổng hợp 4 bảng thống kê theo kỳ \texttt{layBaoCao()} cùng hàm xuất tệp \texttt{taoCsv()}).
+\end{enumerate}
+
+\hinhminhhoa[0.96\textwidth]{CD_Lop__BCE_Ban.png}{Biểu đồ lớp phân tích BCE -- Phân hệ Mở bàn (\texttt{UC07}) và Bàn giao ca (\texttt{UC05})}{fig:3.18-bce-ban}
+
+\hinhminhhoa[0.96\textwidth]{CD_Lop__BCE_Order.png}{Biểu đồ lớp phân tích BCE -- Phân hệ Gọi món, Đổi/hủy, Chuyển bàn và Yêu cầu thanh toán}{fig:3.19-bce-order}
+
+\hinhminhhoa[0.96\textwidth]{CD_Lop__BCE_BepThuNgan.png}{Biểu đồ lớp phân tích BCE -- Phân hệ Chế biến Bếp/Quầy và Thanh toán Thu ngân}{fig:3.20-bce-bep-thungan}
+
+\hinhminhhoa[0.96\textwidth]{CD_Lop__BCE_QuanLy.png}{Biểu đồ lớp phân tích BCE -- Phân hệ Quản lý (Xử lý sự cố, Thực đơn và Báo cáo thống kê)}{fig:3.21-bce-quanly}
+
+Toàn bộ hệ thống mô hình logic đã xác lập tại Chương~\ref{chap:phan-tich} -- gồm 5 biểu đồ máy trạng thái, mô hình ER khái niệm Peter Chen đã chuẩn hóa về 17 thực thể, kiến trúc 4 tầng kèm 5 cơ chế phân tích, 9 biểu đồ tuần tự và 5 biểu đồ lớp (1 biểu đồ lớp thực thể miền + 4 biểu đồ lớp BCE) -- đóng vai trò bản thiết kế logic hoàn chỉnh làm đầu vào trực tiếp để chuyển đổi sang đặc tả vật lý tại Chương~\ref{chap:thiet-ke}.
+\endgroup

@@ -1,0 +1,230 @@
+% ==============================================================================
+% 00_bia_mo_dau.tex - Trang bìa HUST, Lời cảm ơn & Danh mục ký hiệu, chữ viết tắt
+% ==============================================================================
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture, overlay]
+    % --- Khối hình học xanh dương đầu trang (#0B5FA5) ---
+    \fill[hustblue] (current page.north west) rectangle ([yshift=-4.4cm]current page.north east);
+    \fill[hustdark] ([yshift=-4.4cm]current page.north west) rectangle ([yshift=-4.75cm]current page.north east);
+
+    % Mảng trang trí chéo góc trên phải
+    \fill[hustdark, opacity=0.35]
+      ([xshift=-5.2cm]current page.north east) --
+      (current page.north east) --
+      ([yshift=-4.4cm]current page.north east) --
+      ([xshift=-2.4cm, yshift=-4.4cm]current page.north east) -- cycle;
+
+    % Dải sọc dọc trang trí bên trái
+    \fill[hustblue]
+      ([xshift=1.35cm, yshift=-5.35cm]current page.north west)
+      rectangle
+      ([xshift=1.55cm, yshift=1.95cm]current page.south west);
+    \fill[hustborder]
+      ([xshift=1.70cm, yshift=-5.35cm]current page.north west)
+      rectangle
+      ([xshift=1.76cm, yshift=1.95cm]current page.south west);
+
+    % Khung viền mảnh bên phải và trên/dưới vùng nội dung
+    \draw[hustborder, line width=0.8pt]
+      ([xshift=1.76cm, yshift=-5.35cm]current page.north west)
+      rectangle
+      ([xshift=-1.35cm, yshift=1.95cm]current page.south east);
+
+    % Tiêu đề Trường / Khoa trên nền xanh
+    \node[anchor=center, align=center, text=white, font=\sffamily]
+      at ([yshift=-2.2cm]current page.north) {%
+        {\LARGE\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[8pt]
+        {\large\bfseries KHOA TOÁN -- TIN}%
+      };
+
+    % --- Dải băng xanh cuối trang ---
+    \fill[hustdark] ([yshift=1.35cm]current page.south west) rectangle ([yshift=1.50cm]current page.south east);
+    \fill[hustblue] (current page.south west) rectangle ([yshift=1.35cm]current page.south east);
+    \node[anchor=center, text=white, font=\sffamily\bfseries\normalsize]
+      at ([yshift=0.68cm]current page.south) {HÀ NỘI, THÁNG 12 NĂM 2026};
+  \end{tikzpicture}
+
+  \vspace*{3.5cm}
+
+  \begin{center}
+    % Huy hiệu hình thoi mã học phần
+    \begin{tikzpicture}
+      \draw[hustborder, line width=1pt] (-3.8, 0) -- (-1.1, 0);
+      \draw[hustborder, line width=1pt] (1.1, 0) -- (3.8, 0);
+      \node[
+        diamond,
+        aspect=1.8,
+        fill=hustblue,
+        text=white,
+        inner sep=4pt,
+        font=\sffamily\bfseries\small
+      ] at (0,0) {MI3120};
+    \end{tikzpicture}\\[12pt]
+
+    {\sffamily\Huge\bfseries\color{hustdark} BÁO CÁO BÀI TẬP LỚN}\\[8pt]
+    {\sffamily\large\bfseries\color{hustgray} HỌC PHẦN: PHÂN TÍCH THIẾT KẾ HỆ THỐNG}\\[18pt]
+
+    % Hộp tên đề tài nổi bật
+    \begin{tcolorbox}[
+      width=0.92\textwidth,
+      colback=hustlight,
+      colframe=hustblue,
+      arc=5pt,
+      boxrule=1.4pt,
+      leftrule=6pt,
+      rightrule=6pt,
+      top=12pt,
+      bottom=12pt
+    ]
+      \centering\sffamily
+      {\small\bfseries\color{hustgray} ĐỀ TÀI}\\[6pt]
+      {\LARGE\bfseries\color{hustdark} HỆ THỐNG QUẢN LÝ PHỤC VỤ BÀN}\\[4pt]
+      {\LARGE\bfseries\color{hustblue} NHÀ HÀNG BIA HƠI}
+    \end{tcolorbox}
+
+    \vspace{0.7cm}
+
+    % Thông tin giảng viên hướng dẫn & nhóm sinh viên thực hiện
+    \begin{tcolorbox}[
+      width=0.92\textwidth,
+      colback=white,
+      colframe=hustborder,
+      arc=4pt,
+      boxrule=0.9pt,
+      top=8pt,
+      bottom=8pt,
+      left=10pt,
+      right=10pt
+    ]
+      \sffamily\small
+      \renewcommand{\arraystretch}{1.35}
+      \begin{tabularx}{\textwidth}{L{4.2cm} Y}
+        \textbf{\color{hustdark}Giảng viên hướng dẫn:} & \textbf{TS. Lê Hải Hà} \\
+        \textbf{\color{hustdark}Nhóm thực hiện:} & \textbf{Nhóm 4} -- Học kỳ 2026.1 \\
+      \end{tabularx}
+
+      \vspace{6pt}
+      {\color{hustborder}\hrule height 0.6pt}
+      \vspace{6pt}
+
+      \centering
+      \textbf{\color{hustdark}DANH SÁCH THÀNH VIÊN NHÓM 4}\\[4pt]
+      \footnotesize
+      \begin{tabularx}{\textwidth}{C{1.0cm} L{4.2cm} C{2.3cm} Y}
+        \toprule
+        \textbf{STT} & \textbf{Họ và tên sinh viên} & \textbf{MSSV} & \textbf{Phân hệ phụ trách chính} \\
+        \midrule
+        1 & Vũ Thị Thanh Hằng & 202418892 & Đăng nhập, ca làm việc, quản lý, CSDL \& UI chung \\
+        2 & Trịnh Thị Thanh Loan & 202418936 & Sơ đồ bàn, mở/ghép/chuyển bàn, gọi \& đổi/hủy món \\
+        3 & Hoàng Thị Thanh Thúy & 202418993 & Điều phối Bếp/Quầy (KDS), báo hết món, sự cố \\
+        4 & Lê Thị Thùy Dung & 202418876 & Thanh toán hóa đơn, dọn bàn, báo cáo thống kê \\
+        \bottomrule
+      \end{tabularx}
+    \end{tcolorbox}
+  \end{center}
+\end{titlepage}
+
+% Bắt đầu đánh số trang La Mã cho toàn bộ khối Mở đầu & Mục lục
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% ==============================================================================
+% LỜI CẢM ƠN & GIỚI THIỆU BÁO CÁO
+% ==============================================================================
+\chapter*{LỜI CẢM ƠN}
+\addcontentsline{toc}{chapter}{Lời cảm ơn}
+\markboth{Lời cảm ơn}{Lời cảm ơn}
+
+Trước hết, Nhóm 4 xin gửi lời cảm ơn chân thành tới \textbf{TS. Lê Hải Hà} -- Giảng viên giảng dạy và hướng dẫn học phần \textbf{Phân tích thiết kế hệ thống (MI3120)} -- cùng các thầy cô thuộc \textbf{Khoa Toán -- Tin, Đại học Bách khoa Hà Nội}. Hệ thống bài giảng, tài liệu hướng dẫn và những góp ý chuyên môn xuyên suốt học kỳ đã giúp nhóm nắm vững tư duy mô hình hóa hướng đối tượng (\textit{OOAD}) bằng ngôn ngữ \textit{UML} theo quy trình \textit{RUP}, kết hợp chặt chẽ với phương pháp thiết kế cơ sở dữ liệu quan hệ từ mức khái niệm đến mức vật lý.
+
+Xuất phát từ bài toán thực tế gần gũi tại các nhà hàng bia hơi Hà Nội -- nơi có nhịp độ gọi món dồn dập, hai luồng chế biến (Quầy bia và Bếp) chênh lệch lớn về tốc độ và thường xuyên phát sinh các tình huống ghép bàn, chuyển bàn, báo hết món hay hủy món giữa chừng -- nhóm đã lựa chọn đề tài \textbf{``Hệ thống quản lý phục vụ bàn nhà hàng bia hơi''}. Mục tiêu của đồ án là xây dựng một bộ hồ sơ phân tích -- thiết kế đồng bộ 100\% với sản phẩm phần mềm web thời gian thực, phục vụ trực tiếp 6 vai trò nhân viên ngay trên mạng nội bộ của nhà hàng.
+
+Nội dung báo cáo được tổ chức thành \textbf{6 chương} và \textbf{4 phụ lục} theo đúng mạch phát triển hệ thống:
+\begin{itemize}
+  \item \textbf{Chương~\ref{chap:khao-sat} -- Tổng quan và khảo sát hiện trạng:} Phân tích đặc thù vận hành quán bia hơi, quy trình 17 bước nghiệp vụ, 13 tồn tại thủ công (\texttt{V1}--\texttt{V13}), 24 tình huống ngoại lệ (\texttt{T1}--\texttt{T24}), khảo sát các hệ thống tham khảo, xác định mục tiêu, 6 tác nhân, phạm vi (\texttt{B1}--\texttt{B19}, \texttt{N1}--\texttt{N14}) và quy trình phát triển \textit{OOAD + UML + RUP}.
+  \item \textbf{Chương~\ref{chap:dac-ta} -- Mô hình hóa nghiệp vụ và đặc tả yêu cầu:} Xây dựng Biểu đồ phân cấp chức năng (\textit{BFD}), các Biểu đồ hoạt động (\textit{Activity Diagram}) có phân làn, đặc tả yêu cầu chức năng, phi chức năng, 11 luật nghiệp vụ cốt lõi (\texttt{R1}--\texttt{R11}) và mô hình \textit{Use Case}.
+  \item \textbf{Chương~\ref{chap:phan-tich} -- Phân tích hệ thống (mức Logic):} Phân tích 5 biểu đồ máy trạng thái, mô hình dữ liệu khái niệm \textit{ER} theo ký pháp Peter Chen, kiến trúc phân tích 4 tầng và hiện thực hóa Use Case qua các lớp \textit{Boundary -- Control -- Entity}, biểu đồ tuần tự và biểu đồ lớp.
+  \item \textbf{Chương~\ref{chap:thiet-ke} -- Thiết kế hệ thống (mức Vật lý):} Thiết kế triển khai vật lý (\textit{Local LAN} \& \textit{Cloud Demo}), chuyển đổi \textit{ER} sang cơ sở dữ liệu quan hệ 17 bảng chuẩn \textit{3NF} và phi chuẩn hóa có chủ đích trên \textit{SQLite}, thiết kế giao thức \textit{HTTP + Socket.IO}, giao diện đa thiết bị và cơ chế kiểm soát.
+  \item \textbf{Chương~\ref{chap:cai-dat} -- Cài đặt, triển khai và kiểm thử:} Trình bày cấu trúc mã nguồn, hướng dẫn cài đặt vận hành, minh họa cài đặt các cơ chế nghiệp vụ trọng tâm và tổng hợp kết quả bộ kiểm thử tự động 62/62 tình huống.
+  \item \textbf{Chương~\ref{chap:ket-luan} -- Kết luận và hướng phát triển:} Đánh giá kết quả đạt được, thẳng thắn chỉ ra các hạn chế, đề xuất hướng mở rộng và bảng phân công đóng góp của các thành viên.
+  \item \textbf{Phụ lục~\ref{app:hoat-dong}--\ref{app:kiem-thu}:} Tổng hợp đầy đủ 12 biểu đồ hoạt động nghiệp vụ bổ sung (Phụ lục~\ref{app:hoat-dong}), bảng đặc tả tóm tắt 16 Use Case còn lại (Phụ lục~\ref{app:uc-phu}), từ điển dữ liệu chi tiết 17 bảng CSDL (Phụ lục~\ref{app:tu-dien-dl}) và danh mục chi tiết 62 ca kiểm thử hệ thống (Phụ lục~\ref{app:kiem-thu}).
+\end{itemize}
+
+Mặc dù nhóm đã nỗ lực đối chiếu chéo từng sơ đồ, tên bảng, tên cột và luồng xử lý với mã nguồn thực tế, báo cáo khó tránh khỏi những thiếu sót nhất định trong khuôn khổ thời gian thực hiện bài tập lớn. Nhóm rất mong nhận được những nhận xét, góp ý quý báu của Thầy/Cô để hoàn thiện hơn nữa kiến thức và kỹ năng phân tích thiết kế hệ thống thông tin.
+
+\clearpage
+
+% ==============================================================================
+% DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT
+% ==============================================================================
+\chapter*{DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT}
+\addcontentsline{toc}{chapter}{Danh mục ký hiệu và chữ viết tắt}
+\markboth{Danh mục ký hiệu và chữ viết tắt}{Danh mục ký hiệu và chữ viết tắt}
+
+Bảng dưới đây thống nhất các chữ viết tắt kỹ thuật và hệ thống mã ký hiệu truy vết xuyên suốt giữa các chương khảo sát, đặc tả yêu cầu, phân tích, thiết kế và kiểm thử của báo cáo.
+
+{\small
+\begin{longtable}{L{2.8cm} L{4.5cm} L{7.3cm}}
+  \toprule
+  \textbf{Ký hiệu} & \textbf{Thuật ngữ / Nhóm mã} & \textbf{Ý nghĩa giải thích trong báo cáo} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{3}{c}{\small\itshape (Tiếp theo Danh mục ký hiệu và chữ viết tắt ở trang trước)} \\
+  \toprule
+  \textbf{Ký hiệu} & \textbf{Thuật ngữ / Nhóm mã} & \textbf{Ý nghĩa giải thích trong báo cáo} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{3}{r}{\small\itshape (Còn tiếp ở trang sau)} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  \multicolumn{3}{l}{\textbf{\color{hustdark}A. Hệ thống mã quy ước truy vết của đề tài}} \\
+  \midrule
+  \texttt{NV00} & Quy trình tổng thể & Biểu đồ hoạt động tổng quát khép kín vòng đời một ca phục vụ tại nhà hàng bia hơi. \\
+  \texttt{NV01}--\texttt{NV17} & Nghiệp vụ quy trình & 17 bước quy trình nghiệp vụ phục vụ bàn chuẩn hóa từ lúc nhận ca đến khi bàn giao ca. \\
+  \texttt{V1}--\texttt{V13} & Vấn đề / Tồn tại & 13 tồn tại cốt lõi của phương thức ghi giấy, truyền miệng và đếm cốc thủ công. \\
+  \texttt{T1}--\texttt{T24} & Tình huống ngoại lệ & 24 tình huống đặc thù và ngoại lệ thực tế phát sinh trong vận hành quán bia hơi. \\
+  \texttt{B1}--\texttt{B19} & Chức năng bắt buộc & 19 nhóm chức năng cốt lõi bắt buộc phải hoàn thiện (đạt 19/19, phủ đủ 17 nghiệp vụ). \\
+  \texttt{N1}--\texttt{N14} & Chức năng nên có & 14 chức năng mở rộng gia tăng giá trị thực tiễn cho quán bia hơi (hoàn thiện 12/14; lược bỏ chia đều trong \texttt{N4} theo \texttt{D15}, để mở rộng \texttt{N6} và \texttt{N10}). \\
+  \texttt{R1}--\texttt{R11} & Quy tắc nghiệp vụ (\textit{Rules}) & 11 luật nghiệp vụ cốt lõi được cưỡng chế trực tiếp tại tầng điều khiển máy chủ và CSDL. \\
+  \texttt{D1}--\texttt{D15} & Quyết định thiết kế & 15 quyết định chốt phương án phân tích -- thiết kế và giới hạn phạm vi của nhóm. \\
+  \texttt{P1}--\texttt{P7} & Quyết định ngoại lệ phụ & 7 quyết định xử lý các tình huống biên phát hiện trong quá trình đặc tả chi tiết Use Case. \\
+  \texttt{UC01}--\texttt{UC25} & Ca sử dụng (\textit{Use Case}) & Mã định danh các ca sử dụng của hệ thống (24 Use Case đã cài đặt; \texttt{UC23} để hướng phát triển). \\
+  \midrule
+  \multicolumn{3}{l}{\textbf{\color{hustdark}B. Chữ viết tắt phương pháp luận và kỹ thuật công nghệ}} \\
+  \midrule
+  \texttt{3NF} & \textit{Third Normal Form} & Dạng chuẩn thứ ba trong lý thuyết chuẩn hóa cơ sở dữ liệu quan hệ. \\
+  \texttt{AD} & \textit{Activity Diagram} & Biểu đồ hoạt động UML (sử dụng làn bơi \textit{swimlane} phân tách trách nhiệm tác nhân). \\
+  \texttt{BCE} & \textit{Boundary -- Control -- Entity} & Mô hình phân loại ba kiểu lớp phân tích: Lớp Biên, Lớp Điều khiển và Lớp Thực thể. \\
+  \texttt{BFD / BPC} & \textit{Business Function Diagram} & Biểu đồ phân cấp chức năng mức logic của hệ thống thông tin. \\
+  \texttt{BOM} & \textit{Byte Order Mark} & Ký hiệu đánh dấu mã hóa UTF-8 ở đầu tệp CSV giúp Microsoft Excel hiển thị đúng tiếng Việt. \\
+  \texttt{CRUD} & \textit{Create, Read, Update, Delete} & Bốn nhóm thao tác dữ liệu cơ bản: Tạo mới, Đọc/Tra cứu, Cập nhật và Xóa. \\
+  \texttt{CSDL} & Cơ sở dữ liệu & Hệ thống lưu trữ dữ liệu có cấu trúc (triển khai vật lý trên \textit{SQLite}). \\
+  \texttt{CSV} & \textit{Comma-Separated Values} & Định dạng tệp văn bản phân cách bằng dấu phẩy dùng để xuất báo cáo thống kê. \\
+  \texttt{DFD} & \textit{Data Flow Diagram} & Sơ đồ luồng dữ liệu (thuộc phương pháp có cấu trúc -- không dùng trong báo cáo OOAD này). \\
+  \texttt{EJS} & \textit{Embedded JavaScript} & Công cụ kết xuất mẫu giao diện HTML động trực tiếp từ phía máy chủ Node.js. \\
+  \texttt{ER / ERD} & \textit{Entity-Relationship (Diagram)} & Mô hình / Sơ đồ thực thể -- liên kết (ký pháp Peter Chen ở mức khái niệm, Crow's Foot ở mức vật lý). \\
+  \texttt{FK / PK} & \textit{Foreign Key / Primary Key} & Khóa ngoại tham chiếu liên bảng và Khóa chính định danh duy nhất bản ghi. \\
+  \texttt{HTTP} & \textit{Hypertext Transfer Protocol} & Giao thức truyền tải siêu văn bản dùng cho toàn bộ thao tác đọc/ghi nghiệp vụ. \\
+  \texttt{JSON} & \textit{JavaScript Object Notation} & Định dạng trao đổi dữ liệu nhẹ giữa trình duyệt và máy chủ Express/Socket.IO. \\
+  \texttt{KDS} & \textit{Kitchen Display System} & Màn hình điều phối hàng đợi chế biến theo thời gian thực tại Bếp và Quầy bia. \\
+  \texttt{LAN} & \textit{Local Area Network} & Mạng cục bộ nội bộ (Wi-Fi/Ethernet) kết nối máy chủ với các thiết bị trong nhà hàng. \\
+  \texttt{OOAD} & \textit{Object-Oriented Analysis \& Design} & Phương pháp phân tích và thiết kế hệ thống thông tin hướng đối tượng. \\
+  \texttt{POS} & \textit{Point of Sale} & Hệ thống quản lý bán hàng và thu ngân tại quầy. \\
+  \texttt{QR} & \textit{Quick Response (Code)} & Mã phản hồi nhanh hai chiều dùng cho thanh toán chuyển khoản ngân hàng. \\
+  \texttt{RM} & \textit{Relational Model} & Mô hình dữ liệu quan hệ chuyển đổi từ sơ đồ thực thể -- liên kết. \\
+  \texttt{RUP} & \textit{Rational Unified Process} & Khung quy trình phát triển phần mềm thống nhất theo hướng lặp và tăng trưởng. \\
+  \texttt{SD} & \textit{Sequence Diagram} & Biểu đồ tuần tự UML mô tả trật tự trao đổi thông điệp theo thời gian giữa các đối tượng. \\
+  \texttt{SSR} & \textit{Server-Side Rendering} & Kiến trúc kết xuất giao diện HTML tại máy chủ thay vì ứng dụng đơn trang (SPA). \\
+  \texttt{UI / UX} & \textit{User Interface / Experience} & Giao diện người dùng và trải nghiệm thao tác người dùng. \\
+  \texttt{UML} & \textit{Unified Modeling Language} & Ngôn ngữ mô hình hóa thống nhất dùng xuyên suốt quá trình đặc tả, phân tích và thiết kế. \\
+\end{longtable}
+}
+\clearpage
