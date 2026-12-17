@@ -1,15 +1,15 @@
 % ==============================================================================
 % PHỤ LỤC B
 % ==============================================================================
-\chapter{Đặc tả ngắn 16 Use Case còn lại}
+\chapter{Đặc tả ngắn 15 Use Case còn lại}
 \label{app:uc-phu}
 
-Tám Use Case cốt lõi (\texttt{UC05}, \texttt{UC07}, \texttt{UC10}, \texttt{UC12}, \texttt{UC13}, \texttt{UC15}, \texttt{UC18}, \texttt{UC19}) đã được đặc tả chi tiết từng bước tại Mục~\ref{subsec:2.4.3-8-uc-chinh} (Chương~\ref{chap:dac-ta}). Bảng~\ref{tab:pl-16-uc-phu} dưới đây đặc tả dưới góc nhìn hộp đen tiền điều kiện, luồng sự kiện chính, hậu điều kiện và các nhánh thay thế/ngoại lệ của \textbf{16 Use Case còn lại} trong phạm vi hệ thống (kèm dòng ghi chú cho \texttt{UC23} thuộc hướng phát triển).
+Chín Use Case cốt lõi (\texttt{UC05}, \texttt{UC07}, \texttt{UC10}, \texttt{UC12}, \texttt{UC13}, \texttt{UC15}, \texttt{UC17}, \texttt{UC18}, \texttt{UC19}) đã được đặc tả chi tiết từng bước tại Mục~\ref{subsec:2.4.3-8-uc-chinh} (Chương~\ref{chap:dac-ta}). Bảng~\ref{tab:pl-16-uc-phu} dưới đây đặc tả dưới góc nhìn hộp đen tiền điều kiện, luồng sự kiện chính, hậu điều kiện và các nhánh thay thế/ngoại lệ của \textbf{15 Use Case còn lại} trong phạm vi hệ thống (kèm dòng ghi chú cho \texttt{UC23} thuộc hướng phát triển).
 
 {\footnotesize
 \setlength{\tabcolsep}{4.5pt}
 \begin{longtable}{L{2.05cm} L{1.95cm} L{3.65cm} L{2.65cm} L{3.9cm}}
-  \caption{Đặc tả tóm tắt 16 Use Case còn lại (và ghi chú \texttt{UC23} ngoài phạm vi triển khai)}
+  \caption{Đặc tả tóm tắt 15 Use Case còn lại (và ghi chú \texttt{UC23} ngoài phạm vi triển khai)}
   \label{tab:pl-16-uc-phu} \\
   \toprule
   \textbf{Mã \& Tên UC} & \textbf{Tiền điều kiện} & \textbf{Luồng sự kiện chính} & \textbf{Hậu điều kiện} & \textbf{Luồng thay thế \& ngoại lệ} \\
@@ -48,8 +48,6 @@ Tám Use Case cốt lõi (\texttt{UC05}, \texttt{UC07}, \texttt{UC10}, \texttt{U
   \textbf{\texttt{UC14}} \newline Báo hết món & Món thuộc bộ phận đang ở tình trạng còn phục vụ. & Trên màn hình Bếp hoặc Quầy bia, mở danh sách món của bộ phận $\rightarrow$ chọn thao tác \textit{Báo hết món} và xác nhận. & Món tạm ngừng phục vụ, các dòng đang ``Đã đặt'' chuyển sang ``Không phục vụ'' và báo ngay cho Phục vụ (\texttt{R8}). & Bếp và Quầy bia chỉ được báo hết hoặc mở bán lại các món thuộc phạm vi chế biến của bộ phận mình; các món đã ``Đang chuẩn bị'' hoặc đã xong giữ nguyên trạng thái. \\
   \midrule
   \textbf{\texttt{UC16}} \newline Ghi nhận yêu cầu chăm sóc & Lượt phục vụ đang mở. & Chọn bàn khách $\rightarrow$ ghi nhận nhanh yêu cầu hỗ trợ không tính tiền (thêm đá, cốc, khăn giấy\dots) $\rightarrow$ đáp ứng xong bấm đánh dấu hoàn tất. & Yêu cầu chăm sóc bàn được ghi nhận và chuyển sang trạng thái ``Đã xử lý''. & Các yêu cầu gọi thêm đồ ăn, thức uống có tính tiền không nhập tại đây mà thực hiện qua chức năng gọi bổ sung (\texttt{UC11}). \\
-  \midrule
-  \textbf{\texttt{UC17}} \newline Xử lý sự cố & Lượt phục vụ đang mở. & Phục vụ lập phiếu sự cố (nhóm sự cố, mô tả, món liên quan) $\rightarrow$ Quản lý tiếp nhận (``Đang xử lý'') $\rightarrow$ chốt 1 trong 4 phương án giải quyết và đóng phiếu (``Đã xử lý''). & Kết quả xử lý đồng bộ về Phục vụ; chỉ trả hoặc làm lại món sẵn sàng hay đã phục vụ khi lượt còn đang phục vụ. Nếu phê duyệt giảm giá 1\%--100\% thì áp dụng mức cao nhất khi hóa đơn chưa có khoản thu (\texttt{R10}). & Phương án trả món chuyển món ``Sẵn sàng''/``Đã phục vụ'' sang ``Trả lại'' (không tính tiền); làm lại món sẽ lập phiếu gọi mới (\texttt{P3}); chốt ``không bù trừ'' sẽ khóa lý do giảm bù sự cố ở Thu ngân. \\
   \midrule
   \textbf{\texttt{UC20}} \newline Đóng lượt & Hóa đơn đã thanh toán hoặc lượt thuộc trường hợp \texttt{P7}. & Thu ngân hoặc Quản lý xác nhận đóng lượt đã thanh toán. & Lượt Đã đóng hoặc Bỏ về. Ghi giờ ra, kết thúc sử dụng bàn và chuyển bàn sang Chờ dọn. & \texttt{P7}: Chỉ Quản lý nhập lý do khi lượt đang phục vụ hoặc chờ thanh toán, chưa có khoản thu. Hủy món dở và hóa đơn tạm nếu có, ghi phiếu thất thoát. Đã thu một phần thì từ chối. \\
   \midrule

@@ -154,6 +154,31 @@
 
 % --- Hiển thị mã nguồn (Listings & fvextra Unicode) ---
 \usepackage{fvextra}
+% Khắc phục tương thích fancyvrb 5.0 (2026) trên LaTeX2e < 2026-06:
+% đặt lại các hook \FV@tag@... về mặc định rỗng nếu socket tagsupport/struct/begin chưa tồn tại
+\makeatletter
+\@tempswafalse
+\ifdefined\IfSocketExistsF
+  \IfSocketExistsF{tagsupport/struct/begin}{\@tempswatrue}%
+\fi
+\if@tempswa
+  \def\FV@tag@vmode{}%
+  \def\FV@tag@para{}%
+  \def\FV@tag@listbegin{}%
+  \def\FV@tag@listend{}%
+  \def\FV@tag@linebegin{}%
+  \def\FV@tag@lineend{}%
+  \def\FV@tag@line#1{#1}%
+  \def\FV@tag@number#1{#1}%
+  \def\FV@tag@artifact#1{#1}%
+  \def\FV@tag@label#1{#1}%
+  \def\FV@tag@inlinebegin{}%
+  \def\FV@tag@inlineend{}%
+  \def\FV@tag@boxbegin{}%
+  \def\FV@tag@boxend{}%
+  \def\FV@tag@boxline#1{#1}%
+\fi
+\makeatother
 \usepackage{listings}
 \renewcommand{\lstlistingname}{Đoạn mã}
 \lstset{
@@ -278,7 +303,7 @@
 \renewcommand{\@tocrmarg}{2.8em}
 \makeatother
 
-\fancyhead[L]{\fontsize{9}{11}\selectfont\color{black}Hệ thống quản lý phục vụ bàn}
+\fancyhead[L]{\fontsize{9}{11}\selectfont\color{black}Hệ thống quản lý phục vụ bàn nhà hàng bia hơi}
 \fancyhead[R]{\fontsize{9}{11}\selectfont\color{black}\leftmark}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{black}\leaders\hrule height \headrulewidth\hfill}}
@@ -330,6 +355,7 @@
 }
 
 % --- Siêu liên kết & Mục lục ---
+\usepackage{xurl}
 \usepackage[hidelinks, unicode]{hyperref}
 \hypersetup{
   pdftitle={Báo cáo Phân tích thiết kế hệ thống - Nhóm 4 (MI3120)},

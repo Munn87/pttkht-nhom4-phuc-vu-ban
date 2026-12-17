@@ -377,7 +377,7 @@ Toàn hệ thống gồm \textbf{24 Use Case} thuộc phạm vi triển khai (đ
   \texttt{UC14} & Báo hết món & Bếp, Quầy, Quản lý & \texttt{2.2} & \texttt{NV06} & Phụ lục~\ref{app:uc-phu} \\
   \textbf{\texttt{UC15}} & \textbf{Xác nhận phục vụ món} & Phục vụ, Quản lý & \texttt{7.1, 7.2} & \texttt{NV07} & \textbf{Mục~\ref{subsec:2.4.3-8-uc-chinh}} \\
   \texttt{UC16} & Ghi nhận yêu cầu chăm sóc & Phục vụ, Quản lý & \texttt{7.3} & \texttt{NV08} & Phụ lục~\ref{app:uc-phu} \\
-  \texttt{UC17} & Xử lý sự cố & Phục vụ, Quản lý & \texttt{7.4, 7.5} & \texttt{NV11} & Phụ lục~\ref{app:uc-phu} \\
+  \textbf{\texttt{UC17}} & \textbf{Xử lý sự cố} & Phục vụ, Quản lý, Thu ngân & \texttt{7.4, 7.5} & \texttt{NV11} & \textbf{Mục~\ref{subsec:2.4.3-8-uc-chinh}} \\
   \textbf{\texttt{UC18}} & \textbf{Yêu cầu thanh toán} & Phục vụ, Thu ngân, Quản lý & \texttt{8.1} & \texttt{NV13} & \textbf{Mục~\ref{subsec:2.4.3-8-uc-chinh}} \\
   \textbf{\texttt{UC19}} & \textbf{Thanh toán hóa đơn} ($\ll$\texttt{include}$\gg$ mở hóa đơn, hoàn tất thanh toán; $\ll$\texttt{extend}$\gg$ giảm giá, trả kết hợp, in) & Thu ngân, Quản lý & \texttt{8.2}--\texttt{8.4} & \texttt{NV14} & \textbf{Mục~\ref{subsec:2.4.3-8-uc-chinh}} \\
   \texttt{UC20} & Đóng lượt (gồm ngoại lệ \texttt{P7}) & Thu ngân, Quản lý & \texttt{4.5} & \texttt{NV15} & Phụ lục~\ref{app:uc-phu} \\
@@ -388,10 +388,10 @@ Toàn hệ thống gồm \textbf{24 Use Case} thuộc phạm vi triển khai (đ
 \end{longtable}
 }
 
-\subsection{Đặc tả chi tiết 8 Use Case cốt lõi}
+\subsection{Đặc tả chi tiết 9 Use Case cốt lõi}
 \label{subsec:2.4.3-8-uc-chinh}
 
-Tám Use Case cốt lõi (\texttt{UC05}, \texttt{UC07}, \texttt{UC10}, \texttt{UC12}, \texttt{UC13}, \texttt{UC15}, \texttt{UC18}, \texttt{UC19}) đại diện cho các luồng nghiệp vụ trọng tâm và có sự phối hợp chặt chẽ nhất giữa các bộ phận trong nhà hàng được đặc tả chi tiết dưới góc nhìn hộp đen tại các bảng dưới đây; 16 Use Case còn lại được đặc tả tóm tắt tại Phụ lục~\ref{app:uc-phu} (Bảng~\ref{tab:pl-16-uc-phu}).
+Chín Use Case cốt lõi (\texttt{UC05}, \texttt{UC07}, \texttt{UC10}, \texttt{UC12}, \texttt{UC13}, \texttt{UC15}, \texttt{UC17}, \texttt{UC18}, \texttt{UC19}) đại diện cho các luồng nghiệp vụ trọng tâm và có sự phối hợp chặt chẽ nhất giữa các bộ phận trong nhà hàng được đặc tả chi tiết dưới góc nhìn hộp đen tại các bảng dưới đây; 15 Use Case còn lại được đặc tả tóm tắt tại Phụ lục~\ref{app:uc-phu} (Bảng~\ref{tab:pl-16-uc-phu}).
 
 \begin{hoplythuyet}{Quy ước chung áp dụng cho các bảng đặc tả chi tiết Use Case}
 \begin{itemize}
@@ -686,8 +686,58 @@ Tám Use Case cốt lõi (\texttt{UC05}, \texttt{UC07}, \texttt{UC10}, \texttt{U
 \end{longtable}
 }
 
+% --- UC17 ---
+\subsubsection{g) Đặc tả \texttt{UC17} -- Xử lý sự cố}
+
+{\small
+\begin{longtable}{L{3.1cm} L{11.8cm}}
+  \caption{Đặc tả chi tiết Use Case \texttt{UC17} -- Xử lý sự cố}
+  \label{tab:2.11b-uc17} \\
+  \toprule
+  \textbf{Hạng mục} & \textbf{Nội dung đặc tả} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{2}{c}{\small\itshape (Tiếp theo Bảng~\ref{tab:2.11b-uc17} -- \texttt{UC17} Xử lý sự cố)} \\
+  \toprule
+  \textbf{Hạng mục} & \textbf{Nội dung đặc tả} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+
+  \textbf{Mã \& Tên UC} & \textbf{\texttt{UC17} -- Xử lý sự cố} \quad (\textit{Ánh xạ:} \texttt{NV11} $\cdot$ BFD \texttt{7.4, 7.5}) \\
+  \textbf{Tác nhân} & Phục vụ (\textit{lập phiếu}); Quản lý (\textit{tiếp nhận, quyết định phương án và đóng phiếu}); Thu ngân (\textit{nhận đồng bộ mức giảm giá nếu có}). \\
+  \textbf{Mô tả tóm tắt} & Ghi nhận sự cố phát sinh trong quá trình phục vụ món hoặc tính tiền tại bàn, điều phối Quản lý tiếp nhận, quyết định hướng xử lý và đồng bộ kết quả về Phục vụ cũng như Thu ngân. \\
+  \textbf{Tiền điều kiện} & Lượt phục vụ đang mở ở trạng thái ``Đang phục vụ'' hoặc ``Chờ thanh toán''. \\
+  \textbf{Hậu điều kiện} & Phiếu sự cố chuyển từ ``Mới'' $\rightarrow$ ``Đang xử lý'' $\rightarrow$ ``Đã xử lý'' kèm cách giải quyết; kết quả đồng bộ về Phục vụ; nếu trả hoặc làm lại món thì cập nhật dòng món tương ứng; nếu duyệt giảm giá 1\%--100\% thì đồng bộ mức cao nhất sang Thu ngân khi hóa đơn chưa có khoản thu. \\
+  \midrule
+  \textbf{Luồng sự kiện chính} &
+  \textbf{1.} Phục vụ mở màn hình lập phiếu sự cố trên lượt bàn đang phụ trách.\newline
+  \textbf{2.} Phục vụ chọn nhóm sự cố, nhập nội dung mô tả chi tiết và gắn dòng món liên quan (nếu có).\newline
+  \textbf{3.} Phục vụ gửi phiếu; hệ thống lưu phiếu ở trạng thái ``Mới'' và phát thông báo tới Quản lý.\newline
+  \textbf{4.} Quản lý mở danh sách sự cố và bấm tiếp nhận; hệ thống chuyển phiếu sang trạng thái ``Đang xử lý''.\newline
+  \textbf{5.} Quản lý kiểm tra thực tế và chọn phương án xử lý phù hợp kèm ghi chú xác nhận đóng phiếu.\newline
+  \textbf{6.} Hệ thống cập nhật phiếu sang ``Đã xử lý'', lưu cách xử lý và đồng bộ kết quả về màn hình Phục vụ.\newline
+  \textbf{7.} Nếu có phê duyệt giảm giá bù sự cố, hệ thống tự động đồng bộ ghi chú và mức giảm sang màn hình Thu ngân. \\
+  \midrule
+  \textbf{Luồng thay thế} &
+  $\bullet$ \textbf{\texttt{A6a} -- Trả món (\texttt{R3}):} Chỉ áp dụng cho dòng món ``Sẵn sàng'' hoặc ``Đã phục vụ'' khi lượt đang ở trạng thái ``Đang phục vụ''; hệ thống chuyển dòng món sang ``Trả lại'' (không tính tiền) và ghi nhật ký lịch sử.\newline
+  $\bullet$ \textbf{\texttt{A6b} -- Làm lại món (\texttt{P3}):} Hệ thống chuyển dòng món lỗi sang ``Trả lại'' và tạo phiếu gọi món mới tới Bếp hoặc Quầy bia.\newline
+  $\bullet$ \textbf{\texttt{A6c} -- Giảm giá cho bàn 1\%--100\% (\texttt{R10}):} Quản lý nhập phần trăm giảm giá; hệ thống đồng bộ ghi chú giải trình và tự động áp dụng mức giảm cao nhất vào hóa đơn chưa có khoản thu (hỗ trợ xác nhận miễn phí 0đ khi giảm 100\%).\newline
+  $\bullet$ \textbf{\texttt{A6d} -- Đã xử lý tại chỗ -- không bù trừ:} Quản lý đóng phiếu mà không bồi hoàn tiền và khóa lựa chọn lý do giảm bù sự cố ở màn hình Thu ngân. \\
+  \midrule
+  \textbf{Luồng ngoại lệ} &
+  $\bullet$ \textbf{\texttt{E2a} -- Thiếu mô tả sự cố:} Không nhập nội dung mô tả $\rightarrow$ hệ thống từ chối lưu phiếu.\newline
+  $\bullet$ \textbf{\texttt{E6a} -- Không đủ điều kiện trả/làm lại:} Lượt đã chuyển sang ``Chờ thanh toán'' hoặc dòng món không còn ở trạng thái ``Sẵn sàng''/``Đã phục vụ'' $\rightarrow$ hệ thống từ chối phương án trả hoặc làm lại.\newline
+  $\bullet$ \textbf{\texttt{E6b} -- Hóa đơn đã có khoản thu hoặc đã thanh toán:} Khi chốt giảm giá nhưng hóa đơn đã phát sinh đợt thu, hệ thống vẫn đóng phiếu sự cố nhưng không điều chỉnh lại hóa đơn đã thu.\newline
+  $\bullet$ \textbf{\texttt{E6c} -- Trạng thái phiếu vừa thay đổi:} Phiếu sự cố vừa bị người khác tiếp nhận hoặc đóng trước đó $\rightarrow$ hệ thống hiển thị \textit{cảnh báo xung đột dữ liệu}. \\
+  \midrule
+  \textbf{Quy tắc áp dụng} & Quy tắc nghiệp vụ: \texttt{R3, R6, R10} $\cdot$ Quy ước: \texttt{P3, P4}. \\
+\end{longtable}
+}
+
 % --- UC18 ---
-\subsubsection{g) Đặc tả \texttt{UC18} -- Yêu cầu thanh toán}
+\subsubsection{h) Đặc tả \texttt{UC18} -- Yêu cầu thanh toán}
 
 {\small
 \begin{longtable}{L{3.1cm} L{11.8cm}}
@@ -731,7 +781,7 @@ Tám Use Case cốt lõi (\texttt{UC05}, \texttt{UC07}, \texttt{UC10}, \texttt{U
 }
 
 % --- UC19 ---
-\subsubsection{h) Đặc tả \texttt{UC19} -- Thanh toán hóa đơn}
+\subsubsection{i) Đặc tả \texttt{UC19} -- Thanh toán hóa đơn}
 
 {\small
 \begin{longtable}{L{3.1cm} L{11.8cm}}

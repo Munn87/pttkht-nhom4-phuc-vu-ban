@@ -371,7 +371,7 @@ Với hóa đơn, cặp tạm tính và giảm giá xác định tổng tiền n
 \subsection{Thiết kế cơ sở dữ liệu vật lý (SQLite) và hệ thống chỉ mục}
 \label{subsec:4.2.3-csdl-vat-ly}
 
-Hệ quản trị CSDL vật lý được chọn là \textbf{SQLite} (tệp đơn \texttt{database/app.db}), truy cập đồng bộ qua \texttt{better-sqlite3}~\cite{sqlite_bettersqlite3,sqlite_fk,better_api}. SQLite cho phép nhiều giao dịch đọc nhưng chỉ một giao dịch ghi tại một thời điểm. Chưa có số liệu để kết luận về sức tải của một quán đông khách. Khi mở rộng, cần đo thời gian chờ ghi và tỷ lệ yêu cầu phải thử lại. Lệnh \texttt{npm run db:reset} tạo lại dữ liệu mẫu và không dùng để khôi phục giao dịch đã mất.
+Hệ quản trị CSDL vật lý được chọn là \textbf{SQLite} (tệp đơn \texttt{database/app.db}), truy cập đồng bộ qua \texttt{better-sqlite3}~\cite{sqlite_bettersqlite3}. SQLite cho phép nhiều giao dịch đọc nhưng chỉ một giao dịch ghi tại một thời điểm. Chưa có số liệu để kết luận về sức tải của một quán đông khách. Khi mở rộng, cần đo thời gian chờ ghi và tỷ lệ yêu cầu phải thử lại. Lệnh \texttt{npm run db:reset} tạo lại dữ liệu mẫu và không dùng để khôi phục giao dịch đã mất.
 
 Quy ước ánh xạ kiểu dữ liệu vật lý trong \texttt{database/schema.sql} được chuẩn hóa tại Bảng~\ref{tab:4.2-kieu-du-lieu}; thống kê định lượng cấu trúc khóa và ràng buộc của toàn bộ 17 bảng (tổng cộng \textbf{106 cột}, \textbf{27 khóa ngoại} và \textbf{31 ràng buộc \texttt{CHECK}}) được tổng hợp tại Bảng~\ref{tab:4.3-tong-hop-17-bang}.
 
@@ -479,7 +479,7 @@ SQLite dùng \texttt{rowid} cho 13 khóa chính kiểu \texttt{INTEGER}. Có 4 c
 
 \begin{itemize}
   \item \textbf{HTTP qua Express 5.} Trình duyệt dùng \texttt{GET} để tải trang, mảnh HTML hoặc số đếm dạng JSON và dùng \texttt{POST} để gửi các thao tác như mở bàn, gọi món, thu tiền và bàn giao ca.
-  \item \textbf{Socket.IO~\cite{socketio_bootstrap,bootstrap_docs}.} Máy chủ báo thay đổi để trình duyệt đọc lại dữ liệu qua HTTP.
+  \item \textbf{Socket.IO~\cite{socketio_bootstrap}.} Máy chủ báo thay đổi để trình duyệt đọc lại dữ liệu qua HTTP.
 \end{itemize}
 
 \begin{hoplythuyet}{Nguyên tắc kiến trúc: Không ghi dữ liệu qua kênh WebSocket}
@@ -654,7 +654,7 @@ Khi mất kết nối Socket.IO, \texttt{realtime.js} gọi hàm tải lại m�
 \subsection{Nguyên tắc thiết kế chung}
 \label{subsec:4.4.1-nguyen-tac-ui}
 
-Toàn bộ các khung mẫu EJS trong \texttt{src/views/} tuân thủ nghiêm ngặt quy chuẩn thiết kế nội bộ tại \texttt{docs/03-thiet-ke/HUONG\_DAN\_GIAO\_DIEN.md} với 5 nguyên tắc cốt lõi hướng tới môi trường vận hành ồn, nhịp độ nhanh của quán bia hơi:
+Toàn bộ các khung mẫu EJS trong \texttt{src/views/} được thiết kế theo 5 nguyên tắc cốt lõi hướng tới môi trường vận hành ồn, nhịp độ nhanh của quán bia hơi:
 \begin{enumerate}
   \item \textbf{Ưu tiên thiết bị di động trước (\textit{Mobile-first}):} Giao diện Phục vụ và Dọn bàn được tối ưu cho thao tác ngón cái một tay ở bề rộng \texttt{375px} không cuộn ngang; màn hình Bếp và Quầy bia thiết kế cho máy tính bảng đặt ngang (\texttt{1024px}) chữ lớn đọc từ xa; màn hình Thu ngân và Quản lý khai thác không gian đa cột trên máy tính (\texttt{1366px}).
   \item \textbf{Tối thiểu hóa số lần chạm:} Mục tiêu là gọi thêm món quen thuộc trong tối đa 3 chạm; nút bấm cần có chiều cao tối thiểu \texttt{44px} (\texttt{48px} trên khung điện thoại), không dùng nút cỡ nhỏ cho thao tác chính và đặt các hành động lặp lại nhiều nhất (\textit{Gọi món}, \texttt{+1} bia, \textit{Đã phục vụ}) ngay trên bề mặt thẻ.
@@ -666,7 +666,27 @@ Toàn bộ các khung mẫu EJS trong \texttt{src/views/} tuân thủ nghiêm ng
 \subsection{Hệ màu chủ đề và quy ước hiển thị trạng thái}
 \label{subsec:4.4.2-he-mau-trang-thai}
 
-Bảng màu nhận diện lấy cảm hứng từ đặc trưng quán bia hơi Hà Nội và được khai báo tập trung qua hệ biến CSS \texttt{--mau-*} tại \texttt{src/public/css/style.css}: màu xanh vỏ chai bia đậm \texttt{\#14452f} (\texttt{--mau-chai}) cho thanh tiêu đề trên cùng, xanh lá chủ đạo \texttt{\#1b6b45} (\texttt{--mau-chinh}) cho nút hành động chính \texttt{btn-primary}, vàng hổ phách màu bia \texttt{\#f2b134} (\texttt{--mau-bia}) làm điểm nhấn mục đang chọn và đường viền tiêu điểm (\texttt{:focus-visible}), trên nền sáng dịu mắt \texttt{\#f4f6f3} (\texttt{--mau-nen}). Phông chữ \textit{Be Vietnam Pro} bật thuộc tính \texttt{font-variant-numeric: tabular-nums} giúp các cột đơn giá, thành tiền và đồng hồ đếm phút luôn thẳng hàng.
+Bảng màu nhận diện lấy cảm hứng từ đặc trưng quán bia hơi Hà Nội, được khai báo tập trung qua hệ biến CSS \texttt{--mau-*} tại \texttt{src/public/css/style.css} (Bảng~\ref{tab:4.8a-bang-mau}):
+
+\begin{table}[H]
+  \centering
+  \caption{Bảng màu nhận diện chính của giao diện hệ thống}
+  \label{tab:4.8a-bang-mau}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{L{3.95cm} L{2.65cm} L{1.9cm} Y}
+    \toprule
+    \textbf{Tên màu} & \textbf{Biến CSS} & \textbf{Mã màu} & \textbf{Vai trò trên giao diện} \\
+    \midrule
+    \textcolor[HTML]{14452F}{\rule{0.9em}{0.8em}}~Xanh vỏ chai đậm & \texttt{--mau-chai} & \texttt{\#14452f} & Thanh tiêu đề trên cùng \\
+    \textcolor[HTML]{1B6B45}{\rule{0.9em}{0.8em}}~Xanh lá chủ đạo & \texttt{--mau-chinh} & \texttt{\#1b6b45} & Nút hành động chính (\texttt{.btn-primary}), liên kết \\
+    \textcolor[HTML]{F2B134}{\rule{0.9em}{0.8em}}~Vàng màu bia & \texttt{--mau-bia} & \texttt{\#f2b134} & Điểm nhấn mục đang chọn, viền tiêu điểm (\texttt{:focus-visible}) \\
+    \fcolorbox[HTML]{CCCCCC}{F4F6F3}{\rule{0pt}{0.55em}\rule{0.6em}{0pt}}~Nền sáng dịu & \texttt{--mau-nen} & \texttt{\#f4f6f3} & Màu nền chung toàn trang \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Toàn bộ giao diện sử dụng phông chữ \textit{Be Vietnam Pro} đóng gói cục bộ, bật thuộc tính \texttt{font-variant-numeric: tabular-nums} giúp các cột đơn giá, thành tiền và đồng hồ đếm phút luôn căn thẳng hàng.
 
 Để tránh sai lệch nhãn chữ giữa các màn hình, mọi tệp EJS đều gọi bộ hàm hiển thị dùng chung gắn trong \texttt{app.locals} (\texttt{tenTrangThaiBan}, \texttt{tenTrangThaiMon}, \texttt{tenTrangThaiLuot}, \texttt{tenVaiTro}, \texttt{dinhDangTien}) kết hợp cùng lớp CSS trạng thái thống nhất (Bảng~\ref{tab:4.8-mau-trang-thai} và Hình~\ref{fig:4.3-ui-chu-thich-mau}).
 
@@ -787,27 +807,32 @@ Chín cụm màn hình tác nghiệp chính được thiết kế chuyên biệt
 \subsection{Thiết kế báo cáo, tổng kết ca và mẫu in hóa đơn 80mm}
 \label{subsec:4.4.5-bao-cao-hoa-don}
 
-Ba đầu ra tổng hợp số liệu và chứng từ in ấn được thiết kế bám sát quy trình đối soát cuối ca và cuối kỳ của nhà hàng:
-\begin{itemize}
-  \item \textbf{Tổng kết thu theo ca (\texttt{views/\allowbreak thu-ngan/\allowbreak index.ejs} ở chế độ \texttt{?tab=\allowbreak tong-ket} -- Hình~\ref{fig:4.20-ui-tong-ket-ca}):} Tổng hợp trong khung giờ ca hiện tại 4 chỉ số (tổng số hóa đơn, tổng thu tiền mặt, tổng thu chuyển khoản, tổng thực thu) và bảng chi tiết từng giao dịch \texttt{ThanhToan}. Hệ thống tự phân tách góc nhìn theo vai trò: Thu ngân chỉ xem các khoản do chính mình thu để kiểm đếm bàn giao két cá nhân, trong khi Quản lý xem toàn bộ khoản thu của quán kèm cột tên nhân viên Thu ngân thực hiện. Ca được xác định tự động trong ngày hiện tại, nới biên giờ khi trình diễn ngoài giờ. Số hóa đơn là số mã khác nhau có khoản thu trong phạm vi lọc.
-  \item \textbf{Mẫu in hóa đơn nhiệt khổ giấy 80mm (\texttt{views/\allowbreak thu-ngan/\allowbreak \_hoa-don.ejs} + \texttt{thu-\allowbreak ngan.css} -- Hình~\ref{fig:4.21-ui-in-hoa-don}):} Tích hợp khối \texttt{.tn-ban-in} ẩn trên màn hình thường và tự động dàn trang khổ \texttt{80mm} khi gọi \texttt{window.print()} qua tập luật CSS \texttt{@media print}. Phiếu in gồm tiêu đề quán (\texttt{BIA HƠI HÀ NỘI -- NHÓM 4}), mã hóa đơn định dạng \texttt{HD-0001}, ngày và khung giờ vào -- ra, số bàn, số khách, tên Thu ngân và Phục vụ, bảng các dòng món tính tiền (tự động lọc bỏ các dòng hủy/hết/trả lại), tiền hàng, khuyến mại kèm lý do giảm giá, tổng thanh toán, cơ cấu tiền mặt/chuyển khoản và tiền thừa trả khách.
-  \item \textbf{Báo cáo thống kê đa kỳ và xuất CSV (\texttt{views/quan-ly/bao-cao.ejs} -- Hình~\ref{fig:4.22-ui-bao-cao}):} Cho phép Quản lý lọc theo 5 loại kỳ (\textit{Ngày, Tuần tính từ Thứ Hai, Tháng, Quý, Năm} -- doanh thu tính theo khoản cuối của hóa đơn đã thanh toán), trình bày 4 thẻ chỉ số doanh thu (tổng doanh thu, số hóa đơn \& trung bình/HĐ, tỷ trọng tiền mặt, tỷ trọng chuyển khoản) cùng 3 bảng phân tích sâu: \textit{Top 5 món bán chạy}, \textit{Sản lượng bia đã phục vụ theo loại} và \textit{Nhật ký món hủy / trả lại / hết món} (kèm thời điểm, bàn, lý do và người thao tác). Do truy vấn nối hóa đơn với khoản thu, hóa đơn miễn phí không góp vào số hóa đơn và bảng món bán chạy. Nút \textit{Xuất Excel (CSV)} (\texttt{GET /quan-ly/bao-cao/xuat.csv}) sinh tệp đính kèm có ký tự đánh dấu \textbf{UTF-8 BOM} (\texttt{\textbackslash uFEFF}) để Microsoft Excel mở đúng tiếng Việt có dấu và giữ số tiền ở dạng số nguyên tính toán được.
-\end{itemize}
-UC21 lấy hóa đơn đã thanh toán có khoản thu, xếp kỳ theo thời điểm thu cuối. Hóa đơn miễn phí không qua phép nối với khoản thu nên không tăng số hóa đơn, doanh thu hay danh sách món bán chạy. Ví dụ, nếu thu một phần ở ca trước và phần còn lại ở ca sau, UC24 chia khoản thu theo ca còn UC21 ghi nhận cả hóa đơn vào kỳ của lần cuối. Sản lượng bia dựa vào mốc phục vụ và dòng còn Đã phục vụ. Báo cáo hủy, trả xét trạng thái hiện tại và lịch sử cuối của dòng, gồm cả Không phục vụ và Chờ hủy.
+Ba đầu ra tổng hợp số liệu và chứng từ in ấn được thiết kế bám sát quy trình đối soát cuối ca và cuối kỳ của nhà hàng, kèm ảnh minh họa trực tiếp ngay dưới từng phần:
 
+\textbf{a) Tổng kết thu theo ca (\texttt{views/\allowbreak thu-ngan/\allowbreak index.ejs} ở chế độ \texttt{?tab=\allowbreak tong-ket} -- Hình~\ref{fig:4.20-ui-tong-ket-ca}):} Tổng hợp trong khung giờ ca hiện tại 4 chỉ số (tổng số hóa đơn, tổng thu tiền mặt, tổng thu chuyển khoản, tổng thực thu) và bảng chi tiết từng giao dịch \texttt{ThanhToan}. Hệ thống tự phân tách góc nhìn theo vai trò: Thu ngân chỉ xem các khoản do chính mình thu để kiểm đếm bàn giao két cá nhân, trong khi Quản lý xem toàn bộ khoản thu của quán kèm cột tên nhân viên Thu ngân thực hiện. Ca được xác định tự động trong ngày hiện tại, nới biên giờ khi trình diễn ngoài giờ. Số hóa đơn là số mã khác nhau có khoản thu trong phạm vi lọc.
 
 \hinhminhhoa[0.92\textwidth]{UI_20_TongKetCa.png}{Màn hình Tổng kết thu theo ca phục vụ đối soát tiền mặt và chuyển khoản cuối ca (\texttt{1366px})}{fig:4.20-ui-tong-ket-ca}\par{\small UC24. Thu ngân đối chiếu hai khoản của HD-0019 trong ca hiện tại. Khi thiếu dữ liệu ca, cần kiểm tra thời điểm và phạm vi người thu.\par}
 
+\textbf{b) Mẫu in hóa đơn nhiệt khổ giấy 80mm (\texttt{views/\allowbreak thu-ngan/\allowbreak \_hoa-don.ejs} + \texttt{thu-\allowbreak ngan.css} -- Hình~\ref{fig:4.21-ui-in-hoa-don}):} Tích hợp khối \texttt{.tn-ban-in} ẩn trên màn hình thường và tự động dàn trang khổ \texttt{80mm} khi gọi \texttt{window.print()} qua tập luật CSS \texttt{@media print}. Phiếu in gồm tiêu đề quán (\texttt{BIA HƠI HÀ NỘI -- NHÓM 4}), mã hóa đơn định dạng \texttt{HD-0001}, ngày và khung giờ vào -- ra, số bàn, số khách, tên Thu ngân và Phục vụ, bảng các dòng món tính tiền (tự động lọc bỏ các dòng hủy/hết/trả lại), tiền hàng, khuyến mại kèm lý do giảm giá, tổng thanh toán, cơ cấu tiền mặt/chuyển khoản và tiền thừa trả khách.
+
 \hinhminhhoa[0.76\textwidth]{UI_21_InHoaDon80mm.png}{Bản xem trước mẫu in hóa đơn thanh toán khổ giấy nhiệt 80mm (\texttt{@media print})}{fig:4.21-ui-in-hoa-don}\par{\small UC19 và UC20. Thu ngân hoặc Quản lý in sau tất toán. Khi chưa thu đủ, không thể đóng thường.\par}
+
+\textbf{c) Báo cáo thống kê đa kỳ và xuất tệp CSV (\texttt{views/quan-ly/bao-cao.ejs} -- Hình~\ref{fig:4.22-ui-bao-cao} và Hình~\ref{fig:4.23-ui-bao-cao-csv}):} Cho phép Quản lý lọc theo 5 loại kỳ (\textit{Ngày, Tuần tính từ Thứ Hai, Tháng, Quý, Năm} -- doanh thu tính theo khoản cuối của hóa đơn đã thanh toán), trình bày 4 thẻ chỉ số doanh thu (tổng doanh thu, số hóa đơn \& trung bình/HĐ, tỷ trọng tiền mặt, tỷ trọng chuyển khoản) cùng 3 bảng phân tích sâu: \textit{Top 5 món bán chạy}, \textit{Sản lượng bia đã phục vụ theo loại} và \textit{Nhật ký món hủy / trả lại / hết món} (kèm thời điểm, bàn, lý do và người thao tác).
+
+Về quy tắc tổng hợp số liệu, \texttt{UC21} lấy hóa đơn đã thanh toán có khoản thu, xếp kỳ theo thời điểm thu cuối. Hóa đơn miễn phí không qua phép nối với khoản thu nên không tăng số hóa đơn, doanh thu hay danh sách món bán chạy. Ví dụ, nếu thu một phần ở ca trước và phần còn lại ở ca sau, \texttt{UC24} chia khoản thu theo ca còn \texttt{UC21} ghi nhận cả hóa đơn vào kỳ của lần cuối. Sản lượng bia dựa vào mốc phục vụ và dòng còn \textit{Đã phục vụ}. Báo cáo hủy, trả xét trạng thái hiện tại và lịch sử cuối của dòng, gồm cả \textit{Không phục vụ} và \textit{Chờ hủy}.
 
 \hinhminhhoa[0.92\textwidth]{UI_22_BaoCaoThongKe.png}{Màn hình Báo cáo thống kê theo kỳ của Quản lý với 4 thẻ doanh thu, 3 bảng phân tích và nút xuất CSV (\texttt{1366px})}{fig:4.22-ui-bao-cao}\par{\small UC21. Quản lý chọn kỳ và xuất CSV. Người sai vai trò bị từ chối truy cập.\par}
 
-Để thuận tiện cho việc kiểm chứng giao diện trên dữ liệu mẫu sau lệnh \texttt{npm run db:reset}, Bảng~\ref{tab:4.10-danh-muc-anh-ui} tổng hợp quy cách khung nhìn (\textit{viewport}), tài khoản vai trò và tên tệp ảnh tương ứng của toàn bộ 20 hình giao diện trong Chương~\ref{chap:thiet-ke}.
+Khi người dùng bấm nút \textit{Xuất Excel (CSV)} (\texttt{GET /quan-ly/bao-cao/xuat.csv}), hàm \texttt{taoCsv()} trong \texttt{src/nghiep-vu/bao-cao.js} xuất tệp CSV thực tế đính kèm ký tự đánh dấu \textbf{UTF-8 BOM} (\texttt{\textbackslash uFEFF}) giúp Microsoft Excel mở đúng tiếng Việt có dấu, đồng thời giữ toàn bộ cột tiền và số lượng ở dạng số nguyên để phục vụ tính toán trực tiếp (Hình~\ref{fig:4.23-ui-bao-cao-csv}).
+
+\hinhminhhoa[0.94\textwidth]{UI_23_BaoCaoCSV.png}{Dữ liệu bảng tính thực tế của tệp CSV xuất từ Báo cáo thống kê (\texttt{bao-cao-\protect\allowbreak thang-\protect\allowbreak 2026-12-01.csv}, UTF-8 BOM)}{fig:4.23-ui-bao-cao-csv}\par{\small Tệp giữ nguyên mã hóa UTF-8 BOM và lưu số tiền ở dạng số nguyên đồng VNĐ, khớp 100\% số liệu trên màn hình Báo cáo thống kê (Hình~\ref{fig:4.22-ui-bao-cao}).\par}
+
+Để thuận tiện cho việc kiểm chứng giao diện trên dữ liệu mẫu sau lệnh \texttt{npm run db:reset}, Bảng~\ref{tab:4.10-danh-muc-anh-ui} tổng hợp quy cách khung nhìn (\textit{viewport}), tài khoản vai trò và tên tệp ảnh tương ứng của toàn bộ 21 hình giao diện trong Chương~\ref{chap:thiet-ke}.
 
 {\footnotesize
 \setlength{\tabcolsep}{4.5pt}
 \begin{longtable}{C{1.55cm} L{4.35cm} L{5.05cm} C{1.85cm} C{1.55cm}}
-  \caption{Tổng hợp 20 màn hình giao diện minh họa, tệp ảnh, tài khoản và bề rộng khung nhìn chuẩn}
+  \caption{Tổng hợp 21 màn hình giao diện minh họa, tệp ảnh, tài khoản và bề rộng khung nhìn chuẩn}
   \label{tab:4.10-danh-muc-anh-ui} \\
   \toprule
   \textbf{Hình} & \textbf{Tên tệp ảnh (\texttt{figures/})} & \textbf{Màn hình / Thành phần giao diện} & \textbf{Tài khoản} & \textbf{Khung (px)} \\
@@ -843,6 +868,7 @@ UC21 lấy hóa đơn đã thanh toán có khoản thu, xếp kỳ theo thời �
   Hình~\ref{fig:4.20-ui-tong-ket-ca} & \texttt{UI\_20\_TongKetCa.png} & Tổng kết thu theo ca (tiền mặt \& chuyển khoản) & \texttt{thungan} & \texttt{1366} \\
   Hình~\ref{fig:4.21-ui-in-hoa-don} & \texttt{UI\_21\_InHoaDon80mm.png} & Bản xem trước mẫu in hóa đơn khổ 80mm & \texttt{thungan} & \texttt{1366} \\
   Hình~\ref{fig:4.22-ui-bao-cao} & \texttt{UI\_22\_BaoCaoThongKe.png} & Báo cáo thống kê theo kỳ \& xuất CSV & \texttt{quanly} & \texttt{1366} \\
+  Hình~\ref{fig:4.23-ui-bao-cao-csv} & \texttt{UI\_23\_BaoCaoCSV.png} & Dữ liệu bảng tính thực tế của tệp CSV xuất từ Báo cáo & \texttt{quanly} & \texttt{1220} \\
 \end{longtable}
 }
 

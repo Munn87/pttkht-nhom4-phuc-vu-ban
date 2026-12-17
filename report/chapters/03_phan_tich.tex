@@ -380,7 +380,7 @@ UC19 kết thúc khi thu đủ hoặc xác nhận miễn phí. Khi đó có th�
 \hinhminhhoa[\linewidth]{SD_TuanTu__UC19.png}{Biểu đồ tuần tự hiện thực hóa \texttt{UC19} -- Thanh toán và \texttt{UC20} -- Đóng lượt}{fig:3.17-sd-uc19}
 \subsection{Hợp nhất Biểu đồ lớp phân tích BCE theo phân hệ}
 \label{subsec:3.4.3-bce-phan-he}
-Màn Chi tiết bàn dùng chung cho sửa, hủy, chăm sóc và lập sự cố. UC11 dùng lại phần gửi phiếu của UC10. UC17 nối hai phân hệ qua phiếu yêu cầu. Trong phân hệ quản lý, phiếu và dòng, lượt và bàn, món và danh mục có định danh và vòng đời riêng.
+Bốn biểu đồ lớp phân tích BCE dưới đây tập trung vào các phân hệ nghiệp vụ phức tạp tương ứng với 9 Use Case cốt lõi đã phân tích tuần tự (có giao dịch nhiều bảng, luật nghiệp vụ chặt và đồng bộ liên vai trò); bốn nhóm chức năng đọc hoặc CRUD đơn giản là Đăng nhập (\texttt{UC01}), Nhận ca (\texttt{UC04}, \texttt{UC06}), Dọn bàn (\texttt{UC09}) và Quản lý nhân viên (\texttt{UC22}) tuân theo cùng kiến trúc 4 tầng (Hình~\ref{fig:3.7-kien-truc-4-tang}) và khung thực thể miền (Hình~\ref{fig:3.8-cd-thuc-the}) nên không vẽ lặp sơ đồ BCE riêng. Màn Chi tiết bàn dùng chung cho sửa, hủy, chăm sóc và lập sự cố. UC11 dùng lại phần gửi phiếu của UC10. UC17 nối hai phân hệ qua phiếu yêu cầu. Trong phân hệ quản lý, phiếu và dòng, lượt và bàn, món và danh mục có định danh và vòng đời riêng.
 \sodongang[.70]{CD_Lop__BCE_Ban.png}{Biểu đồ lớp phân tích BCE -- Phân hệ Mở bàn (\texttt{UC07}) và Bàn giao ca (\texttt{UC05})}{fig:3.18-bce-ban}
 
 Phục vụ tác động đến lượt qua màn gọi món và qua chi tiết bàn.
