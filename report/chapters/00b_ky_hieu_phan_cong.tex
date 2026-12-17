@@ -1,0 +1,120 @@
+% ==============================================================================
+% 00b_ky_hieu_phan_cong.tex - Danh mục ký hiệu, chữ viết tắt & Bảng phân công
+% ==============================================================================
+
+\phantomsection
+\chapter*{Danh mục ký hiệu và chữ viết tắt}
+\addcontentsline{toc}{chapter}{Danh mục ký hiệu và chữ viết tắt}
+\markboth{DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT}{DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT}
+
+Bảng dưới đây thống nhất các chữ viết tắt kỹ thuật và hệ thống mã ký hiệu truy vết xuyên suốt giữa các chương khảo sát, đặc tả yêu cầu, phân tích, thiết kế và kiểm thử của báo cáo.
+
+{\small
+\begin{longtable}{L{2.8cm} L{4.5cm} L{7.3cm}}
+  \toprule
+  \textbf{Ký hiệu} & \textbf{Thuật ngữ / Nhóm mã} & \textbf{Ý nghĩa giải thích trong báo cáo} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{3}{c}{\small\itshape (Tiếp theo Danh mục ký hiệu và chữ viết tắt ở trang trước)} \\
+  \toprule
+  \textbf{Ký hiệu} & \textbf{Thuật ngữ / Nhóm mã} & \textbf{Ý nghĩa giải thích trong báo cáo} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{3}{r}{\small\itshape (Còn tiếp ở trang sau)} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  \multicolumn{3}{l}{\textbf{A. Hệ thống mã quy ước truy vết của đề tài}} \\
+  \midrule
+  \texttt{NV00} & Quy trình tổng thể & Biểu đồ hoạt động tổng quát khép kín vòng đời một ca phục vụ tại nhà hàng bia hơi. \\
+  \texttt{NV01}--\texttt{NV17} & Nghiệp vụ quy trình & 17 bước quy trình nghiệp vụ phục vụ bàn chuẩn hóa từ lúc nhận ca đến khi bàn giao ca. \\
+  \texttt{V1}--\texttt{V13} & Vấn đề / Tồn tại & 13 tồn tại phổ biến của phương thức ghi giấy, truyền miệng và đếm cốc thủ công. \\
+  \texttt{T1}--\texttt{T24} & Tình huống ngoại lệ & 22 tình huống ngoại lệ nghiệp vụ tại quán (\texttt{T1}--\texttt{T22}) và 2 bài toán vận hành đa thiết bị (\texttt{T23}--\texttt{T24}). \\
+  \texttt{R1}--\texttt{R11} & Quy tắc nghiệp vụ (\textit{Rules}) & 11 luật nghiệp vụ cốt lõi được kiểm soát thống nhất trên toàn hệ thống. \\
+  \texttt{D1}--\texttt{D15} & Quy ước phạm vi \& nghiệp vụ & Các quy ước giới hạn phạm vi nghiệp vụ và quyết định chuẩn hóa luồng xử lý. \\
+  \texttt{P1}--\texttt{P7} & Quy ước tình huống biên & 7 quy ước xử lý các tình huống biên trong đặc tả Use Case. \\
+  \texttt{UC01}--\texttt{UC25} & Ca sử dụng (\textit{Use Case}) & Mã định danh các ca sử dụng của hệ thống (24 Use Case thuộc phạm vi triển khai; \texttt{UC23} để hướng phát triển). \\
+  \midrule
+  \multicolumn{3}{l}{\textbf{B. Chữ viết tắt phương pháp luận và kỹ thuật công nghệ}} \\
+  \midrule
+  \texttt{3NF} & \textit{Third Normal Form} & Dạng chuẩn thứ ba trong lý thuyết chuẩn hóa cơ sở dữ liệu quan hệ. \\
+  \texttt{AD} & \textit{Activity Diagram} & Biểu đồ hoạt động UML (sử dụng làn bơi \textit{swimlane} phân tách trách nhiệm tác nhân). \\
+  \texttt{BCE} & \textit{Boundary -- Control -- Entity} & Mô hình phân loại ba kiểu lớp phân tích: Lớp Biên, Lớp Điều khiển và Lớp Thực thể. \\
+  \texttt{BFD} & \textit{Business Function Diagram} & Biểu đồ phân cấp chức năng. BPC là cách viết tắt tiếng Việt trong kế hoạch nhóm, cùng chỉ sơ đồ này. \\
+  \texttt{BOM} & \textit{Byte Order Mark} & Ký hiệu đánh dấu mã hóa UTF-8 ở đầu tệp CSV giúp Microsoft Excel hiển thị đúng tiếng Việt. \\
+  \texttt{CRUD} & \textit{Create, Read, Update, Delete} & Bốn nhóm thao tác dữ liệu cơ bản: Tạo mới, Đọc/Tra cứu, Cập nhật và Xóa. \\
+  \texttt{CSDL} & Cơ sở dữ liệu & Hệ thống lưu trữ dữ liệu có cấu trúc (triển khai vật lý trên \textit{SQLite}). \\
+  \texttt{CSV} & \textit{Comma-Separated Values} & Định dạng tệp văn bản phân cách bằng dấu phẩy dùng để xuất báo cáo thống kê. \\
+  \texttt{DFD} & \textit{Data Flow Diagram} & Sơ đồ luồng dữ liệu (thuộc phương pháp có cấu trúc -- không dùng trong báo cáo OOAD này). \\
+  \texttt{EJS} & \textit{Embedded JavaScript} & Công cụ kết xuất mẫu giao diện HTML động trực tiếp từ phía máy chủ Node.js. \\
+  \texttt{ER / ERD} & \textit{Entity-Relationship (Diagram)} & Mô hình / Sơ đồ thực thể -- liên kết (ký pháp Peter Chen ở mức khái niệm, Crow's Foot ở mức vật lý). \\
+  \texttt{FK / PK} & \textit{Foreign Key / Primary Key} & Khóa ngoại tham chiếu liên bảng và Khóa chính định danh duy nhất bản ghi. \\
+  \texttt{HTTP} & \textit{Hypertext Transfer Protocol} & Giao thức truyền tải siêu văn bản dùng cho toàn bộ thao tác đọc/ghi nghiệp vụ. \\
+  \texttt{JSON} & \textit{JavaScript Object Notation} & Định dạng trao đổi dữ liệu nhẹ giữa trình duyệt và máy chủ Express/Socket.IO. \\
+  \texttt{KDS} & \textit{Kitchen Display System} & Màn hình điều phối hàng đợi chế biến theo thời gian thực tại Bếp và Quầy bia. \\
+  \texttt{LAN} & \textit{Local Area Network} & Mạng cục bộ nội bộ (Wi-Fi/Ethernet) kết nối máy chủ với các thiết bị trong nhà hàng. \\
+  \texttt{OOAD} & \textit{Object-Oriented Analysis \& Design} & Phương pháp phân tích và thiết kế hệ thống thông tin hướng đối tượng. \\
+  \texttt{POS} & \textit{Point of Sale} & Hệ thống quản lý bán hàng và thu ngân tại quầy. \\
+  \texttt{QR} & \textit{Quick Response (Code)} & Mã phản hồi nhanh hai chiều dùng cho thanh toán chuyển khoản ngân hàng. \\
+  \texttt{RM} & \textit{Relational Model} & Mô hình dữ liệu quan hệ chuyển đổi từ sơ đồ thực thể -- liên kết. \\
+  \texttt{RUP} & \textit{Rational Unified Process} & Khung quy trình phát triển phần mềm thống nhất theo hướng lặp và tăng trưởng. \\
+  \texttt{SD} & \textit{Sequence Diagram} & Biểu đồ tuần tự UML mô tả trật tự trao đổi thông điệp theo thời gian giữa các đối tượng. \\
+  \texttt{SSR} & \textit{Server-Side Rendering} & Kiến trúc kết xuất giao diện HTML tại máy chủ thay vì ứng dụng đơn trang (SPA). \\
+  \texttt{UI / UX} & \textit{User Interface / Experience} & Giao diện người dùng và trải nghiệm thao tác người dùng. \\
+  \texttt{UML} & \textit{Unified Modeling Language} & Ngôn ngữ mô hình hóa thống nhất dùng xuyên suốt quá trình đặc tả, phân tích và thiết kế. \\
+  \midrule
+  \multicolumn{3}{l}{\textbf{C. Thuật ngữ nghiệp vụ}} \\
+  \midrule
+  Lượt & Lượt phục vụ & Một lần phục vụ một nhóm khách, có thể qua nhiều bàn và nhiều ca. \\
+  Đợt gọi & Hành vi của khách & Một lần khách yêu cầu món, có thể sửa trước khi gửi. \\
+  Phiếu & Phiếu gọi món & Chứng từ hình thành khi gửi thành công một đợt, gắn với một lượt. \\
+  Dòng & Dòng món & Một mục trên phiếu, có số lượng, đơn giá lúc gọi và trạng thái riêng. \\
+  Tạm tính & Giá trị ước tính & Số tiền hiển thị theo các dòng đang được tính, chưa phải số tiền đã thu. \\
+  Hóa đơn tạm & Chứng từ chưa tất toán & Có thể chưa thu hoặc đã thu một phần. \\
+  Khoản thu & Lần nhận tiền & Một số tiền dương theo một phương thức. Xác nhận miễn phí không sinh khoản thu. \\
+\end{longtable}
+}
+\addtocounter{table}{-1}
+
+\clearpage
+
+% ==============================================================================
+% BẢNG PHÂN CÔNG CÔNG VIỆC
+% ==============================================================================
+\phantomsection
+\chapter*{Bảng phân công công việc}
+\label{sec:phan-cong}
+\addcontentsline{toc}{chapter}{Bảng phân công công việc}
+\markboth{BẢNG PHÂN CÔNG CÔNG VIỆC}{BẢNG PHÂN CÔNG CÔNG VIỆC}
+
+Bảng~\ref{tab:phan-cong} tổng hợp phạm vi phân công theo kế hoạch, phần việc hoàn thành thực tế và tỷ lệ đóng góp của 4 thành viên Nhóm 4 trong suốt quá trình khảo sát, phân tích, thiết kế, cài đặt, kiểm thử và hoàn thiện báo cáo.
+
+\begingroup
+\renewcommand{\thetable}{\arabic{table}}
+\begin{table}[H]
+  \centering
+  \caption{Phân công công việc và mức độ đóng góp của các thành viên Nhóm 4}
+  \label{tab:phan-cong}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabularx}{\textwidth}{C{0.95cm} L{3.15cm} L{4.25cm} Y C{1.35cm}}
+    \toprule
+    \textbf{Mã} & \textbf{Họ và tên -- MSSV} & \textbf{Phân công chính theo kế hoạch} & \textbf{Phần việc thực tế hoàn thành} & \textbf{Đóng góp} \\
+    \midrule
+    \textbf{TV1} & \textbf{Vũ Thị Thanh Hằng} \newline MSSV: \texttt{202418892} & Đăng nhập, nhận/bàn giao ca, phân hệ Quản lý (nhân sự, thực đơn, lịch phân công ca, tổng quan quán); thiết kế CSDL \texttt{schema.sql}/\texttt{seed.sql} và khung giao diện chung toàn hệ thống. & Thiết kế ER/ERD 17 bảng \& từ điển dữ liệu; cài đặt \texttt{auth.js}, \texttt{nhan-ca.js}, \texttt{ban-giao-ca.js}, \texttt{quan-ly.js}, \texttt{nhan-vien.js}; tích hợp nhánh Git và tổng hợp báo cáo Chương~\ref{chap:khao-sat}, Chương~\ref{chap:thiet-ke}, Chương~\ref{chap:ket-luan}. & \textbf{25\%} \\
+    \textbf{TV2} & \textbf{Trịnh Thị Thanh Loan} \newline MSSV: \texttt{202418936} & Sơ đồ bàn, mở/ghép bàn, thực đơn \& gọi món, gọi nhanh \texttt{+1} bia, ghi chú nhanh, bàn cần ưu tiên và chuyển bàn. & Đặc tả BFD, Activity Diagram \& Use Case phân hệ Phục vụ; cài đặt \texttt{mo-ban.js}, \texttt{order.js} (gọi món, hộp ảnh món, chuyển bàn \texttt{UC08}); kiểm thử \texttt{R1}, \texttt{R6}, \texttt{R11}, chuyển bàn và viết Chương~\ref{chap:dac-ta}. & \textbf{25\%} \\
+    \textbf{TV3} & \textbf{Hoàng Thị Thanh Thúy} \newline MSSV: \texttt{202418993} & Điều phối hàng đợi Bếp và Quầy bia, gom đồ uống, báo hết món, đổi/hủy món theo trạng thái, thông báo và chăm sóc/sự cố. & Xây dựng State Machine, Sequence \& Class BCE; cài đặt \texttt{bep-quay.js}, \texttt{het-mon.js}, \texttt{su-co.js}, \texttt{chuong-thong-bao.js}; kiểm thử \texttt{R2}, \texttt{R8}, liên thông sự cố và viết Chương~\ref{chap:phan-tich}. & \textbf{25\%} \\
+    \textbf{TV4} & \textbf{Lê Thị Thùy Dung} \newline MSSV: \texttt{202418876} & Yêu cầu thanh toán, lập hóa đơn, giảm giá, thu tiền kết hợp, đóng lượt, khách bỏ về, dọn bàn và báo cáo thống kê/xuất CSV. & Cài đặt \texttt{thu-ngan.js} (hóa đơn 80mm, tổng kết ca), \texttt{don-ban.js}, \texttt{bao-cao.js} (xuất CSV UTF-8 BOM), đóng lượt khách bỏ về (\texttt{P7}); tổng hợp kịch bản kiểm thử 62 case và viết Chương~\ref{chap:cai-dat}. & \textbf{25\%} \\
+    \midrule
+    \multicolumn{4}{r}{\textbf{Tổng cộng mức độ đóng góp toàn nhóm}} & \textbf{100\%} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\endgroup
+
+\clearpage

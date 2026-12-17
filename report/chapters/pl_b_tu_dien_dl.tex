@@ -9,7 +9,7 @@
 \begingroup
 \setlength{\emergencystretch}{1.8em}
 
-Phụ lục này đặc tả đầy đủ từ điển dữ liệu của toàn bộ \textbf{17 bảng} (\textbf{106 cột}, \textbf{27 ràng buộc khóa ngoại}, \textbf{31 ràng buộc \texttt{CHECK}} và \textbf{3 chỉ mục chuyên biệt}), đối chiếu chính xác 100\% với lược đồ vật lý SQLite tại tệp \texttt{database/schema.sql} và mô hình cơ sở dữ liệu quan hệ đã trình bày tại Mục~\ref{sec:4.2-csdl} (Chương~\ref{chap:thiet-ke}) qua Bảng~\ref{tab:pl-c-01-khuvuc} đến Bảng~\ref{tab:pl-c-17-thanhtoan}.
+Phụ lục này đặc tả đầy đủ từ điển dữ liệu của toàn bộ \textbf{17 bảng} (\textbf{106 cột}, \textbf{27 ràng buộc khóa ngoại}, \textbf{31 ràng buộc \texttt{CHECK}} và \textbf{3 chỉ mục chuyên biệt}), dựa trên lược đồ vật lý SQLite tại tệp \texttt{database/schema.sql} và mô hình cơ sở dữ liệu quan hệ đã trình bày tại Mục~\ref{sec:4.2-csdl} (Chương~\ref{chap:thiet-ke}) qua Bảng~\ref{tab:pl-c-01-khuvuc} đến Bảng~\ref{tab:pl-c-17-thanhtoan}.
 
 % --- C.1 ---
 \section{Bảng \texttt{KhuVuc} (Khu vực phục vụ)}
@@ -25,7 +25,7 @@ Phụ lục này đặc tả đầy đủ từ điển dữ liệu của toàn b
     \toprule
     \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
     \midrule
-    \texttt{MaKV} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã định danh khu vực tự tăng. \\
+    \texttt{MaKV} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã định danh khu vực. \\
     \texttt{TenKV} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{UNIQUE} & Tên khu vực hiển thị (\textit{Trong nhà}, \textit{Tầng 2}, \textit{Vỉa hè}). \\
     \texttt{MoTa} & \texttt{TEXT} & \texttt{NULL} & Mô tả đặc điểm không gian của khu vực. \\
     \bottomrule
@@ -257,7 +257,7 @@ Phụ lục này đặc tả đầy đủ từ điển dữ liệu của toàn b
     \midrule
     \texttt{MaLuot} & \texttt{INTEGER} & \texttt{PK (1/2)}, \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{LuotPhucVu(MaLuot)} & Mã lượt phục vụ (một lượt có nhiều dòng khi ghép bàn). \\
     \texttt{MaBan} & \texttt{INTEGER} & \texttt{PK (2/2)}, \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{Ban(MaBan)}, \texttt{UNIQUE WHERE DenLuc IS NULL} & Mã bàn gắn với lượt; chỉ mục \texttt{UX\_LuotPhucVu\_Ban\_DangMo} cưỡng chế luật \texttt{R1}. \\
-    \texttt{TuLuc} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT (datetime('now', 'localtime'))} & Thời điểm khách bắt đầu sử dụng bàn này. \\
+    \texttt{TuLuc} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT (datetime('now', 'localtime'))} & Lần gần nhất bắt đầu dùng bàn này trong lượt. \\
     \texttt{DenLuc} & \texttt{TEXT} & \texttt{NULL} & Thời điểm giải phóng bàn (khi chuyển sang bàn khác hoặc khi đóng lượt; \texttt{NULL} = đang ngồi). \\
     \bottomrule
   \end{tabularx}
@@ -307,7 +307,7 @@ Phụ lục này đặc tả đầy đủ từ điển dữ liệu của toàn b
     \texttt{GhiChu} & \texttt{TEXT} & \texttt{NULL} & Yêu cầu chế biến riêng (\textit{ít cay, không đá, không hành}\dots). \\
     \texttt{NoiCheBien} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{CHECK IN ('Bep', 'Quay')} & Bộ phận chế biến chốt lúc gửi phiếu (thuộc chỉ mục \texttt{IX\_ChiTietOrder\_HangDoi}). \\
     \texttt{TrangThai} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT 'DaDat'}, \texttt{CHECK IN ('DaDat',\allowbreak 'DangChuanBi',\allowbreak 'SanSang',\allowbreak 'DaPhucVu',\allowbreak 'ChoHuy',\allowbreak 'DaHuy',\allowbreak 'KhongPhucVu',\allowbreak 'TraLai')} & Trạng thái hiện hành trong 8 trạng thái vòng đời dòng món. \\
-    \texttt{LyDo} & \texttt{TEXT} & \texttt{NULL} & Bản sao lý do hủy, từ chối hủy hoặc trả lại gần nhất. \\
+    \texttt{LyDo} & \texttt{TEXT} & \texttt{NULL} & Lý do lưu trên dòng món. Lý do từ chối hủy nằm trong lịch sử. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -326,7 +326,7 @@ Phụ lục này đặc tả đầy đủ từ điển dữ liệu của toàn b
     \toprule
     \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
     \midrule
-    \texttt{MaLS} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã bản ghi nhật ký tự tăng (dùng làm mốc đếm thông báo chưa đọc của Phục vụ). \\
+    \texttt{MaLS} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã bản ghi nhật ký (dùng làm mốc đếm thông báo chưa đọc của Phục vụ). \\
     \texttt{MaOrder} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK (MaOrder, STT)} $\rightarrow$ \texttt{ChiTietOrder} & Mã phiếu của dòng món thay đổi trạng thái. \\
     \texttt{STT} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK (MaOrder, STT)} $\rightarrow$ \texttt{ChiTietOrder} & Số thứ tự dòng món trong phiếu. \\
     \texttt{TrangThaiCu} & \texttt{TEXT} & \texttt{NULL}, \texttt{CHECK IN} (8 trạng thái món) & Trạng thái trước khi đổi (\texttt{NULL} khi mới khởi tạo dòng \texttt{DaDat}). \\
@@ -389,10 +389,10 @@ Phụ lục này đặc tả đầy đủ từ điển dữ liệu của toàn b
     \texttt{TamTinh} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (TamTinh >= 0)} & Tổng tiền các dòng món tính tiền theo quy tắc \texttt{R3} và \texttt{R9} (VNĐ). \\
     \texttt{GiamGia} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{DEFAULT 0}, \texttt{CHECK (GiamGia >= 0)} & Số tiền giảm giá tính bằng đồng (VNĐ). \\
     \texttt{LyDoGiam} & \texttt{TEXT} & \texttt{NULL} & Lý do giảm giá cố định (\textit{Bù sự cố}, \textit{Khách đoàn}; \texttt{NULL} khi không giảm). \\
-    \texttt{MaNVDuyetGiam} & \texttt{INTEGER} & \texttt{NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Mã Quản lý duyệt mức giảm bù sự cố \texttt{1--100\%} (\texttt{NULL} khi Thu ngân tự giảm $\le 10\%$). \\
-    \texttt{PhuThu} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{DEFAULT 0}, \texttt{CHECK (PhuThu >= 0)} & Khoản phụ thu phát sinh (mặc định \texttt{0} VNĐ). \\
-    \texttt{TongTien} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (TongTien >= 0)} & Tổng tiền khách phải thanh toán ($\texttt{TamTinh} - \texttt{GiamGia} + \texttt{PhuThu}$). \\
-    \texttt{TrangThai} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT 'ChuaThanhToan'}, \texttt{CHECK IN ('ChuaThanhToan',\allowbreak 'DaThanhToan',\allowbreak 'DaHuy')} & Trạng thái hóa đơn (\texttt{DaThanhToan} khóa cứng bất biến). \\
+    \texttt{MaNVDuyetGiam} & \texttt{INTEGER} & \texttt{NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Mã Quản lý duyệt mức giảm bù sự cố \texttt{1\%--100\%} (\texttt{NULL} khi Thu ngân tự giảm $\le 10\%$). \\
+    \texttt{PhuThu} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{DEFAULT 0}, \texttt{CHECK (PhuThu >= 0)} & Dự phòng, chưa dùng khi thu. \\
+    \texttt{TongTien} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (TongTien >= 0)} & Tổng tiền khách phải thanh toán ($\texttt{TamTinh} - \texttt{GiamGia}$). \\
+    \texttt{TrangThai} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT 'ChuaThanhToan'}, \texttt{CHECK IN ('ChuaThanhToan',\allowbreak 'DaThanhToan',\allowbreak 'DaHuy')} & Ứng dụng chặn thu tiếp sau tất toán. \texttt{CHECK} chỉ giới hạn giá trị trạng thái. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -414,9 +414,9 @@ Phụ lục này đặc tả đầy đủ từ điển dữ liệu của toàn b
     \texttt{MaTT} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã giao dịch thu tiền (một hóa đơn có thể có nhiều khoản thu kết hợp theo \texttt{D15}). \\
     \texttt{MaHD} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{HoaDon(MaHD)} & Hóa đơn được thanh toán. \\
     \texttt{PhuongThuc} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{CHECK IN ('TienMat',\allowbreak 'ChuyenKhoan')} & Phương thức thanh toán (tiền mặt hoặc chuyển khoản QR). \\
-    \texttt{SoTien} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (SoTien > 0)} & Số tiền thực tế trừ vào dư nợ hóa đơn (VNĐ, không bao gồm tiền thừa). \\
+    \texttt{SoTien} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (SoTien > 0)} & Khoản thực thu, không gồm tiền thừa. Miễn phí không tạo dòng này. \\
     \texttt{TienKhachDua} & \texttt{INTEGER} & \texttt{NULL}, \texttt{CHECK (TienKhachDua >= 0)} & Tổng tiền mặt khách đưa (chỉ ghi khi \texttt{PhuongThuc = 'TienMat'}). \\
-    \texttt{TienThua} & \texttt{INTEGER} & \texttt{NULL}, \texttt{CHECK (TienThua >= 0)} & Tiền thừa trả lại khách ($\texttt{TienKhachDua} - \texttt{SoTien}$). \\
+    \texttt{TienThua} & \texttt{INTEGER} & \texttt{NULL}, \texttt{CHECK (TienThua >= 0)} & Chỉ với tiền mặt ($\texttt{TienKhachDua} - \texttt{SoTien}$). \\
     \texttt{ThoiGian} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{DEFAULT (datetime('now', 'localtime'))} & Thời điểm thu tiền (dùng lọc tổng kết ca và chốt kỳ báo cáo doanh thu). \\
     \texttt{MaNV} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{NhanVien(MaNV)} & Nhân viên trực tiếp thu khoản tiền này (dùng đối soát két cá nhân). \\
     \bottomrule

@@ -1,0 +1,16 @@
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0 v26.14.0 AMD Ryzen 7 8745H w/ Radeon 780M Graphics
+GET ms [ 200, 14.5 ]
+Bep click to PV visible ms 230.28089999999975
+button CSS px [ [ 117, 56 ], [ 117, 56 ] ]
+1 click +1 produced 1 new order
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0 v26.14.0 AMD Ryzen 7 8745H w/ Radeon 780M Graphics
+GET ms [ 200, 12.299999999813735 ]
+Bep click to PV visible ms 127.4411
+button CSS px [ [ 117, 56 ], [ 117, 56 ] ]
+1 click +1 produced 1 new order
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0 v26.14.0 AMD Ryzen 7 8745H w/ Radeon 780M Graphics
+GET ms [ 200, 12.5 ]
+Bep click to PV visible ms 52.553799999997864
+button CSS px [ [ 117, 56 ], [ 117, 56 ] ]
+1 click +1 produced 1 new order
+Exit code 0

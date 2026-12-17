@@ -1,0 +1,71 @@
+17/12/2026 · BS-KV và kiểm tra mở bàn · cdf2d9f
+SQLite :memory: · hai phiên độc lập · chỉ truy cập 127.0.0.1 trên cổng tạm.
+Lần đầu đặt nhầm kỳ vọng 303 khi hoàn tất. order.js trả JSON 200. Đã đối chiếu lại và thử từ dữ liệu mới, kiểm thêm trạng thái DaXuLy và từ chối xác nhận lặp.
+Lần cuối thêm kiểm tra JSON gửi phiếu, giả lập món hết bằng đổi ConPhucVu trong bộ nhớ.
+Đã tự khởi tạo CSDL mẫu tại :memory:
+phucvu /login 302 /phuc-vu
+phucvu2 /login 302 /phuc-vu
+phucvu /phuc-vu/ban-giao-ca 303 /phuc-vu
+owner 7
+phucvu2 /phuc-vu/luot/2/su-co 403 null
+phucvu /phuc-vu/luot/2/su-co 303 /phuc-vu/ban/5
+phucvu /phuc-vu/luot/2/su-co/14/xong 200 null
+phucvu /phuc-vu/luot/2/su-co/14/xong 409 null
+phucvu /phuc-vu/mo-ban 303 /phuc-vu/mo-ban
+phucvu /phuc-vu/mo-ban 303 /phuc-vu/mo-ban
+phucvu2 /phuc-vu/mo-ban 403 null
+phucvu /phuc-vu/luot/2/goi-mon 200 null
+{
+  loai: 'success',
+  thongBao: 'Đã gửi 2 món tới bếp/quầy.',
+  chuyenDen: '/phuc-vu/ban/5'
+}
+phucvu /phuc-vu/luot/2/goi-mon 409 null
+{ loai: 'warning', thongBao: 'Món vừa hết, chọn lại: Bia hơi ca 1L' }
+PASS: receiver blocked, original staff created and completed care
+Exit code 0
+
+Kịch bản chạy trên bản sao tạm riêng.
+process.env.DB_PATH=':memory:'
+const assert=require('node:assert/strict'),db=require('./src/db')
+assert.equal(db.memory,true)
+const q=s=>db.prepare(s).pluck().get()
+const http=require('node:http'),start=http.Server.prototype.listen
+http.Server.prototype.listen=function(){return start.call(this,0,'127.0.0.1',()=>check(this.address().port).then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1)}))}
+require('./src/app')
+async function check(port){
+const cookies={}
+async function post(who,path,body,expect){
+const r=await fetch('http://127.0.0.1:'+port+path,{method:'POST',headers:{cookie:cookies[who]||''},body:new URLSearchParams(body),redirect:'manual'})
+if(path==='/login')cookies[who]=r.headers.get('set-cookie').split(';')[0]
+console.log(who,path,r.status,r.headers.get('location'))
+assert.equal(r.status,expect);if(path.endsWith("/goi-mon"))return r.json()
+}
+for(let tenDangNhap of ['phucvu','phucvu2'])await post(tenDangNhap,'/login',{tenDangNhap,matKhau:'123456'},302)
+const path='/phuc-vu/luot/2/su-co',body={loai:'ChamSoc',noiDung:'G4 test'}
+let count=()=>q('SELECT COUNT(*) FROM YeuCauSuCo'),n=count()
+await post('phucvu','/phuc-vu/ban-giao-ca',[['maNVNhan','7'],['maLuot','2'],['maLuot','4']],303)
+let owner=q('SELECT MaNV FROM LuotPhucVu WHERE MaLuot=2')
+console.log('owner',owner);assert.equal(owner,7)
+await post('phucvu2',path,body,403);assert.equal(count(),n)
+await post('phucvu',path,body,303);assert.equal(count(),n+1)
+let id=q('SELECT max(MaYC) FROM YeuCauSuCo')
+await post('phucvu',path+'/'+id+'/xong',{},200)
+assert.equal(q('SELECT TrangThai FROM YeuCauSuCo WHERE MaYC='+id),'DaXuLy')
+await post('phucvu',path+'/'+id+'/xong',{},409)
+await post('phucvu','/phuc-vu/mo-ban',{soKhach:6,ban:10},303)
+assert.equal(q("SELECT TrangThai FROM Ban WHERE MaBan=10"),'Trong')
+await post('phucvu','/phuc-vu/mo-ban',{soKhach:2,ban:5},303)
+assert.equal(q('SELECT count(*) FROM LuotPhucVu_Ban WHERE MaBan=5 AND DenLuc IS NULL'),1)
+await post('phucvu2','/phuc-vu/mo-ban',{soKhach:2,ban:4},403)
+let items={phieu:JSON.stringify([{maMon:2,soLuong:4,ghiChu:""},{maMon:18,soLuong:1,ghiChu:"ít cay"}])}
+const send='/phuc-vu/luot/2/goi-mon'
+const success=await post('phucvu',send,items,200)
+console.log(success);assert.deepEqual(success,{loai:"success",thongBao:"Đã gửi 2 món tới bếp/quầy.",chuyenDen:"/phuc-vu/ban/5"})
+const before=q('select count(*) from PhieuOrder')
+db.exec("UPDATE MonAn SET ConPhucVu=0 WHERE MaMon=2")
+const warning=await post('phucvu',send,items,409)
+console.log(warning);assert.deepEqual(warning,{loai:"warning",thongBao:"Món vừa hết, chọn lại: Bia hơi ca 1L"})
+assert.equal(before,q('select count(*) from PhieuOrder'))
+console.log('PASS: receiver blocked, original staff created and completed care')
+}

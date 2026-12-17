@@ -20,12 +20,12 @@
     <mxCell id="khoa" value="Khóa / mở tài khoản" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="198" width="290" height="56" as="geometry"/></mxCell>
     <mxCell id="matkhau" value="Đặt lại mật khẩu" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="280" width="290" height="56" as="geometry"/></mxCell>
     <mxCell id="tra" value="Trả món / Làm lại /&#10;Giảm giá bù sự cố (1–100%)" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="529" width="290" height="56" as="geometry"/></mxCell>
-    <mxCell id="bove" value="Đóng lượt khi khách bỏ về" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="693" width="290" height="56" as="geometry"/></mxCell>
+    <mxCell id="bove" value="Ghi nhận khách bỏ về (P7)&lt;br&gt;Quản lý, chưa có khoản thu" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="693" width="290" height="56" as="geometry"/></mxCell>
     <mxCell id="dt" value="Thống kê doanh thu" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="850" width="290" height="56" as="geometry"/></mxCell>
     <mxCell id="top" value="Thống kê món bán chạy" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="932" width="290" height="56" as="geometry"/></mxCell>
     <mxCell id="bia" value="Thống kê sản lượng bia tiêu thụ" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="1014" width="290" height="56" as="geometry"/></mxCell>
     <mxCell id="monhuy" value="Thống kê món hủy / trả lại" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="1096" width="290" height="56" as="geometry"/></mxCell>
-    <mxCell id="xuat" value="Xuất báo cáo ra file Excel (CSV)" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="1178" width="290" height="56" as="geometry"/></mxCell>
+    <mxCell id="xuat" value="Xuất báo cáo CSV" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="1178" width="290" height="56" as="geometry"/></mxCell>
     <mxCell id="pv" value="Phục vụ" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="50" y="206" width="40" height="70" as="geometry"/></mxCell>
     <mxCell id="ql" value="Quản lý" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="50" y="550" width="40" height="70" as="geometry"/></mxCell>
     <mxCell id="e22" value="" style="html=1;endArrow=none;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="ql" target="mon"><mxGeometry relative="1" as="geometry"/></mxCell>
@@ -42,7 +42,7 @@
     <mxCell id="e33" value="«extend»" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="khoa" target="nv"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e34" value="«extend»" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="matkhau" target="nv"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e35" value="«extend»" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="tra" target="suco"><mxGeometry relative="1" as="geometry"/></mxCell>
-    <mxCell id="e36" value="«extend»" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="bove" target="dong"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e36" value="«extend»&lt;br&gt;[khách bỏ về]" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="bove" target="dong"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e37" value="«include»" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="baocao" target="dt"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e38" value="«include»" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="baocao" target="top"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e39" value="«include»" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="baocao" target="bia"><mxGeometry relative="1" as="geometry"/></mxCell>

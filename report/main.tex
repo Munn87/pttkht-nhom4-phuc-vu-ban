@@ -9,36 +9,10 @@
 
 \begin{document}
 
-% --- Trang bìa & Phần mở đầu (GĐ 1) ---
-\IfFileExists{chapters/00_bia_mo_dau.tex}{%
-  \input{chapters/00_bia_mo_dau}%
-}{%
-  \begin{titlepage}
-    \thispagestyle{empty}
-    \begin{tikzpicture}[remember picture, overlay]
-      \fill[hustblue] (current page.north west) rectangle ([yshift=-4.5cm]current page.north east);
-      \fill[hustdark] ([yshift=-4.5cm]current page.north west) rectangle ([yshift=-4.8cm]current page.north east);
-      \node[anchor=center, align=center, text=white, font=\sffamily] at ([yshift=-2.25cm]current page.north) {%
-        {\Large\textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[8pt]
-        {\normalsize\textbf{HỌC PHẦN: PHÂN TÍCH THIẾT KẾ HỆ THỐNG (MI3120)}}%
-      };
-      \fill[hustblue] ([yshift=1.2cm]current page.south west) rectangle (current page.south east);
-    \end{tikzpicture}
-    \vspace*{4.5cm}
-    \begin{center}
-      {\sffamily\Huge\bfseries\color{hustdark} BÁO CÁO BÀI TẬP LỚN}\\[14pt]
-      {\sffamily\Large\bfseries\color{hustblue} HỆ THỐNG QUẢN LÝ PHỤC VỤ BÀN NHÀ HÀNG BIA HƠI}\\[2cm]
-      \begin{tcolorbox}[width=0.82\textwidth, colback=hustlight, colframe=hustblue, arc=4pt]
-        \centering\sffamily
-        \textbf{Nhóm thực hiện:} Nhóm 4 -- MI3120\\[4pt]
-        \textit{(Khung LaTeX khởi tạo tại GĐ 0 -- Trang bìa chi tiết sẽ hoàn thiện ở GĐ 1)}
-      \end{tcolorbox}
-    \end{center}
-  \end{titlepage}
-  \pagenumbering{roman}
-}
+% --- Trang bìa, Lời cảm ơn & Lời mở đầu (đánh số La Mã) ---
+\input{chapters/00_bia_mo_dau}
 
-% --- Mục lục, Danh mục hình, Danh mục bảng ---
+% --- Mục lục, Danh mục hình vẽ, Danh mục bảng biểu ---
 \tableofcontents
 \clearpage
 \phantomsection
@@ -50,7 +24,10 @@
 \listoftables
 \clearpage
 
-% --- Nội dung chính các chương ---
+% --- Danh mục ký hiệu, chữ viết tắt & Bảng phân công công việc ---
+\IfFileExists{chapters/00b_ky_hieu_phan_cong.tex}{\input{chapters/00b_ky_hieu_phan_cong}}{}
+
+% --- Nội dung chính các chương (đánh số Ả Rập) ---
 \pagenumbering{arabic}
 \setcounter{page}{1}
 
@@ -68,5 +45,9 @@
 }{}
 \IfFileExists{chapters/pl_b_tu_dien_dl.tex}{\input{chapters/pl_b_tu_dien_dl}}{}
 \IfFileExists{chapters/pl_c_kiem_thu.tex}{\input{chapters/pl_c_kiem_thu}}{}
+\IfFileExists{chapters/pl_e_truy_vet.tex}{\input{chapters/pl_e_truy_vet}}{}
+
+% --- Tài liệu tham khảo (cuối cùng sau Phụ lục) ---
+\IfFileExists{chapters/07_tai_lieu_tham_khao.tex}{\input{chapters/07_tai_lieu_tham_khao}}{}
 
 \end{document}

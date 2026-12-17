@@ -1,0 +1,13 @@
+Đã tự khởi tạo CSDL mẫu tại :memory:
+{"input":"R4 L2 other rows cancelled, 4-1 ChoHuy","expected":"chuaPhucVu","actual":"chuaPhucVu"}
+{"input":"R4 L2 other rows cancelled, 4-1 DaHuy","expected":"rong","actual":"rong"}
+{"input":"R4 L2 other rows cancelled, 4-1 KhongPhucVu","expected":"rong","actual":"rong"}
+{"input":"R11 L4 no bill, item 1 x1","expected":[0,"DangPhucVu"],"actual":[0,"DangPhucVu"]}
+{"input":"L4 cash 1000, then transfer balance+1","expected":[1000,0,false,"vuot",1],"actual":[1000,0,false,"vuot",1]}
+{"input":"L4 zero bill, confirm twice, delta report","expected":[true,null,0,0],"actual":[true,null,0,0]}
+{"input":"HD2 payments 11:00 + 18:00 split at 15:00","expected":[0,545000],"actual":[0,545000]}
+{"input":"4-1 stale DaDat now DangChuanBi","expected":["doi","DangChuanBi"],"actual":["doi","DangChuanBi"]}
+{"input":"priority ties L2 L3, same arrival all cancelled","expected":[[2,4],[3,4]],"actual":[[2,4],[3,4]]}
+{"input":"L2 A to B, cleaning A, back to A","expected":[1,1],"actual":[1,1]}
+{"input":"NV7 only shift 2 on 2030-01-01","expected":[true,false],"actual":[true,false]}
+Exit code 0
