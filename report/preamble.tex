@@ -3,7 +3,7 @@
 % Biên dịch bằng XeLaTeX
 % ==============================================================================
 
-\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm, headheight=25pt, footskip=1.2cm]{geometry}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm, headheight=23pt, headsep=0.7cm, footskip=1.2cm]{geometry}
 
 % --- Ngôn ngữ & Font chữ tiếng Việt (XeLaTeX) ---
 \usepackage{fontspec}
@@ -22,17 +22,18 @@
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, positioning, calc, shadows}
 
-% Bảng màu chủ đạo HUST
-\definecolor{hustblue}{HTML}{0B5FA5}
-\definecolor{hustdark}{HTML}{073E6E}
-\definecolor{hustlight}{HTML}{EAF2FA}
-\definecolor{hustborder}{HTML}{8CB9DF}
-\definecolor{hustgray}{HTML}{4A5568}
-\definecolor{hustlightgray}{HTML}{F7FAFC}
-\definecolor{hustgreen}{HTML}{1E7E34}
-\definecolor{hustgreenbg}{HTML}{EAF7EE}
-\definecolor{hustwarn}{HTML}{B45309}
-\definecolor{hustwarnbg}{HTML}{FEF3C7}
+% Bảng màu học thuật tối giản (đen - trắng, chỉ dùng xanh đậm cho khung bìa & URL)
+\definecolor{hustcoverblue}{HTML}{000099}
+\definecolor{hustblue}{HTML}{000099}
+\definecolor{hustdark}{HTML}{000000}
+\definecolor{hustlight}{HTML}{F5F5F5}
+\definecolor{hustborder}{HTML}{999999}
+\definecolor{hustgray}{HTML}{333333}
+\definecolor{hustlightgray}{HTML}{FAFAFA}
+\definecolor{hustgreen}{HTML}{333333}
+\definecolor{hustgreenbg}{HTML}{F8F8F8}
+\definecolor{hustwarn}{HTML}{333333}
+\definecolor{hustwarnbg}{HTML}{F8F8F8}
 
 % --- Giãn dòng & Đoạn văn ---
 \usepackage{setspace}
@@ -63,8 +64,8 @@
 \usepackage{caption}
 \captionsetup{
   font=small,
-  labelfont={bf, color=hustdark},
-  textfont=it,
+  labelfont={bf, color=black},
+  textfont=normalfont,
   justification=centering,
   skip=6pt
 }
@@ -72,74 +73,82 @@
 \usepackage{float}
 \usepackage[figuresright]{rotating}
 
-% --- Hộp tcolorbox bo góc (Định nghĩa, Ví dụ, Cảnh báo, Luật nghiệp vụ) ---
+% --- Hộp tcolorbox tối giản học thuật (Định nghĩa, Ví dụ, Cảnh báo, Luật nghiệp vụ) ---
 \usepackage[most]{tcolorbox}
 
 \newtcolorbox{hoplythuyet}[2][]{
   enhanced,
   breakable,
-  colback=hustlight,
-  colframe=hustblue,
-  coltitle=white,
-  fonttitle=\bfseries\sffamily,
+  colback=white,
+  colframe=black!45,
+  colbacktitle=hustlight,
+  coltitle=black,
+  fonttitle=\bfseries,
   title={#2},
-  arc=4pt,
-  boxrule=1pt,
-  leftrule=4pt,
-  top=10pt, bottom=6pt, left=8pt, right=8pt,
-  attach boxed title to top left={yshift=-2mm, xshift=4mm},
-  boxed title style={colback=hustblue, arc=3pt, boxrule=0pt},
+  arc=0pt,
+  boxrule=0.6pt,
+  leftrule=2.2pt,
+  titlerule=0.4pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt,
+  toptitle=3pt, bottomtitle=3pt,
+  before skip=8pt, after skip=8pt,
   #1
 }
 
 \newtcolorbox{hopvidu}[2][]{
   enhanced,
   breakable,
-  colback=hustgreenbg,
-  colframe=hustgreen,
-  coltitle=white,
-  fonttitle=\bfseries\sffamily,
+  colback=white,
+  colframe=black!45,
+  colbacktitle=hustlight,
+  coltitle=black,
+  fonttitle=\bfseries,
   title={#2},
-  arc=4pt,
-  boxrule=1pt,
-  leftrule=4pt,
-  top=10pt, bottom=6pt, left=8pt, right=8pt,
-  attach boxed title to top left={yshift=-2mm, xshift=4mm},
-  boxed title style={colback=hustgreen, arc=3pt, boxrule=0pt},
+  arc=0pt,
+  boxrule=0.6pt,
+  leftrule=2.2pt,
+  titlerule=0.4pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt,
+  toptitle=3pt, bottomtitle=3pt,
+  before skip=8pt, after skip=8pt,
   #1
 }
 
 \newtcolorbox{hopcanhbao}[2][]{
   enhanced,
   breakable,
-  colback=hustwarnbg,
-  colframe=hustwarn,
-  coltitle=white,
-  fonttitle=\bfseries\sffamily,
+  colback=hustlightgray,
+  colframe=black!60,
+  colbacktitle=hustlight,
+  coltitle=black,
+  fonttitle=\bfseries,
   title={#2},
-  arc=4pt,
-  boxrule=1pt,
-  leftrule=4pt,
-  top=10pt, bottom=6pt, left=8pt, right=8pt,
-  attach boxed title to top left={yshift=-2mm, xshift=4mm},
-  boxed title style={colback=hustwarn, arc=3pt, boxrule=0pt},
+  arc=0pt,
+  boxrule=0.6pt,
+  leftrule=2.2pt,
+  titlerule=0.4pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt,
+  toptitle=3pt, bottomtitle=3pt,
+  before skip=8pt, after skip=8pt,
   #1
 }
 
 \newtcolorbox{hopluat}[2][]{
   enhanced,
   breakable,
-  colback=hustlightgray,
-  colframe=hustdark,
-  coltitle=white,
-  fonttitle=\bfseries\sffamily,
+  colback=white,
+  colframe=black!55,
+  colbacktitle=hustlight,
+  coltitle=black,
+  fonttitle=\bfseries,
   title={#2},
-  arc=4pt,
-  boxrule=1pt,
-  leftrule=4pt,
-  top=10pt, bottom=6pt, left=8pt, right=8pt,
-  attach boxed title to top left={yshift=-2mm, xshift=4mm},
-  boxed title style={colback=hustdark, arc=3pt, boxrule=0pt},
+  arc=0pt,
+  boxrule=0.6pt,
+  leftrule=2.2pt,
+  titlerule=0.4pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt,
+  toptitle=3pt, bottomtitle=3pt,
+  before skip=8pt, after skip=8pt,
   #1
 }
 
@@ -162,9 +171,9 @@
   numbersep=6pt,
   tabsize=2,
   showstringspaces=false,
-  keywordstyle=\color{hustblue}\bfseries,
-  commentstyle=\color{hustgreen}\itshape,
-  stringstyle=\color{hustwarn},
+  keywordstyle=\bfseries\color{black},
+  commentstyle=\itshape\color{hustgray},
+  stringstyle=\color{hustgray},
   literate=
     {à}{{à}}1 {á}{{á}}1 {ả}{{ả}}1 {ã}{{ã}}1 {ạ}{{ạ}}1
     {ă}{{ă}}1 {ằ}{{ằ}}1 {ắ}{{ắ}}1 {ẳ}{{ẳ}}1 {ẵ}{{ẵ}}1 {ặ}{{ặ}}1
@@ -208,140 +217,81 @@
   enhanced,
   breakable,
   colback=hustlightgray,
-  colframe=hustborder,
-  coltitle=hustdark,
+  colframe=black!30,
+  coltitle=black,
   colbacktitle=hustlight,
-  fonttitle=\bfseries\sffamily\small,
+  fonttitle=\bfseries\small,
   halign title=flush left,
   title={#2},
-  arc=3pt,
-  boxrule=0.8pt,
-  top=4pt, bottom=4pt, left=6pt, right=6pt,
+  arc=0pt,
+  boxrule=0.5pt,
+  titlerule=0.4pt,
+  top=4pt, bottom=4pt, left=14pt, right=6pt,
+  toptitle=2.5pt, bottomtitle=2.5pt,
+  before skip=6pt, after skip=6pt,
   #1
 }
 
-% --- Tiêu đề chương hình thoi xanh & các cấp mục ---
+% --- Tiêu đề chương & các cấp mục theo chuẩn học thuật (căn giữa, chữ đen serif) ---
 \usepackage[explicit]{titlesec}
 
+\makeatletter
 \titleformat{\chapter}[display]
-  {\normalfont\bfseries\sffamily}
-  {}
-  {0pt}
-  {%
-    \noindent
-    \begin{tikzpicture}[baseline=(diamond.base)]
-      \node[
-        diamond,
-        fill=hustblue,
-        text=white,
-        minimum size=1.35cm,
-        inner sep=2pt,
-        font=\Large\bfseries\sffamily
-      ] (diamond) {\thechapter};
-      \node[
-        right=0.45cm of diamond,
-        anchor=west,
-        text width=\dimexpr\textwidth-2.3cm\relax,
-        font=\LARGE\bfseries\sffamily\color{hustdark}
-      ] (titletext) {#1};
-    \end{tikzpicture}\\[6pt]%
-    {\color{hustblue}\hrule height 1.5pt}%
-  }
-\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+  {\normalfont\bfseries\centering\color{black}}
+  {\Large\MakeUppercase{\@chapapp}\ \thechapter}
+  {10pt}
+  {\LARGE\MakeUppercase{#1}}
+\titlespacing*{\chapter}{0pt}{10pt}{22pt}
+\makeatother
 
-% Chương không đánh số (Mở đầu, Kết luận, Tài liệu tham khảo, Phụ lục)
+% Chương không đánh số (Mở đầu, Mục lục, Danh mục, Bảng phân công, Tài liệu tham khảo)
 \titleformat{name=\chapter,numberless}[display]
-  {\normalfont\bfseries\sffamily}
+  {\normalfont\bfseries\centering\color{black}}
   {}
   {0pt}
-  {%
-    \noindent
-    \begin{tikzpicture}[baseline=(bar.base)]
-      \node[
-        rectangle,
-        rounded corners=2pt,
-        fill=hustblue,
-        minimum width=0.35cm,
-        minimum height=1.0cm,
-        inner sep=0pt
-      ] (bar) {};
-      \node[
-        right=0.35cm of bar,
-        anchor=west,
-        text width=\dimexpr\textwidth-1.3cm\relax,
-        font=\LARGE\bfseries\sffamily\color{hustdark}
-      ] {#1};
-    \end{tikzpicture}\\[6pt]%
-    {\color{hustblue}\hrule height 1.5pt}%
-  }
+  {\LARGE\MakeUppercase{#1}}
+\titlespacing*{name=\chapter,numberless}{0pt}{10pt}{20pt}
 
 \titleformat{\section}
-  {\normalfont\Large\bfseries\sffamily\raggedright\color{hustdark}}
+  {\normalfont\Large\bfseries\raggedright\color{black}}
   {\thesection}{0.6em}{#1}
 \titlespacing*{\section}{0pt}{14pt}{6pt}
 
 \titleformat{\subsection}
-  {\normalfont\large\bfseries\sffamily\raggedright\color{hustblue}}
+  {\normalfont\large\bfseries\raggedright\color{black}}
   {\thesubsection}{0.6em}{#1}
 \titlespacing*{\subsection}{0pt}{10pt}{4pt}
 
 \titleformat{\subsubsection}
-  {\normalfont\normalsize\bfseries\sffamily\raggedright\color{hustgray}}
+  {\normalfont\normalsize\bfseries\raggedright\color{black}}
   {\thesubsubsection}{0.6em}{#1}
 \titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
 
-% --- Đầu trang & Chân trang dải ruy-băng xanh (fancyhdr) ---
+% --- Đầu trang & Chân trang chuẩn học thuật (fancyhdr) ---
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
 
-\fancyhead[L]{\small\sffamily\color{hustgray}\nouppercase{\leftmark}}
-\fancyhead[R]{\small\sffamily\color{hustblue}\textbf{MI3120 -- Nhóm 4}}
-\renewcommand{\headrulewidth}{0.6pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{hustborder}\leaders\hrule height \headrulewidth\hfill}}
+\makeatletter
+\renewcommand{\chaptermark}[1]{\markboth{\MakeUppercase{\@chapapp\ \thechapter.\ #1}}{}}
+\renewcommand{\@pnumwidth}{2.2em}
+\renewcommand{\@tocrmarg}{2.8em}
+\makeatother
 
-\fancyfoot[C]{%
-  \begin{tikzpicture}
-    \node[
-      fill=hustblue,
-      text=white,
-      minimum width=\textwidth,
-      minimum height=0.68cm,
-      inner xsep=10pt,
-      rounded corners=2pt
-    ] (ribbon) {%
-      \makebox[\dimexpr\textwidth-20pt\relax]{%
-        \small\sffamily\textbf{Hệ thống quản lý phục vụ bàn nhà hàng bia hơi}%
-        \hfill%
-        \textbf{Trang \thepage}%
-      }%
-    };
-  \end{tikzpicture}%
-}
+\fancyhead[L]{\fontsize{9}{11}\selectfont\color{black}Hệ thống quản lý phục vụ bàn}
+\fancyhead[R]{\fontsize{9}{11}\selectfont\color{black}\leftmark}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{black}\leaders\hrule height \headrulewidth\hfill}}
+
+\fancyfoot[C]{\small\thepage}
 \renewcommand{\footrulewidth}{0pt}
 
-% Áp dụng chân trang ruy-băng xanh cho cả trang đầu chương (plain)
+% Trang đầu chương (plain): ẩn header, chỉ giữ số trang căn giữa
 \fancypagestyle{plain}{%
   \fancyhf{}%
   \renewcommand{\headrulewidth}{0pt}%
-  \fancyfoot[C]{%
-    \begin{tikzpicture}
-      \node[
-        fill=hustblue,
-        text=white,
-        minimum width=\textwidth,
-        minimum height=0.68cm,
-        inner xsep=10pt,
-        rounded corners=2pt
-      ] (ribbon) {%
-        \makebox[\dimexpr\textwidth-20pt\relax]{%
-          \small\sffamily\textbf{Hệ thống quản lý phục vụ bàn nhà hàng bia hơi}%
-          \hfill%
-          \textbf{Trang \thepage}%
-        }%
-      };
-    \end{tikzpicture}%
-  }%
+  \renewcommand{\headrule}{}%
+  \fancyfoot[C]{\small\thepage}%
 }
 
 % --- Macro hỗ trợ chèn hình (tự động tìm trong figures/ hoặc docs/05-bao-cao/hinh-anh/) ---
@@ -385,9 +335,9 @@
   pdftitle={Báo cáo Phân tích thiết kế hệ thống - Nhóm 4 (MI3120)},
   pdfauthor={Nhóm 4 - MI3120 - HUST},
   colorlinks=true,
-  linkcolor=hustdark,
-  citecolor=hustblue,
-  urlcolor=hustblue
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=hustcoverblue
 }
 
 % Tên tiếng Việt cho các thành phần chuẩn
@@ -402,3 +352,10 @@
   \renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}%
   \renewcommand{\lstlistingname}{Đoạn mã}%
 }
+
+% Xoay sơ đồ rộng trong khung A4, giữ nguyên đầu và chân trang.
+\newcommand{\sodongang}[4][.79]{%
+\begin{figure}[H]\centering
+\rotatebox{90}{\includegraphics[width=#1\textheight,height=.98\linewidth,keepaspectratio]{../docs/05-bao-cao/hinh-anh/so-do/#2}}
+\caption{#3}\label{#4}
+\end{figure}}

@@ -9,21 +9,20 @@
     <mxCell id="tt" value="Thanh toán hóa đơn" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="250" y="210" width="270" height="56" as="geometry"/></mxCell>
     <mxCell id="tongket" value="Xem tổng kết thu theo ca" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="250" y="300" width="270" height="56" as="geometry"/></mxCell>
     <mxCell id="dong" value="Đóng lượt phục vụ" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="250" y="405" width="270" height="56" as="geometry"/></mxCell>
-    <mxCell id="bove" value="Đóng lượt khi khách bỏ về" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="250" y="535" width="270" height="56" as="geometry"/></mxCell>
+    <mxCell id="bove" value="Ghi nhận khách bỏ về (P7)&lt;br&gt;Quản lý, chưa có khoản thu" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="250" y="535" width="270" height="56" as="geometry"/></mxCell>
     <mxCell id="xemdon" value="Xem danh sách bàn chờ dọn" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="250" y="688" width="270" height="56" as="geometry"/></mxCell>
     <mxCell id="xndon" value="Xác nhận đã dọn bàn" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="250" y="770" width="270" height="56" as="geometry"/></mxCell>
-    <mxCell id="lap" value="Lập hóa đơn (tự tính tiền)" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="70" width="290" height="56" as="geometry"/></mxCell>
-    <mxCell id="ghinhan" value="Ghi nhận thanh toán&#10;(tiền mặt / chuyển khoản)" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="152" width="290" height="56" as="geometry"/></mxCell>
+    <mxCell id="lap" value="Mở hóa đơn (lập hoặc dùng lại)" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="70" width="290" height="56" as="geometry"/></mxCell>
+    <mxCell id="ghinhan" value="Hoàn tất thanh toán&lt;br&gt;(thu đủ hoặc xác nhận miễn phí)" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="152" width="290" height="56" as="geometry"/></mxCell>
     <mxCell id="giam" value="Giảm giá (≤ 10% / quản lý chốt % sự cố)" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="234" width="290" height="56" as="geometry"/></mxCell>
     <mxCell id="chia" value="Trả kết hợp nhiều khoản" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="316" width="290" height="56" as="geometry"/></mxCell>
-    <mxCell id="in" value="In hóa đơn" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="398" width="290" height="56" as="geometry"/></mxCell>
+    <mxCell id="in" value="In hóa đơn đã thanh toán" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="720" y="398" width="290" height="56" as="geometry"/></mxCell>
     <mxCell id="tn" value="Thu ngân" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="50" y="286" width="40" height="70" as="geometry"/></mxCell>
     <mxCell id="ql" value="Quản lý" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="50" y="528" width="40" height="70" as="geometry"/></mxCell>
     <mxCell id="db" value="Dọn bàn" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="50" y="722" width="40" height="70" as="geometry"/></mxCell>
     <mxCell id="e14" value="" style="html=1;endArrow=none;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tn" target="tt"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e15" value="" style="html=1;endArrow=none;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tn" target="tongket"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e14b" value="" style="html=1;endArrow=none;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tn" target="dong"><mxGeometry relative="1" as="geometry"/></mxCell>
-    <mxCell id="e18g" value="" style="html=1;endArrow=block;endFill=0;endSize=14;exitX=0.5;exitY=0;exitDx=0;exitDy=-4;entryX=0.5;entryY=1;entryDx=0;entryDy=22;" edge="1" parent="1" source="ql" target="tn"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e18" value="" style="html=1;endArrow=none;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="ql" target="bove"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e16" value="" style="html=1;endArrow=none;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="db" target="xemdon"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e17" value="" style="html=1;endArrow=none;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="db" target="xndon"><mxGeometry relative="1" as="geometry"/></mxCell>
@@ -32,8 +31,11 @@
     <mxCell id="e21" value="«extend»" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="giam" target="tt"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e22" value="«extend»" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="chia" target="tt"><mxGeometry relative="1" as="geometry"/></mxCell>
     <mxCell id="e23" value="«extend»" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="in" target="tt"><mxGeometry relative="1" as="geometry"/></mxCell>
-    <mxCell id="e24" value="«extend»" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="bove" target="dong"><mxGeometry relative="1" as="geometry"/></mxCell>
-   </root>
+    <mxCell id="e24" value="«extend»&lt;br&gt;[khách bỏ về]" style="html=1;dashed=1;endArrow=open;endSize=10;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="bove" target="dong"><mxGeometry relative="1" as="geometry"/></mxCell>
+   <mxCell id="ql-tt" value="" style="html=1;endArrow=none;entryX=0;entryY=0.5;entryPerimeter=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ql" target="tt"><mxGeometry relative="1" as="geometry"><Array as="points"></Array></mxGeometry></mxCell>
+<mxCell id="ql-dong" value="" style="html=1;endArrow=none;entryX=0;entryY=0.5;entryPerimeter=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ql" target="dong"><mxGeometry relative="1" as="geometry"><Array as="points"></Array></mxGeometry></mxCell>
+<mxCell id="ql-tongket" value="" style="html=1;endArrow=none;entryX=0;entryY=0.5;entryPerimeter=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ql" target="tongket"><mxGeometry relative="1" as="geometry"><Array as="points"></Array></mxGeometry></mxCell>
+</root>
   </mxGraphModel>
  </diagram>
 </mxfile>

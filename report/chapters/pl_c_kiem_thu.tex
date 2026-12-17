@@ -1,7 +1,6 @@
 % ==============================================================================
 % pl_c_kiem_thu.tex - Phụ lục D: Danh mục chi tiết 62 ca kiểm thử hệ thống
-% Lưu ý: pl_a_hoat_dong_uc.tex chứa Phụ lục A & B, pl_b_tu_dien_dl.tex chứa Phụ lục C,
-% nên lệnh \chapter dưới đây tự động đánh mã Phụ lục D.
+% Phụ lục D đứng sau từ điển dữ liệu trong pl_b_tu_dien_dl.tex.
 % ==============================================================================
 
 \chapter{Danh mục chi tiết 62 ca kiểm thử hệ thống}
@@ -9,7 +8,7 @@
 \begingroup
 \setlength{\emergencystretch}{1.8em}
 
-Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động} được thực thi qua kịch bản \texttt{tests/\allowbreak chay-test-luat.js} (tổng hợp từ hai tài liệu đặc tả kiểm thử \texttt{docs/\allowbreak 04-kiem-thu/\allowbreak TEST\_\allowbreak LUAT\_\allowbreak NGHIEP\_\allowbreak VU.md} gồm 49 ca và \texttt{docs/\allowbreak 04-kiem-thu/\allowbreak TEST\_\allowbreak DOI\_\allowbreak HUY\_\allowbreak MON.md} gồm 13 ca), bổ trợ trực tiếp cho phần tổng hợp kiểm thử tại mục~\ref{sec:5.4-kiem-thu} (Chương~\ref{chap:cai-dat}). Trước mỗi nhóm ca kiểm thử, hệ thống tự động chạy lại \texttt{database/reset.js} trên bản sao độc lập ở cổng \texttt{3002} để đảm bảo trạng thái CSDL đầu vào chuẩn hóa 100\%.
+Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động} được thực thi qua kịch bản \texttt{tests/\allowbreak chay-test-luat.js} (tổng hợp từ hai tài liệu đặc tả kiểm thử \texttt{docs/\allowbreak 04-kiem-thu/\allowbreak TEST\_\allowbreak LUAT\_\allowbreak NGHIEP\_\allowbreak VU.md} gồm 49 ca và \texttt{docs/\allowbreak 04-kiem-thu/\allowbreak TEST\_\allowbreak DOI\_\allowbreak HUY\_\allowbreak MON.md} gồm 13 ca), bổ trợ trực tiếp cho phần tổng hợp kiểm thử tại mục~\ref{sec:5.4-kiem-thu} (Chương~\ref{chap:cai-dat}). Trước mỗi nhóm ca kiểm thử, hệ thống tự động chạy lại \texttt{database/reset.js} trên bản sao độc lập ở cổng \texttt{3002} để khôi phục dữ liệu mẫu.
 
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -74,7 +73,7 @@ Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động
   \midrule
   \texttt{TC-R04-01} & Cảnh báo UI khi còn món treo & Tại bàn 5 còn món chưa phục vụ, \texttt{phucvu} bấm \textit{Yêu cầu thanh toán}. & Hộp rà soát liệt kê món chưa phục vụ, khóa mờ nút \textit{Gửi thu ngân}; bàn 5 giữ \texttt{'CoKhach'}. & Đạt \\
   \texttt{TC-R04-02} & Chặn API khi còn món treo & Gọi thẳng \texttt{POST /phuc-vu/\allowbreak luot/2/\allowbreak yeu-cau-thanh-toan} cho bàn 5. & Máy chủ trả mã \texttt{409} \textit{``Còn món chưa phục vụ...''}; lượt 2 giữ nguyên \texttt{'DangPhucVu'}. & Đạt \\
-  \texttt{TC-R04-03} & Gửi thanh toán khi hoàn tất & Bếp và Quầy bấm \textit{Xong} các món còn lại của bàn \texttt{23+24}; \texttt{phucvu2} bấm \textit{Đã phục vụ} rồi gửi thu ngân. & Bàn 23 và 24 cùng sang \texttt{'ChoThanhToan'}; màn Thu ngân hiện ngay \texttt{Bàn 23+24} với số tiền \texttt{438.000đ}. & Đạt \\
+  \texttt{TC-R04-03} & Gửi thanh toán khi hoàn tất & Bếp và Quầy bấm \textit{Xong} các món còn lại của bàn \texttt{23+24}. \texttt{phucvu2} xác nhận đã phục vụ từng dòng rồi bấm \textit{Đã phục vụ} rồi gửi thu ngân. & Bàn 23 và 24 cùng sang \texttt{'ChoThanhToan'}; màn Thu ngân hiện ngay \texttt{Bàn 23+24} với số tiền \texttt{438.000đ}. & Đạt \\
 
   % --- Nhóm 5: R5 ---
   \midrule
@@ -85,6 +84,7 @@ Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động
 
   % --- Nhóm 6: R6 ---
   \midrule
+\pagebreak
   \multicolumn{5}{l}{\textbf{\color{hustdark}6. Luật \texttt{R6} -- Phân quyền theo vai trò và khu vực phân công (4 ca)}} \\
   \midrule
   \texttt{TC-R06-01} & Chặn Phục vụ thao tác ngoài khu & \texttt{phucvu} (Trong nhà) xem tab Tầng 2, mở thẳng \texttt{/phuc-vu/ban/23} và gọi API hủy món lượt 3. & Ô bàn khu khác bị khóa mờ; truy cập URL và API đều bị chặn mã \texttt{403}, dữ liệu không đổi. & Đạt \\
@@ -96,7 +96,7 @@ Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động
   \midrule
   \multicolumn{5}{l}{\textbf{\color{hustdark}7. Luật \texttt{R7} -- Bàn giao ca làm việc (3 ca)}} \\
   \midrule
-  \texttt{TC-R07-01} & Bàn giao đủ các lượt còn dở & \texttt{phucvu} mở \texttt{/phuc-vu/ban-giao-ca}, chọn Vũ Minh Đức, xác nhận bàn giao 2 lượt (bàn 2, 5). & Hiện cảnh báo khác khu; chuyển cả 2 lượt sang \texttt{MaNV = 7}; người nhận khác khu vẫn bị \texttt{R6} chặn tới khi đổi lịch. & Đạt \\
+  \texttt{TC-R07-01} & Bàn giao đủ các lượt còn dở & \texttt{phucvu} mở \texttt{/phuc-vu/ban-giao-ca}, chọn Vũ Minh Đức, xác nhận bàn giao 2 lượt (bàn 2, 5). & Hiện cảnh báo khác khu; chuyển cả 2 lượt sang \texttt{MaNV = 7}; người nhận khác khu mở bàn 5 bị từ chối với mã 403 (\texttt{R6}). & Đạt \\
   \texttt{TC-R07-02} & Chặn khi danh sách bàn giao cũ & Mở sẵn trang Bàn giao ca; ở phiên song song mở thêm bàn 4 rồi quay lại bấm xác nhận. & Báo \textit{``Dữ liệu đã thay đổi, vui lòng tải lại''}; không có lượt nào bị chuyển nhầm người phụ trách. & Đạt \\
   \texttt{TC-R07-03} & Chặn người nhận chưa phân ca & Sửa DOM để gửi mã của \texttt{phucvu5} (nhân viên không có ca hôm nay) lên form bàn giao ca. & \texttt{phucvu5} bị ẩn khỏi danh sách chọn; máy chủ từ chối \textit{``chưa được phân công ca này / ca sau''}. & Đạt \\
 
@@ -128,6 +128,7 @@ Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động
 
   % --- Nhóm 11: R11 ---
   \midrule
+\pagebreak
   \multicolumn{5}{l}{\textbf{\color{hustdark}11. Luật \texttt{R11} -- Khách gọi thêm món khi bàn đang chờ thanh toán (3 ca)}} \\
   \midrule
   \texttt{TC-R11-01} & Mở lại bàn \& hủy hóa đơn tạm & \texttt{thungan} lập hóa đơn tạm bàn 2 (chưa thu); \texttt{phucvu} vào bàn 2 gọi thêm 1 cốc bia và gửi phiếu. & Hóa đơn tạm chuyển \texttt{'DaHuy'}, bàn 2 về \texttt{'CoKhach'}, lượt về \texttt{'DangPhucVu'}; màn Thu ngân báo đã hủy do gọi thêm. & Đạt \\
@@ -148,7 +149,7 @@ Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động
 
   % --- Nhóm 13: UC20 Khách bỏ về ---
   \midrule
-  \multicolumn{5}{l}{\textbf{\color{hustdark}13. Ngoại lệ Quản lý đóng lượt khách bỏ về (\texttt{UC20} -- \texttt{P7}, 5 ca)}} \\
+  \multicolumn{5}{l}{\textbf{\color{hustdark}13. Khách bỏ về (\texttt{UC20}, quy ước \texttt{P7}, mã kiểm thử \texttt{TC-N7-01} đến \texttt{05})}} \\
   \midrule
   \texttt{TC-N7-01} & Đóng lượt bỏ về \& ghi thất thoát & \texttt{quanly} mở bàn 5, bấm \textit{Khách bỏ về} (thất thoát \texttt{92.000đ}), nhập lý do \textit{``Đi lúc đông khách''}. & Lượt 2 sang \texttt{'BoVe'}, bàn 5 sang \texttt{'ChoDon'}, tự hủy 4 món chưa phục vụ kèm lịch sử, xóa khỏi Bếp/Quầy và tạo phiếu sự cố thất thoát \texttt{92.000đ}. & Đạt \\
   \texttt{TC-N7-02} & Bắt buộc nhập lý do bỏ về & Để trống ô lý do trên hộp thoại và gọi thẳng \texttt{POST /quan-ly/luot/2/bo-ve} với \texttt{lyDo=''}. & UI nhắc nhập lý do; API trả mã \texttt{422}; lượt 2 giữ nguyên \texttt{'DangPhucVu'}. & Đạt \\
@@ -165,12 +166,22 @@ Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động
 
   % --- Nhóm 15: Liên thông sự cố ---
   \midrule
+\pagebreak
   \multicolumn{5}{l}{\textbf{\color{hustdark}15. Liên thông xử lý sự cố Phục vụ -- Quản lý -- Thu ngân (\texttt{NV11} $\rightarrow$ \texttt{NV14}, 2 ca)}} \\
   \midrule
-  \texttt{TC-SC-01} & Đồng bộ giảm giá sự cố tùy nhập (\texttt{1--100\%}) & (1) Lập sự cố ở bàn 2 đang mở hóa đơn tạm, \texttt{quanly} thử nhập \texttt{0\%} (bị chặn), nhập \texttt{15\%} chốt giảm; (2) lập sự cố ở bàn 4 đang phục vụ, chốt giảm \texttt{20\%} rồi gửi thu ngân. & (1) Khi chưa xử lý khóa nút \textit{Bù sự cố}; chốt \texttt{15\%} tự cập nhật hóa đơn tạm (\texttt{193.800đ}, \texttt{MaNVDuyetGiam=1}) kèm hộp \textit{Ghi chú từ Quản lý}; (2) danh sách Thu ngân hiện nhãn giảm \texttt{20\%} và lập hóa đơn tự điền sẵn. & Đạt \\
+  \texttt{TC-SC-01} & Đồng bộ mức giảm sự cố 15\% và 20\% & (1) Lập sự cố ở bàn 2 đang mở hóa đơn tạm, \texttt{quanly} thử nhập \texttt{0\%} (bị chặn), nhập \texttt{15\%} chốt giảm; (2) lập sự cố ở bàn 4 đang phục vụ, chốt giảm \texttt{20\%} rồi gửi thu ngân. & (1) Khi chưa xử lý khóa nút \textit{Bù sự cố}; chốt \texttt{15\%} tự cập nhật hóa đơn tạm (\texttt{193.800đ}, \texttt{MaNVDuyetGiam=1}) kèm hộp \textit{Ghi chú từ Quản lý}; (2) danh sách Thu ngân hiện nhãn giảm \texttt{20\%} và lập hóa đơn tự điền sẵn. & Đạt \\
   \texttt{TC-SC-02} & Chốt \textit{``không bù trừ''} khóa giảm sự cố & Lập sự cố ở bàn 2, \texttt{quanly} đóng phiếu với \textit{``Đã xử lý tại chỗ (không bù trừ)''}; \texttt{thungan} mở hóa đơn và gọi API giảm \textit{Bù sự cố}. & Màn Phục vụ hiện cách xử lý không kèm giảm giá; màn Thu ngân khóa nút \textit{Bù sự cố} và API trả mã \texttt{422}. & Đạt \\
 \end{longtable}
 }
 
 \endgroup
+\par\smallskip
+\noindent\textbf{Kiểm tra bổ sung ngày 17/12/2026.}
+Năm tình huống dưới đây được chạy riêng trên bản sao tạm của mã \texttt{cdf2d9f}, dùng các hàm hỗ trợ của bộ kiểm thử và đối chiếu kết quả trong SQLite. Cả năm đều đạt. Chúng không nằm trong 62 ca của Bảng~\ref{tab:5.7-ket-qua-kiem-thu}.
+\begin{itemize}
+  \item \texttt{BS-R4}: Mở bàn 4 cho ba khách. Yêu cầu thanh toán trước khi gọi món và sau khi hủy dòng duy nhất đều trả 422. Bàn vẫn ở trạng thái Có khách.
+  \item \texttt{BS-R11}: Lượt 4 đang chờ thanh toán, chưa lập hóa đơn. Gửi món đã hết trả 409 và giữ nguyên lượt. Gửi món còn bán đưa lượt về Đang phục vụ và bàn 2 về Có khách, không tạo hóa đơn.
+  \item \texttt{BS-R10-1} và \texttt{BS-R10-2}: Quản lý duyệt giảm 100\% trước hoặc sau khi lập hóa đơn chưa thu của lượt 4. Xác nhận miễn phí đưa hóa đơn và lượt sang Đã thanh toán, không phát sinh khoản thu. Bàn vẫn chờ thanh toán. Xác nhận lần hai bị từ chối (409).
+  \item \texttt{BS-R10-3}: Sau khi thu 100.000 đồng, việc duyệt bù sự cố không làm thay đổi tổng tiền 228.000 đồng. Yêu cầu miễn phí bị từ chối (409), lượt vẫn chờ thanh toán.
+\end{itemize}
 \clearpage

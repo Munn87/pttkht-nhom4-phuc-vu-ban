@@ -1,0 +1,94 @@
+\chapter{Ma trận truy vết yêu cầu và bằng chứng}
+\label{app:truy-vet}
+Bảng thứ nhất đọc từ vấn đề và tình huống mô phỏng (D12) đến người tham gia. NV00 là luồng tổng thể của NV01--17. Số trong cột NV và UC mang tiền tố tương ứng. NV02 ở UC08 là bối cảnh bố trí bàn, không có hoạt động chuyển bàn riêng. PV là Phục vụ, CB gồm Bếp và Quầy, TN là Thu ngân, DB là Dọn bàn, QL là Quản lý. Vai trò hỗ trợ của Quản lý theo R6 được hiểu chung cho các thao tác phục vụ hợp lệ.
+
+\begingroup\small\sloppy\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{2cm}L{2.9cm}L{2.5cm}L{1.35cm}L{1.65cm}L{1cm}L{1.8cm}}\caption{Từ nhu cầu đến chức năng và người tham gia}\\
+\toprule Nguồn & Yêu cầu & R, D, P & NV & BFD & UC & Vai trò\\\midrule\endfirsthead
+\toprule Nguồn & Yêu cầu & R, D, P & NV & BFD & UC & Vai trò\\\midrule\endhead
+\bottomrule\endfoot
+V8 & Định danh & R6 & 01 & 1.1 & 01 & Cả sáu \\\midrule
+V4 T4 T5 & Cập nhật món & R8 R9 D13 & 03 06 & 2.1 2.2 & 02 & QL CB \\\midrule
+V12 T21 & Xếp lịch & D14 R6 & 01 & 3.1 & 03 & QL \\\midrule
+V12 T21 & Nhận khu trực & D14 R6 & 01 & 3.2 & 04 & PV \\\midrule
+V12 T21 & Bàn giao & D1 D2 R7 & 17 & 3.3 & 05 & PV QL \\\midrule
+V10 T6 & Xếp bàn ưu tiên & D5 R6 & 01 12 & 4.1 4.2 & 06 & PV QL \\\midrule
+T11 T24 & Mở hoặc ghép & R1 R6 D11 & 02 & 4.3 & 07 & PV QL \\\midrule
+T10 T24 & Chuyển bàn & P5 P6 R6 & 02 & 4.4 & 08 & PV QL \\\midrule
+V11 & Dọn từng bàn & R5 D11 & 16 & 4.6 & 09 & DB \\\midrule
+V1 V2 T1 & Xác nhận và gửi & D3 D4 R8 R9 & 03 04 05 & 2.3 5.1 & 10 & PV CB \\\midrule
+V6 T18 & Gọi thêm & R11 P2 & 09 & 5.2 & 11 & PV \\\midrule
+V8 T2 T3 T24 & Sửa, hủy & R2 R3 & 10 & 5.3 6.3 & 12 & PV CB \\\midrule
+V3 V5 T6 & Theo dõi chế biến & D4 D5 & 05 & 6.1 6.2 & 13 & CB \\\midrule
+V4 T4 T5 & Báo hết & R8 & 06 & 2.2 & 14 & CB QL \\\midrule
+V5 T9 & Giao đúng dòng & D5 R3 & 07 & 7.1 7.2 & 15 & PV \\\midrule
+V10 T8 & Chăm sóc & -- & 08 & 7.3 & 16 & PV \\\midrule
+V9 T6 T7 T9 T17 & Giải quyết sự cố & P3 P4 R3 R10 & 11 & 7.4 7.5 & 17 & PV QL \\\midrule
+V6 V7 T18 & Đề nghị tính tiền & R4 D6 P1 & 13 & 8.1 & 18 & PV TN \\\midrule
+V7 T13 T14 T17 & Thu hoặc miễn phí & R3 R9 R10 D7 D8 D9 D10 D15 & 14 & 8.2 8.3 8.4 & 19 & TN QL \\\midrule
+V8 V11 T19 & Đóng hoặc bỏ về & R5 P7 & 15 & 4.5 & 20 & TN QL \\\midrule
+V13 & Tổng hợp kỳ & R3 R9 & -- & 9.2 9.3 9.4 9.5 & 21 & QL \\\midrule
+V8 V12 & Quản lý tài khoản & D13 & -- & 1.2 1.3 & 22 & QL \\\midrule
+V7 V13 T14 & Đối soát ca & D15 & 14 & 8.5 & 24 & TN QL \\\midrule
+V13 & Xem tổng quan & -- & 00 & 9.1 & 25 & QL \\\midrule
+\end{longtable}
+T12 (tách phần ăn), T15 (combo), T16 (giờ vàng), T20 (phụ thu) và T22 (giữ bàn) không có luồng riêng. T13 chỉ hỗ trợ nhiều khoản trên cùng hóa đơn. UC23 nằm ngoài phạm vi. Bảng~\ref{tab:2.5-danh-muc-uc} dẫn đến từng đặc tả. T23 và T24 được xét thêm ở cuối phụ lục.
+
+Các số hình lần lượt chỉ máy trạng thái (ST), tuần tự (SD), lớp phân tích (BCE) và giao diện (GD). Hình dùng chung chỉ minh họa phần liên quan. UC11 dùng phần gửi của UC10, UC20 nối cuối UC19. Dấu gạch chỉ thiếu hình riêng hoặc không áp dụng. Cột giao tiếp ghi tên tuyến, mô-đun, tham số hoặc sự kiện để tra Bảng~\ref{tab:4.6-giao-thuc-http} và Bảng~\ref{tab:4.7-su-kien-socket}. Các mã thử dẫn tới Phụ lục~\ref{app:kiem-thu}. Một ca có thể chỉ kiểm tra một bước hoặc điều kiện của UC. ST chỉ vòng đời đối tượng có liên quan, kể cả khi UC chỉ đọc. Hình thực đơn và thanh điều hướng chỉ minh họa điểm vào nếu không có ảnh thao tác riêng.
+
+\setlength{\tabcolsep}{2.6pt}
+\begin{longtable}{L{0.75cm}L{2.55cm}L{3.45cm}L{2.55cm}L{4.55cm}}\caption{Từ ca sử dụng đến thiết kế và bằng chứng}\\
+\toprule UC & ST / SD / BCE & Bảng chính & GD và giao tiếp & Ca liên quan hoặc giới hạn\\\midrule\endfirsthead
+\toprule UC & ST / SD / BCE & Bảng chính & GD và giao tiếp & Ca liên quan hoặc giới hạn\\\midrule\endhead
+\bottomrule\endfoot
+01 & -- / -- / -- & TaiKhoan NhanVien & \ref{fig:4.6-ui-dang-nhap}\newline login & Đăng nhập là bước chuẩn bị. TC-R06-03 kiểm quyền sau đăng nhập. \\\midrule
+02 & -- / -- / \ref{fig:3.21-bce-quanly} & DanhMuc MonAn & \ref{fig:4.18-ui-quan-ly-mon}\newline mon & TC-R09-01 đổi giá để kiểm giá cũ \\\midrule
+03 & -- / -- / -- & PhanCong CaLamViec KhuVuc & \ref{fig:4.19-ui-phan-cong}\newline phan-cong & Lịch có sẵn cho TC-R07-01 đến 03. Chưa thử riêng lập lịch. \\\midrule
+04 & -- / -- / -- & NhanVien PhanCong KhuVuc & \ref{fig:4.7-ui-so-do-ban}\newline nhan-ca & Chưa thử riêng thiếu lịch \\\midrule
+05 & \ref{fig:3.2-st-luot} / \ref{fig:3.9-sd-uc05} / \ref{fig:3.18-bce-ban} & BanGiaoCa LuotPhucVu NhanVien & --\newline ban-giao-ca & TC-R07-01, TC-R07-02, TC-R07-03, BS-KV \\\midrule
+06 & \ref{fig:3.1-st-ban} / -- / -- & Ban LuotPhucVu YeuCauSuCo ChiTietOrder & \ref{fig:4.8-ui-tab-uu-tien}\newline uu-tien & Chưa thử đủ năm mức \\\midrule
+07 & \ref{fig:3.1-st-ban}, \ref{fig:3.2-st-luot} / \ref{fig:3.10-sd-uc07} / \ref{fig:3.18-bce-ban} & PhanCong Ban LuotPhucVu LuotPhucVu\allowbreak\_Ban & \ref{fig:4.9-ui-mo-ban}\newline mo-ban & TC-R01-01, TC-R01-02, TC-R01-03, TC-R01-04, TC-R06-01, TC-R06-02 \\\midrule
+08 & \ref{fig:3.1-st-ban}, \ref{fig:3.2-st-luot} / -- / \ref{fig:3.19-bce-order} & Ban LuotPhucVu\allowbreak\_Ban & \ref{fig:4.12-ui-chi-tiet-ban}\newline chuyen-ban & TC-N3-01, TC-N3-02, TC-N3-03, TC-N3-04, TC-N3-05, TC-N3-06, TC-N3-07 \\\midrule
+09 & \ref{fig:3.1-st-ban} / -- / -- & Ban & \ref{fig:4.17-ui-don-ban}\newline don-ban/xong & TC-R05-02 \\\midrule
+10 & \ref{fig:3.2-st-luot}, \ref{fig:3.3-st-mon} / \ref{fig:3.11-sd-uc10} / \ref{fig:3.19-bce-order} & MonAn PhieuOrder ChiTietOrder LichSuTrang\allowbreak ThaiMon & \ref{fig:4.10-ui-goi-mon}\newline order:\allowbreak new & TC-ANH-01, TC-R09-01 \\\midrule
+11 & \ref{fig:3.1-st-ban}, \ref{fig:3.2-st-luot}, \ref{fig:3.4-st-hoadon} / \ref{fig:3.11-sd-uc10} / \ref{fig:3.19-bce-order} & LuotPhucVu PhieuOrder HoaDon ThanhToan & \ref{fig:4.11-ui-goi-mon-xem-lai}\newline giỏ chung, gọi thêm qua them-bia & TC-R11-01, TC-R11-02, TC-R11-03, BS-R11 \\\midrule
+12 & \ref{fig:3.3-st-mon} / \ref{fig:3.12-sd-uc12} / \ref{fig:3.19-bce-order} & ChiTietOrder LichSuTrang\allowbreak ThaiMon & \ref{fig:4.13-ui-huy-mon}\newline item:\allowbreak status & TC-HUY-01, TC-HUY-02a, TC-HUY-02b, TC-HUY-03, TC-HUY-04, TC-HUY-05, TC-HUY-06, TC-HUY-07, TC-HUY-08, TC-SUA-01, TC-SUA-02, TC-SUA-03, TC-SUA-04, TC-R03-01 \\\midrule
+13 & \ref{fig:3.3-st-mon} / \ref{fig:3.13-sd-uc13} / \ref{fig:3.20-bce-bep-thungan} & ChiTietOrder LichSuTrang\allowbreak ThaiMon & \ref{fig:4.14-ui-hang-doi-bep}\newline item:\allowbreak status & TC-HUY-02a, TC-HUY-02b, TC-HUY-08 \\\midrule
+14 & \ref{fig:3.3-st-mon} / -- / \ref{fig:3.20-bce-bep-thungan} & MonAn ChiTietOrder & \ref{fig:4.15-ui-hang-doi-quay}\newline item:\allowbreak unavailable & TC-R08-01, TC-R08-02, TC-R08-03, TC-R08-04 \\\midrule
+15 & \ref{fig:3.3-st-mon} / \ref{fig:3.14-sd-uc15} / \ref{fig:3.19-bce-order} & ChiTietOrder LichSuTrang\allowbreak ThaiMon & \ref{fig:4.12-ui-chi-tiet-ban}\newline da-phuc-vu & TC-TB-01 xác nhận giao và kiểm thông báo. TC-R04-03 dùng món đã giao để thử UC18. \\\midrule
+16 & \ref{fig:3.5-st-suco} / -- / \ref{fig:3.19-bce-order} & YeuCauSuCo & \ref{fig:4.12-ui-chi-tiet-ban}\newline issue:\allowbreak new & BS-KV tạo và hoàn tất chăm sóc \\\midrule
+17 & \ref{fig:3.3-st-mon}, \ref{fig:3.5-st-suco} / \ref{fig:3.15-sd-uc17} / \ref{fig:3.21-bce-quanly} & YeuCauSuCo ChiTietOrder HoaDon & \ref{fig:4.12-ui-chi-tiet-ban}\newline issue:\allowbreak new & TC-SC-01, TC-SC-02, TC-R03-02, TC-R03-03, BS-R10-1, BS-R10-2, BS-R10-3 \\\midrule
+18 & \ref{fig:3.1-st-ban}, \ref{fig:3.2-st-luot} / \ref{fig:3.16-sd-uc18} / \ref{fig:3.19-bce-order} & LuotPhucVu Ban ChiTietOrder & \ref{fig:4.12-ui-chi-tiet-ban}\newline bill:\allowbreak requested & TC-R04-01, TC-R04-02, TC-R04-03, BS-R4 \\\midrule
+19 & \ref{fig:3.2-st-luot}, \ref{fig:3.4-st-hoadon} / \ref{fig:3.17-sd-uc19} / \ref{fig:3.20-bce-bep-thungan} & HoaDon ThanhToan LuotPhucVu & \ref{fig:4.16-ui-thu-ngan}\newline thanh-toan & TC-R09-02, TC-R10-01, TC-R10-02, TC-R10-03, TC-R10-04, TC-R10-05, TC-SC-01, TC-SC-02, TC-R06-04, BS-R10-1, BS-R10-2, BS-R10-3 \\\midrule
+20 & \ref{fig:3.1-st-ban}, \ref{fig:3.2-st-luot}, \ref{fig:3.5-st-suco} / \ref{fig:3.17-sd-uc19} / \ref{fig:3.20-bce-bep-thungan} & Ban LuotPhucVu HoaDon ChiTietOrder YeuCauSuCo & \ref{fig:4.16-ui-thu-ngan}\newline table:\allowbreak status & TC-R05-01, TC-R05-02, TC-N7-01, TC-N7-02, TC-N7-03, TC-N7-04, TC-N7-05 \\\midrule
+21 & \ref{fig:3.4-st-hoadon} / -- / \ref{fig:3.21-bce-quanly} & HoaDon ThanhToan ChiTietOrder LichSuTrang\allowbreak ThaiMon & \ref{fig:4.22-ui-bao-cao}\newline bao-cao & TC-R06-03 kiểm từ chối truy cập. Chưa thử biên kỳ. \\\midrule
+22 & -- / -- / -- & NhanVien TaiKhoan & \ref{fig:4.4-ui-menu-quan-ly}\newline nhan-vien & Chưa thử riêng \\\midrule
+24 & \ref{fig:3.4-st-hoadon} / -- / -- & ThanhToan HoaDon CaLamViec & \ref{fig:4.20-ui-tong-ket-ca}\newline tong-ket & TC-R06-04 kiểm phạm vi theo vai trò. Chưa thử thu qua hai ca \\\midrule
+25 & \ref{fig:3.1-st-ban}, \ref{fig:3.2-st-luot} / -- / -- & Ban LuotPhucVu & \ref{fig:4.4-ui-menu-quan-ly}\newline quan-ly & Chưa thử riêng \\\midrule
+\end{longtable}\endgroup
+\clearpage
+\section{Đối chiếu yêu cầu phi chức năng}
+Nhóm đo ba lần trên một máy Windows dùng Ryzen 7 8745H, Node.js 26.14.0 và Edge 159 chạy ẩn. Hai phiên Bếp và Phục vụ có ngữ cảnh riêng, cùng truy cập máy chủ thử qua localhost, cổng 3002. Mỗi lần dùng lại trạng thái ban đầu trên bản sao dữ liệu mẫu.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Phép đo (ms) & Lần 1 & Lần 2 & Lần 3 \\
+\midrule
+GET chi tiết bàn 23 & 14,5 & 12,3 & 12,5 \\
+Bếp báo xong đến khi Phục vụ thấy nút & 230,3 & 127,4 & 52,6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Phép đo GET tính từ khi gọi \texttt{fetch} đến khi đọc hết nội dung phản hồi HTTP 200. Phép đo thứ hai bắt đầu trước lệnh bấm Sẵn sàng ở Bếp và dừng khi nút xác nhận phục vụ dòng 5-2 có chiều rộng khác 0 trên trang bàn 23. Bộ đo kiểm tra lại sau mỗi lần chờ 15 ms. Kết quả gồm cả thời gian điều khiển trình duyệt, chưa phản ánh hai thiết bị qua Wi-Fi.
+
+\begin{description}
+\item[Phản hồi và đồng bộ.] UC10, UC13 và UC18 dùng thông báo để đọc lại dữ liệu. Theo Bảng~\ref{tab:2.3-phi-chuc-nang}, mục tiêu phản hồi 1 giây và đồng bộ 2 giây chưa được đo trên thiết bị độc lập.
+\item[Khả năng sử dụng.] Ở khung nhìn 390 $\times$ 844 px, hai nút thêm bia đều rộng 117 và cao 56 px CSS. Mỗi lần bấm một nút từ chi tiết bàn tạo một phiếu mới (3/3). Chưa đo thao tác chạm trên điện thoại thật.
+\item[Phân quyền.] TC-R06-01 đến TC-R06-04 kiểm một số tổ hợp vai trò và khu. Chưa đánh giá bảo mật toàn diện.
+\item[Đồng thời (T24).] TC-R01-04, TC-N3-04, TC-SUA-03 và TC-HUY-05 kiểm dữ liệu đã thay đổi. Chưa có số liệu tải đồng thời.
+\item[Truy vết.] UC12, UC13 và UC17 liên quan lịch sử dòng món. TC-HUY-08 kiểm mốc thời gian sau từ chối. Chưa có kiểm toán độc lập mọi thay đổi.
+\item[Khôi phục (T23).] Sau khi đổi thiết bị, đăng nhập và đối chiếu lượt đã lưu, dòng món, khoản thu. Chưa thử đầy đủ mất mạng và đổi máy. Phiếu nháp chưa gửi nằm ngoài bằng chứng này.
+\end{description}
