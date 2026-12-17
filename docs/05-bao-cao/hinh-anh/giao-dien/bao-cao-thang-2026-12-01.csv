@@ -1,0 +1,40 @@
+﻿BÁO CÁO THỐNG KÊ,Tháng 12/2026
+Từ ngày,2026-12-01,Trước ngày,2027-01-01
+
+"DOANH THU (hóa đơn đã thanh toán, đơn vị đồng)"
+Số hóa đơn,11
+Doanh thu,8162000
+Tiền mặt,2503000
+Chuyển khoản,5659000
+Trung bình / hóa đơn,742000
+
+TOP 5 MÓN BÁN CHẠY
+#,Món,Số lượng,Tiền trước giảm giá
+1,"Bia hơi cốc 0,5L",24,288000
+2,Bia hơi ca 2L,10,450000
+3,Bia hơi tháp 3L,8,560000
+4,Bia Heineken lon,8,200000
+5,Bia hơi ca 1L,7,168000
+
+SẢN LƯỢNG BIA ĐÃ PHỤC VỤ
+Loại,Số lượng
+"Bia hơi cốc 0,5L",38
+Bia hơi ca 1L,16
+Bia hơi ca 2L,14
+Bia hơi tháp 3L,14
+"Bia chai, lon",27
+
+MÓN HỦY / TRẢ LẠI
+Thời điểm,Bàn,Món,Số lượng,Kết quả,Lý do,Người thao tác
+2026-12-17 06:04:14,27+28,Bia hơi tháp 3L,1,Chờ hủy,Khách đổi sang ca 2L,Vũ Minh Đức
+2026-12-17 06:03:14,27+28,Ếch xào sả ớt,1,Chờ hủy,Chờ lâu quá,Vũ Minh Đức
+2026-12-17 06:03:14,5,Nem chua rán,1,Chờ hủy,Khách đổi ý,Trần Văn Nam
+2026-12-17 06:01:14,5,Ngao hấp sả,1,Hết món,Hết ngao,Lê Văn Hùng
+2026-12-17 06:01:14,5,Khoai tây chiên,1,Đã hủy,Gọi nhầm,Trần Văn Nam
+2026-12-17 05:57:14,14,Mực khô nướng,1,Đã hủy,Khách bỏ về: Khách say rời quán lúc đông khách,Nguyễn Thị Lan
+2026-12-17 05:55:14,23+24,Chân gà nướng,2,Trả lại,Nướng bị cháy,Nguyễn Thị Lan
+2026-12-17 05:47:14,11,Tai lợn trộn thính,1,Trả lại,Sự cố: Tai lợn trộn thính quá mặn,Nguyễn Thị Lan
+2026-12-17 05:28:14,27+28,Mực khô nướng,1,Đã hủy,Khách đổi sang món xào,Lê Văn Hùng
+2026-12-15 19:08:00,3+6,Khoai tây chiên,1,Đã hủy,Khách gọi nhầm,Trần Văn Nam
+2026-12-13 18:08:00,11,Chân gà nướng,1,Trả lại,Sự cố: Nướng chưa chín kỹ,Nguyễn Thị Lan
+2026-12-02 19:19:00,15+16,Ngao hấp sả,1,Hết món,Hết ngao,Lê Văn Hùng

@@ -35,71 +35,70 @@
       ([xshift=-1.05cm, yshift=1.35cm]current page.south east) rectangle ++(-0.67cm, 0.67cm);
   \end{tikzpicture}
 
-  \vspace*{0.1cm}
+  \vspace*{0.55cm}
 
-  % --- Phần đầu trang: Logo HUST + Tên trường / Khoa ---
+  % --- Phần đầu trang: Tên trường và Khoa căn giữa ---
   \begin{center}
-    \begin{minipage}{0.94\textwidth}
-      \begin{minipage}[c]{0.20\textwidth}
-        \centering
+    {\fontsize{17}{22}\selectfont\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[6pt]
+    {\fontsize{15}{19}\selectfont KHOA TOÁN -- TIN}
+
+    \vspace{1.05cm}
+
+    % --- Hai logo đặt cạnh nhau, căn giữa ngang và thẳng tâm dọc ---
+    % logo_hust.png (258x388, tỷ lệ 0.665): cao 4.5cm -> rộng 2.99cm
+    % logo_fami.png (1063x1705, tỷ lệ 0.623): cao 4.75cm -> rộng 2.96cm (cân trọng lượng thị giác với khung đặc của HUST)
+    \begin{minipage}{0.82\textwidth}
+      \centering
+      \raisebox{-0.5\height}{%
         \IfFileExists{figures/logo_hust.png}{%
-          \includegraphics[height=3.2cm, keepaspectratio]{figures/logo_hust.png}%
+          \includegraphics[height=4.5cm, keepaspectratio]{figures/logo_hust.png}%
         }{%
           \IfFileExists{figures/logo_hust.jpg}{%
-            \includegraphics[height=3.2cm, keepaspectratio]{figures/logo_hust.jpg}%
+            \includegraphics[height=4.5cm, keepaspectratio]{figures/logo_hust.jpg}%
           }{%
             \IfFileExists{figures/logo_hust.pdf}{%
-              \includegraphics[height=3.2cm, keepaspectratio]{figures/logo_hust.pdf}%
+              \includegraphics[height=4.5cm, keepaspectratio]{figures/logo_hust.pdf}%
             }{%
               \begin{tikzpicture}
-                \draw[dashed, black!45, line width=0.5pt] (0,0) rectangle (2.25cm, 3.2cm);
-                \node[align=center, font=\scriptsize\color{black!55}] at (1.125cm, 1.6cm)
+                \draw[dashed, black!45, line width=0.5pt] (0,0) rectangle (3.0cm, 4.5cm);
+                \node[align=center, font=\scriptsize\color{black!55}] at (1.5cm, 2.25cm)
                   {Logo HUST\\[2pt]\texttt{logo\_hust}};
               \end{tikzpicture}%
             }%
           }%
         }%
-      \end{minipage}%
-      \hfill%
-      \begin{minipage}[c]{0.77\textwidth}
-        \raggedright
-        {\fontsize{17}{21}\selectfont\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[8pt]
-        \rule{\linewidth}{0.6pt}\\[10pt]
-        {\fontsize{14.5}{18}\selectfont KHOA TOÁN -- TIN}
-      \end{minipage}
-    \end{minipage}
-
-    \vspace{0.65cm}
-
-    % --- Logo Khoa Toán - Tin (FaMI 1956) ---
-    \IfFileExists{figures/logo_fami.png}{%
-      \includegraphics[height=5.2cm, keepaspectratio]{figures/logo_fami.png}%
-    }{%
-      \IfFileExists{figures/logo_fami.jpg}{%
-        \includegraphics[height=5.2cm, keepaspectratio]{figures/logo_fami.jpg}%
-      }{%
-        \IfFileExists{figures/logo_fami.pdf}{%
-          \includegraphics[height=5.2cm, keepaspectratio]{figures/logo_fami.pdf}%
+      }%
+      \hspace{1.6cm}%
+      \raisebox{-0.5\height}{%
+        \IfFileExists{figures/logo_fami.png}{%
+          \includegraphics[height=4.75cm, keepaspectratio]{figures/logo_fami.png}%
         }{%
-          \begin{tikzpicture}
-            \draw[dashed, black!45, line width=0.5pt] (0,0) rectangle (4.0cm, 4.8cm);
-            \node[align=center, font=\scriptsize\color{black!55}] at (2.0cm, 2.4cm)
-              {Logo FaMI 1956\\[2pt]\texttt{logo\_fami}};
-          \end{tikzpicture}%
+          \IfFileExists{figures/logo_fami.jpg}{%
+            \includegraphics[height=4.75cm, keepaspectratio]{figures/logo_fami.jpg}%
+          }{%
+            \IfFileExists{figures/logo_fami.pdf}{%
+              \includegraphics[height=4.75cm, keepaspectratio]{figures/logo_fami.pdf}%
+            }{%
+              \begin{tikzpicture}
+                \draw[dashed, black!45, line width=0.5pt] (0,0) rectangle (3.0cm, 4.75cm);
+                \node[align=center, font=\scriptsize\color{black!55}] at (1.5cm, 2.375cm)
+                  {Logo FaMI 1956\\[2pt]\texttt{logo\_fami}};
+              \end{tikzpicture}%
+            }%
+          }%
         }%
       }%
-    }%
+    \end{minipage}
 
-    \vspace{0.75cm}
+    \vspace{1.15cm}
 
     % --- Tiêu đề báo cáo ---
     {\fontsize{18}{24}\selectfont\bfseries BÁO CÁO BÀI TẬP LỚN}\\[10pt]
-    {\fontsize{18}{24}\selectfont\bfseries PHÂN TÍCH THIẾT KẾ HỆ THỐNG}\\[14pt]
-    {\fontsize{13}{17}\selectfont\bfseries CHỦ ĐỀ}\\[8pt]
-    {\fontsize{15}{21}\selectfont\bfseries HỆ THỐNG QUẢN LÝ PHỤC VỤ BÀN}\\[4pt]
+    {\fontsize{17}{22}\selectfont\bfseries MÔN: PHÂN TÍCH THIẾT KẾ HỆ THỐNG}\\[14pt]
+    {\fontsize{15}{21}\selectfont\bfseries CHỦ ĐỀ: HỆ THỐNG QUẢN LÝ PHỤC VỤ BÀN}\\[4pt]
     {\fontsize{15}{21}\selectfont\bfseries NHÀ HÀNG BIA HƠI}
 
-    \vspace{1.35cm}
+    \vspace{1.45cm}
 
     % --- Thông tin giảng viên hướng dẫn & nhóm thực hiện (bảng không viền) ---
     \renewcommand{\arraystretch}{1.45}
@@ -114,8 +113,8 @@
 
     \vfill
 
-    % --- Học kỳ cuối trang bìa ---
-    {\fontsize{12}{15}\selectfont\bfseries Học kỳ 2026.1}
+    % --- Thời gian và địa điểm cuối trang bìa ---
+    {\fontsize{12}{15}\selectfont\bfseries Hà Nội, Tháng 12 năm 2026}
     \vspace*{0.4cm}
   \end{center}
 \end{titlepage}
@@ -156,7 +155,7 @@ Báo cáo gồm sáu chương và năm phụ lục:
   \item \textbf{Chương~\ref{chap:dac-ta} -- Mô hình hóa nghiệp vụ và đặc tả yêu cầu:} Xây dựng Biểu đồ phân cấp chức năng (\textit{BFD}), các Biểu đồ hoạt động (\textit{Activity Diagram}) có phân làn, đặc tả yêu cầu chức năng, phi chức năng, 11 luật nghiệp vụ cốt lõi (\texttt{R1}--\texttt{R11}) và mô hình \textit{Use Case}.
   \item \textbf{Chương~\ref{chap:phan-tich} -- Phân tích hệ thống (mức Logic):} Phân tích 5 biểu đồ máy trạng thái, mô hình dữ liệu khái niệm \textit{ER} theo ký pháp Peter Chen, kiến trúc phân tích 4 tầng và hiện thực hóa Use Case qua các lớp \textit{Boundary -- Control -- Entity}, biểu đồ tuần tự và biểu đồ lớp.
   \item \textbf{Chương~\ref{chap:thiet-ke} -- Thiết kế hệ thống (mức Vật lý):} Thiết kế triển khai vật lý (\textit{Local LAN} \& \textit{Cloud Demo}), chuyển đổi \textit{ER} sang cơ sở dữ liệu quan hệ 17 bảng, đánh giá \textit{3NF} và phi chuẩn hóa có chủ đích trên \textit{SQLite}, thiết kế giao thức \textit{HTTP + Socket.IO}, giao diện đa thiết bị và cơ chế kiểm soát.
-  \item \textbf{Chương~\ref{chap:cai-dat} -- Cài đặt, triển khai và kiểm thử:} Trình bày cấu trúc mã nguồn, hướng dẫn cài đặt vận hành, minh họa cài đặt các cơ chế nghiệp vụ trọng tâm và trình bày kết quả 62 ca kiểm thử tự động theo đợt chạy ngày 15/12/2026.
+  \item \textbf{Chương~\ref{chap:cai-dat} -- Cài đặt, triển khai và kiểm thử:} Trình bày môi trường công nghệ, cấu trúc mã nguồn, hướng dẫn cài đặt vận hành, minh họa cài đặt các nghiệp vụ trọng tâm và quy trình kiểm thử đạt 62/62 ca kiểm thử tự động.
   \item \textbf{Chương~\ref{chap:ket-luan}} đánh giá kết quả, hạn chế, hướng phát triển và bài học kinh nghiệm.
   \item \textbf{Phụ lục A--E} gồm các luồng hoạt động bổ sung, đặc tả ngắn, từ điển dữ liệu, danh mục kiểm thử và ma trận truy vết.
 \end{itemize}

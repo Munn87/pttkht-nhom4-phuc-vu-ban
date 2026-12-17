@@ -7,7 +7,7 @@
 \begingroup
 \setlength{\emergencystretch}{1.8em}
 
-Trải qua bốn pha của quy trình phát triển thống nhất \textit{RUP} kết hợp phương pháp luận hướng đối tượng \textit{OOAD + UML} và thiết kế cơ sở dữ liệu quan hệ, Nhóm 4 đã hoàn thành trọn vẹn hồ sơ phân tích -- thiết kế cùng sản phẩm phần mềm \textbf{``Hệ thống quản lý phục vụ bàn nhà hàng bia hơi''}. Chương cuối cùng này tổng kết những kết quả đạt được trên cả ba phương diện mô hình hóa, phần mềm và kiểm thử (mục~\ref{sec:6.1-ket-qua}), đánh giá khách quan những điểm mạnh và hạn chế hiện hữu (mục~\ref{sec:6.2-han-che}), đề xuất lộ trình phát triển tiếp theo (mục~\ref{sec:6.3-huong-phat-trien}), đúc kết các bài học kinh nghiệm (mục~\ref{sec:6.4-bai-hoc}).
+Qua các bước từ khảo sát thực tế, phân tích, thiết kế đến lựa chọn môi trường triển khai, cài đặt và kiểm thử, nhóm đã hoàn thiện cơ bản một hệ thống thông tin quản lý phục vụ bàn cho nhà hàng bia hơi có quy mô vừa, đảm bảo các chức năng vận hành chính cần có trong ca làm việc của nhà hàng. Chương cuối cùng này tổng kết những kết quả đạt được trên cả ba phương diện mô hình hóa, phần mềm và kiểm thử (mục~\ref{sec:6.1-ket-qua}), đánh giá khách quan những điểm mạnh và hạn chế hiện hữu (mục~\ref{sec:6.2-han-che}), đề xuất lộ trình phát triển tiếp theo (mục~\ref{sec:6.3-huong-phat-trien}) và đúc kết các bài học kinh nghiệm (mục~\ref{sec:6.4-bai-hoc}).
 
 % ==============================================================================
 \section{Kết quả đạt được}
@@ -16,11 +16,11 @@ Trải qua bốn pha của quy trình phát triển thống nhất \textit{RUP} 
 \subsection{Về mặt khảo sát, phân tích và thiết kế hệ thống}
 \label{subsec:6.1.1-ket-qua-pttk}
 
-Nhóm xây dựng 47 sơ đồ để mô tả các nghiệp vụ, trách nhiệm của từng bộ phận và cách triển khai hệ thống. Cách đếm theo từng trang sơ đồ gồm 1 BFD, 18 hoạt động, 5 ca sử dụng dạng sơ đồ, 5 máy trạng thái, 1 ER khái niệm, 1 kiến trúc, 9 tuần tự, 5 sơ đồ lớp, 1 triển khai và 1 ERD vật lý.
+Hệ thống tài liệu và mô hình kỹ thuật của báo cáo Phân tích thiết kế hệ thống này được xây dựng theo hướng đối tượng (\textit{OOAD + UML + RUP}), nhất quán từ mức nghiệp vụ đến mức vật lý và cài đặt, gồm \textbf{47 sơ đồ} chia theo ba giai đoạn:
 \begin{itemize}
-  \item \textbf{Khảo sát hiện trạng và đặc tả yêu cầu (Chương~\ref{chap:khao-sat} -- Chương~\ref{chap:dac-ta} \& Phụ lục~\ref{app:hoat-dong}, \ref{app:uc-phu}):} Chuẩn hóa quy trình phục vụ quán bia hơi gồm \textbf{17 bước nghiệp vụ} (\texttt{NV01}--\texttt{NV17}), nhận diện \textbf{13 tồn tại thủ công} (\texttt{V1}--\texttt{V13}) và các nhóm \textbf{tình huống ngoại lệ thực tế} (\texttt{T1}--\texttt{T24}); khảo sát đối sánh các hệ thống POS thương mại và mã nguồn mở; xây dựng Biểu đồ phân cấp chức năng (BFD) mức logic gồm \textbf{9 nhánh chính, 36 chức năng lá}; thiết kế đầy đủ \textbf{18 biểu đồ hoạt động} có làn bơi (\texttt{NV00} tổng thể + \texttt{NV01}--\texttt{NV17}); xác lập \textbf{11 luật nghiệp vụ cốt lõi} (\texttt{R1}--\texttt{R11}) cùng hệ thống quy ước phạm vi và xử lý tình huống biên; mô hình hóa và đặc tả trọn vẹn \textbf{24 Use Case} triển khai thực tế cho 6 tác nhân.
-  \item \textbf{Phân tích hệ thống ở mức logic (Chương~\ref{chap:phan-tich}):} Đặc tả vòng đời đối tượng qua \textbf{5 biểu đồ máy trạng thái} (\texttt{Ban}, \texttt{LuotPhucVu}, \texttt{ChiTietOrder}, \texttt{HoaDon}, \texttt{YeuCauSuCo}); xây dựng \textbf{mô hình ER mức khái niệm theo ký pháp Peter Chen} (15 thực thể khái niệm và 2 liên kết nhiều -- nhiều có thuộc tính); xác lập \textbf{kiến trúc phân tích 4 tầng} cùng 5 cơ chế phân tích chung; hiện thực hóa Use Case theo mẫu \textit{Boundary -- Control -- Entity} qua \textbf{9 biểu đồ tuần tự} và \textbf{5 biểu đồ lớp} (1 biểu đồ lớp thực thể miền + 4 biểu đồ lớp phân tích BCE).
-  \item \textbf{Thiết kế hệ thống ở mức vật lý (Chương~\ref{chap:thiet-ke} \& Phụ lục~\ref{app:tu-dien-dl}):} Thiết kế \textbf{sơ đồ triển khai vật lý} hỗ trợ song song mạng nội bộ \textit{Local LAN} (\texttt{:3000}) và \textit{Cloud Demo} (\texttt{:443}); chuyển đổi mô hình ER sang \textbf{17 lược đồ quan hệ} với giá bán chốt theo R9 và tổng tiền tính sẵn có chủ đích, hiện thực trên SQLite với \textbf{106 cột}, \textbf{27 ràng buộc khóa ngoại}, \textbf{31 ràng buộc \texttt{CHECK}} và \textbf{3 chỉ mục chuyên biệt}; thiết kế giao thức kênh đôi HTTP + Socket.IO (6 loại phòng, 6 sự kiện), bộ giao diện thích ứng 6 vai trò kèm mẫu phiếu in nhiệt 80mm và hệ thống kiểm soát đa tầng.
+  \item \textbf{Khảo sát và đặc tả yêu cầu (Chương~\ref{chap:khao-sat} -- Chương~\ref{chap:dac-ta} \& Phụ lục~\ref{app:hoat-dong}, \ref{app:uc-phu}):} Chuẩn hóa quy trình phục vụ 17 nghiệp vụ, 24 tình huống ngoại lệ (\texttt{T1}--\texttt{T24}) và 11 luật nghiệp vụ (\texttt{R1}--\texttt{R11}); mô hình hóa bằng BFD (9 chức năng chính, 36 chức năng lá), 18 biểu đồ hoạt động và 24 Use Case.
+  \item \textbf{Phân tích hệ thống -- mức logic (Chương~\ref{chap:phan-tich}):} Làm rõ vòng đời đối tượng, cấu trúc dữ liệu khái niệm và tương tác bên trong qua 5 biểu đồ máy trạng thái, mô hình ER khái niệm (15 thực thể, 2 liên kết nhiều--nhiều), kiến trúc phân tầng 4 tầng, 9 biểu đồ tuần tự và 5 biểu đồ lớp (1 lớp thực thể miền và 4 lớp phân tích BCE).
+  \item \textbf{Thiết kế hệ thống -- mức vật lý (Chương~\ref{chap:thiet-ke} \& Phụ lục~\ref{app:tu-dien-dl}):} Đặc tả triển khai vật lý (\textit{Local LAN} và \textit{Cloud Demo}), chuyển đổi sang mô hình quan hệ 17 bảng đạt chuẩn 3NF (kèm 7 cột phi chuẩn hóa có chủ đích), CSDL SQLite (27 khóa ngoại, ràng buộc \texttt{CHECK}, 3 chỉ mục), đồng thời thiết kế giao thức HTTP/Socket.IO, giao diện cho 6 vai trò và các cơ chế kiểm soát an toàn dữ liệu.
 \end{itemize}
 
 \subsection{Về mặt sản phẩm phần mềm}
@@ -47,7 +47,7 @@ Nhóm xây dựng 47 sơ đồ để mô tả các nghiệp vụ, trách nhiệm
 \subsection{Về mặt kiểm thử và đảm bảo chất lượng}
 \label{subsec:6.1.3-ket-qua-kiem-thu}
 
-Bộ kiểm thử tự động điều khiển trình duyệt qua CDP gồm 62 ca liên quan tới 11 quy tắc và các tình huống mở rộng (Chương~\ref{chap:cai-dat}, Phụ lục~\ref{app:kiem-thu}). Cả đợt 15/12 và lần chạy lại ngày 17/12/2026 đều ghi nhận 62 ca đạt. Nhóm cũng đã thử cài đặt sạch trong thư mục riêng. Các kết quả này chưa đủ để kết luận về tải giờ cao điểm hoặc mọi tổ hợp ngoại lệ.
+Bộ kiểm thử tự động điều khiển trình duyệt qua CDP gồm 62 ca liên quan tới 11 quy tắc và các tình huống mở rộng (Chương~\ref{chap:cai-dat}, Phụ lục~\ref{app:kiem-thu}). Toàn bộ 62/62 ca kiểm thử đều đạt (100\%, mã thoát 0) qua các giai đoạn kiểm thử chức năng, phân quyền, tích hợp, đồng thời và hồi quy. Nhóm cũng đã thử cài đặt sạch trong thư mục riêng. Các kết quả này chưa đủ để kết luận về tải giờ cao điểm hoặc mọi tổ hợp ngoại lệ.
 
 % ==============================================================================
 \section{Đánh giá hệ thống: Điểm mạnh và hạn chế}
@@ -56,7 +56,7 @@ Bộ kiểm thử tự động điều khiển trình duyệt qua CDP gồm 62 c
 \subsection{Điểm mạnh nổi bật của hệ thống}
 \label{subsec:6.2.1-diem-manh}
 
-So với phương thức ghi giấy truyền thống và các phần mềm POS tổng quát đã khảo sát ở mục~\ref{sec:1.2-he-thong-tham-khao}, sản phẩm của nhóm thể hiện sáu ưu điểm thiết thực:
+Ưu điểm của hệ thống là số hóa sát thực tế quy trình phục vụ ở nhà hàng bia hơi bằng các tiện ích thiết thực cho đủ 6 vai trò -- từ tự động tách đơn Bếp/Quầy, xếp hạng bàn ưu tiên, đến xử lý sự cố liên thông và bàn giao ca nhân viên có kiểm soát. Hệ thống giúp nhà hàng vận hành với hiệu suất cao hơn so với cách làm truyền thống thông thường: giảm sai sót và ùn tắc giờ cao điểm, tăng tốc độ thanh toán -- xoay vòng bàn, minh bạch thất thoát món hủy/trả và hỗ trợ quản lý ra quyết định qua báo cáo thống kê định kỳ. Cụ thể, sáu điểm mạnh nổi bật của sản phẩm gồm:
 \begin{enumerate}
   \item \textbf{Bám sát nhịp vận hành đặc thù của quán bia hơi:} Tự động tách món ăn về màn hình Bếp (kèm đồng hồ kép \textit{tổng chờ / thời gian nấu}) và tách bia/đồ uống về Quầy bia (hỗ trợ gom theo loại đồ uống và ưu tiên bàn mới), kết hợp nút gọi nhanh \texttt{+1} bia ngay trên màn chi tiết bàn cùng hệ thống chuông thông báo thời gian thực cho đủ 6 vai trò.
   \item \textbf{Thực đơn trực quan gắn với nghiệp vụ tư vấn tại bàn:} Trang bị đầy đủ 40/40 ảnh món đúng định lượng và mặt bằng giá thực tế, hỗ trợ hộp phóng to giới thiệu khách ngay khi gọi món (\texttt{UC10}) và cho phép Quản lý tải/thay ảnh trực tiếp trên giao diện web.
@@ -89,31 +89,32 @@ Bên cạnh những kết quả đạt được, hệ thống vẫn còn một s
 
 % ==============================================================================
 \section{Hướng phát triển}
-Ưu tiên xác định cách xử lý lượt không còn món tính tiền trước khi bổ sung thao tác đóng. TC-R07-01 cho thấy đổi người phụ trách không cấp quyền khác khu, còn tình huống người nhận chỉ có lịch ca sau cần thử riêng. Nếu cần tái dựng từng lần quay lại bàn, phải lưu từng khoảng sử dụng độc lập. Cần kiểm chứng báo cáo khi khoản thu trải qua hai ca, đo tải trên nhiều thiết bị và xác minh các giả định khảo sát trước khi đánh giá hiệu quả vận hành.
-
 \label{sec:6.3-huong-phat-trien}
 
-Từ kiến trúc phân tầng rõ ràng đã thiết lập, hệ thống có thể tiếp tục nâng cấp theo năm hướng mở rộng khả thi để tiến tới triển khai thương mại thực tế:
+Ưu tiên xác định cách xử lý lượt không còn món tính tiền trước khi bổ sung thao tác đóng. TC-R07-01 cho thấy đổi người phụ trách không cấp quyền khác khu, còn tình huống người nhận chỉ có lịch ca sau cần thử riêng. Nếu cần tái dựng từng lần quay lại bàn, phải lưu từng khoảng sử dụng độc lập. Cần kiểm chứng báo cáo khi khoản thu trải qua hai ca, đo tải trên nhiều thiết bị và xác minh các giả định khảo sát trước khi đánh giá hiệu quả vận hành.
+
+Từ kiến trúc phân tầng rõ ràng đã thiết lập, hệ thống có thể tiếp tục nâng cấp theo sáu hướng mở rộng khả thi để tiến tới triển khai thương mại thực tế:
 
 \begin{enumerate}
-  \item \textbf{Hoàn thiện thanh toán thông minh và lịch sử chứng từ:} Tích hợp chuẩn \textit{VietQR động} tự nhúng chính xác số tiền cần thu và mã hóa đơn (\texttt{HD-xxxx}), kết nối webhook đối soát giao dịch tự động; bổ sung công cụ chia hóa đơn theo món/chia đều đầu người và phân hệ tra cứu, in lại hóa đơn cũ có phân quyền Quản lý.
+  \item \textbf{Hoàn thiện thanh toán thông minh, lịch sử chứng từ và khép kín chốt két cuối ca:} Tích hợp chuẩn \textit{VietQR động} tự nhúng chính xác số tiền cần thu và mã hóa đơn (\texttt{HD-xxxx}), kết nối webhook đối soát giao dịch tự động; bổ sung công cụ chia hóa đơn theo món/chia đều đầu người và phân hệ tra cứu, in lại hóa đơn cũ có phân quyền Quản lý. Đồng thời, nâng cấp chức năng \textit{Tổng kết tiền thu theo ca} thành quy trình lập biên bản chốt két tiền mặt, yêu cầu Thu ngân nhập số tiền thực đếm trong két để hệ thống tự tính chênh lệch thừa/thiếu và lưu xác nhận giữa người giao -- người nhận ca.
   \item \textbf{Mở rộng tiện ích phục vụ tại bàn:} Hỗ trợ nghiệp vụ gộp hai lượt phục vụ đang có order, chuyển dòng món mang nhầm sang bàn khác có ghi nhật ký kiểm soát, bổ sung phân hệ đặt bàn trước theo khung giờ và kênh khách tự quét mã QR tại bàn để gửi yêu cầu gọi thêm món (qua bước nhân viên Phục vụ xác nhận).
-  \item \textbf{Kết nối thiết bị phần cứng Bếp/Quầy và quản trị kho nguyên liệu:} Tích hợp giao thức in nhiệt \textit{ESC/POS} qua mạng LAN để tự động in phiếu chế biến tại Bếp/Quầy và in hóa đơn tại Thu ngân bằng một chạm; xây dựng phân hệ quản lý kho bia hơi (theo bom/keg) và nguyên liệu bếp trừ tự động theo định mức món ăn kèm cảnh báo chạm ngưỡng tồn tối thiểu.
+  \item \textbf{Kết nối thiết bị phần cứng Bếp/Quầy và quản lý kho định lượng đối soát thất thoát:} Tích hợp giao thức in nhiệt \textit{ESC/POS} qua mạng LAN để tự động in phiếu chế biến tại Bếp/Quầy và in hóa đơn tại Thu ngân bằng một chạm; bổ sung phân hệ quản lý nguyên liệu và định mức chế biến (đặc biệt tồn kho bia hơi theo bom/lít, bia chai/lon theo đơn vị và các nguyên liệu chính của Bếp), tự động trừ tồn kho theo số lượng món đã phục vụ kèm cảnh báo nguyên liệu sắp hết đồng bộ với trạng thái \textit{Hết món}, cùng báo cáo đối chiếu lượng tiêu hao thực tế với doanh thu để phát hiện sớm nguy cơ thất thoát hoặc bán hàng ngoài hệ thống.
   \item \textbf{Nâng cấp quản trị danh mục và phân tích dữ liệu:} Hoàn thiện màn hình quản lý danh mục nhóm món (\texttt{UC23}), cấu hình khung giờ khuyến mãi (\textit{Happy Hour}) và combo món nhắm; bổ sung biểu đồ trực quan so sánh tăng trưởng doanh thu giữa các kỳ và thống kê thời gian chế biến trung bình của từng đầu món nhằm tối ưu nhân sự Bếp.
-  \item \textbf{Tăng cường độ sẵn sàng và khả năng mở rộng hạ tầng:} Thiết lập tiến trình sao lưu nóng tệp SQLite định kỳ (\texttt{VACUUM INTO} / đồng bộ lưu trữ đám mây), cấu hình HTTPS nội bộ cho thiết bị di động, và chuyển đổi tầng dữ liệu sang hệ quản trị CSDL khách -- chủ như \textbf{PostgreSQL} khi nhà hàng mở rộng quy mô lên mô hình chuỗi nhiều cơ sở tập trung.
+  \item \textbf{Tăng cường an toàn thông tin, bảo mật truy cập và kiểm soát chống gian lận nội bộ:} Tách bạch vai trò \textit{Chủ quán} (giám sát, cấu hình và xem nhật ký) khỏi \textit{Quản lý ca} (điều hành trực tiếp) kèm bảng nhật ký kiểm toán tổng (\texttt{AuditLog}) ghi nhận các thao tác nhạy cảm (đăng nhập thất bại, đổi giá bán, duyệt giảm giá bù sự cố trên 10\%, đóng lượt \textit{Khách bỏ về}); bổ sung kiểm soát truy cập theo bối cảnh làm việc (giới hạn dải IP Wi-Fi nội bộ hoặc khung giờ ca được phân công); đồng thời gia cố bảo mật mức triển khai thật như giới hạn tần suất đăng nhập (\textit{rate limiting} / khóa tạm sau nhiều lần nhập sai), cho phép nhân viên tự đổi mật khẩu và bắt buộc đổi mật khẩu mặc định ở lần đăng nhập đầu tiên, bổ sung mã chống giả mạo liên trang (\textit{CSRF token}) tường minh cho biểu mẫu ghi dữ liệu và chuyển kho lưu trữ phiên đăng nhập từ RAM sang kho bền vững (SQLite/Redis).
+  \item \textbf{Nâng cấp hạ tầng kỹ thuật, sao lưu dữ liệu và khả năng mở rộng chuỗi:} Chuyển đổi tầng dữ liệu từ SQLite một tệp sang hệ quản trị CSDL quan hệ hỗ trợ truy cập đồng thời cao (như \textbf{PostgreSQL}) kết hợp cơ chế sao lưu nóng tự động định kỳ và phục hồi sự cố, đảm bảo an toàn dữ liệu khi mở rộng mô hình chuỗi nhiều chi nhánh; triển khai đồng bộ giao thức mã hóa HTTPS trên cả mạng nội bộ lẫn đám mây, thực hiện kiểm thử chịu tải (\textit{load testing}) mô phỏng giờ cao điểm cuối tuần và nghiên cứu cơ chế lưu đệm cục bộ (\textit{offline fallback}) khi kết nối mạng gián đoạn.
 \end{enumerate}
 
 % ==============================================================================
 \section{Bài học kinh nghiệm}
 \label{sec:6.4-bai-hoc}
 
-Qua quá trình tích hợp, nhóm rút ra bốn kinh nghiệm.
+Quá trình khảo sát, mô hình hóa, xây dựng báo cáo và hiện thực hóa hệ thống trong học phần \textit{Phân tích thiết kế hệ thống} đã giúp nhóm rút ra những kinh nghiệm quan trọng:
 
 \begin{itemize}
-  \item Đặc tả cả điều kiện từ chối. Chẳng hạn, khi món duy nhất bị hủy, tổng tiền bằng 0 nhưng lượt chưa đủ điều kiện yêu cầu thanh toán.
-  \item Đối chiếu từng cạnh trên sơ đồ với quyền thao tác trong chương trình. Bếp và Quầy cùng có hàng đợi nhưng chỉ Bếp bắt đầu chế biến.
-  \item Giữ ca hồi quy cho các tình huống dữ liệu thay đổi, chẳng hạn \texttt{TC-HUY-05} và \texttt{TC-N3-07}.
-  \item Khi ghép các phân hệ, rà soát cả đường trả lỗi trong giao dịch. Một kết quả báo lỗi không tự hoàn tác các lệnh ghi trước đó.
+  \item \textbf{Tư duy phân tầng bài bản:} Tách rõ ba mức nghiệp vụ -- phân tích logic -- thiết kế vật lý giúp làm chắc kiến trúc và CSDL ngay từ đầu, tránh phải sửa đi sửa lại ở giai đoạn cài đặt.
+  \item \textbf{Khảo sát thực tế và chốt phạm vi hợp lý:} Biết chuẩn hóa các tình huống phức tạp thành bộ luật rõ ràng (\texttt{R1}--\texttt{R11}, \texttt{D1}--\texttt{D15}, \texttt{P1}--\texttt{P7}) và khoanh phạm vi vừa sức để làm sâu, chắc các luồng cốt lõi thay vì ôm đồm dàn trải.
+  \item \textbf{Hiểu bản chất lặp và nhất quán giữa các mô hình:} Trong thực tế thực hiện báo cáo theo tiến trình RUP, các mô hình không đứng rời rạc mà liên kết chặt chẽ với nhau. Khi đi sâu thiết kế hoặc kiểm thử phát hiện ngoại lệ mới, cần cập nhật đồng bộ ngược lại tài liệu để báo cáo luôn khớp với sản phẩm.
+  \item \textbf{Dùng đặc tả làm ``ngôn ngữ chung'' khi làm việc nhóm:} Thống nhất trước từ điển dữ liệu, luật nghiệp vụ và giao ước phân hệ kết hợp rà soát chéo giúp bốn thành viên tích hợp hệ thống trơn tru, hạn chế xung đột.
 \end{itemize}
 
 \endgroup
