@@ -411,7 +411,7 @@ Phụ lục này đặc tả đầy đủ từ điển dữ liệu của toàn b
     \toprule
     \textbf{Tên cột} & \textbf{Kiểu} & \textbf{Ràng buộc vật lý} & \textbf{Ý nghĩa và quy ước dữ liệu} \\
     \midrule
-    \texttt{MaTT} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã giao dịch thu tiền (một hóa đơn có thể có nhiều khoản thu kết hợp \texttt{N4}). \\
+    \texttt{MaTT} & \texttt{INTEGER} & \texttt{PRIMARY KEY} & Mã giao dịch thu tiền (một hóa đơn có thể có nhiều khoản thu kết hợp theo \texttt{D15}). \\
     \texttt{MaHD} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{FK} $\rightarrow$ \texttt{HoaDon(MaHD)} & Hóa đơn được thanh toán. \\
     \texttt{PhuongThuc} & \texttt{TEXT} & \texttt{NOT NULL}, \texttt{CHECK IN ('TienMat',\allowbreak 'ChuyenKhoan')} & Phương thức thanh toán (tiền mặt hoặc chuyển khoản QR). \\
     \texttt{SoTien} & \texttt{INTEGER} & \texttt{NOT NULL}, \texttt{CHECK (SoTien > 0)} & Số tiền thực tế trừ vào dư nợ hóa đơn (VNĐ, không bao gồm tiền thừa). \\

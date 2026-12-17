@@ -143,7 +143,7 @@ Xuất phát từ bài toán thực tế gần gũi tại các nhà hàng bia h�
 
 Nội dung báo cáo được tổ chức thành \textbf{6 chương} và \textbf{4 phụ lục} theo đúng mạch phát triển hệ thống:
 \begin{itemize}
-  \item \textbf{Chương~\ref{chap:khao-sat} -- Tổng quan và khảo sát hiện trạng:} Phân tích đặc thù vận hành quán bia hơi, quy trình 17 bước nghiệp vụ, 13 tồn tại thủ công (\texttt{V1}--\texttt{V13}), 24 tình huống ngoại lệ (\texttt{T1}--\texttt{T24}), khảo sát các hệ thống tham khảo, xác định mục tiêu, 6 tác nhân, phạm vi (\texttt{B1}--\texttt{B19}, \texttt{N1}--\texttt{N14}) và quy trình phát triển \textit{OOAD + UML + RUP}.
+  \item \textbf{Chương~\ref{chap:khao-sat} -- Tổng quan và khảo sát hiện trạng:} Phân tích đặc thù vận hành quán bia hơi, quy trình 17 bước nghiệp vụ (\texttt{NV01}--\texttt{NV17}), các bất cập của lối làm thủ công (\texttt{V1}--\texttt{V13}), các nhóm tình huống ngoại lệ thực tế (\texttt{T1}--\texttt{T24}), khảo sát các hệ thống tham khảo, xác định mục tiêu, 6 tác nhân và phạm vi chức năng của đề tài.
   \item \textbf{Chương~\ref{chap:dac-ta} -- Mô hình hóa nghiệp vụ và đặc tả yêu cầu:} Xây dựng Biểu đồ phân cấp chức năng (\textit{BFD}), các Biểu đồ hoạt động (\textit{Activity Diagram}) có phân làn, đặc tả yêu cầu chức năng, phi chức năng, 11 luật nghiệp vụ cốt lõi (\texttt{R1}--\texttt{R11}) và mô hình \textit{Use Case}.
   \item \textbf{Chương~\ref{chap:phan-tich} -- Phân tích hệ thống (mức Logic):} Phân tích 5 biểu đồ máy trạng thái, mô hình dữ liệu khái niệm \textit{ER} theo ký pháp Peter Chen, kiến trúc phân tích 4 tầng và hiện thực hóa Use Case qua các lớp \textit{Boundary -- Control -- Entity}, biểu đồ tuần tự và biểu đồ lớp.
   \item \textbf{Chương~\ref{chap:thiet-ke} -- Thiết kế hệ thống (mức Vật lý):} Thiết kế triển khai vật lý (\textit{Local LAN} \& \textit{Cloud Demo}), chuyển đổi \textit{ER} sang cơ sở dữ liệu quan hệ 17 bảng chuẩn \textit{3NF} và phi chuẩn hóa có chủ đích trên \textit{SQLite}, thiết kế giao thức \textit{HTTP + Socket.IO}, giao diện đa thiết bị và cơ chế kiểm soát.
@@ -189,14 +189,12 @@ Bảng dưới đây thống nhất các chữ viết tắt kỹ thuật và h�
   \midrule
   \texttt{NV00} & Quy trình tổng thể & Biểu đồ hoạt động tổng quát khép kín vòng đời một ca phục vụ tại nhà hàng bia hơi. \\
   \texttt{NV01}--\texttt{NV17} & Nghiệp vụ quy trình & 17 bước quy trình nghiệp vụ phục vụ bàn chuẩn hóa từ lúc nhận ca đến khi bàn giao ca. \\
-  \texttt{V1}--\texttt{V13} & Vấn đề / Tồn tại & 13 tồn tại cốt lõi của phương thức ghi giấy, truyền miệng và đếm cốc thủ công. \\
-  \texttt{T1}--\texttt{T24} & Tình huống ngoại lệ & 24 tình huống đặc thù và ngoại lệ thực tế phát sinh trong vận hành quán bia hơi. \\
-  \texttt{B1}--\texttt{B19} & Chức năng bắt buộc & 19 nhóm chức năng cốt lõi bắt buộc phải hoàn thiện (đạt 19/19, phủ đủ 17 nghiệp vụ). \\
-  \texttt{N1}--\texttt{N14} & Chức năng nên có & 14 chức năng mở rộng gia tăng giá trị thực tiễn cho quán bia hơi (hoàn thiện 12/14; lược bỏ chia đều trong \texttt{N4} theo \texttt{D15}, để mở rộng \texttt{N6} và \texttt{N10}). \\
-  \texttt{R1}--\texttt{R11} & Quy tắc nghiệp vụ (\textit{Rules}) & 11 luật nghiệp vụ cốt lõi được cưỡng chế trực tiếp tại tầng điều khiển máy chủ và CSDL. \\
-  \texttt{D1}--\texttt{D15} & Quyết định thiết kế & 15 quyết định chốt phương án phân tích -- thiết kế và giới hạn phạm vi của nhóm. \\
-  \texttt{P1}--\texttt{P7} & Quyết định ngoại lệ phụ & 7 quyết định xử lý các tình huống biên phát hiện trong quá trình đặc tả chi tiết Use Case. \\
-  \texttt{UC01}--\texttt{UC25} & Ca sử dụng (\textit{Use Case}) & Mã định danh các ca sử dụng của hệ thống (24 Use Case đã cài đặt; \texttt{UC23} để hướng phát triển). \\
+  \texttt{V1}--\texttt{V13} & Vấn đề / Tồn tại & 13 tồn tại phổ biến của phương thức ghi giấy, truyền miệng và đếm cốc thủ công. \\
+  \texttt{T1}--\texttt{T24} & Tình huống ngoại lệ & 22 tình huống ngoại lệ nghiệp vụ tại quán (\texttt{T1}--\texttt{T22}) và 2 bài toán vận hành đa thiết bị (\texttt{T23}--\texttt{T24}). \\
+  \texttt{R1}--\texttt{R11} & Quy tắc nghiệp vụ (\textit{Rules}) & 11 luật nghiệp vụ cốt lõi được kiểm soát thống nhất trên toàn hệ thống. \\
+  \texttt{D1}--\texttt{D15} & Quy ước phạm vi \& nghiệp vụ & Các quy ước giới hạn phạm vi nghiệp vụ và quyết định chuẩn hóa luồng xử lý. \\
+  \texttt{P1}--\texttt{P7} & Quy ước tình huống biên & 7 quy ước xử lý các tình huống biên trong đặc tả Use Case. \\
+  \texttt{UC01}--\texttt{UC25} & Ca sử dụng (\textit{Use Case}) & Mã định danh các ca sử dụng của hệ thống (24 Use Case thuộc phạm vi triển khai; \texttt{UC23} để hướng phát triển). \\
   \midrule
   \multicolumn{3}{l}{\textbf{\color{hustdark}B. Chữ viết tắt phương pháp luận và kỹ thuật công nghệ}} \\
   \midrule

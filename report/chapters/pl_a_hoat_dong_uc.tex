@@ -21,7 +21,7 @@ Phụ lục này trình bày đầy đủ \textbf{12 biểu đồ hoạt động
 \section{\texttt{NV02} -- Đón khách và bố trí bàn}
 \label{sec:pl-a2-nv02}
 
-Khi đón nhóm khách mới, phục vụ nhập số lượng khách để hệ thống gợi ý bàn \texttt{Trong} đủ ghế thuộc khu phụ trách (hoặc chọn ghép nhiều bàn trống cho đoàn khách đông), tạo lượt phục vụ mới và chuyển trạng thái bàn sang \texttt{CoKhach} (Hình~\ref{fig:pl-nv02}).
+Khi đón nhóm khách mới, phục vụ nhập số lượng khách để hệ thống gợi ý bàn đang ``Trống'' đủ chỗ ngồi thuộc khu vực phụ trách (hoặc chọn ghép nhiều bàn trống cho đoàn khách đông), khởi tạo lượt phục vụ mới và chuyển trạng thái bàn sang ``Có khách'' (Hình~\ref{fig:pl-nv02}).
 
 \hinhminhhoa[0.92\textwidth]{NV02_DonKhach.png}{Biểu đồ hoạt động \texttt{NV02} -- Đón khách và bố trí bàn}{fig:pl-nv02}
 
@@ -29,7 +29,7 @@ Khi đón nhóm khách mới, phục vụ nhập số lượng khách để hệ
 \section{\texttt{NV03} -- Giới thiệu thực đơn}
 \label{sec:pl-a3-nv03}
 
-Phục vụ tra cứu thực đơn số theo từng danh mục (bia hơi, bia chai/lon, món nhắm\dots), giới thiệu các món đặc sản được gắn nhãn nổi bật và mở phóng to ảnh món ăn thực tế khi khách cần tham khảo; các món đã hết hàng tự động được ẩn khỏi màn hình gọi món (Hình~\ref{fig:pl-nv03}).
+Phục vụ tra cứu thực đơn theo từng nhóm món (bia hơi, bia chai/lon, món nhắm\dots), giới thiệu các món đặc sản được gắn nhãn nổi bật và mở phóng to ảnh món ăn thực tế khi khách cần tham khảo; các món đang tạm hết hàng tự động được ẩn khỏi màn hình gọi món (Hình~\ref{fig:pl-nv03}).
 
 \hinhminhhoa[0.90\textwidth]{NV03_GioiThieu.png}{Biểu đồ hoạt động \texttt{NV03} -- Giới thiệu thực đơn}{fig:pl-nv03}
 
@@ -37,7 +37,7 @@ Phục vụ tra cứu thực đơn số theo từng danh mục (bia hơi, bia ch
 \section{\texttt{NV06} -- Món không thể phục vụ (Báo hết món)}
 \label{sec:pl-a4-nv06}
 
-Khi phát hiện hết nguyên liệu hoặc hết thùng bia giữa ca, Bếp hoặc Quầy bia kích hoạt thao tác \textit{Hết món}: hệ thống đặt \texttt{ConPhucVu = 0} để ẩn món tức thời, đồng thời tự động chuyển toàn bộ các dòng món đó đang chờ làm (\texttt{DaDat}) sang \texttt{KhongPhucVu} và đẩy cảnh báo cho phục vụ ra mời khách đổi món (Hình~\ref{fig:pl-nv06}).
+Khi phát hiện hết nguyên liệu hoặc hết thùng bia giữa ca, Bếp hoặc Quầy bia kích hoạt thao tác \textit{Báo hết món}: hệ thống lập tức ẩn món khỏi thực đơn gọi món, đồng thời tự động chuyển toàn bộ các dòng món đó đang nằm chờ ở trạng thái ``Đã đặt'' sang ``Không phục vụ'' (không tính tiền) và gửi cảnh báo cho phục vụ ra mời khách đổi món (Hình~\ref{fig:pl-nv06}).
 
 \hinhminhhoa[0.92\textwidth]{NV06_HetMon.png}{Biểu đồ hoạt động \texttt{NV06} -- Báo hết món giữa ca}{fig:pl-nv06}
 
@@ -45,7 +45,7 @@ Khi phát hiện hết nguyên liệu hoặc hết thùng bia giữa ca, Bếp h
 \section{\texttt{NV08} -- Chăm sóc bàn}
 \label{sec:pl-a5-nv08}
 
-Trong suốt bữa ăn, các yêu cầu hỗ trợ không tính tiền của khách (xin thêm đá, thêm cốc, khăn giấy, bát đũa, dọn bớt vỏ chai\dots) được phục vụ ghi nhận nhanh vào danh sách chăm sóc loại \texttt{ChamSoc} và đánh dấu hoàn tất sau khi đáp ứng (Hình~\ref{fig:pl-nv08}).
+Trong suốt bữa ăn, các yêu cầu hỗ trợ không tính tiền của khách (xin thêm đá, thêm cốc, khăn giấy, bát đũa, dọn bớt vỏ chai\dots) được phục vụ ghi nhận nhanh vào danh sách yêu cầu chăm sóc bàn và đánh dấu hoàn tất ngay sau khi đáp ứng (Hình~\ref{fig:pl-nv08}).
 
 \hinhminhhoa[0.88\textwidth]{NV08_ChamSoc.png}{Biểu đồ hoạt động \texttt{NV08} -- Ghi nhận và xử lý yêu cầu chăm sóc bàn}{fig:pl-nv08}
 
@@ -53,7 +53,7 @@ Trong suốt bữa ăn, các yêu cầu hỗ trợ không tính tiền của kh�
 \section{\texttt{NV09} -- Gọi bổ sung món}
 \label{sec:pl-a6-nv09}
 
-Mỗi lần bàn khách gọi thêm đồ nhắm hoặc gọi tiếp bia, hệ thống sinh một \texttt{PhieuOrder} mới gắn vào cùng lượt phục vụ đang mở (hoặc dùng nút \texttt{+1} một chạm cho các món bia bàn đã gọi) và tự động định tuyến xuống Bếp/Quầy (Hình~\ref{fig:pl-nv09}).
+Mỗi lần bàn khách gọi thêm đồ nhắm hoặc gọi tiếp bia, hệ thống tạo một phiếu gọi món bổ sung gắn vào cùng lượt phục vụ đang mở (hỗ trợ thao tác gọi thêm nhanh các loại bia bàn đang dùng) và tự động phân luồng chế biến tới Bếp hoặc Quầy bia (Hình~\ref{fig:pl-nv09}).
 
 \hinhminhhoa[0.92\textwidth]{NV09_GoiThem.png}{Biểu đồ hoạt động \texttt{NV09} -- Gọi bổ sung món trong lượt phục vụ}{fig:pl-nv09}
 
@@ -61,7 +61,7 @@ Mỗi lần bàn khách gọi thêm đồ nhắm hoặc gọi tiếp bia, hệ t
 \section{\texttt{NV10} -- Thay đổi và hủy món}
 \label{sec:pl-a7-nv10}
 
-Luồng đổi/hủy món phân nhánh chặt theo quy tắc \texttt{R2}: món còn ở \texttt{DaDat} cho phép sửa hoặc hủy ngay sang \texttt{DaHuy}; món đang \texttt{DangChuanBi} phải chuyển sang \texttt{ChoHuy} chờ Bếp/Quầy xác nhận hoặc từ chối; món đã \texttt{SanSang} hoặc \texttt{DaPhucVu} không được hủy mà chuyển sang quy trình xử lý sự cố (Hình~\ref{fig:pl-nv10}).
+Luồng đổi/hủy món phân nhánh chặt theo quy tắc \texttt{R2}: món còn ở trạng thái ``Đã đặt'' được phép chỉnh sửa hoặc hủy ngay sang ``Đã hủy''; món đang ``Đang chuẩn bị'' phải chuyển sang ``Chờ hủy'' để Bếp/Quầy xác nhận đồng ý hoặc từ chối; món đã ``Sẵn sàng'' hoặc ``Đã phục vụ'' không được hủy trực tiếp mà chuyển sang quy trình xử lý sự cố (Hình~\ref{fig:pl-nv10}).
 
 \hinhminhhoa[0.94\textwidth]{NV10_DoiHuyMon.png}{Biểu đồ hoạt động \texttt{NV10} -- Thay đổi và hủy món theo trạng thái chế biến}{fig:pl-nv10}
 
@@ -69,7 +69,7 @@ Luồng đổi/hủy món phân nhánh chặt theo quy tắc \texttt{R2}: món c
 \section{\texttt{NV11} -- Xử lý sự cố phục vụ}
 \label{sec:pl-a8-nv11}
 
-Khi phát sinh món làm sai, thiếu định lượng, ra quá chậm hoặc không đạt chất lượng, phục vụ lập phiếu sự cố để Quản lý tiếp nhận và chốt đóng theo một trong bốn phương án (làm lại món, trả món không tính tiền, giảm giá bù sự cố 1--100\%, hoặc xử lý tại chỗ), đồng bộ kết quả sang Phục vụ và Thu ngân (Hình~\ref{fig:pl-nv11}).
+Khi phát sinh món làm sai, thiếu định lượng, ra quá chậm hoặc không đạt chất lượng, phục vụ lập phiếu sự cố để Quản lý tiếp nhận và chốt đóng theo một trong bốn phương án (làm lại món, trả lại món không tính tiền, giảm giá bù sự cố 1--100\%, hoặc đã xử lý ổn thỏa tại chỗ), đồng bộ kết quả sang Phục vụ và Thu ngân (Hình~\ref{fig:pl-nv11}).
 
 \hinhminhhoa[0.94\textwidth]{NV11_SuCo.png}{Biểu đồ hoạt động \texttt{NV11} -- Lập và xử lý phiếu sự cố phục vụ}{fig:pl-nv11}
 
@@ -77,7 +77,7 @@ Khi phát sinh món làm sai, thiếu định lượng, ra quá chậm hoặc kh
 \section{\texttt{NV12} -- Quản lý phục vụ nhiều bàn (Xếp hạng ưu tiên)}
 \label{sec:pl-a9-nv12}
 
-Để hỗ trợ một nhân viên phục vụ bao quát đồng thời 6--8 bàn trong giờ cao điểm, hệ thống liên tục đánh giá và xếp hạng các bàn đang mở theo thứ tự ưu tiên giảm dần: bàn có món \texttt{SanSang} chờ bưng $>$ bàn đang có sự cố mở $>$ bàn có món chờ quá 15 phút $>$ các bàn còn lại (Hình~\ref{fig:pl-nv12}).
+Để hỗ trợ một nhân viên phục vụ bao quát đồng thời 6--8 bàn trong giờ cao điểm, hệ thống liên tục đánh giá và xếp hạng các bàn đang mở theo thứ tự ưu tiên giảm dần: bàn có món ``Sẵn sàng'' chờ mang ra $>$ bàn đang có sự cố chờ giải quyết $>$ bàn có món chờ quá 15 phút $>$ các bàn còn lại (Hình~\ref{fig:pl-nv12}).
 
 \hinhminhhoa[0.90\textwidth]{NV12_NhieuBan.png}{Biểu đồ hoạt động \texttt{NV12} -- Điều phối và xếp hạng bàn cần ưu tiên}{fig:pl-nv12}
 
@@ -85,7 +85,7 @@ Khi phát sinh món làm sai, thiếu định lượng, ra quá chậm hoặc kh
 \section{\texttt{NV15} -- Kết thúc lượt và giải phóng bàn}
 \label{sec:pl-a10-nv15}
 
-Sau khi hóa đơn của lượt đã đạt trạng thái \texttt{DaThanhToan} (quy tắc \texttt{R5}), Thu ngân hoặc Quản lý thực hiện đóng lượt phục vụ (\texttt{DaDong}), ghi nhận thời điểm \texttt{GioRa}/\texttt{DenLuc} và chuyển đồng loạt các bàn thuộc lượt sang trạng thái \texttt{ChoDon} (Hình~\ref{fig:pl-nv15}).
+Sau khi hóa đơn của lượt đã đạt trạng thái ``Đã thanh toán'' (quy tắc \texttt{R5}), Thu ngân hoặc Quản lý thực hiện đóng lượt phục vụ sang ``Đã đóng'', ghi nhận thời điểm khách rời bàn và chuyển đồng loạt các bàn thuộc lượt sang trạng thái ``Chờ dọn'' (Hình~\ref{fig:pl-nv15}).
 
 \hinhminhhoa[0.90\textwidth]{NV15_KetThucBan.png}{Biểu đồ hoạt động \texttt{NV15} -- Kết thúc lượt phục vụ và giải phóng bàn}{fig:pl-nv15}
 
@@ -93,7 +93,7 @@ Sau khi hóa đơn của lượt đã đạt trạng thái \texttt{DaThanhToan} 
 \section{\texttt{NV16} -- Bàn giao và xác nhận dọn bàn}
 \label{sec:pl-a11-nv16}
 
-Nhân viên dọn bàn nhận tín hiệu bàn chuyển sang \texttt{ChoDon} trên điện thoại kèm số phút đã chờ, tiến hành thu dọn cốc vỏ, lau sạch mặt bàn và bấm \textit{Đã dọn} trên từng bàn để trả trạng thái bàn về \texttt{Trong} sẵn sàng đón lượt khách mới (Hình~\ref{fig:pl-nv16}).
+Nhân viên dọn bàn nhận thông báo bàn chuyển sang trạng thái ``Chờ dọn'' kèm số phút đã chờ, tiến hành thu gom cốc vỏ, lau sạch mặt bàn và bấm xác nhận hoàn tất dọn sạch trên từng bàn để trả trạng thái bàn về ``Trống'' sẵn sàng đón lượt khách mới (Hình~\ref{fig:pl-nv16}).
 
 \hinhminhhoa[0.88\textwidth]{NV16_DonBan.png}{Biểu đồ hoạt động \texttt{NV16} -- Bàn giao và xác nhận dọn bàn}{fig:pl-nv16}
 
@@ -101,7 +101,7 @@ Nhân viên dọn bàn nhận tín hiệu bàn chuyển sang \texttt{ChoDon} tr�
 \section{\texttt{NV17} -- Bàn giao và kết thúc ca làm việc}
 \label{sec:pl-a12-nv17}
 
-Khi kết thúc ca làm việc mà trong khu vực vẫn còn bàn khách đang ngồi dở, nhân viên phục vụ ca trước rà soát danh sách lượt, món chưa lên và hóa đơn treo, chọn nhân viên nhận ca hợp lệ để hệ thống chuyển toàn bộ quyền phụ trách (\texttt{LuotPhucVu.MaNV}) và lưu biên bản \texttt{BanGiaoCa} (Hình~\ref{fig:pl-nv17}).
+Khi kết thúc ca làm việc mà trong khu vực vẫn còn bàn khách đang ngồi dở, nhân viên phục vụ ca trước rà soát danh sách lượt bàn, các món chưa lên hết và hóa đơn chưa thanh toán, chọn nhân viên nhận ca hợp lệ để hệ thống chuyển toàn bộ trách nhiệm phụ trách và lưu biên bản bàn giao ca (Hình~\ref{fig:pl-nv17}).
 
 \hinhminhhoa[0.92\textwidth]{NV17_BanGiaoCa.png}{Biểu đồ hoạt động \texttt{NV17} -- Bàn giao và kết thúc ca làm việc}{fig:pl-nv17}
 
@@ -111,12 +111,12 @@ Khi kết thúc ca làm việc mà trong khu vực vẫn còn bàn khách đang 
 \chapter{Đặc tả ngắn 16 Use Case còn lại}
 \label{app:uc-phu}
 
-Tám Use Case cốt lõi (\texttt{UC05}, \texttt{UC07}, \texttt{UC10}, \texttt{UC12}, \texttt{UC13}, \texttt{UC15}, \texttt{UC18}, \texttt{UC19}) đã được đặc tả chi tiết từng bước tại Mục~\ref{subsec:2.4.3-8-uc-chinh} (Chương~\ref{chap:dac-ta}). Bảng~\ref{tab:pl-16-uc-phu} dưới đây đặc tả đầy đủ tiền điều kiện, luồng xử lý chính, hậu điều kiện và các nhánh thay thế/ngoại lệ của \textbf{16 Use Case còn lại} đã cài đặt trong hệ thống (kèm dòng ghi chú cho \texttt{UC23} thuộc phạm vi hướng phát triển).
+Tám Use Case cốt lõi (\texttt{UC05}, \texttt{UC07}, \texttt{UC10}, \texttt{UC12}, \texttt{UC13}, \texttt{UC15}, \texttt{UC18}, \texttt{UC19}) đã được đặc tả chi tiết từng bước tại Mục~\ref{subsec:2.4.3-8-uc-chinh} (Chương~\ref{chap:dac-ta}). Bảng~\ref{tab:pl-16-uc-phu} dưới đây đặc tả dưới góc nhìn hộp đen tiền điều kiện, luồng sự kiện chính, hậu điều kiện và các nhánh thay thế/ngoại lệ của \textbf{16 Use Case còn lại} trong phạm vi hệ thống (kèm dòng ghi chú cho \texttt{UC23} thuộc hướng phát triển).
 
 {\footnotesize
 \setlength{\tabcolsep}{4.5pt}
 \begin{longtable}{L{2.05cm} L{1.95cm} L{3.65cm} L{2.65cm} L{3.9cm}}
-  \caption{Đặc tả tóm tắt 16 Use Case còn lại (và ghi chú \texttt{UC23} ngoài phạm vi cài đặt)}
+  \caption{Đặc tả tóm tắt 16 Use Case còn lại (và ghi chú \texttt{UC23} ngoài phạm vi triển khai)}
   \label{tab:pl-16-uc-phu} \\
   \toprule
   \textbf{Mã \& Tên UC} & \textbf{Tiền điều kiện} & \textbf{Luồng sự kiện chính} & \textbf{Hậu điều kiện} & \textbf{Luồng thay thế \& ngoại lệ} \\
@@ -136,38 +136,38 @@ Tám Use Case cốt lõi (\texttt{UC05}, \texttt{UC07}, \texttt{UC10}, \texttt{U
   \bottomrule
   \endlastfoot
 
-  \textbf{\texttt{UC01}} \newline Đăng nhập & Đã được cấp tài khoản. & Nhập \texttt{TenDangNhap}, mật khẩu $\rightarrow$ máy chủ đối chiếu \texttt{bcrypt} \& trạng thái $\rightarrow$ khởi tạo phiên và điều hướng theo \texttt{VaiTro}. & Có phiên đăng nhập hợp lệ trong \texttt{express-\allowbreak session}. & Sai thông tin hoặc nhân viên đang \texttt{NghiViec}: từ chối bằng thông báo chung. Đăng xuất: hủy phiên ngay. \\
+  \textbf{\texttt{UC01}} \newline Đăng nhập & Người dùng đã được cấp tài khoản. & Nhập tên đăng nhập và mật khẩu $\rightarrow$ hệ thống đối chiếu thông tin xác thực và tình trạng làm việc $\rightarrow$ khởi tạo phiên làm việc và chuyển tới phân hệ đúng vai trò. & Người dùng đăng nhập thành công vào không gian làm việc theo vai trò. & Sai thông tin hoặc nhân viên đang ở trạng thái ``Nghỉ việc'': từ chối truy cập. Đăng xuất: kết thúc phiên làm việc ngay. \\
   \midrule
-  \textbf{\texttt{UC02}} \newline Quản lý món & Đã đăng nhập quyền Quản lý \textit{(bật/tắt: thêm Bếp, Quầy)}. & Xem danh sách thực đơn kèm ảnh món $\rightarrow$ thêm hoặc sửa thông tin món, tải/đổi ảnh $\rightarrow$ kiểm tra hợp lệ $\rightarrow$ lưu CSDL. & Bảng \texttt{MonAn} và tệp ảnh tĩnh được cập nhật. & \texttt{DonGia} nguyên dương; không xóa món (ngừng bán qua \texttt{ConPhucVu = 0}); sửa giá không đổi món đã gọi (\texttt{R9}); ảnh lưu tại \texttt{mon-<MaMon>.jpg}; tắt bán chuyển dòng \texttt{DaDat} sang \texttt{KhongPhucVu} (\texttt{R8}). \\
+  \textbf{\texttt{UC02}} \newline Quản lý món & Đã đăng nhập quyền Quản lý \textit{(bật/tắt bán: thêm Bếp, Quầy)}. & Xem danh sách thực đơn kèm hình ảnh $\rightarrow$ thêm mới hoặc cập nhật thông tin món, hình ảnh và tình trạng phục vụ $\rightarrow$ kiểm tra hợp lệ và lưu lại. & Danh mục món ăn, hình ảnh minh họa và tình trạng phục vụ được cập nhật. & Đơn giá phải nguyên dương; không xóa món đã có lịch sử gọi (\texttt{D13}); đổi giá không ảnh hưởng món đã đặt trước đó (\texttt{R9}); ngừng bán tự chuyển món đang ``Đã đặt'' sang ``Không phục vụ'' (\texttt{R8}). \\
   \midrule
-  \textbf{\texttt{UC03}} \newline Phân công ca & Có dữ liệu ca, khu vực và nhân viên \texttt{DangLam}. & Chọn tuần $\rightarrow$ xem lưới lịch Thứ Hai -- Chủ Nhật kèm số vị trí trống $\rightarrow$ chọn nhân viên/ngày $\rightarrow$ gán ca (Phục vụ chọn thêm khu) $\rightarrow$ lưu ngay. & Mỗi ca trực là 01 bản ghi \texttt{PhanCong}; phục vụ thấy khu trực ở \texttt{UC04}. & Trùng (\texttt{MaNV, MaCa, NgayLam}): cập nhật dòng cũ; ngày quá khứ chỉ xem; Thu ngân \& Dọn bàn để \texttt{MaKV = NULL}; hỗ trợ chép lịch tuần trước khi tuần mới chưa có dữ liệu (\texttt{D14}). \\
+  \textbf{\texttt{UC03}} \newline Phân công ca & Có sẵn danh sách ca, khu vực và nhân viên đang làm việc. & Chọn tuần làm việc $\rightarrow$ xem bảng lịch Thứ Hai -- Chủ Nhật kèm số vị trí cần bố trí $\rightarrow$ chọn nhân viên theo ngày/ca (Phục vụ chọn thêm khu vực) $\rightarrow$ lưu lịch. & Lịch phân công trực ca trong tuần được ghi nhận để áp dụng khi nhân viên nhận ca (\texttt{UC04}). & Gán lại nhân viên đã có ca: cập nhật phân công hiện có; ngày đã qua chỉ cho phép xem; hỗ trợ sao chép nhanh lịch từ tuần trước sang tuần mới (\texttt{D14}). \\
   \midrule
-  \textbf{\texttt{UC04}} \newline Nhận ca & Phục vụ đã được phân công ca. & Đăng nhập $\rightarrow$ mở trang \texttt{/phuc-vu} xem khu được giao, sơ đồ bàn và ghi chú bàn giao từ ca trước. & Không làm thay đổi dữ liệu CSDL. & Chưa được phân công trong ca hiện tại: hiển thị thông báo liên hệ Quản lý và khóa thao tác mở bàn (\texttt{R6}). \\
+  \textbf{\texttt{UC04}} \newline Nhận ca & Phục vụ đã có lịch phân công trực ca. & Đăng nhập đầu ca $\rightarrow$ mở màn hình nhận ca để xem khu vực được giao, trạng thái sơ đồ bàn và lời dặn bàn giao từ ca trước. & Nhân viên nắm rõ phạm vi bàn phụ trách và các lưu ý bàn giao. & Chưa được phân công lịch trực trong ca hiện tại: hiển thị thông báo nhắc liên hệ Quản lý và khóa thao tác mở bàn (\texttt{R6}). \\
   \midrule
-  \textbf{\texttt{UC06}} \newline Xem sơ đồ / dashboard bàn & Đã đăng nhập quyền Phục vụ hoặc Quản lý. & Chọn khu vực $\rightarrow$ xem thẻ bàn theo màu trạng thái, số khách, số phút ngồi; chuyển tab \textit{Cần ưu tiên} xem thứ tự khẩn cấp. & Không làm thay đổi dữ liệu CSDL. & Thứ tự ưu tiên: có món \texttt{SanSang} $>$ có sự cố mở $>$ có món chờ $> 15$ phút $>$ bàn còn lại. Bàn ghép hiện huy hiệu \texttt{Gộp 3+4}; Quản lý thấy nhãn ``Ca hiện tại''. \\
+  \textbf{\texttt{UC06}} \newline Xem sơ đồ / bảng theo dõi bàn & Đã đăng nhập quyền Phục vụ hoặc Quản lý. & Chọn khu vực $\rightarrow$ quan sát sơ đồ bàn theo màu trạng thái, số khách, thời gian đã ngồi; chuyển sang mục \textit{Bàn cần ưu tiên} để xem thứ tự khẩn cấp. & Không làm thay đổi dữ liệu nghiệp vụ. & Thứ tự ưu tiên: bàn có món ``Sẵn sàng'' $>$ bàn đang có sự cố $>$ bàn có món chờ quá 15 phút $>$ các bàn còn lại; hiển thị rõ ký hiệu nhận biết đối với các bàn đang ghép chung. \\
   \midrule
-  \textbf{\texttt{UC08}} \newline Chuyển bàn & Lượt đang \texttt{DangPhucVu}; có bàn đích \texttt{Trong} đủ ghế. & Mở chi tiết lượt $\rightarrow$ chọn \textit{Chuyển bàn} $\rightarrow$ chọn bàn trống đích $\rightarrow$ đóng dòng bàn cũ (\texttt{DenLuc}) và thêm dòng bàn mới. & Toàn bộ món đi theo lượt; bàn đích sang \texttt{CoKhach}; bàn cũ sang \texttt{ChoDon}. & Phục vụ chỉ chuyển sang bàn cùng khu trực (\texttt{P6}), Quản lý chuyển liên khu; bàn đích vừa bị người khác mở trước $\rightarrow$ báo \textit{lỗi ghi đè} (\texttt{HTTP 409}). \\
+  \textbf{\texttt{UC08}} \newline Chuyển bàn & Lượt đang ``Đang phục vụ''; có bàn đích ``Trống'' đủ ghế. & Mở thông tin lượt bàn $\rightarrow$ chọn \textit{Chuyển bàn} $\rightarrow$ chọn bàn trống đích đủ chỗ ngồi và xác nhận chuyển. & Toàn bộ món đã gọi chuyển theo lượt sang bàn mới (``Có khách''); bàn cũ chuyển sang ``Chờ dọn''. & Phục vụ chỉ chuyển sang bàn cùng khu vực trực (\texttt{P5, P6}), Quản lý được chuyển liên khu; bàn đích vừa được người khác mở trước $\rightarrow$ cảnh báo xung đột dữ liệu (\texttt{T24}). \\
   \midrule
-  \textbf{\texttt{UC09}} \newline Dọn bàn & Có bàn ở trạng thái \texttt{ChoDon}. & Mở \texttt{/don-ban} xem danh sách bàn chờ dọn kèm số phút chờ $\rightarrow$ dọn sạch $\rightarrow$ bấm \textit{Đã dọn}. & \texttt{Ban.TrangThai} chuyển về \texttt{Trong}, phát \texttt{table:status}. & Với lượt ghép nhiều bàn: xác nhận dọn sạch độc lập trên từng bàn (\texttt{D11}); bàn đã được người khác bấm trước $\rightarrow$ \textit{lỗi ghi đè}. \\
+  \textbf{\texttt{UC09}} \newline Dọn bàn & Có bàn đang ở trạng thái ``Chờ dọn''. & Mở danh sách bàn chờ dọn kèm số phút đã chờ $\rightarrow$ thu dọn vệ sinh bàn $\rightarrow$ bấm xác nhận \textit{Đã dọn}. & Trạng thái bàn chuyển về ``Trống'' và đồng bộ ngay lên sơ đồ bàn. & Với lượt ghép nhiều bàn: xác nhận hoàn tất dọn sạch độc lập trên từng bàn (\texttt{D11}); bàn vừa được đồng nghiệp xác nhận trước $\rightarrow$ cảnh báo xung đột dữ liệu. \\
   \midrule
-  \textbf{\texttt{UC11}} \newline Gọi thêm & Lượt đang \texttt{DangPhucVu} (hoặc mở lại theo \texttt{R11}). & Trên trang chi tiết bàn bấm nút \texttt{+1} ở món bia đang uống hoặc mở thực đơn chọn thêm món $\rightarrow$ xác nhận gửi. & Sinh thêm \texttt{PhieuOrder} mới trong cùng \texttt{MaLuot}, tự định tuyến Bếp/Quầy. & Món vừa hết hàng: từ chối lưu phiếu (\texttt{R8}). Bàn đang \texttt{ChoThanhToan} chưa thu tiền: tự hủy hóa đơn tạm và mở lại lượt trước (\texttt{R11}); đã thu tiền: chặn (\texttt{P2}). \\
+  \textbf{\texttt{UC11}} \newline Gọi thêm & Lượt đang ``Đang phục vụ'' (hoặc mở lại theo \texttt{R11}). & Tại chi tiết bàn đang ngồi, chọn gọi thêm nhanh loại bia khách đang dùng hoặc mở thực đơn chọn thêm món mới $\rightarrow$ xác nhận gửi. & Phiếu gọi món bổ sung được ghi nhận vào cùng lượt phục vụ và phân luồng tới Bếp/Quầy. & Món vừa hết hàng: từ chối gửi phiếu (\texttt{R8}). Bàn đang ``Chờ thanh toán'' chưa thu tiền: tự hủy hóa đơn tạm và mở lại lượt (\texttt{R11}); đã thu một phần tiền: chặn mở lại (\texttt{P2}). \\
   \midrule
-  \textbf{\texttt{UC14}} \newline Báo hết món & Món thuộc bộ phận đang có \texttt{ConPhucVu = 1}. & Trên màn hình Bếp/Quầy chọn tab thực đơn bộ phận $\rightarrow$ bấm \textit{Hết món} $\rightarrow$ xác nhận. & \texttt{ConPhucVu = 0}; mọi dòng \texttt{DaDat} chuyển \texttt{KhongPhucVu}; phát \texttt{item:\allowbreak unavailable}. & Bếp và Quầy chỉ được báo hết/mở bán lại món đúng \texttt{NoiCheBien} của mình; các dòng đang \texttt{DangChuanBi} hoặc đã xong giữ nguyên trạng thái. \\
+  \textbf{\texttt{UC14}} \newline Báo hết món & Món thuộc bộ phận đang ở tình trạng còn phục vụ. & Trên màn hình Bếp hoặc Quầy bia, mở danh sách món của bộ phận $\rightarrow$ chọn thao tác \textit{Báo hết món} và xác nhận. & Món tạm ngừng phục vụ, các dòng đang ``Đã đặt'' chuyển sang ``Không phục vụ'' và báo ngay cho Phục vụ (\texttt{R8}). & Bếp và Quầy bia chỉ được báo hết hoặc mở bán lại các món thuộc phạm vi chế biến của bộ phận mình; các món đã ``Đang chuẩn bị'' hoặc đã xong giữ nguyên trạng thái. \\
   \midrule
-  \textbf{\texttt{UC16}} \newline Ghi nhận yêu cầu chăm sóc & Lượt phục vụ đang mở. & Chọn bàn $\rightarrow$ nhập nội dung chăm sóc phát sinh (đá, cốc, khăn\dots) $\rightarrow$ lưu $\rightarrow$ thực hiện xong bấm đánh dấu hoàn tất. & Bản ghi \texttt{YeuCauSuCo} loại \texttt{ChamSoc} chuyển \texttt{Moi} $\rightarrow$ \texttt{DaXuLy}. & Các yêu cầu có tính tiền không nhập tại đây mà phải lập phiếu gọi bổ sung qua \texttt{UC11}. \\
+  \textbf{\texttt{UC16}} \newline Ghi nhận yêu cầu chăm sóc & Lượt phục vụ đang mở. & Chọn bàn khách $\rightarrow$ ghi nhận nhanh yêu cầu hỗ trợ không tính tiền (thêm đá, cốc, khăn giấy\dots) $\rightarrow$ đáp ứng xong bấm đánh dấu hoàn tất. & Yêu cầu chăm sóc bàn được ghi nhận và chuyển sang trạng thái ``Đã xử lý''. & Các yêu cầu gọi thêm đồ ăn, thức uống có tính tiền không nhập tại đây mà thực hiện qua chức năng gọi bổ sung (\texttt{UC11}). \\
   \midrule
-  \textbf{\texttt{UC17}} \newline Xử lý sự cố & Lượt phục vụ đang mở. & Phục vụ lập phiếu (loại sự cố, mô tả, dòng món liên quan) $\rightarrow$ Quản lý nhận xử lý (\texttt{DangXuLy}) $\rightarrow$ chọn 1 trong 4 phương án và đóng phiếu (\texttt{DaXuLy}). & Đồng bộ \texttt{CachXuLy} sang Phục vụ; nếu giảm giá 1--100\% thì đẩy ghi chú sang Thu ngân \& tự gắn \texttt{MaNVDuyetGiam}. & Trả món chuyển \texttt{SanSang}/\texttt{DaPhucVu} $\rightarrow$ \texttt{TraLai} (không tính tiền); làm lại gọi phiếu mới tính tiền (\texttt{P3}); chốt ``không bù trừ'' sẽ khóa lý do \textit{Bù sự cố} ở Thu ngân nếu không còn phiếu bù trừ nào khác. \\
+  \textbf{\texttt{UC17}} \newline Xử lý sự cố & Lượt phục vụ đang mở. & Phục vụ lập phiếu sự cố (nhóm sự cố, mô tả, món liên quan) $\rightarrow$ Quản lý tiếp nhận (``Đang xử lý'') $\rightarrow$ chốt 1 trong 4 phương án giải quyết và đóng phiếu (``Đã xử lý''). & Kết quả xử lý đồng bộ về Phục vụ; nếu phê duyệt giảm giá 1--100\% thì tự động chuyển sang hóa đơn tại Thu ngân (\texttt{R10}). & Phương án trả món chuyển món ``Sẵn sàng''/``Đã phục vụ'' sang ``Trả lại'' (không tính tiền); làm lại món sẽ lập phiếu gọi mới (\texttt{P3}); chốt ``không bù trừ'' sẽ khóa lý do giảm bù sự cố ở Thu ngân. \\
   \midrule
-  \textbf{\texttt{UC20}} \newline Đóng lượt & Hóa đơn đã \texttt{DaThanhToan} (\texttt{R5}) hoặc ngoại lệ khách bỏ về. & Thu ngân hoặc Quản lý chọn lượt đã thanh toán $\rightarrow$ bấm \textit{Đóng lượt} $\rightarrow$ xác nhận giải phóng bàn. & Lượt sang \texttt{DaDong}, ghi \texttt{GioRa}, điền \texttt{DenLuc}, các bàn chuyển sang \texttt{ChoDon}. & Nhánh $\ll$\texttt{extend}$\gg$ \textit{Khách bỏ về} (\texttt{N7}, chỉ Quản lý khi chưa có khoản thu): bắt buộc nhập lý do $\rightarrow$ lượt sang \texttt{BoVe}, tự hủy món dở \& hóa đơn tạm, sinh phiếu sự cố thất thoát (\texttt{P7}). \\
+  \textbf{\texttt{UC20}} \newline Đóng lượt & Hóa đơn đã ``Đã thanh toán'' (\texttt{R5}) hoặc ngoại lệ khách bỏ về. & Thu ngân hoặc Quản lý chọn lượt bàn đã tất toán $\rightarrow$ chọn thao tác \textit{Đóng lượt} và xác nhận giải phóng bàn. & Lượt phục vụ chuyển sang ``Đã đóng'', ghi nhận giờ khách ra và chuyển đồng loạt các bàn sang ``Chờ dọn''. & Nhánh $\ll$\texttt{extend}$\gg$ \textit{Khách bỏ về} (chỉ Quản lý khi hóa đơn chưa thu tiền): bắt buộc nhập lý do $\rightarrow$ lượt sang ``Bỏ về'', tự hủy món dở \& hóa đơn tạm, lưu phiếu ghi nhận thất thoát (\texttt{P7}). \\
   \midrule
-  \textbf{\texttt{UC21}} \newline Xem báo cáo thống kê & Đã đăng nhập quyền Quản lý. & Mở \texttt{/quan-ly/bao-cao} $\rightarrow$ chọn kỳ (ngày, tuần, tháng, quý, năm) $\rightarrow$ xem doanh thu, top 5 món bán chạy, sản lượng bia, món hủy/trả. & Không làm thay đổi dữ liệu CSDL (hoặc tải về tệp CSV). & Chỉ tổng hợp hóa đơn \texttt{DaThanhToan}; kỳ chưa có dữ liệu hiển thị 0; kỳ sai định dạng báo lỗi chọn lại; nhánh $\ll$\texttt{extend}$\gg$ xuất tệp CSV UTF-8 BOM đúng kỳ đang xem (\texttt{N14}). \\
+  \textbf{\texttt{UC21}} \newline Xem báo cáo thống kê & Đã đăng nhập quyền Quản lý. & Mở chức năng báo cáo thống kê $\rightarrow$ chọn kỳ thời gian (ngày, tuần, tháng, quý, năm) $\rightarrow$ xem báo cáo doanh thu, 5 món bán chạy nhất, sản lượng bia và món hủy/trả lại. & Hiển thị số liệu thống kê theo kỳ (hoặc xuất ra tệp bảng tính). & Chỉ tổng hợp doanh thu từ các hóa đơn ``Đã thanh toán''; kỳ chưa phát sinh giao dịch hiển thị giá trị 0; nhánh $\ll$\texttt{extend}$\gg$ cho phép tải dữ liệu báo cáo của kỳ đang xem ra tệp bảng tính tiếng Việt. \\
   \midrule
-  \textbf{\texttt{UC22}} \newline Quản lý nhân viên \& tài khoản & Đã đăng nhập quyền Quản lý. & Mở \texttt{/quan-ly/nhan-vien} $\rightarrow$ thêm/sửa hồ sơ, cấp tài khoản, gán \texttt{VaiTro}, khóa/mở (\texttt{DangLam}/\texttt{NghiViec}) hoặc đặt lại mật khẩu. & Bảng \texttt{NhanVien} và \texttt{TaiKhoan} cập nhật; mật khẩu băm \texttt{bcrypt}. & Trùng \texttt{TenDangNhap}: từ chối; không cho xóa vật lý nhân viên (\texttt{D13}); chặn thao tác Quản lý tự khóa tài khoản của chính mình. \\
+  \textbf{\texttt{UC22}} \newline Quản lý nhân viên \& tài khoản & Đã đăng nhập quyền Quản lý. & Mở danh sách nhân sự $\rightarrow$ thêm/sửa hồ sơ, cấp tài khoản, phân vai trò, chuyển trạng thái ``Đang làm việc''/``Nghỉ việc'' hoặc đặt lại mật khẩu. & Hồ sơ nhân sự và quyền đăng nhập được cập nhật tức thời. & Trùng tên đăng nhập: từ chối tạo mới; không xóa hồ sơ nhân viên cũ (\texttt{D13}); chặn thao tác Quản lý tự khóa tài khoản đang đăng nhập của chính mình. \\
   \midrule
-  \textbf{\texttt{UC24}} \newline Xem tổng kết thu theo ca & Đã đăng nhập quyền Thu ngân hoặc Quản lý. & Chọn tab \textit{Tổng kết ca} (ngày, ca) $\rightarrow$ xem tổng số hóa đơn, tổng tiền mặt, chuyển khoản và danh sách chi tiết từng khoản thu. & Không làm thay đổi dữ liệu CSDL. & Lọc theo \texttt{ThanhToan.ThoiGian} nằm trong khung giờ ca: Thu ngân chỉ thấy các khoản tự mình thu để chốt két; Quản lý xem tổng hợp toàn quán kèm cột tên Thu ngân. \\
+  \textbf{\texttt{UC24}} \newline Xem tổng kết thu theo ca & Đã đăng nhập quyền Thu ngân hoặc Quản lý. & Chọn chức năng \textit{Tổng kết ca} theo ngày và ca làm việc $\rightarrow$ xem tổng số hóa đơn, tổng thu tiền mặt, chuyển khoản và danh sách từng đợt thu. & Hiển thị bảng đối soát tiền thu theo đúng phạm vi thẩm quyền. & Thu ngân chỉ xem các khoản thu do chính mình thực hiện để bàn giao két tiền cá nhân; Quản lý xem được số liệu tổng hợp toàn quán kèm tên nhân viên thu ngân từng khoản. \\
   \midrule
-  \textbf{\texttt{UC25}} \newline Theo dõi tổng quan quán & Đã đăng nhập quyền Quản lý. & Mở trang điều hành \texttt{/quan-ly} $\rightarrow$ xem thống kê số bàn theo trạng thái \& 3 khu, nhân sự trực ca, các lượt đang mở, sự cố mới và thực thu trong ngày. & Không làm thay đổi dữ liệu CSDL. & Truy vấn dữ liệu thời gian thực phục vụ điều hành tức thời (module \texttt{src/nghiep-vu/\allowbreak tong-quan.js}). \\
+  \textbf{\texttt{UC25}} \newline Theo dõi tổng quan quán & Đã đăng nhập quyền Quản lý. & Mở bảng điều hành tổng quan $\rightarrow$ theo dõi số lượng bàn theo từng trạng thái \& khu vực, danh sách nhân sự trực ca, các bàn đang mở, sự cố chờ xử lý và doanh thu thực thu trong ngày. & Cung cấp bức tranh điều hành toàn nhà hàng theo thời gian thực. & Số liệu tự động cập nhật tức thời mỗi khi phát sinh biến động bàn, món ăn, sự cố hoặc thanh toán tại các bộ phận. \\
   \midrule
-  \textit{(\textbf{\texttt{UC23}}} \newline \textit{Quản lý danh mục)} & \textit{Chưa cài đặt (\texttt{N10}).} & \textit{Định hướng mở rộng: thêm, sửa tên danh mục, thứ tự hiển thị và nơi chế biến (\texttt{Bep}/\texttt{Quay}).} & \textit{Ngoài phạm vi BFD chính thức.} & \textit{Hiện quản lý qua dữ liệu khởi tạo; được ghi nhận tại mục Hạn chế \& Hướng phát triển ở Chương~\ref{chap:ket-luan}.} \\
+  \textit{(\textbf{\texttt{UC23}}} \newline \textit{Quản lý danh mục)} & \textit{Ngoài phạm vi triển khai.} & \textit{Định hướng mở rộng: thêm mới, đổi tên nhóm thực đơn, sắp xếp thứ tự hiển thị và cấu hình bộ phận chế biến (Bếp / Quầy bia).} & \textit{Không đưa vào BFD chính thức.} & \textit{Hiện danh mục nhóm món được thiết lập sẵn khi khởi tạo hệ thống; ghi nhận tại mục Hạn chế \& Hướng phát triển ở Chương~\ref{chap:ket-luan}.} \\
 \end{longtable}
 }

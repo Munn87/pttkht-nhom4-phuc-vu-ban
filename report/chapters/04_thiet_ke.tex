@@ -383,7 +383,7 @@ Bảng~\ref{tab:4.6-giao-thuc-http} tổng hợp toàn bộ danh mục điểm c
 Tại \texttt{src/app.js}, máy chủ chia sẻ trực tiếp \texttt{sessionMiddleware} cho tầng động cơ Socket.IO (\texttt{io.engine.use(sessionMiddleware)}). Ngay khi thiết lập kết nối, máy chủ đọc thông tin \texttt{socket.request.session.nguoiDung} để tự động xếp kết nối vào đúng \textbf{phòng (\textit{room})} theo vai trò (nếu chưa đăng nhập sẽ bị ngắt kết nối ngay bằng \texttt{socket.disconnect(true)}; trình duyệt tuyệt đối không có quyền tự gửi yêu cầu chọn phòng):
 \begin{itemize}
   \item Bốn vai trò bộ phận \textbf{Bếp}, \textbf{Quầy bia}, \textbf{Thu ngân}, \textbf{Dọn bàn} được xếp tương ứng vào 4 phòng chung: \texttt{bep}, \texttt{quay}, \texttt{thu-ngan}, \texttt{don-ban}.
-  \item Vai trò \textbf{Phục vụ} được xếp vào phòng định danh cá nhân \texttt{phuc-vu:<MaNV>} để chỉ nhận thông báo món sẵn sàng, món hết hoặc kết quả duyệt hủy của đúng các bàn mình đang phụ trách (\texttt{D5}).
+  \item Vai trò \textbf{Phục vụ} được xếp vào phòng định danh cá nhân \texttt{phuc-vu:<MaNV>} để chỉ nhận thông báo món sẵn sàng, món hết hoặc kết quả duyệt hủy của đúng các bàn mình đang phụ trách.
   \item Vai trò \textbf{Quản lý} tham gia đồng thời hai phòng \texttt{quan-ly} và \texttt{phuc-vu:<MaNV>}, bao quát toàn bộ biến động của nhà hàng.
 \end{itemize}
 
@@ -533,7 +533,7 @@ Chín cụm màn hình tác nghiệp chính được thiết kế chuyên biệt
 
 \hinhminhhoa[0.92\textwidth]{UI_15_HangDoiQuay.png}{Màn hình Hàng đợi Quầy bia ở chế độ gom nhóm đồ uống theo loại để rót hàng loạt (\texttt{1024px})}{fig:4.15-ui-hang-doi-quay}
 
-\textbf{g) Màn hình Thu ngân hai cột (\texttt{views/thu-ngan/} -- Hình~\ref{fig:4.16-ui-thu-ngan}):} Dùng chung cho cả Thu ngân và Quản lý. Cột trái liệt kê danh sách bàn đang chờ thanh toán (kèm thời gian chờ, cảnh báo nếu còn sự cố chưa xử lý xong và khu vực hóa đơn tạm vừa hủy do khách gọi thêm theo \texttt{R11}); cột phải hiển thị chi tiết hóa đơn của bàn đang chọn: bảng món (gạch ngang rõ các dòng không tính tiền), hộp \textit{Ghi chú từ Quản lý} tự động đồng bộ mức giảm giá sự cố \texttt{1--100\%}, khung chọn giảm giá cố định ($\le 10\%$), khung ghi nhận nhiều đợt thu tiền mặt/chuyển khoản (\texttt{N4}) tự tính tiền thừa trả khách, mã QR chuyển khoản tĩnh (\texttt{qr-thanh-toan.png}), cùng hai nút chốt cuối luồng là \textit{In hóa đơn} và \textit{Đóng lượt}.
+\textbf{g) Màn hình Thu ngân hai cột (\texttt{views/thu-ngan/} -- Hình~\ref{fig:4.16-ui-thu-ngan}):} Dùng chung cho cả Thu ngân và Quản lý. Cột trái liệt kê danh sách bàn đang chờ thanh toán (kèm thời gian chờ, cảnh báo nếu còn sự cố chưa xử lý xong và khu vực hóa đơn tạm vừa hủy do khách gọi thêm theo \texttt{R11}); cột phải hiển thị chi tiết hóa đơn của bàn đang chọn: bảng món (gạch ngang rõ các dòng không tính tiền), hộp \textit{Ghi chú từ Quản lý} tự động đồng bộ mức giảm giá sự cố \texttt{1--100\%}, khung chọn giảm giá cố định ($\le 10\%$), khung ghi nhận nhiều đợt thu tiền mặt/chuyển khoản (\texttt{D15}) tự tính tiền thừa trả khách, mã QR chuyển khoản tĩnh (\texttt{qr-thanh-toan.png}), cùng hai nút chốt cuối luồng là \textit{In hóa đơn} và \textit{Đóng lượt}.
 
 \hinhminhhoa[0.94\textwidth]{UI_16_ThuNganHoaDon.png}{Màn hình Thu ngân bố cục hai cột hiển thị danh sách bàn chờ và chi tiết thanh toán hóa đơn (\texttt{1366px})}{fig:4.16-ui-thu-ngan}
 

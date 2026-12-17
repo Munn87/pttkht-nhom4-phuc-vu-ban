@@ -134,9 +134,9 @@ Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động
   \texttt{TC-R11-02} & Chỉ xem thực đơn chưa hủy HĐ & Tại bàn 2 đang chờ thanh toán, mở trang Gọi món chọn thử món nhưng quay ra không bấm Gửi. & Bàn 2 vẫn giữ \texttt{'ChoThanhToan'}, hóa đơn tạm vẫn ở trạng thái \texttt{'ChuaThanhToan'}. & Đạt \\
   \texttt{TC-R11-03} & Chặn gọi thêm sau khi đã thu (\texttt{P2}) & Mở sẵn trang gọi món bàn 2; \texttt{thungan} thu trước \texttt{100.000đ}; \texttt{phucvu} bấm Gửi phiếu. & Chặn mã \texttt{409} \textit{``Hóa đơn đã thu tiền nên không gọi thêm được...''}; không có phiếu order mới nào được tạo. & Đạt \\
 
-  % --- Nhóm 12: N3 ---
+  % --- Nhóm 12: UC08 Chuyển bàn ---
   \midrule
-  \multicolumn{5}{l}{\textbf{\color{hustdark}12. Chức năng \texttt{N3} -- Chuyển bàn trong ca phục vụ (7 ca)}} \\
+  \multicolumn{5}{l}{\textbf{\color{hustdark}12. Nghiệp vụ chuyển bàn trong ca phục vụ (\texttt{UC08}, 7 ca)}} \\
   \midrule
   \texttt{TC-N3-01} & Chuyển bàn đơn cùng khu & \texttt{phucvu} chuyển lượt 2 từ bàn 5 sang bàn trống số 1 (cùng khu Trong nhà). & Bàn 1 sang \texttt{'CoKhach'} (giữ nguyên \texttt{317.000đ}), bàn 5 sang \texttt{'ChoDon'} có \texttt{DenLuc}; thẻ món trên màn Bếp đổi sang \textit{Bàn 1}. & Đạt \\
   \texttt{TC-N3-02} & Chuyển 1 bàn trong lượt ghép & \texttt{quanly} chuyển bàn 23 trong lượt ghép \texttt{23+24} sang bàn trống 25. & Lượt 3 cập nhật thành ghép \texttt{24+25} (\texttt{438.000đ}); bàn 23 sang \texttt{'ChoDon'}, bàn 24 và 25 là \texttt{'CoKhach'}. & Đạt \\
@@ -146,9 +146,9 @@ Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động
   \texttt{TC-N3-06} & Chỉ chuyển khi đang phục vụ & Kiểm tra nút chuyển bàn ở bàn 2 (\texttt{ChoThanhToan}) và gõ thẳng URL \texttt{/phuc-vu/\allowbreak luot/4/\allowbreak chuyen-ban}. & UI ẩn nút Chuyển bàn; truy cập thẳng URL chuyển hướng về chi tiết bàn kèm thông báo chặn. & Đạt \\
   \texttt{TC-N3-07} & Chuyển ngược bàn cũ \& lọc bàn cuối & Chuyển \texttt{5$\rightarrow$1}, dọn bàn 5 rồi chuyển ngược \texttt{1$\rightarrow$5}; mở bàn \texttt{4$\rightarrow$10}, thanh toán và xem Tổng kết ca. & Dọn bàn hiện đúng giờ chuyển; chuyển ngược \texttt{1$\rightarrow$5} không lỗi \texttt{UNIQUE}; Thu ngân và Tổng kết ca chỉ hiện bàn \texttt{10} (không gộp \texttt{4+10}). & Đạt \\
 
-  % --- Nhóm 13: N7 ---
+  % --- Nhóm 13: UC20 Khách bỏ về ---
   \midrule
-  \multicolumn{5}{l}{\textbf{\color{hustdark}13. Chức năng \texttt{N7} -- Quản lý đóng lượt khách bỏ về (5 ca)}} \\
+  \multicolumn{5}{l}{\textbf{\color{hustdark}13. Ngoại lệ Quản lý đóng lượt khách bỏ về (\texttt{UC20} -- \texttt{P7}, 5 ca)}} \\
   \midrule
   \texttt{TC-N7-01} & Đóng lượt bỏ về \& ghi thất thoát & \texttt{quanly} mở bàn 5, bấm \textit{Khách bỏ về} (thất thoát \texttt{92.000đ}), nhập lý do \textit{``Đi lúc đông khách''}. & Lượt 2 sang \texttt{'BoVe'}, bàn 5 sang \texttt{'ChoDon'}, tự hủy 4 món chưa phục vụ kèm lịch sử, xóa khỏi Bếp/Quầy và tạo phiếu sự cố thất thoát \texttt{92.000đ}. & Đạt \\
   \texttt{TC-N7-02} & Bắt buộc nhập lý do bỏ về & Để trống ô lý do trên hộp thoại và gọi thẳng \texttt{POST /quan-ly/luot/2/bo-ve} với \texttt{lyDo=''}. & UI nhắc nhập lý do; API trả mã \texttt{422}; lượt 2 giữ nguyên \texttt{'DangPhucVu'}. & Đạt \\
@@ -156,9 +156,9 @@ Phụ lục này liệt kê đầy đủ \textbf{62 ca kiểm thử tự động
   \texttt{TC-N7-04} & Khách bỏ về lúc chờ thanh toán & \texttt{thungan} mở hóa đơn tạm bàn 2 (chưa thu); \texttt{quanly} đóng lượt bàn 2 theo diện \textit{Khách bỏ về}. & Lượt 4 sang \texttt{'BoVe'}, bàn 2 sang \texttt{'ChoDon'}, hóa đơn tạm sang \texttt{'DaHuy'} và biến mất khỏi danh sách Thu ngân. & Đạt \\
   \texttt{TC-N7-05} & Chặn bỏ về khi đã có khoản thu & \texttt{thungan} thu trước \texttt{100.000đ} ở bàn 2; \texttt{quanly} mở bàn 2 và gọi API \texttt{bo-ve}. & UI ẩn nút \textit{Khách bỏ về}; API trả mã \texttt{409} yêu cầu Thu ngân xử lý tiếp. & Đạt \\
 
-  % --- Nhóm 14: B11 & Ảnh ---
+  % --- Nhóm 14: UC15 & Ảnh ---
   \midrule
-  \multicolumn{5}{l}{\textbf{\color{hustdark}14. Thông báo phục vụ (\texttt{B11}), 40 ảnh món thực đơn và QR thanh toán (2 ca)}} \\
+  \multicolumn{5}{l}{\textbf{\color{hustdark}14. Thông báo phục vụ (\texttt{UC15}), 40 ảnh món thực đơn và QR thanh toán (2 ca)}} \\
   \midrule
   \texttt{TC-TB-01} & Đếm đúng \& tự gỡ thông báo món đã bưng & \texttt{phucvu} kiểm tra số chưa xem ban đầu (\texttt{2}), vào bàn 5 bấm \textit{Đã phục vụ} cho \textit{Bia hơi ca 2L}, rồi mở trang Thông báo. & Số chưa xem tự giảm từ \texttt{2} xuống \texttt{1} ngay khi bấm \textit{Đã phục vụ}; trang Thông báo chỉ còn tin hết món và đưa số chưa xem về \texttt{0}. & Đạt \\
   \texttt{TC-ANH-01} & Xác minh 40 ảnh món, hộp phóng to \& QR & Mở thực đơn gọi món kiểm tra 39 món đang bán, mở hộp phóng to \textit{Mực nướng sa tế} bấm thêm món; kiểm tra \texttt{/quan-ly/mon} và ảnh tĩnh. & Đủ 39/39 món trên menu và 40/40 món ở trang Quản lý gắn ảnh riêng; hộp phóng to thêm món thành công; \texttt{mon-40.jpg} và \texttt{qr-thanh-toan.png} trả \texttt{HTTP 200}. & Đạt \\
